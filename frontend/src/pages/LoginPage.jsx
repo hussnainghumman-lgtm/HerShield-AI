@@ -26,11 +26,6 @@ export default function LoginPage() {
 }
   };
 
-  const handleDemo = async () => {
-    await loginAsDemo();
-    navigate("/dashboard");
-  };
-
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
@@ -103,7 +98,7 @@ export default function LoginPage() {
           </Link>
         </p>
         <p className="mt-2 text-center text-xs text-slate-400">
-          Phase 1 Mock Auth — Firebase Authentication connects in Phase 2.
+          Secured with Firebase Authentication.
         </p>
       </div>
     </div>

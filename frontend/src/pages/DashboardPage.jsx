@@ -1,6 +1,5 @@
 
 import React, { useEffect, useState } from "react";
-import SOSButton from "../components/SOSButton";
 import { Link } from "react-router-dom";
 import {
   CheckCircle2,
@@ -11,17 +10,28 @@ import {
   ShieldAlert,
   ArrowRight,
   MapPin,
+  Database,
 } from "lucide-react";
 
 import DashboardLayout from "../components/DashboardLayout";
 import { useAuth } from "../context/AuthContext";
 import { contactsService } from "../services/contactsService";
+import { EDUCATION_MODULES, WOMENS_HEALTH_TOPICS } from "../data/mockData";
 
 export default function DashboardPage() {
   const { user, updateSafetyStatus } = useAuth();
 
   const [simNotice, setSimNotice] = useState("");
   const [contacts, setContacts] = useState([]);
+  const [completedModulesCount] = useState(() => {
+    try {
+      const raw = localStorage.getItem("hershield_edu_completed");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.length : 0;
+    } catch {
+      return 0;
+    }
+  });
 
   // Load the logged-in user's trusted contacts
   useEffect(() => {
@@ -61,8 +71,6 @@ export default function DashboardPage() {
       title={`Welcome back, ${user?.name || "Member"}`}
       subtitle="Your personal safety overview, trusted contacts, and empowerment tools."
     >
-      <SOSButton />
-
       {/* Simulated Check-In Status Card */}
       <div className="bg-gradient-to-r from-navy-900 to-brand-800 text-white rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -169,7 +177,10 @@ export default function DashboardPage() {
             </p>
 
             <p className="text-lg font-bold text-navy-900 mt-1">
-              4 Core Modules
+              {EDUCATION_MODULES.length} Core Modules
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {completedModulesCount} of {EDUCATION_MODULES.length} completed
             </p>
 
             <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
@@ -193,7 +204,7 @@ export default function DashboardPage() {
             </p>
 
             <p className="text-lg font-bold text-navy-900 mt-1">
-              Wellness & Care Guides
+              {WOMENS_HEALTH_TOPICS.length} Wellness Guides
             </p>
 
             <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
@@ -227,6 +238,30 @@ export default function DashboardPage() {
 
           <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
             <MapPin className="w-5 h-5" />
+          </div>
+        </Link>
+
+        {/* User Database */}
+        <Link
+          to="/database"
+          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-500 transition flex items-start justify-between"
+        >
+          <div>
+            <p className="text-sm text-slate-500 font-medium">
+              Clean Dataset (100 Users)
+            </p>
+
+            <p className="text-lg font-bold text-navy-900 mt-1">
+              User Database &amp; Audit
+            </p>
+
+            <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
+              Open user database <ArrowRight className="w-3.5 h-3.5" />
+            </p>
+          </div>
+
+          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+            <Database className="w-5 h-5" />
           </div>
         </Link>
 

@@ -10,7 +10,11 @@ import {
   ArrowRight,
   Lock,
   MapPin,
+  LayoutDashboard,
+  LogIn,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import SOSButton from "../components/SOSButton";
 
 const PILLARS = [
   {
@@ -46,6 +50,8 @@ const PILLARS = [
 ];
 
 export default function HomePage() {
+  const { user, loading } = useAuth();
+
   return (
     <div>
       {/* Hero Section */}
@@ -73,13 +79,33 @@ export default function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-lg transition"
-              >
-                Create Free Account
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              {!loading && user ? (
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-lg transition"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  Open Dashboard
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-lg transition"
+                  >
+                    Create Free Account
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold transition"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    Log In
+                  </Link>
+                </>
+              )}
 
               <Link
                 to="/assistant"
@@ -101,8 +127,13 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* SOS Demonstration */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <SOSButton />
+      </section>
+
       {/* Core Features */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <h2 className="text-3xl font-bold text-navy-900">
             Designed for Clarity, Privacy & Confidence

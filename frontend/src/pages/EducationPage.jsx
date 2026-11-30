@@ -1,11 +1,35 @@
-import React from "react";
-import { useState } from "react";
-import { BookOpen, CheckCircle2, Clock, ChevronDown, ChevronUp } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import {
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  Lightbulb,
+} from "lucide-react";
 import { EDUCATION_MODULES } from "../data/mockData";
 
+const EDU_PROGRESS_KEY = "hershield_edu_completed";
+
 export default function EducationPage() {
-  const [completedIds, setCompletedIds] = useState([]);
+  const [completedIds, setCompletedIds] = useState(() => {
+    try {
+      const raw = localStorage.getItem(EDU_PROGRESS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
   const [expandedId, setExpandedId] = useState(EDUCATION_MODULES[0].id);
+  const [selectedLevel, setSelectedLevel] = useState("All");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(EDU_PROGRESS_KEY, JSON.stringify(completedIds));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [completedIds]);
 
   const toggleComplete = (id) => {
     setCompletedIds((prev) =>
@@ -13,7 +37,15 @@ export default function EducationPage() {
     );
   };
 
-  const progress = Math.round((completedIds.length / EDUCATION_MODULES.length) * 100);
+  const levels = ["All", ...new Set(EDUCATION_MODULES.map((m) => m.level))];
+  const visibleModules =
+    selectedLevel === "All"
+      ? EDUCATION_MODULES
+      : EDUCATION_MODULES.filter((m) => m.level === selectedLevel);
+
+  const progress = Math.round(
+    (completedIds.length / EDUCATION_MODULES.length) * 100
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -23,14 +55,16 @@ export default function EducationPage() {
             <BookOpen className="w-4 h-4" />
             Empowerment Learning Hub
           </div>
-          <h1 className="text-3xl font-bold">Education & Awareness</h1>
+          <h1 className="text-3xl font-bold">Education &amp; Awareness</h1>
           <p className="text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
-            Practical, self-paced modules covering situational awareness, digital safety, and legal literacy.
+            {EDUCATION_MODULES.length} practical, self-paced modules covering situational awareness, digital safety, boundaries, and reporting literacy.
           </p>
         </div>
 
-        <div className="bg-white/10 border border-white/20 rounded-xl p-4 min-w-[200px]">
-          <p className="text-xs text-brand-100 font-medium">Local Session Progress</p>
+        <div className="bg-white/10 border border-white/20 rounded-xl p-4 min-w-[210px]">
+          <p className="text-xs text-brand-100 font-medium">
+            Saved Browser Progress ({completedIds.length}/{EDUCATION_MODULES.length})
+          </p>
           <p className="text-2xl font-bold mt-1">{progress}% Complete</p>
           <div className="w-full h-2 bg-white/20 rounded-full mt-2 overflow-hidden">
             <div
@@ -41,8 +75,26 @@ export default function EducationPage() {
         </div>
       </div>
 
+      {/* Level Filter */}
+      <div className="flex flex-wrap gap-2">
+        {levels.map((lvl) => (
+          <button
+            key={lvl}
+            type="button"
+            onClick={() => setSelectedLevel(lvl)}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+              selectedLevel === lvl
+                ? "bg-brand-700 text-white"
+                : "bg-white border border-slate-200 text-navy-800 hover:bg-slate-100"
+            }`}
+          >
+            {lvl}
+          </button>
+        ))}
+      </div>
+
       <div className="space-y-4">
-        {EDUCATION_MODULES.map((mod) => {
+        {visibleModules.map((mod) => {
           const isExpanded = expandedId === mod.id;
           const isDone = completedIds.includes(mod.id);
 
@@ -68,6 +120,7 @@ export default function EducationPage() {
 
                 <div className="flex items-center gap-2 shrink-0">
                   <button
+                    type="button"
                     onClick={() => toggleComplete(mod.id)}
                     className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition ${
                       isDone
@@ -79,25 +132,44 @@ export default function EducationPage() {
                     {isDone ? "Completed" : "Mark Complete"}
                   </button>
                   <button
+                    type="button"
                     onClick={() => setExpandedId(isExpanded ? null : mod.id)}
                     className="p-2 rounded-xl border border-slate-200 text-navy-800 hover:bg-slate-50"
                     aria-label="Toggle module details"
                   >
-                    {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    {isExpanded ? (
+                      <ChevronUp className="w-4 h-4" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
               </div>
 
               {isExpanded && (
-                <div className="px-6 pb-6 pt-2 border-t border-slate-100 bg-slate-50">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-navy-700 mb-2">
-                    Key Takeaways
-                  </p>
-                  <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
-                    {mod.keyTakeaways.map((point, idx) => (
-                      <li key={idx}>{point}</li>
-                    ))}
-                  </ul>
+                <div className="px-6 pb-6 pt-3 border-t border-slate-100 bg-slate-50 space-y-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-navy-700 mb-2">
+                      Key Takeaways
+                    </p>
+                    <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                      {mod.keyTakeaways.map((point, idx) => (
+                        <li key={idx}>{point}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {mod.scenarioTip && (
+                    <div className="bg-white border border-brand-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-navy-800">
+                      <Lightbulb className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-semibold text-brand-800">
+                          Scenario Practice Tip:{" "}
+                        </span>
+                        {mod.scenarioTip}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

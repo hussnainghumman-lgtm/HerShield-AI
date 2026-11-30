@@ -3,6 +3,8 @@ import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
+  MapPin,
+  Database,
   BookOpen,
   HeartPulse,
   LifeBuoy,
@@ -13,6 +15,8 @@ import { useAuth } from "../context/AuthContext";
 const SIDEBAR_ITEMS = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { to: "/contacts", label: "Emergency Contacts", icon: Users },
+  { to: "/location", label: "Location & Nearby Help", icon: MapPin },
+  { to: "/database", label: "User Database", icon: Database },
   { to: "/assistant", label: "AI Safety Assistant", icon: Bot },
   { to: "/resources", label: "Safety Resources", icon: LifeBuoy },
   { to: "/education", label: "Education & Awareness", icon: BookOpen },

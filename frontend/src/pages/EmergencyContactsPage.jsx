@@ -10,7 +10,6 @@ import {
   X,
 } from "lucide-react";
 
-import SOSButton from "../components/SOSButton";
 import DashboardLayout from "../components/DashboardLayout";
 import { contactsService } from "../services/contactsService";
 import { useAuth } from "../context/AuthContext";
@@ -191,8 +190,6 @@ export default function EmergencyContactsPage() {
       subtitle="Organize your trusted support circle. Contacts are stored in your own Firebase account."
     >
       <div className="space-y-6">
-        <SOSButton />
-
         <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3 text-sm text-navy-800">
           <Info className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" />
           <p>

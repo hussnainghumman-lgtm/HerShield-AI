@@ -7,7 +7,7 @@ import {
   onAuthStateChanged,
   updateProfile,
 } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../firebase/config";
 
 const AuthContext = createContext(null);
@@ -16,28 +16,62 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const loadSafetyStatus = async (uid) => {
+    if (!db || !uid) return "Safe";
+    try {
+      const userDoc = await getDoc(doc(db, "users", uid));
+      if (userDoc.exists()) {
+        return userDoc.data()?.safetyStatus || "Safe";
+      }
+    } catch (error) {
+      console.error("Could not load saved safety status:", error);
+    }
+    return "Safe";
+  };
+
   // Check whether a user is already signed in.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    if (!auth) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
+        const savedStatus = await loadSafetyStatus(firebaseUser.uid);
+        if (!active) return;
+
         setUser({
           uid: firebaseUser.uid,
           name: firebaseUser.displayName || firebaseUser.email.split("@")[0],
           email: firebaseUser.email,
-          safetyStatus: "Safe",
+          safetyStatus: savedStatus,
         });
       } else {
+        if (!active) return;
         setUser(null);
       }
 
       setLoading(false);
     });
 
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   // Register a new Firebase user.
   const register = async ({ name, email, password }) => {
+    if (!auth || !db) {
+      throw new Error(
+        "Firebase is not configured. Set VITE_FIREBASE_* variables in .env."
+      );
+    }
+
     const result = await createUserWithEmailAndPassword(
       auth,
       email,
@@ -68,17 +102,25 @@ export function AuthProvider({ children }) {
 
   // Sign in an existing Firebase user.
   const login = async ({ email, password }) => {
+    if (!auth) {
+      throw new Error(
+        "Firebase is not configured. Set VITE_FIREBASE_* variables in .env."
+      );
+    }
+
     const result = await signInWithEmailAndPassword(
       auth,
       email,
       password
     );
 
+    const savedStatus = await loadSafetyStatus(result.user.uid);
+
     const signedInUser = {
       uid: result.user.uid,
       name: result.user.displayName || email.split("@")[0],
       email: result.user.email,
-      safetyStatus: "Safe",
+      safetyStatus: savedStatus,
     };
 
     setUser(signedInUser);
@@ -87,7 +129,7 @@ export function AuthProvider({ children }) {
 
   // Update the user's safety status in Firestore.
   const updateSafetyStatus = async (status) => {
-    if (!auth.currentUser) return;
+    if (!auth?.currentUser || !db) return;
 
     await setDoc(
       doc(db, "users", auth.currentUser.uid),
@@ -106,7 +148,9 @@ export function AuthProvider({ children }) {
 
   // Sign out.
   const logout = async () => {
-    await signOut(auth);
+    if (auth) {
+      await signOut(auth);
+    }
     setUser(null);
   };
 

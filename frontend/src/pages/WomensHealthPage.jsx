@@ -1,18 +1,51 @@
-import React from "react";
-import { HeartPulse, ShieldAlert } from "lucide-react";
+import React, { useState } from "react";
+import {
+  HeartPulse,
+  ShieldAlert,
+  ClipboardCheck,
+  Copy,
+  Check,
+} from "lucide-react";
 import { WOMENS_HEALTH_TOPICS } from "../data/mockData";
 
 export default function WomensHealthPage() {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [copiedId, setCopiedId] = useState(null);
+
+  const categories = [
+    "All",
+    ...new Set(WOMENS_HEALTH_TOPICS.map((t) => t.category)),
+  ];
+
+  const visibleTopics =
+    selectedCategory === "All"
+      ? WOMENS_HEALTH_TOPICS
+      : WOMENS_HEALTH_TOPICS.filter((t) => t.category === selectedCategory);
+
+  const handleCopyQuestions = async (topic) => {
+    if (!topic.questionsForDoctor?.length) return;
+    const text = `${topic.title} — Appointment Questions:\n${topic.questionsForDoctor
+      .map((q, idx) => `${idx + 1}. ${q}`)
+      .join("\n")}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(topic.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="bg-navy-900 text-white rounded-2xl p-8">
         <div className="flex items-center gap-2 text-brand-200 text-sm font-semibold mb-2">
           <HeartPulse className="w-4 h-4" />
-          Wellness & Care Literacy
+          Wellness &amp; Care Literacy
         </div>
-        <h1 className="text-3xl font-bold">Women's Health Information</h1>
+        <h1 className="text-3xl font-bold">Women&apos;s Health Information</h1>
         <p className="text-slate-300 mt-2 max-w-2xl text-sm sm:text-base">
-          Accessible wellness guides designed to help you prepare informed questions for healthcare visits.
+          {WOMENS_HEALTH_TOPICS.length} accessible wellness guides with ready-to-copy questions for upcoming healthcare visits.
         </p>
       </div>
 
@@ -23,29 +56,83 @@ export default function WomensHealthPage() {
         </p>
       </div>
 
+      {/* Category Filter */}
+      <div className="flex flex-wrap gap-2">
+        {categories.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => setSelectedCategory(cat)}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+              selectedCategory === cat
+                ? "bg-brand-700 text-white"
+                : "bg-white border border-slate-200 text-navy-800 hover:bg-slate-100"
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {WOMENS_HEALTH_TOPICS.map((topic) => (
+        {visibleTopics.map((topic) => (
           <div
             key={topic.id}
-            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"
+            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between"
           >
-            <span className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 mb-3">
-              {topic.category}
-            </span>
-            <h2 className="text-xl font-bold text-navy-900">{topic.title}</h2>
-            <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-              {topic.summary}
-            </p>
-            <div className="mt-4 pt-4 border-t border-slate-100">
-              <p className="text-xs font-semibold uppercase tracking-wider text-navy-700 mb-2">
-                Helpful Highlights
+            <div>
+              <span className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 mb-3">
+                {topic.category}
+              </span>
+              <h2 className="text-xl font-bold text-navy-900">{topic.title}</h2>
+              <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+                {topic.summary}
               </p>
-              <ul className="space-y-1.5 text-sm text-slate-700 list-disc pl-5">
-                {topic.highlights.map((h, i) => (
-                  <li key={i}>{h}</li>
-                ))}
-              </ul>
+
+              <div className="mt-4 pt-4 border-t border-slate-100">
+                <p className="text-xs font-semibold uppercase tracking-wider text-navy-700 mb-2">
+                  Helpful Highlights
+                </p>
+                <ul className="space-y-1.5 text-sm text-slate-700 list-disc pl-5">
+                  {topic.highlights.map((h, i) => (
+                    <li key={i}>{h}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
+
+            {topic.questionsForDoctor?.length > 0 && (
+              <div className="mt-5 pt-4 border-t border-slate-100 bg-slate-50 rounded-xl p-4">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-800 inline-flex items-center gap-1.5">
+                    <ClipboardCheck className="w-3.5 h-3.5" />
+                    Questions for Your Appointment
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyQuestions(topic)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800"
+                  >
+                    {copiedId === topic.id ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+                <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+                  {topic.questionsForDoctor.map((q, idx) => (
+                    <li key={idx}>{q}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         ))}
       </div>

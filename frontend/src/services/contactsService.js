@@ -12,12 +12,19 @@ import {
 import { db } from "../firebase/config";
 
 // Each user's contacts are stored in their own Firestore collection.
-const getContactsCollection = (userId) =>
-  collection(db, "users", userId, "contacts");
+const getContactsCollection = (userId) => {
+  if (!db) {
+    throw new Error(
+      "Firebase is not configured. Set VITE_FIREBASE_* variables in .env."
+    );
+  }
+  return collection(db, "users", userId, "contacts");
+};
 
 export const contactsService = {
   // Get all contacts belonging to one user.
   async getAll(userId) {
+    if (!db) return [];
     const snapshot = await getDocs(getContactsCollection(userId));
 
     return snapshot.docs.map((document) => ({

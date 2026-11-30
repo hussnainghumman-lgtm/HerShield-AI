@@ -7,6 +7,12 @@ export const SAFETY_RESOURCES = [
       "Step-by-step checklist for planning commutes, sharing expected arrival times with trusted contacts, and identifying safe public spaces.",
     availability: "Guide • Self-Paced",
     tags: ["Commute", "Checklist", "Prevention"],
+    checklist: [
+      "Share your route and expected arrival window with a trusted contact before departing.",
+      "Note two well-lit, staffed venues (pharmacies, transit desks, cafes) along your route.",
+      "Keep your phone battery above 30% or carry a compact power bank.",
+      "Send a quick arrival confirmation once you are safely indoors.",
+    ],
   },
   {
     id: "res-2",
@@ -16,6 +22,12 @@ export const SAFETY_RESOURCES = [
       "Audit app permissions, disable unwanted location metadata in photos, enable two-factor authentication, and manage account recovery safely.",
     availability: "Digital Hygiene • 10 min read",
     tags: ["Privacy", "2FA", "Online Safety"],
+    checklist: [
+      "Switch from SMS codes to an authenticator app for 2FA on email and social accounts.",
+      "Set location permissions to 'While Using' and turn off 'Precise Location' for non-navigation apps.",
+      "Review shared photo albums, shared calendars, and recovery phone/email addresses.",
+      "Remove EXIF location metadata before posting photos publicly.",
+    ],
   },
   {
     id: "res-3",
@@ -25,6 +37,12 @@ export const SAFETY_RESOURCES = [
       "Information on finding verified local crisis centers, legal aid clinics, workplace support offices, and confidential counseling services in your region.",
     availability: "Informational Directory",
     tags: ["Support", "Counseling", "Legal Aid"],
+    checklist: [
+      "Save local non-emergency police, medical, and municipal support numbers in your phone.",
+      "Identify 24/7 confidential crisis hotlines in your country or university/workplace.",
+      "Check whether local legal aid clinics offer free initial consultations.",
+      "Use private browsing or a trusted device if researching sensitive support services.",
+    ],
   },
   {
     id: "res-4",
@@ -34,6 +52,72 @@ export const SAFETY_RESOURCES = [
       "Overview of documentation practices, HR reporting pathways, campus escort services, and supportive advocacy organizations.",
     availability: "Rights Guide",
     tags: ["Workplace", "Campus", "Rights"],
+    checklist: [
+      "Keep a dated written log (who, what, when, witnesses) of concerning incidents.",
+      "Back up relevant emails or messages to a personal, secure storage location.",
+      "Check your institution's Safe Walk / campus security escort hours and pickup points.",
+      "Review confidential ombudsperson or employee assistance program (EAP) options.",
+    ],
+  },
+  {
+    id: "res-5",
+    category: "Personal Safety Planning",
+    title: "Public Transit & Late-Night Rideshare Checks",
+    summary:
+      "Practical habits for waiting at transit stops, verifying licensed rideshare vehicles, and staying aware during evening commutes.",
+    availability: "Transit Guide • 8 min read",
+    tags: ["Transit", "Rideshare", "Night Safety"],
+    checklist: [
+      "Wait in well-lit areas near station staff, cameras, or active shopfronts.",
+      "Verify the license plate, vehicle model, and driver name before entering any rideshare.",
+      "Ask the driver 'Who are you picking up?' rather than confirming your own name first.",
+      "Sit near the driver/conductor carriage on late-night trains or buses.",
+    ],
+  },
+  {
+    id: "res-6",
+    category: "Travel & Accommodation",
+    title: "Solo Travel & Hotel Room Safety Checklist",
+    summary:
+      "Preparation steps for solo trips, verifying accommodation security features, and keeping offline copies of essential travel documents.",
+    availability: "Travel Guide • 10 min read",
+    tags: ["Solo Travel", "Accommodation", "Preparation"],
+    checklist: [
+      "Check that door deadbolts, peepholes, and window locks work properly upon check-in.",
+      "Avoid sharing live hotel location tags on social media until after you have checked out.",
+      "Keep offline digital copies of your passport, ID, and embassy contact details.",
+      "Save the local emergency number of your destination country before landing.",
+    ],
+  },
+  {
+    id: "res-7",
+    category: "Digital & Online Privacy",
+    title: "Recognizing & Auditing Unwanted Device Tracking",
+    summary:
+      "How to spot unknown Bluetooth trackers, review signed-in devices across cloud accounts, and lock down family/device sharing settings.",
+    availability: "Tech Safety • 12 min read",
+    tags: ["Devices", "Bluetooth", "Anti-Stalking"],
+    checklist: [
+      "Enable unknown tracker alerts on iOS and Android under safety/location settings.",
+      "Inspect active sessions on Google, Apple ID, and social accounts and sign out unrecognized devices.",
+      "Check who has access to shared smart-home cameras, locks, or vehicle companion apps.",
+      "Update your device passcode and disable lock-screen notification previews if needed.",
+    ],
+  },
+  {
+    id: "res-8",
+    category: "Support Services Directory",
+    title: "Supporting a Friend in a Difficult Situation",
+    summary:
+      "Trauma-informed communication tips for listening without judgment, respecting autonomy, and helping a friend build safe options.",
+    availability: "Community Guide • 8 min read",
+    tags: ["Community", "Listening", "Support"],
+    checklist: [
+      "Listen calmly and validate their feelings without pressuring them to take immediate action.",
+      "Offer practical help such as holding spare keys, copies of documents, or accompanying them to appointments.",
+      "Use agreed-upon code words for check-ins if they want discreet support.",
+      "Share verified local helpline resources rather than taking control of their decisions.",
+    ],
   },
 ];
 
@@ -50,6 +134,8 @@ export const EDUCATION_MODULES = [
       "Keep one ear free when walking in transit hubs or parking structures.",
       "Trust early discomfort cues and relocate toward staffed or populated areas.",
     ],
+    scenarioTip:
+      "Practice the 3-second room scan: whenever you enter a cafe, train car, or lobby, quietly note the main exit, a secondary exit, and where staff are positioned.",
   },
   {
     id: "edu-2",
@@ -63,6 +149,8 @@ export const EDUCATION_MODULES = [
       "Review Bluetooth trackers and shared family/device location settings monthly.",
       "Document online harassment via timestamped screenshots before blocking.",
     ],
+    scenarioTip:
+      "Run a 5-minute 'Privacy Audit Sunday' once a month: check Google/Apple active sessions, shared albums, and app location permissions.",
   },
   {
     id: "edu-3",
@@ -76,6 +164,8 @@ export const EDUCATION_MODULES = [
       "Delegate by alerting venue staff, transit security, or store managers.",
       "Check in afterward to ask how the person would like to be supported.",
     ],
+    scenarioTip:
+      "If someone looks uneasy on transit, try a low-conflict Distract move: ask them for the time, directions to a nearby stop, or pretend you recognize them from a class.",
   },
   {
     id: "edu-4",
@@ -89,6 +179,38 @@ export const EDUCATION_MODULES = [
       "Maintain an individual savings account and monitor your credit profile.",
       "Research local legal aid societies before an urgent situation arises.",
     ],
+    scenarioTip:
+      "Create an encrypted 'Essentials Folder' containing scans of your passport, birth certificate, insurance policy, and academic/work contracts.",
+  },
+  {
+    id: "edu-5",
+    title: "Healthy Boundaries & Early Warning Signs",
+    duration: "14 mins",
+    level: "Essential",
+    description:
+      "Understand clear personal, digital, and workplace boundaries and recognize patterns of boundary-testing or coercive control early.",
+    keyTakeaways: [
+      "Healthy relationships respect 'no', personal space, friendships, and device privacy.",
+      "Notice early patterns such as excessive monitoring, guilt-tripping, or isolation from friends.",
+      "Practice concise, calm boundary statements without over-explaining.",
+    ],
+    scenarioTip:
+      "Prepare two neutral exit phrases in advance—such as 'I need to head out now' or 'I prefer to keep my location sharing off'—so you don't have to improvise under pressure.",
+  },
+  {
+    id: "edu-6",
+    title: "Evidence Preservation & Reporting Pathways",
+    duration: "16 mins",
+    level: "Intermediate",
+    description:
+      "Practical guidance on preserving digital or workplace evidence accurately and navigating institutional or legal reporting options.",
+    keyTakeaways: [
+      "Capture full-screen screenshots showing usernames, URLs, and dates/times.",
+      "Store chronological notes in a private, backed-up document outside shared devices.",
+      "Know the difference between confidential counseling, HR reports, and formal police reports.",
+    ],
+    scenarioTip:
+      "Before blocking a harassing account, export or screenshot the profile URL and message timestamps so evidence is preserved if you decide to report later.",
   },
 ];
 
@@ -104,6 +226,11 @@ export const WOMENS_HEALTH_TOPICS = [
       "Ask about iron, vitamin D, and thyroid checks if experiencing persistent fatigue.",
       "Confirm recommended cervical and breast screening schedules with your clinician.",
     ],
+    questionsForDoctor: [
+      "Which routine screenings or blood tests are recommended for my age group this year?",
+      "Are my current blood pressure, iron/ferritin, and vitamin D levels in an optimal range?",
+      "When should I schedule my next preventive checkup or follow-up?",
+    ],
   },
   {
     id: "health-2",
@@ -115,6 +242,11 @@ export const WOMENS_HEALTH_TOPICS = [
       "Track cycle length, flow changes, energy, and pain levels.",
       "Severe pain that disrupts daily life is not something you must ignore—discuss it with a doctor.",
       "Keep notes on medications or lifestyle changes affecting your cycle.",
+    ],
+    questionsForDoctor: [
+      "My cycle length or flow has changed recently—what evaluations should we consider?",
+      "What options exist to investigate severe menstrual cramps or pelvic pain?",
+      "Could any of my current medications or stress levels explain these cycle shifts?",
     ],
   },
   {
@@ -128,6 +260,11 @@ export const WOMENS_HEALTH_TOPICS = [
       "Protect consistent sleep and boundary routines around work notifications.",
       "Seek trauma-informed counseling when past events impact daily wellbeing.",
     ],
+    questionsForDoctor: [
+      "How can we rule out physical contributors (such as thyroid or sleep issues) to ongoing exhaustion?",
+      "Can you refer me to a licensed or trauma-informed counselor covered by my care plan?",
+      "What evidence-based sleep or stress-recovery habits fit my health profile?",
+    ],
   },
   {
     id: "health-4",
@@ -140,5 +277,51 @@ export const WOMENS_HEALTH_TOPICS = [
       "Watch for persistent sadness, anxiety, or overwhelm beyond the first two weeks.",
       "Coordinate meal, rest, and childcare support with trusted family or community groups.",
     ],
+    questionsForDoctor: [
+      "What signs of postpartum mood or physical recovery changes mean I should call early?",
+      "When is pelvic floor assessment or postnatal physical therapy appropriate?",
+      "What local postpartum support groups or lactation resources do you recommend?",
+    ],
   },
+  {
+    id: "health-5",
+    category: "Nutrition & Vitality",
+    title: "Iron, Energy & Everyday Nutritional Balance",
+    summary:
+      "Understanding why iron, vitamin B12, vitamin D, and hydration matter for women's energy, focus, and daily physical resilience.",
+    highlights: [
+      "Pair plant-based iron sources (lentils, spinach) with vitamin C to support absorption.",
+      "Avoid starting high-dose supplements without checking blood levels with a clinician.",
+      "Keep balanced protein and complex carbohydrates steady during busy work or study days.",
+    ],
+    questionsForDoctor: [
+      "Should we check ferritin alongside hemoglobin when evaluating fatigue?",
+      "Do my dietary preferences warrant targeted B12, vitamin D, or omega-3 guidance?",
+      "What safe dosage range should I use if a deficiency is confirmed?",
+    ],
+  },
+  {
+    id: "health-6",
+    category: "Long-Term Wellness",
+    title: "Bone Health, Heart Awareness & Perimenopause Literacy",
+    summary:
+      "Proactive habits for long-term bone density, cardiovascular health, and recognizing midlife hormonal transitions early.",
+    highlights: [
+      "Include weight-bearing or resistance movement twice a week to support bone strength.",
+      "Know your family history for heart health, blood pressure, and metabolic conditions.",
+      "Track sleep changes, hot flashes, or mood shifts when discussing perimenopause.",
+    ],
+    questionsForDoctor: [
+      "How can I support long-term bone density and cardiovascular health starting now?",
+      "Are my symptoms consistent with perimenopause or another hormonal change?",
+      "What lifestyle or medical options are worth reviewing for symptom relief?",
+    ],
+  },
+];
+
+export const EMERGENCY_REFERENCE_NUMBERS = [
+  { region: "Germany & European Union", emergency: "112 (Emergency) / 110 (Police in Germany)", note: "Free 24/7 EU-wide emergency line" },
+  { region: "United Kingdom", emergency: "999 or 112", note: "Police, ambulance, fire, and emergency services" },
+  { region: "United States & Canada", emergency: "911", note: "Immediate police, medical, and fire response" },
+  { region: "International Helpline Lookup", emergency: "findahelpline.com", note: "Directory of free, confidential support services worldwide" },
 ];

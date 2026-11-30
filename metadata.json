@@ -1,0 +1,6 @@
+{
+  "name": "HerShield AI",
+  "description": "Women's Safety, Education & Empowerment Platform with Gemini AI Safety Assistant.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

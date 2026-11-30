@@ -1,180 +1,124 @@
-# HerShield AI – Women's Safety and Well-being Platform
+# HerShield AI – Women's Safety, Empowerment & Data Science Platform
 
 ## 1. Project Overview
 
-HerShield AI is a web-based women's safety, awareness, and well-being platform developed as part of an MSc Data Science project.
+HerShield AI is a full-stack web-based women's safety, awareness, and well-being platform developed as part of an MSc Data Science project.
 
-The purpose of the application is to provide women with a central platform for safety information, trusted contact management, educational resources, and AI-assisted safety guidance.
-
-The application combines a React frontend with Firebase Authentication and Cloud Firestore to provide user registration, login, and secure storage of individual user profiles and trusted contacts.
+The platform brings together multi-turn AI safety guidance powered by Google Gemini, Firebase Authentication and Cloud Firestore user/contact management, a validated 100-user dataset with Firestore merge and data-quality auditing, interactive nearby emergency services mapping, educational learning modules, women's health guides, and a compact SOS safety simulator.
 
 ## 2. Project Objectives
 
-- Develop a user-friendly women's safety platform.
-- Provide AI-assisted safety guidance.
-- Allow users to manage trusted emergency contacts.
-- Demonstrate an SOS interaction safely.
-- Provide educational and awareness resources.
-- Introduce secure user authentication and data storage.
-- Apply access-control rules to protect users' information.
+- Develop an accessible, privacy-conscious women's safety and empowerment platform.
+- Provide multi-turn, role-based AI safety guidance via a secure server-side Gemini integration.
+- Allow authenticated members to manage trusted emergency contacts in Cloud Firestore.
+- Demonstrate an interactive, non-escalatory SOS safety simulator exclusively on the Home Page.
+- Maintain a clean, validated 100-user fictional dataset with zero duplicates and zero missing values, merged with live Firestore records.
+- Offer interactive educational modules, safety checklists, local map discovery, and women's health appointment prep guides.
+- Enforce owner-based Firestore Security Rules and server-side input validation.
 
 ## 3. Application Modules
 
-The application is organised into nine main modules:
-
-| Module | Description |
-|---|---|
-| Home Page | Introduction to HerShield AI and its purpose. |
-| Dashboard | Central area for accessing application features. |
-| AI Safety Assistant | Interface for AI-assisted safety guidance. |
-| Trusted Contacts Network | Add, edit, delete, and manage trusted contacts. |
-| SOS Demonstration | Simulated emergency interaction with confirmation. |
-| Safety Resources | Safety information and useful resources. |
-| Education & Awareness | Educational content and awareness information. |
-| Women's Health Hub | Women's health and well-being information. |
-| Registration & Login | User registration and authentication using Firebase. |
+| Module | Route | Description |
+|---|---|---|
+| Home Page & SOS Simulator | `/` | Platform overview, adaptive member CTA (`Log In` / `Create Free Account` or `Open Dashboard`), and compact **SOS Safety Simulator**. |
+| Member Dashboard | `/dashboard` | Central workspace showing simulated safety check-in status, trusted contacts count, learning progress, and module shortcuts. |
+| AI Safety Assistant | `/assistant` | Multi-turn Gemini chat (`gemini-4-hydrogen`) with 4 specialized roles, quick prompts, reply copy, and transcript export. |
+| Trusted Contacts Network | `/contacts` | Add, edit, set primary, delete, and preview simulated check-ins for trusted contacts stored in Firestore. |
+| Location & Nearby Help | `/location` | Browser geolocation with Leaflet/OpenStreetMap and Overpass API search for nearby police, hospitals, pharmacies, and women's support shelters. |
+| User Database & Firestore Merge | `/database` | Validated 100-user fictional dataset merged with live Firestore member data, enforcing 0 duplicates and 0 missing values, plus CSV export and Firestore sync. |
+| Safety Resources | `/resources` | 8 safety guides with search, category filters, bookmarking, expandable action checklists, and emergency number reference. |
+| Education & Awareness | `/education` | 6 self-paced modules with level filters, scenario practice tips, and persistent browser progress tracking. |
+| Women's Health Hub | `/health` | 6 wellness guides with category filtering, medical disclaimer, and copyable doctor-appointment questions. |
+| Registration & Login | `/register`, `/login` | User registration and authentication using Firebase Authentication. |
 
 ## 4. Technology Stack
 
 **Frontend**
-- React.js
-- JavaScript
-- Vite
-- HTML and CSS
-- React Router
+- React.js 18 & Vite
+- Tailwind CSS
+- React Router v6
+- Leaflet & React-Leaflet (OpenStreetMap + Overpass API)
+- Lucide React Icons
 
-**Backend and Database Services**
-- Firebase Authentication
-- Cloud Firestore
+**Backend & AI Services**
+- Node.js & Express (`server.js`)
+- Google GenAI SDK (`@google/genai`, model `gemini-4-hydrogen`) via `/api/ai/chat`
+- Validated dataset persistence and quality-audit endpoints (`/api/users-db`)
 
-**Development Tools**
-- Visual Studio Code
-- Git and GitHub
-- npm and Node.js
-- Firebase Console
-- diagrams.net
+**Cloud Authentication & Database**
+- Firebase Authentication (Email & Password)
+- Cloud Firestore (`hershield-ai-80fbc`)
 
 ## 5. System Architecture
 
-The application follows a frontend and cloud-services architecture.
-
-1. Users interact with the application through the React frontend.
-2. React components manage the different application modules.
-3. Firebase Authentication handles registration and login.
-4. Cloud Firestore stores user profiles and trusted contacts.
-5. Firestore Security Rules restrict access to each user's own data.
+1. **Unified Node.js / Express Server (`server.js`)**: Serves the React/Vite frontend on port `3000` (Vite middleware in development, static `frontend/dist` in production) and exposes backend API routes.
+2. **Server-Side Gemini AI Proxy (`/api/ai/chat`)**: Maintains multi-turn conversation history and applies role-specific system instructions (`Personal Safety Planner`, `Digital Privacy Advisor`, `Wellness Visit Prep`, `Bystander & Reporting`) without exposing `GEMINI_API_KEY` to the browser.
+3. **Firebase Authentication & Cloud Firestore**: Manages member sign-in/registration, `users/{uid}` profiles, safety check-in status, `users/{uid}/contacts` subcollections, and synced `USR-*` dataset documents in `users`.
+4. **Validated User Database (`server/usersDb.js` + `userDatabaseService.js`)**: Seeds 100 unique, complete fictional user records (`USR-001`–`USR-100`), rejects duplicates and missing values, merges live Firestore user/contact data, and audits completeness (`100%`).
 
 ### Architecture Diagram
 
-**Editable diagram:** [HerShield AI System Architecture](HerShield_AI_System_Architecture_Updated.drawio)
+- **Editable diagram:** [HerShield AI System Architecture](HerShield_AI_System_Architecture_Updated.drawio)
+- **PNG version:** [View System Architecture](HerShield_AI_System_Architecture_Updated.png)
 
-**PNG version:** [View System Architecture](HerShield_AI_System_Architecture_Updated.png)
+## 6. Firebase Authentication & Firestore Structure
 
-## 6. Firebase Authentication and Database
-
-Firebase Authentication is used for email and password registration and login.
-
-Cloud Firestore is used to store:
-
-- User profile information.
-- Trusted contact information.
-- Safety status information.
-- Contact creation timestamps.
-
-Each user's data is stored under their individual user ID.
-
-### Firestore Structure
+Firebase Authentication handles email/password registration and login. Cloud Firestore stores member profiles, trusted contacts, and synced dataset records under the `users` collection:
 
 ```text
 users
- ├── userId_1
+ ├── <userId>                         # Authenticated member document
  │    ├── name
  │    ├── email
+ │    ├── safetyStatus
+ │    ├── lastCheckIn
+ │    ├── createdAt
  │    └── contacts
- │         ├── contactId_1
- │         └── contactId_2
+ │         ├── <contactId_1>
+ │         └── <contactId_2>
  │
- └── userId_2
-      ├── name
-      ├── email
-      └── contacts
-           └── contactId_1
+ └── USR-001 .. USR-100               # Synced fictional dataset documents (recordType: "dataset")
+      ├── id, name, email
+      ├── city, ageGroup, safetyStatus
+      ├── trustedContactsCount
+      ├── preferredModule, joinedAt
+      └── recordType: "dataset"
 ```
 
 ## 7. Security Implementation
 
-Firestore Security Rules have been implemented to restrict access to personal user data.
+Firestore Security Rules protect personal member data while allowing authenticated access to validated dataset records:
 
-Current security measures include:
+- Members can read, create, update, and delete **only their own** `users/{uid}` profile and `users/{uid}/contacts` documents.
+- Contact writes enforce mandatory fields, permitted types, length limits, and immutable creation timestamps.
+- Dataset records (`USR-*`) require authentication (`request.auth != null`), `recordType == 'dataset'`, exact allowed fields, and non-empty values.
+- `GEMINI_API_KEY` is read exclusively on the server (`process.env.GEMINI_API_KEY`) and is never bundled into frontend code.
 
-- Users can access only their own profile.
-- Users can read and manage only their own trusted contacts.
-- Contact creation requires valid mandatory fields.
-- Contact fields are checked for permitted data types and length limits.
-- Unexpected contact fields are rejected.
-- Contact creation timestamps cannot be changed during updates.
-- Unauthenticated and unauthorised access is restricted.
+## 8. Data Quality & Validation
 
-These rules provide application-level access control. They do not replace a complete security audit or professional privacy review.
+The `/database` module enforces strict data-science hygiene across both the local seed (`data/users-db.json`) and Firestore-merged records:
 
-## 8. Testing and Evaluation
+- **Zero Duplicates:** Primary IDs (`USR-001`–`USR-100`) and email addresses (case-insensitive) are deduplicated; duplicate submissions return HTTP `409 Conflict`.
+- **Zero Missing Values:** Every record requires all schema fields (`id`, `name`, `email`, `city`, `ageGroup`, `safetyStatus`, `trustedContactsCount`, `preferredModule`, `joinedAt`); incomplete submissions return HTTP `400 Bad Request`.
+- **Live Quality Metrics:** Displays real-time totals for records, duplicate IDs/emails, missing values, and completeness percentage (`100%`), plus one-click CSV export.
 
-Testing has been conducted using two separate fictional test accounts.
+## 9. SOS Safety Simulator (Home Page Only)
 
-### Functional Testing
+The SOS feature is implemented exclusively on the Home Page as a compact, interactive demonstration:
 
-- User registration.
-- User login.
-- User profile creation in Firestore.
-- Loading trusted contacts.
-- Adding a trusted contact.
-- Updating the primary contact.
-- Deleting a trusted contact.
-- Persistence of contact information after refreshing the application.
+- Scenario selector (`Late Commute`, `Unsafe Space`, `Medical Aid`, `Silent Check-In`).
+- Optional 5-second abortable safety countdown (`5s Countdown` or `Instant Demo`).
+- Local preview of primary trusted contact (when signed in), optional browser-only coordinate snippet, and copyable check-in message draft.
 
-### Security Testing
-
-The following cross-user access attempts were tested using Firestore Rules Playground:
-
-| Test | Expected Result | Result |
-|---|---|---|
-| User 2 reads User 1's contact | Denied | Passed |
-| User 2 creates a contact under User 1 | Denied | Passed |
-| User 2 updates User 1's contact | Denied | Passed |
-| User 2 deletes User 1's contact | Denied | Passed |
-| Create contact without a name | Denied | Passed |
-| Create contact with an unexpected field | Denied | Passed |
-| Create contact with an incorrect data type | Denied | Passed |
-
-Additional frontend testing confirmed that the application prevents submitting a contact form without a name.
-
-The tests demonstrate that the implemented access-control rules reject the tested unauthorised operations. They are not a complete penetration test or independent security audit.
-
-## 9. SOS Safety Demonstration
-
-The SOS feature is implemented as a demonstration.
-
-It includes:
-- A visible SOS button.
-- A confirmation step.
-- Confirm Demo and Cancel options.
-- A demonstration success message.
-
-**Important safety limitation:** The SOS feature does not place real emergency calls, send SMS or emails, notify trusted contacts, or share live location.
-
-It must not be used as a replacement for emergency services. In Germany, call 112 in an immediate emergency.
+**Important safety limitation:** The SOS simulator does **not** place real emergency calls, send SMS or emails, notify trusted contacts, or share live location externally. In an immediate emergency, contact local emergency services directly (e.g., **112** in Germany/EU, **999** in the UK, or **911** in the US/Canada).
 
 ## 10. Privacy and Data Protection
 
-The project uses fictional test accounts and contact information during development.
-
-Real sensitive contact information should not be used until the application has undergone appropriate privacy, security, and data-protection reviews.
-
-The application does not currently claim to provide a fully production-ready emergency response service.
+- Fictional accounts and fictional 100-user dataset records (`@example.org`) are used for development, testing, and demonstration.
+- Browser location on `/location` and in the SOS simulator is displayed locally only and is never stored in Firebase or transmitted to contacts.
+- Educational and women's health guides are informational only and do not constitute medical or legal advice.
 
 ## 11. Project Documentation
-
-The following project documents are available in this repository:
 
 1. [Updated Project Progress Report](HerShield_AI_Project_Progress_Report_Updated.docx)
 2. [Editable System Architecture Diagram](HerShield_AI_System_Architecture_Updated.drawio)
@@ -184,82 +128,61 @@ The following project documents are available in this repository:
 
 ### Prerequisites
 
-- Node.js
-- npm
-- Visual Studio Code
-- A Firebase project
+- Node.js (v20+ / v22 recommended) & npm
+- A Firebase project (`hershield-ai-80fbc` or your own Firebase Web App config)
+- A Google Gemini API key (`GEMINI_API_KEY`)
 
-### Installation
+### Installation & Setup
 
-Clone the repository:
-
-```bash
-git clone https://github.com/Simprabh/Women-s-Well-being.git
-```
-
-Move into the project directory:
+1. Clone the repository and install dependencies from the project root:
 
 ```bash
-cd Women-s-Well-being/frontend
-```
-
-Install dependencies:
-
-```bash
+git clone https://github.com/hussnainghumman-lgtm/HerShield-AI.git
+cd HerShield-AI
 npm install
 ```
 
-Configure the Firebase web application settings in:
+2. Create a `.env` file from `.env.example` and add your keys (never commit `.env`):
 
-```text
-frontend/src/firebase/config.js
+```env
+GEMINI_API_KEY=your_gemini_api_key
+# Optional overrides for Firebase Web App config:
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
 ```
 
-Do not commit private credentials, service-account keys, or secret API keys.
-
-Start the development server:
+3. Start the development server (runs Express + Vite on port `3000`):
 
 ```bash
 npm run dev
 ```
 
-Open the local URL displayed in the terminal, usually:
+4. Build and run in production mode:
 
-```text
-http://localhost:5173
+```bash
+npm run build
+npm start
 ```
+
+Open the application at `http://localhost:3000`.
 
 ## 13. Current Project Status
 
-**Implemented and tested**
-- React frontend structure and application navigation.
-- Firebase email/password authentication.
-- Firestore user profile storage.
-- Firestore trusted contact management.
-- Primary contact management.
-- Owner-based Firestore access rules.
-- Two-account data isolation tests.
-- Simulated SOS interaction.
-- Updated project documentation and architecture diagrams.
-
-**Further development opportunities**
-- Complete AI Safety Assistant integration and evaluation.
-- Improve form validation and error handling.
-- Add password recovery.
-- Conduct broader security and privacy testing.
-- Improve accessibility and responsive design.
-- Deploy the application for wider evaluation.
-
-## 14. Conclusion
-
-HerShield AI demonstrates how modern web technologies and cloud-based services can be combined to develop a women's safety and well-being platform.
-
-The project has implemented user authentication, individual data storage, trusted contact management, and Firestore security rules. Functional and security tests have been conducted using separate fictional user accounts.
-
-The project provides a foundation for further development, evaluation, and improvement of AI-assisted safety applications.
+**Implemented & Verified**
+- React + Tailwind frontend with public and protected routes and fallback 404 route.
+- Firebase Authentication (`register`, `login`, `logout`) and Firestore user profile + `safetyStatus` persistence.
+- Firestore trusted contact CRUD and primary-contact batch updates.
+- Server-side multi-turn Gemini AI Safety Assistant (`@google/genai`, `gemini-4-hydrogen`) with 4 roles and transcript export.
+- Validated 100-user dataset with zero duplicates / zero missing values, CSV export, and Cloud Firestore sync (`users` collection).
+- Interactive Leaflet/OpenStreetMap nearby emergency services finder (`/location`).
+- Expanded Safety Resources (8 guides + bookmarking), Education Hub (6 modules + saved progress), and Women's Health Hub (6 guides + copyable appointment questions).
+- Compact Home Page SOS Safety Simulator with scenario presets and abortable 5-second countdown.
 
 ---
 
-**Project:** HerShield AI – Women's Safety and Well-being Platform  
-**Repository:** [Women-s-well-being](https://github.com/Simprabh/Women-s-Well-being)  
-**Development branch:** `HerShield-AI-Web-App`
+**Project:** HerShield AI – Women's Safety, Empowerment & Data Science Platform  
+**Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)

@@ -119,6 +119,23 @@ export const SAFETY_RESOURCES = [
       "Share verified local helpline resources rather than taking control of their decisions.",
     ],
   },
+  {
+    id: "res-9",
+    category: "Self-Defence & Escape",
+    title: "Personal Self-Defence & Escape Fundamentals",
+    summary:
+      "Practical, de-escalation-first self-defence fundamentals focused on creating space, breaking free safely, using your voice, and reaching help.",
+    availability: "Practical Guide • 10 min read",
+    tags: ["Self-Defence", "Escape", "De-escalation"],
+    checklist: [
+      "Prioritise distance and exit over confrontation—if you can cross the street or enter a staffed venue early, do so immediately.",
+      "Keep a balanced ready stance (hands raised openly near chest height, knees slightly bent, one foot back) to protect space and stay mobile.",
+      "Use a loud, firm command ('Step back!' or 'Call the police!') to deter escalation and alert nearby bystanders.",
+      "If someone grabs your wrist or arm, rotate toward the thumb side (the weakest part of a grip) and pull sharply toward your own center to break free.",
+      "If physical distraction is unavoidable to escape danger, strike high-impact areas only as needed to create an opening—then immediately run to a lit, staffed place.",
+      "Check local laws before carrying any personal safety alarm or tool, and consider a certified local women's self-defence workshop for hands-on practice.",
+    ],
+  },
 ];
 
 export const EDUCATION_MODULES = [
@@ -211,6 +228,23 @@ export const EDUCATION_MODULES = [
     ],
     scenarioTip:
       "Before blocking a harassing account, export or screenshot the profile URL and message timestamps so evidence is preserved if you decide to report later.",
+  },
+  {
+    id: "edu-7",
+    title: "Self-Defence Basics: Awareness, De-escalation & Escape",
+    duration: "18 mins",
+    level: "Practical",
+    description:
+      "Learn the core principles of personal self-defence—early boundary setting, verbal deterrence, safe stance, thumb-side grip releases, and escaping to staffed safety.",
+    keyTakeaways: [
+      "The primary goal of self-defence is always reaching safety, not winning a fight—distance, awareness, and exiting early come first.",
+      "Raising open palms near chest level while saying a clear 'Back up!' protects personal space and signals witnesses that you are not the aggressor.",
+      "Every grip has a weak seam where the fingers meet the thumb; turning and pulling sharply across that thumb gap helps you break free and run.",
+      "Once you gain even two seconds of space, move immediately toward lighting, people, or a locked/staffed location and contact emergency services.",
+      "Educational tips complement rather than replace certified hands-on training; review local legal rules before carrying any personal safety device.",
+    ],
+    scenarioTip:
+      "Practice the 'Voice + Distance' drill safely at home: step one foot back, bring open palms up at chest height, and practice projecting a loud, clear 'Step back now!'—rehearsing out loud helps reduce the freeze response.",
   },
 ];
 

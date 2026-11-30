@@ -26,8 +26,8 @@ The platform brings together multi-turn AI safety guidance powered by Google Gem
 | Trusted Contacts Network | `/contacts` | Add, edit, set primary, delete, and preview simulated check-ins for trusted contacts stored in Firestore. |
 | Location & Nearby Help | `/location` | Browser geolocation with Leaflet/OpenStreetMap and Overpass API search for nearby police, hospitals, pharmacies, and women's support shelters. |
 | User Database & Firestore Merge | `/database` | Validated 100-user fictional dataset merged with live Firestore member data, enforcing 0 duplicates and 0 missing values, plus CSV export and Firestore sync. |
-| Safety Resources | `/resources` | 8 safety guides with search, category filters, bookmarking, expandable action checklists, and emergency number reference. |
-| Education & Awareness | `/education` | 6 self-paced modules with level filters, scenario practice tips, and persistent browser progress tracking. |
+| Safety Resources | `/resources` | 9 safety guides (including self-defence & escape fundamentals) with search, category filters, bookmarking, expandable action checklists, and emergency number reference. |
+| Education & Awareness | `/education` | 7 self-paced modules (including self-defence basics) with level filters, scenario practice tips, and persistent browser progress tracking. |
 | Women's Health Hub | `/health` | 6 wellness guides with category filtering, medical disclaimer, and copyable doctor-appointment questions. |
 | Registration & Login | `/register`, `/login` | User registration and authentication using Firebase Authentication. |
 
@@ -179,7 +179,7 @@ Open the application at `http://localhost:3000`.
 - Server-side multi-turn Gemini AI Safety Assistant (`@google/genai`, `gemini-4-hydrogen`) with 4 roles and transcript export.
 - Validated 100-user dataset with zero duplicates / zero missing values, CSV export, and Cloud Firestore sync (`users` collection).
 - Interactive Leaflet/OpenStreetMap nearby emergency services finder (`/location`).
-- Expanded Safety Resources (8 guides + bookmarking), Education Hub (6 modules + saved progress), and Women's Health Hub (6 guides + copyable appointment questions).
+- Expanded Safety Resources (9 guides + bookmarking), Education Hub (7 modules + saved progress), and Women's Health Hub (6 guides + copyable appointment questions).
 - Compact Home Page SOS Safety Simulator with scenario presets and abortable 5-second countdown.
 
 ---

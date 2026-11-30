@@ -57,7 +57,7 @@ export default function EducationPage() {
           </div>
           <h1 className="text-3xl font-bold">Education &amp; Awareness</h1>
           <p className="text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
-            {EDUCATION_MODULES.length} practical, self-paced modules covering situational awareness, digital safety, boundaries, and reporting literacy.
+            {EDUCATION_MODULES.length} practical, self-paced modules covering situational awareness, self-defence basics, digital safety, boundaries, and reporting literacy.
           </p>
         </div>
 

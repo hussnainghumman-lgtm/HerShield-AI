@@ -69,7 +69,7 @@ export default function SafetyResourcesPage() {
           </div>
           <h1 className="text-3xl font-bold">Safety Resources</h1>
           <p className="text-slate-300 mt-2 max-w-2xl text-sm sm:text-base">
-            Explore {SAFETY_RESOURCES.length} personal safety guides, digital privacy checklists, transit habits, and support pathways.
+            Explore {SAFETY_RESOURCES.length} personal safety guides, digital privacy checklists, self-defence fundamentals, transit habits, and support pathways.
           </p>
         </div>
 

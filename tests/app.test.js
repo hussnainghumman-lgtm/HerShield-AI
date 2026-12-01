@@ -45,8 +45,8 @@ test("Safety Resources data includes 9 complete guides including self-defence", 
   );
 });
 
-test("Education Modules data includes 7 complete modules including self-defence basics", () => {
-  assert.equal(EDUCATION_MODULES.length, 7);
+test("Education Modules data includes 8 complete modules including self-defence and women's rights", () => {
+  assert.equal(EDUCATION_MODULES.length, 8);
   const ids = new Set(EDUCATION_MODULES.map((m) => m.id));
   assert.equal(ids.size, EDUCATION_MODULES.length);
 
@@ -58,6 +58,9 @@ test("Education Modules data includes 7 complete modules including self-defence 
 
   assert.ok(
     EDUCATION_MODULES.some((m) => m.id === "edu-7" && /self-defence/i.test(m.title))
+  );
+  assert.ok(
+    EDUCATION_MODULES.some((m) => m.id === "edu-8" && /women's rights/i.test(m.title))
   );
 });
 

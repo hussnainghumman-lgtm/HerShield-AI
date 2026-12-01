@@ -246,6 +246,23 @@ export const EDUCATION_MODULES = [
     scenarioTip:
       "Practice the 'Voice + Distance' drill safely at home: step one foot back, bring open palms up at chest height, and practice projecting a loud, clear 'Step back now!'—rehearsing out loud helps reduce the freeze response.",
   },
+  {
+    id: "edu-8",
+    title: "Women's Rights: Legal Protections, Workplace Equity & Autonomy",
+    duration: "20 mins",
+    level: "Rights",
+    description:
+      "Understand fundamental women's rights across workplace and campus equality, protection from harassment and domestic abuse, healthcare consent, financial independence, and legal support pathways.",
+    keyTakeaways: [
+      "Equality & non-discrimination: International standards (such as CEDAW) and national laws protect equal access to education, employment, equal pay, and safe working conditions free from sexual harassment or retaliation.",
+      "Bodily autonomy & medical consent: You have the right to informed consent, confidential medical consultations, and healthcare decisions free from pressure or coercion.",
+      "Freedom from violence & digital abuse: Legal remedies—including emergency protection/restraining orders and anti-stalking laws—cover physical, psychological, financial, and online harassment.",
+      "Financial & property independence: Women have the right to independently hold bank accounts, sign contracts, own or inherit property, and access credit in their own name.",
+      "Asserting your rights: Keep dated written records and utilize workplace HR/ombudspersons, university Title IX/equality offices, national human rights bodies, or free local legal aid clinics.",
+    ],
+    scenarioTip:
+      "Bookmark your country's national women's rights commission, labor inspectorate, and nearest free legal aid clinic, and review your workplace or campus anti-harassment policy before you ever need to use it.",
+  },
 ];
 
 export const WOMENS_HEALTH_TOPICS = [

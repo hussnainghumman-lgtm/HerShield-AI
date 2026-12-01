@@ -55,7 +55,7 @@
 6. **Safety Resources (`/resources`, `SafetyResourcesPage.jsx`)**
    - **9 safety guides** including **Personal Self-Defence & Escape Fundamentals**, keyword search, category filtering, bookmark persistence (`localStorage`), expandable action checklists, and international emergency reference numbers (`112`, `999`, `911`).
 7. **Education & Awareness (`/education`, `EducationPage.jsx`)**
-   - **7 self-paced learning modules** including **Self-Defence Basics: Awareness, De-escalation & Escape**, level filters, key takeaways, scenario practice tips, and browser progress tracking (`localStorage`).
+   - **8 self-paced learning modules** including **Self-Defence Basics: Awareness, De-escalation & Escape** and **Women's Rights: Legal Protections, Workplace Equity & Autonomy**, level filters, key takeaways, scenario practice tips, and browser progress tracking (`localStorage`).
 8. **Women's Health Hub (`/health`, `WomensHealthPage.jsx`)**
    - **6 wellness guides** covering preventive care, cycle health, mental resilience, postpartum support, nutrition, and long-term wellness, each with medical disclaimers and copyable doctor-appointment questions.
 9. **Registration & Login (`/register`, `/login`, `RegisterPage.jsx`, `LoginPage.jsx`)**
@@ -167,7 +167,7 @@ npm test
 | # | Test Case (`tests/app.test.js`) | Verification Scope | Result |
 |---|---|---|---|
 | 1 | `Safety Resources data includes 9 complete guides including self-defence` | Unique IDs, checklists ($\ge 4$ steps), `res-9` Self-Defence | **PASS** |
-| 2 | `Education Modules data includes 7 complete modules including self-defence basics` | Unique IDs, takeaways, scenario tips, `edu-7` Self-Defence | **PASS** |
+| 2 | `Education Modules data includes 8 complete modules including self-defence and women's rights` | Unique IDs, takeaways, scenario tips, `edu-7` Self-Defence & `edu-8` Women's Rights | **PASS** |
 | 3 | `Women's Health Hub & Emergency Reference Numbers are complete` | 6 wellness topics, doctor questions, `112`/`999`/`911` refs | **PASS** |
 | 4 | `AI Chat ROLE_INSTRUCTIONS exposes all 4 roles with safety boundaries` | 4 roles present, emergency & non-diagnostic disclaimers | **PASS** |
 | 5 | `sanitizeHistory filters invalid turns, normalizes roles, and starts with user` | Drops leading model/invalid turns, trims & normalizes roles | **PASS** |
@@ -213,10 +213,11 @@ Running `npm audit` against the current dependency tree reports **8 advisories (
 ### Project Artefacts Included in Repository
 1. [`README.md`](README.md) — Complete GitHub Project Documentation & Progress Report
 2. [`HerShield_AI_Project_Progress_Report_Updated.docx`](HerShield_AI_Project_Progress_Report_Updated.docx) — Formatted Word Progress Report with embedded diagrams
-3. [`HerShield_AI_Presentation.pptx`](HerShield_AI_Presentation.pptx) — 3-Slide Summary Presentation
-4. [`HerShield_AI_System_Architecture_Updated.drawio`](HerShield_AI_System_Architecture_Updated.drawio) & [`HerShield_AI_System_Architecture_Updated.png`](HerShield_AI_System_Architecture_Updated.png) — System Architecture Diagram
-5. [`diagrams/HerShield_AI_C4_Component_Diagram.png`](diagrams/HerShield_AI_C4_Component_Diagram.png), [`diagrams/HerShield_AI_Use_Case_Diagram.png`](diagrams/HerShield_AI_Use_Case_Diagram.png), [`diagrams/HerShield_AI_UML_Sequence_Diagram.png`](diagrams/HerShield_AI_UML_Sequence_Diagram.png) — C4 & UML Diagrams
-6. [`tests/app.test.js`](tests/app.test.js) — Automated Test Suite (`npm test`)
+3. [`HerShield_AI_Midterm_Presentation.pptx`](HerShield_AI_Midterm_Presentation.pptx) — **Midterm Presentation (3 Slides: Intro & Business Idea, Tech & Components, DB Schema & Data Flow)**
+4. [`HerShield_AI_Presentation.pptx`](HerShield_AI_Presentation.pptx) — Full 5-Slide Project Summary Presentation
+5. [`HerShield_AI_System_Architecture_Updated.drawio`](HerShield_AI_System_Architecture_Updated.drawio) & [`HerShield_AI_System_Architecture_Updated.png`](HerShield_AI_System_Architecture_Updated.png) — System Architecture Diagram
+6. [`diagrams/HerShield_AI_C4_Component_Diagram.png`](diagrams/HerShield_AI_C4_Component_Diagram.png), [`diagrams/HerShield_AI_Use_Case_Diagram.png`](diagrams/HerShield_AI_Use_Case_Diagram.png), [`diagrams/HerShield_AI_UML_Sequence_Diagram.png`](diagrams/HerShield_AI_UML_Sequence_Diagram.png) — C4 & UML Diagrams
+7. [`tests/app.test.js`](tests/app.test.js) — Automated Test Suite (`npm test`)
 
 ### Running Locally
 

@@ -9,7 +9,7 @@
           <mxGeometry x="300" y="20" width="1000" height="70" as="geometry" />
         </mxCell>
 
-        <mxCell id="ui" value="&lt;b&gt;User Interface (React + Vite)&lt;/b&gt;&lt;br&gt;Home &amp;amp; SOS Simulator (/) • Dashboard (/dashboard)&lt;br&gt;AI Assistant (/assistant) • Contacts (/contacts)&lt;br&gt;Location Map (/location) • Auth (/login, /register)&lt;br&gt;Resources (9) • Education (7) • Health Hub (6)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3FF;strokeColor=#34495E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="ui" value="&lt;b&gt;User Interface (React + Vite)&lt;/b&gt;&lt;br&gt;Home &amp;amp; SOS Simulator (/) • Dashboard (/dashboard)&lt;br&gt;AI Assistant (/assistant) • Contacts (/contacts)&lt;br&gt;Location Map (/location) • Auth (/login, /register)&lt;br&gt;Resources (9) • Education (8) • Health Hub (6)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3FF;strokeColor=#34495E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="125" width="335" height="175" as="geometry" />
         </mxCell>
 
@@ -66,17 +66,10 @@
         </mxCell>
 
         <mxCell id="safety" value="&lt;b&gt;Safety, Privacy &amp;amp; Key Boundaries&lt;/b&gt;&lt;br&gt;Home Page SOS is a compact demo only — no real calls, SMS, emails, or external alerts.&lt;br&gt;Browser location (/location &amp;amp; SOS) stays in-session and is never stored in Firestore.&lt;br&gt;GEMINI_API_KEY stays strictly server-side; fictional test accounts used for demonstration." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEEE;strokeColor=#B03A2E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="80" y="685" width="680" height="160" as="geometry" />
-        </mxCell>
-
-        <mxCell id="status" value="&lt;b&gt;Current Project Status&lt;/b&gt;&lt;br&gt;Express + React/Vite app, Firebase Auth, Cloud Firestore, Gemini AI, Map &amp;amp; SOS demo implemented.&lt;br&gt;Safety Resources (9 guides) &amp;amp; Education (7 modules) updated with self-defence fundamentals.&lt;br&gt;Automated Emulator Suite tests, AI evaluation &amp;amp; full privacy/security audit remain pending." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF3F8;strokeColor=#52616B;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="840" y="685" width="680" height="160" as="geometry" />
+          <mxGeometry x="360" y="685" width="880" height="160" as="geometry" />
         </mxCell>
 
         <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="flows" target="safety">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="tests" target="status">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 

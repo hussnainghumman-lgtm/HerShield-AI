@@ -10,7 +10,6 @@ import {
   ShieldAlert,
   ArrowRight,
   MapPin,
-  Database,
 } from "lucide-react";
 
 import DashboardLayout from "../components/DashboardLayout";
@@ -220,7 +219,7 @@ export default function DashboardPage() {
         {/* NEW: Location Sharing */}
         <Link
           to="/location"
-          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-500 transition flex items-start justify-between"
+          className="sm:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-500 transition flex items-start justify-between"
         >
           <div>
             <p className="text-sm text-slate-500 font-medium">
@@ -238,30 +237,6 @@ export default function DashboardPage() {
 
           <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
             <MapPin className="w-5 h-5" />
-          </div>
-        </Link>
-
-        {/* User Database */}
-        <Link
-          to="/database"
-          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-500 transition flex items-start justify-between"
-        >
-          <div>
-            <p className="text-sm text-slate-500 font-medium">
-              Clean Dataset (100 Users)
-            </p>
-
-            <p className="text-lg font-bold text-navy-900 mt-1">
-              User Database &amp; Audit
-            </p>
-
-            <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
-              Open user database <ArrowRight className="w-3.5 h-3.5" />
-            </p>
-          </div>
-
-          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
-            <Database className="w-5 h-5" />
           </div>
         </Link>
 

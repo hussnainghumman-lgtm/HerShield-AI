@@ -3,13 +3,6 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { GoogleGenAI } from "@google/genai";
-import {
-  loadUsersDb,
-  computeDataQuality,
-  addUserToDb,
-  removeUserFromDb,
-  resetUsersDb,
-} from "./server/usersDb.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -91,45 +84,8 @@ async function callWithRetry(fn, maxRetries = 2) {
 }
 
 async function startServer() {
-  loadUsersDb();
   const app = express();
   app.use(express.json({ limit: "1mb" }));
-
-  app.get("/api/users-db", (_req, res) => {
-    const users = loadUsersDb();
-    return res.json({
-      users,
-      quality: computeDataQuality(users),
-    });
-  });
-
-  app.post("/api/users-db", (req, res) => {
-    const result = addUserToDb(req.body);
-    if (result.status !== 201) {
-      return res.status(result.status).json({ error: result.error });
-    }
-    return res.status(201).json({
-      user: result.user,
-      users: result.users,
-      quality: result.quality,
-    });
-  });
-
-  app.post("/api/users-db/reset", (_req, res) => {
-    const result = resetUsersDb();
-    return res.json(result);
-  });
-
-  app.delete("/api/users-db/:id", (req, res) => {
-    const result = removeUserFromDb(req.params.id);
-    if (result.status !== 200) {
-      return res.status(result.status).json({ error: result.error });
-    }
-    return res.json({
-      users: result.users,
-      quality: result.quality,
-    });
-  });
 
   app.post("/api/ai/chat", async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;

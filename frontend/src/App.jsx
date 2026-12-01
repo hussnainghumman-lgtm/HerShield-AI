@@ -17,7 +17,6 @@ import EducationPage from "./pages/EducationPage";
 import WomensHealthPage from "./pages/WomensHealthPage";
 import AiAssistantPage from "./pages/AiAssistantPage";
 import LocationSharingPage from "./pages/LocationSharingPage";
-import UserDatabasePage from "./pages/UserDatabasePage";
 
 export default function App() {
   return (
@@ -65,9 +64,6 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
-
-              {/* Validated 100-User Database */}
-              <Route path="/database" element={<UserDatabasePage />} />
 
               {/* Fallback Route */}
               <Route

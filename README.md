@@ -1,63 +1,75 @@
-# HerShield AI – Women's Safety, Empowerment & Data Science Platform
+# HerShield AI – Women's Safety, Empowerment & Support Platform
 
-## 1. Project Overview
+> **GitHub Artefacts & Project Progress Report**  
+> **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
+> **Updated:** 1 December 2026
 
-HerShield AI is a full-stack web-based women's safety, awareness, and well-being platform developed as part of an MSc Data Science project.
+---
 
-The platform brings together multi-turn AI safety guidance powered by Google Gemini, Firebase Authentication and Cloud Firestore user/contact management, interactive nearby emergency services mapping, educational learning modules, women's health guides, and a compact SOS safety simulator.
+## 1. Introduction *(Compulsory)*
 
-## 2. Project Objectives
+**HerShield AI** is a privacy-first digital safety, empowerment, and personal well-being web platform built to solve a common real-world problem: women often have to rely on disconnected tools when planning safe commutes, learning practical self-defence and digital privacy habits, organizing trusted emergency contacts, locating nearby public support services, and preparing for healthcare appointments. HerShield AI brings these everyday needs together in one calm, accessible workspace combining a role-based Google Gemini AI Safety Assistant, Firebase-authenticated trusted contact management in Cloud Firestore, an interactive OpenStreetMap nearby-services finder, curated self-defence and educational modules, a Women's Health Hub, and a transparent Home Page SOS Safety Simulator—explicitly designed as an educational and planning platform rather than a replacement for emergency dispatch services (`112`, `999`, `911`).
 
-- Develop an accessible, privacy-conscious women's safety and empowerment platform.
-- Provide multi-turn, role-based AI safety guidance via a secure server-side Gemini integration.
-- Allow authenticated members to manage profiles, safety status, and trusted emergency contacts exclusively in Cloud Firestore.
-- Demonstrate an interactive, non-escalatory SOS safety simulator exclusively on the Home Page.
-- Offer interactive educational modules, self-defence fundamentals, safety checklists, local map discovery, and women's health appointment prep guides.
-- Enforce owner-based Firestore Security Rules and server-side AI key protection.
+---
 
-## 3. Application Modules
+## 2. Tech Stack & Reasoning *(Compulsory)*
 
-| Module | Route | Description |
+### Technology Stack Overview
+
+| Layer | Technology | Purpose |
 |---|---|---|
-| Home Page & SOS Simulator | `/` | Platform overview, adaptive member CTA (`Log In` / `Create Free Account` or `Open Dashboard`), and compact **SOS Safety Simulator**. |
-| Member Dashboard | `/dashboard` | Central workspace showing simulated safety check-in status, trusted contacts count, learning progress, and module shortcuts. |
-| AI Safety Assistant | `/assistant` | Multi-turn Gemini chat (`gemini-4-hydrogen`) with 4 specialized roles, quick prompts, reply copy, and transcript export. |
-| Trusted Contacts Network | `/contacts` | Add, edit, set primary, delete, and preview simulated check-ins for trusted contacts stored in Firestore. |
-| Location & Nearby Help | `/location` | Browser geolocation with Leaflet/OpenStreetMap and Overpass API search for nearby police, hospitals, pharmacies, and women's support shelters. |
-| Safety Resources | `/resources` | 9 safety guides (including self-defence & escape fundamentals) with search, category filters, bookmarking, expandable action checklists, and emergency number reference. |
-| Education & Awareness | `/education` | 7 self-paced modules (including self-defence basics) with level filters, scenario practice tips, and persistent browser progress tracking. |
-| Women's Health Hub | `/health` | 6 wellness guides with category filtering, medical disclaimer, and copyable doctor-appointment questions. |
-| Registration & Login | `/register`, `/login` | User registration and authentication using Firebase Authentication. |
+| **Frontend UI** | React 18, Vite 5, Tailwind CSS 3, Lucide React | Component-driven SPA, fast bundling, responsive utility styling |
+| **Routing & Access** | React Router v6 (`ProtectedRoute`) | Public/member route separation and 404 fallback |
+| **Maps & Geolocation** | Leaflet, React-Leaflet, OpenStreetMap, Overpass API | Interactive nearby police, hospital, pharmacy, and shelter discovery |
+| **Backend Server** | Node.js 22, Express 5 (`server.js`) | Serves frontend assets on port `3000` and proxies AI requests |
+| **AI Engine** | Google GenAI SDK (`@google/genai`, `gemini-4-hydrogen`) | Server-side multi-turn chat across 4 safety/wellness roles |
+| **Authentication** | Firebase Authentication | Email/password registration, sign-in, and UID identity |
+| **Database** | Google Cloud Firestore (`hershield-ai-80fbc`) | Serverless NoSQL document DB (`users/{uid}` and `contacts/{id}`) |
+| **Testing & QA** | Node.js Test Runner (`node --test`), Rules Playground | Automated unit/security guard suite (`tests/app.test.js`) + rules simulations |
 
-## 4. Technology Stack
+### Reasoning Behind the Technology Choices
 
-**Frontend**
-- React.js 18 & Vite
-- Tailwind CSS
-- React Router v6
-- Leaflet & React-Leaflet (OpenStreetMap + Overpass API)
-- Lucide React Icons
+- **React 18 + Vite + Tailwind CSS:** React modularizes complex workflows (multi-turn chat, interactive maps, CRUD forms, and simulators) into reusable components; Vite provides fast local builds and clean production bundling (`frontend/dist`); Tailwind CSS maintains consistent visual design (`navy`/`brand` palette) without sprawling custom stylesheets.
+- **Node.js + Express (`server.js`) as a Unified Backend:** Express serves both the built React frontend (or Vite dev middleware) on port `3000` and the `POST /api/ai/chat` proxy. Running Gemini SDK calls on the Express server ensures `GEMINI_API_KEY` stays strictly server-side in environment secrets (`process.env.GEMINI_API_KEY`) and is never exposed in browser bundles.
+- **Google Gemini (`@google/genai`, `gemini-4-hydrogen`):** Supports native multi-turn chat (`ai.chats.create`) with role-specific `systemInstruction`s (`Personal Safety Planner`, `Digital Privacy Advisor`, `Wellness Visit Prep`, `Bystander & Reporting`), enabling focused, structured guidance rather than generic chatbot answers.
+- **Firebase Authentication + Google Cloud Firestore (NoSQL Document DB):** Eliminates custom password hashing and server-hosted SQL maintenance while naturally modeling HerShield AI's hierarchical user data (`users/{userId}` $\rightarrow$ `contacts/{contactId}`). Firestore Security Rules enforce strict owner isolation (`request.auth.uid == userId`) and field validation directly at the database boundary.
+- **Leaflet + OpenStreetMap + Overpass API:** Provides free, open-data interactive mapping and real-world emergency service lookups (`/location`) without proprietary map licensing lock-in, keeping user coordinates strictly in browser memory.
 
-**Backend & AI Services**
-- Node.js & Express (`server.js`)
-- Google GenAI SDK (`@google/genai`, model `gemini-4-hydrogen`) via `/api/ai/chat`
+---
 
-**Cloud Authentication & Database**
-- Firebase Authentication (Email & Password)
-- Cloud Firestore (`hershield-ai-80fbc`)
+## 3. Components, Modules & Features *(Compulsory)*
 
-## 5. System Architecture
+### Application Modules (9 Routes)
 
-1. **Unified Node.js / Express Server (`server.js`)**: Serves the React/Vite frontend on port `3000` (Vite middleware in development, static `frontend/dist` in production) and exposes backend API routes.
-2. **Server-Side Gemini AI Proxy (`/api/ai/chat`)**: Maintains multi-turn conversation history and applies role-specific system instructions (`Personal Safety Planner`, `Digital Privacy Advisor`, `Wellness Visit Prep`, `Bystander & Reporting`) without exposing `GEMINI_API_KEY` to the browser.
-3. **Firebase Authentication & Cloud Firestore**: Manages member sign-in/registration, `users/{uid}` profiles, safety check-in status, and `users/{uid}/contacts` subcollections directly in Cloud Firestore (with no separate website database page).
+1. **Home Page & SOS Safety Simulator (`/`, `HomePage.jsx` + `SOSButton.jsx`)**
+   - Auth-aware hero actions (`Create Free Account` / `Log In` when signed out, `Open Dashboard` when signed in).
+   - Compact **SOS Safety Simulator** (Home Page only) featuring scenario presets (`Late Commute`, `Unsafe Space`, `Medical Aid`, `Silent Check-In`), an optional 5-second abortable countdown, local primary-contact preview, optional browser-only coordinates preview, and copyable check-in draft (**Demo Only** — no real calls/SMS/alerts).
+2. **Member Dashboard (`/dashboard`, `DashboardPage.jsx`)**
+   - Protected overview displaying Firestore-persisted `safetyStatus`, trusted-contact count, completed education module progress, and quick shortcuts.
+3. **AI Safety Assistant (`/assistant`, `AiAssistantPage.jsx`)**
+   - Multi-turn Gemini chat via `POST /api/ai/chat` with 4 selectable assistant roles, quick-start prompts, copy-reply button, and downloadable `.txt` transcript export.
+4. **Trusted Contacts Network (`/contacts`, `EmergencyContactsPage.jsx`)**
+   - User-scoped Firestore CRUD (`Add`, `Edit`, `Delete`, `Set Primary`) using atomic `writeBatch` operations so at most one contact is primary at a time, plus a local simulated check-in banner.
+5. **Location & Nearby Help (`/location`, `LocationSharingPage.jsx`)**
+   - Browser geolocation (in-session only, never stored in Firestore) paired with Leaflet/OpenStreetMap and Overpass API filters for nearby **Police Stations**, **Hospitals**, **Pharmacies**, and **Women's Support Centres**.
+6. **Safety Resources (`/resources`, `SafetyResourcesPage.jsx`)**
+   - **9 safety guides** including **Personal Self-Defence & Escape Fundamentals**, keyword search, category filtering, bookmark persistence (`localStorage`), expandable action checklists, and international emergency reference numbers (`112`, `999`, `911`).
+7. **Education & Awareness (`/education`, `EducationPage.jsx`)**
+   - **7 self-paced learning modules** including **Self-Defence Basics: Awareness, De-escalation & Escape**, level filters, key takeaways, scenario practice tips, and browser progress tracking (`localStorage`).
+8. **Women's Health Hub (`/health`, `WomensHealthPage.jsx`)**
+   - **6 wellness guides** covering preventive care, cycle health, mental resilience, postpartum support, nutrition, and long-term wellness, each with medical disclaimers and copyable doctor-appointment questions.
+9. **Registration & Login (`/register`, `/login`, `RegisterPage.jsx`, `LoginPage.jsx`)**
+   - Firebase email/password registration, sign-in with password visibility toggle, and a fallback `404 Page Not Found` route (`*`) in `App.jsx`.
 
-### Architecture Diagram
+### Shared Components & Backend Services
 
-- **Editable diagram:** [HerShield AI System Architecture](HerShield_AI_System_Architecture_Updated.drawio)
-- **PNG version:** [View System Architecture](HerShield_AI_System_Architecture_Updated.png)
+- **Layout & Navigation:** `Navbar.jsx`, `Footer.jsx`, `SafetyBanner.jsx`, `DashboardLayout.jsx`, `ProtectedRoute.jsx`
+- **Client Services:** `AuthContext.jsx` (Auth state, registration, login, `safetyStatus` sync), `contactsService.js` (Firestore `writeBatch` CRUD), `aiService.js` (`POST /api/ai/chat` client)
+- **Backend Modules:** `server.js` (Express server, retry wrapper, Vite/static router) & `lib/aiChatUtils.js` (`ROLE_INSTRUCTIONS`, `sanitizeHistory`)
 
-## 6. Database Design, ER Schema, Logic & Data Flow
+---
+
+## 4. Database Design, ER Schema & Data Flow
 
 **Database Type:** **Google Cloud Firestore** — a serverless, cloud-hosted **NoSQL document database** storing JSON-like documents inside hierarchical collections and subcollections (`users/{userId}/contacts/{contactId}`).
 
@@ -95,34 +107,6 @@ erDiagram
     }
 ```
 
-### Firestore Collection Structure & Schema
-
-```text
-users (collection)
- └── {userId}                         # Document ID = Firebase Auth UID
-      ├── name        (string)        # User display name
-      ├── email       (string)        # Registered email
-      ├── safetyStatus(string)        # "Safe" | "Needs Check-In (Demo)"
-      ├── createdAt   (timestamp)     # Set once on registration
-      ├── lastCheckIn (timestamp)     # Updated on dashboard check-in
-      │
-      └── contacts (subcollection)
-           └── {contactId}            # Auto-generated Firestore ID
-                ├── name         (string, required, 1–100 chars)
-                ├── relationship (string, required, 1–100 chars)
-                ├── phoneNote    (string, optional, <=50 chars)
-                ├── email        (string, optional, <=150 chars)
-                ├── isPrimary    (boolean)
-                └── createdAt    (timestamp, immutable after create)
-```
-
-### Database Logic
-
-- **Registration (`AuthContext.register`)**: Creates the Firebase Auth user, updates `displayName`, and creates `users/{uid}` via `setDoc` with `safetyStatus: "Safe"` and `createdAt: serverTimestamp()`.
-- **Login & Session Restore (`AuthContext.login`, `onAuthStateChanged`)**: Reads `users/{uid}` via `getDoc` to restore the persisted `safetyStatus`.
-- **Check-In Updates (`AuthContext.updateSafetyStatus`)**: Uses `setDoc(..., { merge: true })` to persist `safetyStatus` and `lastCheckIn: serverTimestamp()`.
-- **Trusted Contacts CRUD (`contactsService.js`)**: Reads via `getDocs` on `users/{uid}/contacts`, deletes via `deleteDoc`, and uses atomic `writeBatch` operations for `add`, `update`, and `setPrimary` so at most one contact per user is marked `isPrimary: true`.
-
 ### Data Flow Diagram
 
 ```mermaid
@@ -141,94 +125,110 @@ flowchart LR
     UI -.->|"Session / Local Only"| Browser["Browser Geolocation, SOS Demo & localStorage"]
 ```
 
-## 7. Security Implementation
+---
 
-Firestore Security Rules enforce owner-only access on user and contact documents:
+## 5. Diagrams *(How the App Works)*
 
-- Members can read, create, update, and delete **only their own** `users/{uid}` profile and `users/{uid}/contacts` documents (`request.auth != null && request.auth.uid == userId`).
-- Contact writes enforce mandatory fields (`name`, `relationship`), an exact key allow-list (`name`, `relationship`, `phoneNote`, `email`, `isPrimary`, `createdAt`), field types, string length limits, and immutable creation timestamps.
-- `GEMINI_API_KEY` is read exclusively on the server (`process.env.GEMINI_API_KEY`) and is never bundled into frontend code.
+All architectural and UML diagrams were custom-generated for HerShield AI and are included directly below and in the [`diagrams/`](diagrams) folder:
 
-## 8. SOS Safety Simulator (Home Page Only)
+### 5.1 System Architecture Diagram
+Shows how the React + Vite UI connects to the Node.js/Express backend (`server.js`), Firebase Authentication, Cloud Firestore NoSQL DB, Gemini AI proxy, Firestore Security Rules, and safety/privacy boundaries.  
+*(Editable source: [`HerShield_AI_System_Architecture_Updated.drawio`](HerShield_AI_System_Architecture_Updated.drawio))*
 
-The SOS feature is implemented exclusively on the Home Page as a compact, interactive demonstration:
+![HerShield AI System Architecture Diagram](HerShield_AI_System_Architecture_Updated.png)
 
-- Scenario selector (`Late Commute`, `Unsafe Space`, `Medical Aid`, `Silent Check-In`).
-- Optional 5-second abortable safety countdown (`5s Countdown` or `Instant Demo`).
-- Local preview of primary trusted contact (when signed in), optional browser-only coordinate snippet, and copyable check-in message draft.
+### 5.2 C4 Component Diagram (Level 3)
+Breaks down the internal components inside the **React 18 SPA Container** (`Public UI Pages`, `Member UI Pages`, `aiService.js`, `AuthContext.jsx`, `contactsService.js`, `React-Leaflet`) and **Express Server Container** (`server.js`, `lib/aiChatUtils.js`) along with their external boundaries (`Firebase Auth`, `Cloud Firestore`, `OpenStreetMap/Overpass`, `Google Gemini API`).
 
-**Important safety limitation:** The SOS simulator does **not** place real emergency calls, send SMS or emails, notify trusted contacts, or share live location externally. In an immediate emergency, contact local emergency services directly (e.g., **112** in Germany/EU, **999** in the UK, or **911** in the US/Canada).
+![HerShield AI C4 Component Diagram](diagrams/HerShield_AI_C4_Component_Diagram.png)
 
-## 9. Privacy and Data Protection
+### 5.3 UML Use Case Diagram
+Illustrates interactions between **Visitor / Guest**, **Authenticated Member** (inheriting guest capabilities), and external services (`Google Gemini API`, `Firebase Auth & Firestore`, `OSM / Overpass API`), highlighting `<<include>>` authentication dependencies for check-in status and trusted contact management.
 
-- Fictional test accounts and sample contact details are used for development, testing, and demonstration.
-- Browser location on `/location` and in the SOS simulator is displayed locally only and is never stored in Firebase or transmitted to contacts.
-- Educational and women's health guides are informational only and do not constitute medical or legal advice.
+![HerShield AI UML Use Case Diagram](diagrams/HerShield_AI_Use_Case_Diagram.png)
 
-## 10. Project Documentation
+### 5.4 UML Sequence Diagram
+Traces three core runtime flows step-by-step: **(A)** Sign-in and Firestore `safetyStatus` restore, **(B)** Atomic `writeBatch` primary contact update validated by Firestore Security Rules, and **(C)** Server-side Gemini AI chat query via `POST /api/ai/chat` without exposing `GEMINI_API_KEY` to the browser.
 
-1. [Updated Project Progress Report](HerShield_AI_Project_Progress_Report_Updated.docx)
-2. [Editable System Architecture Diagram](HerShield_AI_System_Architecture_Updated.drawio)
-3. [System Architecture PNG](HerShield_AI_System_Architecture_Updated.png)
+![HerShield AI UML Sequence Diagram](diagrams/HerShield_AI_UML_Sequence_Diagram.png)
 
-## 11. Running the Project Locally
+---
 
-### Prerequisites
+## 6. Testing & Test Suite *(Compulsory)*
 
-- Node.js (v20+ / v22 recommended) & npm
-- A Firebase project (`hershield-ai-80fbc` or your own Firebase Web App config)
-- A Google Gemini API key (`GEMINI_API_KEY`)
+### Automated Test Suite (`npm test` → `tests/app.test.js`)
 
-### Installation & Setup
+The repository includes an automated test suite built with Node.js's native test runner (`node --test tests/app.test.js`) verifying application data integrity, AI chat sanitization/role guards, and static security invariants:
 
-1. Clone the repository and install dependencies from the project root:
+```bash
+npm test
+```
+
+| # | Test Case (`tests/app.test.js`) | Verification Scope | Result |
+|---|---|---|---|
+| 1 | `Safety Resources data includes 9 complete guides including self-defence` | Unique IDs, checklists ($\ge 4$ steps), `res-9` Self-Defence | **PASS** |
+| 2 | `Education Modules data includes 7 complete modules including self-defence basics` | Unique IDs, takeaways, scenario tips, `edu-7` Self-Defence | **PASS** |
+| 3 | `Women's Health Hub & Emergency Reference Numbers are complete` | 6 wellness topics, doctor questions, `112`/`999`/`911` refs | **PASS** |
+| 4 | `AI Chat ROLE_INSTRUCTIONS exposes all 4 roles with safety boundaries` | 4 roles present, emergency & non-diagnostic disclaimers | **PASS** |
+| 5 | `sanitizeHistory filters invalid turns, normalizes roles, and starts with user` | Drops leading model/invalid turns, trims & normalizes roles | **PASS** |
+| 6 | `Security & Data-Leakage Guard` | Asserts zero `GEMINI_API_KEY`, `innerHTML`, `eval`, or XSS sinks in `frontend/src` | **PASS** |
+| 7 | `Repository hygiene` | Asserts `.gitignore` excludes `.env` / `.env.*` and no `.env` is committed | **PASS** |
+
+*Latest execution:* **7/7 tests passing** (`0` failures).
+
+### Functional, Firestore Security Rules & Build Tests
+
+- **Website Functional Checks (Passed):** Registration/Login (`Test User 1`), loading existing trusted contacts, creating fictional contact (`Emily Johnson`), empty-name form guard, primary contact toggle, and deleting a contact.
+- **Firebase Rules Playground Simulations (Passed):** Cross-user `read`, `create`, `update`, `delete` attempts denied; missing `name`, unexpected `secretAdmin` field, and numeric `name` writes denied.
+- **Production Build Check (`npm run build`):** Vite + React + Tailwind + Express bundle compiles cleanly.
+
+---
+
+## 7. Security Scan & Data-Leakage Audit *(Recommended)*
+
+A static code & secret-leakage scan plus dependency vulnerability audit (`npm audit`) was conducted across the repository:
+
+### 7.1 Secret & Data-Leakage Scan Findings
+
+- **No Committed Secrets:** `.env` is absent from the repository and ignored via `.gitignore` (`.env`, `.env.*`, `!.env.example`).
+- **Server-Side AI Key Isolation:** `GEMINI_API_KEY` is read exclusively inside `server.js` via `process.env.GEMINI_API_KEY`; static scanning confirms zero occurrences in `frontend/src`.
+- **Firebase Web Config Clarification:** `frontend/src/firebase/config.js` contains Firebase's standard public Web SDK configuration (`apiKey`, `projectId`, `appId`) with `VITE_FIREBASE_*` overrides. Per Firebase architecture, this `apiKey` is a public project identifier rather than a private secret—access control relies on Firebase Authentication and owner-only Firestore Security Rules (`request.auth.uid == userId`), and Google Cloud API key HTTP referrer restrictions should be enabled for deployment.
+- **XSS & Code Injection Hygiene:** Zero instances of `dangerouslySetInnerHTML`, `innerHTML`, `eval()`, or `new Function()` exist across `frontend/src` and `server.js`.
+- **Browser Privacy Boundaries:** Location coordinates (`/location` and Home SOS simulator) stay strictly in React memory and are never written to Firestore or `localStorage`; `localStorage` stores only non-sensitive bookmark and module IDs.
+
+### 7.2 Dependency Audit (`npm audit`) Findings
+
+Running `npm audit` against the current dependency tree reports **8 advisories (2 moderate, 6 high)** in transitive/framework dependencies:
+
+| Package | Severity | Advisory Context | Mitigation / Relevance to HerShield AI |
+|---|---|---|---|
+| `react-router` / `react-router-dom` (`6.28.0`) | High (4) | Open redirect via backslash/tab in `<Link>`/`useNavigate`, SSR hydration deserialization, ReDoS in `matchPath` | HerShield AI runs client-side SPA routing only (no SSR hydration or untrusted redirect URLs); upgrade to `react-router-dom@7.x` (breaking major version) when scheduled. |
+| `@grpc/grpc-js` (`<=1.13.5` via `firebase@13.4.0`) | High (2) | Server-side gRPC auth context / status error message advisories | Client browser uses Firestore WebChannel/REST rather than running a Node gRPC server; upgrade `firebase` SDK when patched. |
+| `esbuild` (`<=0.24.2` via `vite@5.4.11`) | Moderate (1–2) | Allows unauthorized sites to query local Vite dev server | Affects development mode only, not production `dist/` builds; upgrade `vite` major version when convenient. |
+
+---
+
+## 8. Project Artefacts & Local Setup
+
+### Project Artefacts Included in Repository
+1. [`README.md`](README.md) — Complete GitHub Project Documentation & Progress Report
+2. [`HerShield_AI_Project_Progress_Report_Updated.docx`](HerShield_AI_Project_Progress_Report_Updated.docx) — Formatted Word Progress Report with embedded diagrams
+3. [`HerShield_AI_Presentation.pptx`](HerShield_AI_Presentation.pptx) — 3-Slide Summary Presentation
+4. [`HerShield_AI_System_Architecture_Updated.drawio`](HerShield_AI_System_Architecture_Updated.drawio) & [`HerShield_AI_System_Architecture_Updated.png`](HerShield_AI_System_Architecture_Updated.png) — System Architecture Diagram
+5. [`diagrams/HerShield_AI_C4_Component_Diagram.png`](diagrams/HerShield_AI_C4_Component_Diagram.png), [`diagrams/HerShield_AI_Use_Case_Diagram.png`](diagrams/HerShield_AI_Use_Case_Diagram.png), [`diagrams/HerShield_AI_UML_Sequence_Diagram.png`](diagrams/HerShield_AI_UML_Sequence_Diagram.png) — C4 & UML Diagrams
+6. [`tests/app.test.js`](tests/app.test.js) — Automated Test Suite (`npm test`)
+
+### Running Locally
 
 ```bash
 git clone https://github.com/hussnainghumman-lgtm/HerShield-AI.git
 cd HerShield-AI
 npm install
+cp .env.example .env   # Add your GEMINI_API_KEY
+npm test               # Run automated test suite (7/7 passing)
+npm run dev            # Start Express + Vite on http://localhost:3000
+npm run build          # Production build
+npm start              # Run in production mode
 ```
 
-2. Create a `.env` file from `.env.example` and add your keys (never commit `.env`):
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-# Optional overrides for Firebase Web App config:
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
-```
-
-3. Start the development server (runs Express + Vite on port `3000`):
-
-```bash
-npm run dev
-```
-
-4. Build and run in production mode:
-
-```bash
-npm run build
-npm start
-```
-
-Open the application at `http://localhost:3000`.
-
-## 12. Current Project Status
-
-**Implemented & Verified**
-- React + Tailwind frontend with public and protected routes and fallback 404 route.
-- Firebase Authentication (`register`, `login`, `logout`) and Firestore user profile + `safetyStatus` persistence.
-- Firestore trusted contact CRUD and primary-contact batch updates.
-- Server-side multi-turn Gemini AI Safety Assistant (`@google/genai`, `gemini-4-hydrogen`) with 4 roles and transcript export.
-- Interactive Leaflet/OpenStreetMap nearby emergency services finder (`/location`).
-- Expanded Safety Resources (9 guides + bookmarking), Education Hub (7 modules + saved progress), and Women's Health Hub (6 guides + copyable appointment questions).
-- Compact Home Page SOS Safety Simulator with scenario presets and abortable 5-second countdown.
-
----
-
-**Project:** HerShield AI – Women's Safety, Empowerment & Data Science Platform  
-**Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)
+> **Disclaimer:** Educational, self-defence, AI assistant, and Women's Health content is informational only and does not replace professional medical, legal, or emergency services. The SOS Safety Simulator is a demonstration only.

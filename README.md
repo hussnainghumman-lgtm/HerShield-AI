@@ -2,7 +2,7 @@
 
 > **GitHub Artefacts & Project Progress Report**  
 > **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
-> **Updated:** 1 December 2026
+> **Updated:** 2 December 2026
 
 ---
 
@@ -71,7 +71,8 @@
 
 ## 4. Database Design, ER Schema & Data Flow
 
-**Database Type:** **Google Cloud Firestore** — a serverless, cloud-hosted **NoSQL document database** storing JSON-like documents inside hierarchical collections and subcollections (`users/{userId}/contacts/{contactId}`).
+**Database Type:** **Google Cloud Firestore** — a serverless, cloud-hosted **NoSQL document database** storing JSON-like documents inside hierarchical collections and subcollections (`users/{userId}/contacts/{contactId}`).  
+**Populated Demonstration Dataset:** Firebase Authentication (`hershield-ai-80fbc`) currently holds **100 fictional demonstration accounts**, and Cloud Firestore holds **100 fictional user profiles** (`users/{userId}`) plus **200 fictional trusted contacts** (`users/{userId}/contacts/{contactId}`). Existing owner-only Firestore Security Rules remain unchanged—each authenticated user can access only their own profile and contacts, and no admin dashboard or global 100-user listing UI is exposed.
 
 ### Entity-Relationship (ER) Diagram
 
@@ -173,8 +174,9 @@ npm test
 | 5 | `sanitizeHistory filters invalid turns, normalizes roles, and starts with user` | Drops leading model/invalid turns, trims & normalizes roles | **PASS** |
 | 6 | `Security & Data-Leakage Guard` | Asserts zero `GEMINI_API_KEY`, `innerHTML`, `eval`, or XSS sinks in `frontend/src` | **PASS** |
 | 7 | `Repository hygiene` | Asserts `.gitignore` excludes `.env` / `.env.*` and no `.env` is committed | **PASS** |
+| 8 | `Fictional user seed builder produces 100 unique schema-valid users & contacts` | Validates 100 unique demo UIDs/emails & 200 schema-valid contacts | **PASS** |
 
-*Latest execution:* **7/7 tests passing** (`0` failures).
+*Latest execution:* **8/8 tests passing** (`0` failures).
 
 ### Functional, Firestore Security Rules & Build Tests
 
@@ -226,7 +228,7 @@ git clone https://github.com/hussnainghumman-lgtm/HerShield-AI.git
 cd HerShield-AI
 npm install
 cp .env.example .env   # Add your GEMINI_API_KEY
-npm test               # Run automated test suite (7/7 passing)
+npm test               # Run automated test suite (8/8 passing)
 npm run dev            # Start Express + Vite on http://localhost:3000
 npm run build          # Production build
 npm start              # Run in production mode

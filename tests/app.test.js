@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ROLE_INSTRUCTIONS, sanitizeHistory } from "../lib/aiChatUtils.js";
+import { buildFictionalUsers } from "../scripts/seedFictionalUsers.js";
 import {
   SAFETY_RESOURCES,
   EDUCATION_MODULES,
@@ -130,4 +131,25 @@ test("Repository hygiene: .gitignore excludes secrets and .env is not committed"
   assert.match(gitignore, /^\.env$/m);
   assert.match(gitignore, /^\.env\.\*$/m);
   assert.equal(fs.existsSync(path.join(ROOT, ".env")), false);
+});
+
+test("Fictional user seed builder produces 100 unique schema-valid users & contacts", () => {
+  const users = buildFictionalUsers(100);
+  assert.equal(users.length, 100);
+  const uids = new Set(users.map((u) => u.uid));
+  const emails = new Set(users.map((u) => u.email));
+  assert.equal(uids.size, 100);
+  assert.equal(emails.size, 100);
+
+  for (const u of users) {
+    assert.ok(u.name.length >= 3 && u.email.endsWith("@example.test"));
+    assert.ok(["Safe", "Needs Check-In (Demo)"].includes(u.safetyStatus));
+    assert.equal(u.contacts.length, 2);
+    assert.equal(u.contacts.filter((c) => c.isPrimary).length, 1);
+    for (const c of u.contacts) {
+      assert.ok(c.name.length >= 1 && c.name.length <= 100);
+      assert.ok(c.relationship.length >= 1 && c.relationship.length <= 100);
+      assert.ok(c.phoneNote.length <= 50 && c.email.length <= 150);
+    }
+  }
 });

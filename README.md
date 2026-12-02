@@ -126,6 +126,10 @@ flowchart LR
     UI -.->|"Session / Local Only"| Browser["Browser Geolocation, SOS Demo & localStorage"]
 ```
 
+*(Diagram image copy: [`diagrams/HerShield_AI_Data_Flow_Diagram.png`](diagrams/HerShield_AI_Data_Flow_Diagram.png))*
+
+![HerShield AI Data Flow Diagram](diagrams/HerShield_AI_Data_Flow_Diagram.png)
+
 ---
 
 ## 5. Diagrams *(How the App Works)*
@@ -134,9 +138,9 @@ All architectural and UML diagrams were custom-generated for HerShield AI and ar
 
 ### 5.1 System Architecture Diagram
 Shows how the React + Vite UI connects to the Node.js/Express backend (`server.js`), Firebase Authentication, Cloud Firestore NoSQL DB, Gemini AI proxy, Firestore Security Rules, and safety/privacy boundaries.  
-*(Editable source: [`HerShield_AI_System_Architecture_Updated.drawio`](HerShield_AI_System_Architecture_Updated.drawio))*
+*(Editable source: [`diagrams/HerShield_AI_System_Architecture_Updated.drawio`](diagrams/HerShield_AI_System_Architecture_Updated.drawio))*
 
-![HerShield AI System Architecture Diagram](HerShield_AI_System_Architecture_Updated.png)
+![HerShield AI System Architecture Diagram](diagrams/HerShield_AI_System_Architecture_Updated.png)
 
 ### 5.2 C4 Component Diagram (Level 3)
 Breaks down the internal components inside the **React 18 SPA Container** (`Public UI Pages`, `Member UI Pages`, `aiService.js`, `AuthContext.jsx`, `contactsService.js`, `React-Leaflet`) and **Express Server Container** (`server.js`, `lib/aiChatUtils.js`) along with their external boundaries (`Firebase Auth`, `Cloud Firestore`, `OpenStreetMap/Overpass`, `Google Gemini API`).
@@ -217,8 +221,8 @@ Running `npm audit` against the current dependency tree reports **8 advisories (
 2. [`HerShield_AI_Project_Progress_Report_Updated.docx`](HerShield_AI_Project_Progress_Report_Updated.docx) — Formatted Word Progress Report with embedded diagrams
 3. [`HerShield_AI_Midterm_Presentation.pptx`](HerShield_AI_Midterm_Presentation.pptx) — **Midterm Presentation (3 Slides: Intro & Business Idea, Tech & Components, DB Schema & Data Flow)**
 4. [`HerShield_AI_Presentation.pptx`](HerShield_AI_Presentation.pptx) — Full 5-Slide Project Summary Presentation
-5. [`HerShield_AI_System_Architecture_Updated.drawio`](HerShield_AI_System_Architecture_Updated.drawio) & [`HerShield_AI_System_Architecture_Updated.png`](HerShield_AI_System_Architecture_Updated.png) — System Architecture Diagram
-6. [`diagrams/HerShield_AI_C4_Component_Diagram.png`](diagrams/HerShield_AI_C4_Component_Diagram.png), [`diagrams/HerShield_AI_Use_Case_Diagram.png`](diagrams/HerShield_AI_Use_Case_Diagram.png), [`diagrams/HerShield_AI_UML_Sequence_Diagram.png`](diagrams/HerShield_AI_UML_Sequence_Diagram.png) — C4 & UML Diagrams
+5. [`diagrams/HerShield_AI_System_Architecture_Updated.drawio`](diagrams/HerShield_AI_System_Architecture_Updated.drawio) & [`diagrams/HerShield_AI_System_Architecture_Updated.png`](diagrams/HerShield_AI_System_Architecture_Updated.png) — System Architecture Diagram
+6. [`diagrams/HerShield_AI_Data_Flow_Diagram.png`](diagrams/HerShield_AI_Data_Flow_Diagram.png), [`diagrams/HerShield_AI_C4_Component_Diagram.png`](diagrams/HerShield_AI_C4_Component_Diagram.png), [`diagrams/HerShield_AI_Use_Case_Diagram.png`](diagrams/HerShield_AI_Use_Case_Diagram.png), [`diagrams/HerShield_AI_UML_Sequence_Diagram.png`](diagrams/HerShield_AI_UML_Sequence_Diagram.png) — Data Flow, C4 & UML Diagrams
 7. [`tests/app.test.js`](tests/app.test.js) — Automated Test Suite (`npm test`)
 
 ### Running Locally

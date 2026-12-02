@@ -66,17 +66,10 @@
         </mxCell>
 
         <mxCell id="safety" value="&lt;b&gt;Safety, Privacy &amp;amp; Data Boundaries&lt;/b&gt;&lt;br&gt;SOS is a demonstration only — no real calls, SMS, emails, or external alerts.&lt;br&gt;Location is displayed locally (/location) and is not shared with trusted contacts or Firestore.&lt;br&gt;100 accounts &amp;amp; 200 contacts are fictional demo data; GEMINI_API_KEY stays strictly server-side." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEEE;strokeColor=#B03A2E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="45" y="685" width="725" height="160" as="geometry" />
-        </mxCell>
-
-        <mxCell id="status" value="&lt;b&gt;Project Status&lt;/b&gt;&lt;br&gt;Implemented &amp;amp; tested: Firebase Authentication &amp;amp; Firestore trusted-contact persistence.&lt;br&gt;Populated: 100 fictional demo users &amp;amp; 200 contacts in Firestore (no admin user-list UI).&lt;br&gt;Pending: Automated Emulator Suite tests, AI evaluation &amp;amp; formal security/privacy audit." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF3F8;strokeColor=#52616B;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="830" y="685" width="725" height="160" as="geometry" />
+          <mxGeometry x="360" y="685" width="880" height="160" as="geometry" />
         </mxCell>
 
         <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="flows" target="safety">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="tests" target="status">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 

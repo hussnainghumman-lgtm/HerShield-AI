@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   ShieldAlert,
   Clock,
@@ -9,6 +9,10 @@ import {
   Check,
   Users,
   RotateCcw,
+  Share2,
+  Mail,
+  MessageSquare,
+  ExternalLink,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { contactsService } from "../services/contactsService";
@@ -18,19 +22,19 @@ const SCENARIOS = [
     id: "commute",
     label: "Late Commute",
     message:
-      "Safety Check-In: I am currently on my commute and wanted to share my live status. Please check in with me shortly.",
+      "Safety Check-In: I am currently on my commute and sharing my location with you. Please check in with me shortly.",
   },
   {
     id: "unsafe",
     label: "Unsafe Space",
     message:
-      "Safety Alert (Practice): I feel uncomfortable in my current surroundings and am moving toward a staffed public location.",
+      "SOS Check-In (Practice): I feel unsafe in my current surroundings and am moving toward a staffed public location.",
   },
   {
     id: "medical",
     label: "Medical Aid",
     message:
-      "Wellness Check-In: I need assistance or support getting medical attention. Please reach out to me as soon as possible.",
+      "Wellness Check-In: I need assistance getting medical support. Please reach out to me as soon as possible.",
   },
   {
     id: "silent",
@@ -40,24 +44,39 @@ const SCENARIOS = [
   },
 ];
 
+function extractDialablePhone(phoneNote) {
+  if (typeof phoneNote !== "string") return "";
+  const cleaned = phoneNote.replace(/[^\d+]/g, "");
+  const digitsOnly = cleaned.replace(/\D/g, "");
+  return digitsOnly.length >= 5 ? cleaned : "";
+}
+
 export default function SOSButton() {
   const { user } = useAuth();
   const [scenarioId, setScenarioId] = useState("commute");
   const [useCountdown, setUseCountdown] = useState(true);
+  const [includeLocation, setIncludeLocation] = useState(true);
   const [phase, setPhase] = useState("idle"); // idle | countdown | active
   const [secondsLeft, setSecondsLeft] = useState(5);
   const [localCoords, setLocalCoords] = useState(null);
   const [locStatus, setLocStatus] = useState("");
-  const [primaryContact, setPrimaryContact] = useState(null);
+  const [capturingLoc, setCapturingLoc] = useState(false);
+  const [contacts, setContacts] = useState([]);
+  const [selectedContactId, setSelectedContactId] = useState("");
   const [copied, setCopied] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState("");
   const [activatedAt, setActivatedAt] = useState("");
 
   const activeScenario =
     SCENARIOS.find((s) => s.id === scenarioId) || SCENARIOS[0];
 
+  const selectedContact =
+    contacts.find((c) => c.id === selectedContactId) || contacts[0] || null;
+
   useEffect(() => {
     if (!user?.uid) {
-      setPrimaryContact(null);
+      setContacts([]);
+      setSelectedContactId("");
       return;
     }
 
@@ -65,12 +84,19 @@ export default function SOSButton() {
     contactsService
       .getAll(user.uid)
       .then((list) => {
-        if (!mounted || !Array.isArray(list) || list.length === 0) return;
-        const primary = list.find((c) => c.isPrimary) || list[0];
-        setPrimaryContact(primary);
+        if (!mounted || !Array.isArray(list)) return;
+        const sorted = [...list].sort(
+          (a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary))
+        );
+        setContacts(sorted);
+        if (sorted.length > 0) {
+          setSelectedContactId((prev) =>
+            prev && sorted.some((c) => c.id === prev) ? prev : sorted[0].id
+          );
+        }
       })
       .catch(() => {
-        // Ignore read error in demo widget
+        // Ignore read error in widget
       });
 
     return () => {
@@ -78,12 +104,44 @@ export default function SOSButton() {
     };
   }, [user?.uid]);
 
+  const captureBrowserLocation = useCallback(() => {
+    if (!navigator.geolocation) {
+      setLocStatus("Geolocation unavailable in this browser.");
+      return;
+    }
+    setCapturingLoc(true);
+    setLocStatus("Detecting your browser location...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocalCoords({
+          lat: pos.coords.latitude.toFixed(5),
+          lng: pos.coords.longitude.toFixed(5),
+        });
+        setLocStatus("Ready to share with your selected trusted contact.");
+        setCapturingLoc(false);
+      },
+      () => {
+        setLocStatus("Location permission denied or unavailable.");
+        setCapturingLoc(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  }, []);
+
+  const activateAlert = useCallback(() => {
+    setActivatedAt(new Date().toLocaleTimeString());
+    setShareFeedback("");
+    setPhase("active");
+    if (includeLocation) {
+      captureBrowserLocation();
+    }
+  }, [includeLocation, captureBrowserLocation]);
+
   useEffect(() => {
     if (phase !== "countdown") return;
 
     if (secondsLeft <= 0) {
-      setActivatedAt(new Date().toLocaleTimeString());
-      setPhase("active");
+      activateAlert();
       return;
     }
 
@@ -92,56 +150,86 @@ export default function SOSButton() {
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [phase, secondsLeft]);
+  }, [phase, secondsLeft, activateAlert]);
 
   const handleStart = () => {
     setCopied(false);
+    setShareFeedback("");
     if (useCountdown) {
       setSecondsLeft(5);
       setPhase("countdown");
     } else {
-      setActivatedAt(new Date().toLocaleTimeString());
-      setPhase("active");
+      activateAlert();
     }
   };
 
   const handleCancel = () => {
     setPhase("idle");
     setSecondsLeft(5);
+    setShareFeedback("");
   };
 
-  const handleCaptureLocalPreview = () => {
-    if (!navigator.geolocation) {
-      setLocStatus("Geolocation unavailable in this browser.");
-      return;
-    }
-    setLocStatus("Reading local coordinates...");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocalCoords({
-          lat: pos.coords.latitude.toFixed(4),
-          lng: pos.coords.longitude.toFixed(4),
-        });
-        setLocStatus("Displayed locally only (not sent).");
-      },
-      () => {
-        setLocStatus("Location permission denied or unavailable.");
-      },
-      { timeout: 6000 }
-    );
-  };
+  const mapUrl = localCoords
+    ? `https://www.google.com/maps?q=${localCoords.lat},${localCoords.lng}`
+    : "";
+
+  const recipientPrefix = selectedContact
+    ? `Hi ${selectedContact.name}, `
+    : "";
 
   const compiledMessage = localCoords
-    ? `${activeScenario.message} [Local coordinates preview: ${localCoords.lat}, ${localCoords.lng}]`
-    : activeScenario.message;
+    ? `${recipientPrefix}${activeScenario.message}\nMy current location: ${localCoords.lat}, ${localCoords.lng}\nMap link: ${mapUrl}`
+    : `${recipientPrefix}${activeScenario.message}`;
+
+  const contactEmail =
+    typeof selectedContact?.email === "string" &&
+    selectedContact.email.includes("@")
+      ? selectedContact.email.trim()
+      : "";
+
+  const contactPhone = extractDialablePhone(selectedContact?.phoneNote);
+
+  const mailtoHref = contactEmail
+    ? `mailto:${encodeURIComponent(contactEmail)}?subject=${encodeURIComponent(
+        `HerShield AI Check-In (${activeScenario.label})`
+      )}&body=${encodeURIComponent(compiledMessage)}`
+    : "";
+
+  const smsHref = contactPhone
+    ? `sms:${contactPhone}?body=${encodeURIComponent(compiledMessage)}`
+    : "";
+
+  const canUseWebShare =
+    typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const handleCopyMessage = async () => {
     try {
       await navigator.clipboard.writeText(compiledMessage);
       setCopied(true);
+      setShareFeedback("SOS message and location copied to clipboard.");
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard unavailable
+      setShareFeedback("Clipboard is unavailable in this browser.");
+    }
+  };
+
+  const handleNativeShare = async () => {
+    if (!canUseWebShare) return;
+    try {
+      await navigator.share({
+        title: `HerShield AI Check-In (${activeScenario.label})`,
+        text: compiledMessage,
+        ...(mapUrl ? { url: mapUrl } : {}),
+      });
+      setShareFeedback(
+        selectedContact
+          ? `Share sheet opened for ${selectedContact.name}.`
+          : "Share sheet opened."
+      );
+    } catch (err) {
+      if (err?.name !== "AbortError") {
+        setShareFeedback("Could not open device share sheet.");
+      }
     }
   };
 
@@ -163,13 +251,13 @@ export default function SOSButton() {
               </span>
             </div>
             <p className="text-xs text-slate-600 mt-0.5">
-              Practice an SOS countdown, scenario message, and local check-in flow. No real calls or alerts are sent.
+              Prepare an SOS check-in with your browser location to share manually with a trusted contact. No automatic calls or alerts are dispatched.
             </p>
           </div>
         </div>
 
         {/* Compact Controls */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={scenarioId}
             onChange={(e) => setScenarioId(e.target.value)}
@@ -183,6 +271,21 @@ export default function SOSButton() {
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            onClick={() => setIncludeLocation((prev) => !prev)}
+            disabled={phase !== "idle"}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition disabled:opacity-60 ${
+              includeLocation
+                ? "bg-rose-50 text-rose-800 border-rose-300"
+                : "bg-white text-navy-800 border-slate-300 hover:bg-slate-50"
+            }`}
+            title="Include your browser location link in the SOS alert"
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            {includeLocation ? "Location: On" : "Location: Off"}
+          </button>
 
           <button
             type="button"
@@ -229,20 +332,17 @@ export default function SOSButton() {
             </span>
             <div>
               <p className="font-bold">
-                Activating simulated &ldquo;{activeScenario.label}&rdquo; alert in {secondsLeft}s...
+                Activating &ldquo;{activeScenario.label}&rdquo; SOS check-in in {secondsLeft}s...
               </p>
               <p className="text-xs text-red-100">
-                Grace window lets you cancel accidental triggers before activation.
+                Grace window lets you cancel accidental triggers before preparing your alert.
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                setActivatedAt(new Date().toLocaleTimeString());
-                setPhase("active");
-              }}
+              onClick={activateAlert}
               className="px-3.5 py-1.5 rounded-lg bg-white text-red-700 text-xs font-bold hover:bg-red-50 transition"
             >
               Trigger Now
@@ -264,54 +364,97 @@ export default function SOSButton() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-emerald-700">
               <CheckCircle2 className="w-4 h-4" />
-              Simulated Alert Prepared at {activatedAt} ({activeScenario.label})
+              SOS Check-In Prepared at {activatedAt} ({activeScenario.label})
             </div>
             <span className="text-[11px] font-medium text-slate-500">
-              No real emergency call, SMS, or external alert was sent
+              Location stays in your browser until you send via Share, SMS, or Email
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            {/* Step 1: Contact Preview */}
-            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1">
+            {/* Step 1: Choose Trusted Contact */}
+            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
               <p className="font-semibold text-navy-900 inline-flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-brand-700" />
-                Recipient Preview (Local)
+                Trusted Contact
               </p>
-              <p className="text-slate-600">
-                {primaryContact
-                  ? `${primaryContact.name} (${primaryContact.relationship})`
-                  : "Sample Trusted Contact (Sign in to preview your primary contact)"}
-              </p>
+              {contacts.length > 0 ? (
+                <div className="space-y-1.5">
+                  <select
+                    value={selectedContact?.id || ""}
+                    onChange={(e) => setSelectedContactId(e.target.value)}
+                    aria-label="Select trusted contact to share with"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  >
+                    {contacts.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.relationship})
+                        {c.isPrimary ? " ★ Primary" : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    {contactEmail || contactPhone
+                      ? [contactPhone, contactEmail].filter(Boolean).join(" • ")
+                      : "No phone or email saved on this contact yet."}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-slate-600">
+                  {user
+                    ? "No trusted contacts saved yet. Add one under Trusted Contacts or copy/share below."
+                    : "Sign in to select your saved trusted contacts, or share directly below."}
+                </p>
+              )}
             </div>
 
-            {/* Step 2: Optional Local Location Preview */}
+            {/* Step 2: Live Browser Location */}
             <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-semibold text-navy-900 inline-flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-brand-700" />
-                  Location Snippet
+                  Location Link
                 </p>
                 <button
                   type="button"
-                  onClick={handleCaptureLocalPreview}
-                  className="text-[11px] font-semibold text-brand-700 hover:underline"
+                  onClick={captureBrowserLocation}
+                  disabled={capturingLoc}
+                  className="text-[11px] font-semibold text-brand-700 hover:underline disabled:opacity-50"
                 >
-                  {localCoords ? "Refresh" : "Preview Local"}
+                  {capturingLoc
+                    ? "Locating..."
+                    : localCoords
+                    ? "Refresh GPS"
+                    : "Include GPS"}
                 </button>
               </div>
-              <p className="text-slate-600">
-                {localCoords
-                  ? `${localCoords.lat}, ${localCoords.lng} — ${locStatus}`
-                  : locStatus || "Optional browser-only preview (not shared)."}
-              </p>
+              {localCoords ? (
+                <div className="space-y-1">
+                  <p className="text-slate-700 font-medium">
+                    {localCoords.lat}, {localCoords.lng}
+                  </p>
+                  <a
+                    href={mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:underline"
+                  >
+                    Preview Map Pin
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              ) : (
+                <p className="text-slate-600">
+                  {locStatus || "Click Include GPS to attach a map link."}
+                </p>
+              )}
             </div>
 
-            {/* Step 3: Copyable Check-In Message */}
-            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1.5">
+            {/* Step 3: Share Location & Message with Contact */}
+            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-semibold text-navy-900">
-                  Check-In Message Draft
+                  Share With Contact
                 </p>
                 <button
                   type="button"
@@ -326,16 +469,58 @@ export default function SOSButton() {
                   ) : (
                     <>
                       <Copy className="w-3 h-3" />
-                      Copy Text
+                      Copy
                     </>
                   )}
                 </button>
               </div>
-              <p className="text-slate-600 line-clamp-2">{compiledMessage}</p>
+
+              <p className="text-slate-600 whitespace-pre-line line-clamp-3">
+                {compiledMessage}
+              </p>
+
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {canUseWebShare && (
+                  <button
+                    type="button"
+                    onClick={handleNativeShare}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold transition"
+                  >
+                    <Share2 className="w-3 h-3" />
+                    Share Location
+                  </button>
+                )}
+
+                {smsHref && (
+                  <a
+                    href={smsHref}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-semibold transition"
+                  >
+                    <MessageSquare className="w-3 h-3" />
+                    Send SMS
+                  </a>
+                )}
+
+                {mailtoHref && (
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-semibold transition"
+                  >
+                    <Mail className="w-3 h-3" />
+                    Send Email
+                  </a>
+                )}
+              </div>
+
+              {shareFeedback && (
+                <p className="text-[11px] font-medium text-emerald-700">
+                  {shareFeedback}
+                </p>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-1 text-[11px] text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
             <span>
               In a real emergency, call 112 (EU), 999 (UK), or 911 (US/CA) directly.
             </span>

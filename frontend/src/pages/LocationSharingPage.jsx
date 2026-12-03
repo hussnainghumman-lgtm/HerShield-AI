@@ -91,16 +91,31 @@ function LocationSharingPage() {
     );
   };
 
-  // Find nearby services using OpenStreetMap
+  // Find nearby services using OpenStreetMap (Overpass with Nominatim fallback)
   useEffect(() => {
     if (!location) return;
 
-    const findNearbyPlaces = async () => {
-      setLoadingPlaces(true);
-      setPlacesError("");
+    const controller = new AbortController();
 
+    const fetchWithTimeout = async (url, options = {}, timeoutMs = 8000) => {
+      const timeoutController = new AbortController();
+      const onAbort = () => timeoutController.abort();
+      controller.signal.addEventListener("abort", onAbort, { once: true });
+      const timer = setTimeout(() => timeoutController.abort(), timeoutMs);
+      try {
+        return await fetch(url, {
+          ...options,
+          signal: timeoutController.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+        controller.signal.removeEventListener("abort", onAbort);
+      }
+    };
+
+    const fetchFromOverpass = async () => {
       const query = `
-        [out:json][timeout:25];
+        [out:json][timeout:15];
         (
           nwr(around:5000,${location.lat},${location.lng})
             ["amenity"~"^(police|hospital|pharmacy)$"];
@@ -112,72 +127,188 @@ function LocationSharingPage() {
         out center tags;
       `;
 
-      try {
-        const response = await fetch(
-          "https://overpass-api.de/api/interpreter",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/x-www-form-urlencoded",
+      const endpoints = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+      ];
+
+      for (const endpoint of endpoints) {
+        try {
+          const response = await fetchWithTimeout(
+            `${endpoint}?data=${encodeURIComponent(query)}`,
+            {
+              method: "GET",
+              headers: { Accept: "application/json" },
             },
-            body: `data=${encodeURIComponent(query)}`,
-          }
-        );
+            4000
+          );
 
-        if (!response.ok) {
-          throw new Error("Nearby places service unavailable.");
+          if (!response.ok) continue;
+
+          const data = await response.json();
+          if (!Array.isArray(data?.elements)) continue;
+
+          return data.elements
+            .map((place) => {
+              const lat = place.lat ?? place.center?.lat;
+              const lng = place.lon ?? place.center?.lon;
+
+              if (lat == null || lng == null) return null;
+
+              const type =
+                place.tags?.amenity ||
+                (place.tags?.social_facility === "shelter" &&
+                place.tags?.women === "yes"
+                  ? "women_support"
+                  : "other");
+
+              return {
+                id: `${place.type}-${place.id}`,
+                name: place.tags?.name || "Name not listed",
+                type,
+                lat,
+                lng,
+                phone:
+                  place.tags?.phone ||
+                  place.tags?.["contact:phone"],
+                website:
+                  place.tags?.website ||
+                  place.tags?.["contact:website"],
+                address: [
+                  place.tags?.["addr:street"],
+                  place.tags?.["addr:housenumber"],
+                  place.tags?.["addr:city"],
+                ]
+                  .filter(Boolean)
+                  .join(", "),
+              };
+            })
+            .filter(Boolean);
+        } catch (err) {
+          if (controller.signal.aborted) throw err;
         }
+      }
 
-        const data = await response.json();
+      throw new Error("Overpass endpoints unavailable.");
+    };
 
-        const nearbyPlaces = data.elements
-          .map((place) => {
-            const lat = place.lat ?? place.center?.lat;
-            const lng = place.lon ?? place.center?.lon;
+    const fetchFromNominatim = async () => {
+      const latDelta = 0.045;
+      const lngDelta =
+        0.045 / Math.max(Math.cos((location.lat * Math.PI) / 180), 0.2);
+      const viewbox = [
+        (location.lng - lngDelta).toFixed(5),
+        (location.lat + latDelta).toFixed(5),
+        (location.lng + lngDelta).toFixed(5),
+        (location.lat - latDelta).toFixed(5),
+      ].join(",");
 
-            if (lat == null || lng == null) return null;
+      const searches = [
+        { q: "police", type: "police" },
+        { q: "hospital", type: "hospital" },
+        { q: "pharmacy", type: "pharmacy" },
+        { q: "women shelter", type: "women_support" },
+      ];
 
-            const type =
-              place.tags?.amenity ||
-              (place.tags?.social_facility === "shelter" &&
-              place.tags?.women === "yes"
-                ? "women_support"
-                : "other");
+      const collected = new Map();
 
-            return {
-              id: `${place.type}-${place.id}`,
-              name: place.tags?.name || "Name not listed",
-              type,
+      for (const item of searches) {
+        if (controller.signal.aborted) break;
+        try {
+          const url =
+            `https://nominatim.openstreetmap.org/search?format=jsonv2` +
+            `&addressdetails=1&extratags=1&bounded=1&limit=8` +
+            `&viewbox=${viewbox}&q=${encodeURIComponent(item.q)}`;
+
+          const response = await fetchWithTimeout(
+            url,
+            { headers: { Accept: "application/json" } },
+            8000
+          );
+          if (!response.ok) continue;
+
+          const rows = await response.json();
+          if (!Array.isArray(rows)) continue;
+
+          for (const row of rows) {
+            if (row.category === "highway" || row.category === "waterway") {
+              continue;
+            }
+            const lat = Number(row.lat);
+            const lng = Number(row.lon);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+            const id = `nominatim-${row.place_id}`;
+            if (collected.has(id)) continue;
+
+            const addr = row.address || {};
+            const street = [addr.road, addr.house_number]
+              .filter(Boolean)
+              .join(" ");
+            const city = addr.city || addr.town || addr.village || addr.suburb;
+
+            collected.set(id, {
+              id,
+              name:
+                row.name ||
+                row.display_name?.split(",")[0] ||
+                "Name not listed",
+              type: item.type,
               lat,
               lng,
               phone:
-                place.tags?.phone ||
-                place.tags?.["contact:phone"],
+                row.extratags?.phone ||
+                row.extratags?.["contact:phone"],
               website:
-                place.tags?.website ||
-                place.tags?.["contact:website"],
-              address: [
-                place.tags?.["addr:street"],
-                place.tags?.["addr:housenumber"],
-                place.tags?.["addr:city"],
-              ]
-                .filter(Boolean)
-                .join(", "),
-            };
-          })
-          .filter(Boolean);
+                row.extratags?.website ||
+                row.extratags?.["contact:website"],
+              address: [street, city].filter(Boolean).join(", "),
+            });
+          }
+        } catch (err) {
+          if (controller.signal.aborted) throw err;
+        }
+      }
 
-        setPlaces(nearbyPlaces);
+      if (collected.size === 0) {
+        throw new Error("No nearby services returned.");
+      }
+
+      return Array.from(collected.values());
+    };
+
+    const findNearbyPlaces = async () => {
+      setLoadingPlaces(true);
+      setPlacesError("");
+
+      try {
+        let nearbyPlaces;
+        try {
+          nearbyPlaces = await fetchFromOverpass();
+        } catch (overpassErr) {
+          if (controller.signal.aborted) return;
+          nearbyPlaces = await fetchFromNominatim();
+        }
+
+        if (!controller.signal.aborted) {
+          setPlaces(nearbyPlaces);
+        }
       } catch (err) {
-        setPlacesError(
-          "Could not load nearby places. Please try again later."
-        );
+        if (!controller.signal.aborted) {
+          setPlacesError(
+            "Could not load nearby places. Please try again later."
+          );
+        }
       } finally {
-        setLoadingPlaces(false);
+        if (!controller.signal.aborted) {
+          setLoadingPlaces(false);
+        }
       }
     };
 
     findNearbyPlaces();
+
+    return () => controller.abort();
   }, [location]);
 
   // Apply category filter

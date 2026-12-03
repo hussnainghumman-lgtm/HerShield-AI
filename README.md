@@ -219,7 +219,7 @@ Running `npm audit` against the current dependency tree reports **8 advisories (
 ### Project Artefacts Included in Repository
 1. [`README.md`](README.md) — Complete GitHub Project Documentation & Progress Report
 2. [`HerShield_AI_Project_Progress_Report_Updated.docx`](HerShield_AI_Project_Progress_Report_Updated.docx) — Formatted Word Progress Report with embedded diagrams
-3. [`HerShield_AI_Midterm_Presentation.pptx`](HerShield_AI_Midterm_Presentation.pptx) — **Midterm Presentation (3 Slides: Intro & Business Idea, Tech & Components, DB Schema & Data Flow)**
+3. [`HerShield_AI_Midterm_Presentation.pptx`](HerShield_AI_Midterm_Presentation.pptx) — **Midterm Presentation (4 Slides: Title Slide by Hussnain Iqbal, Intro & Website Front Page, Tech & Features, DB & Data Flow)**
 4. [`HerShield_AI_Presentation.pptx`](HerShield_AI_Presentation.pptx) — Full 5-Slide Project Summary Presentation
 5. [`diagrams/HerShield_AI_System_Architecture_Updated.drawio`](diagrams/HerShield_AI_System_Architecture_Updated.drawio) & [`diagrams/HerShield_AI_System_Architecture_Updated.png`](diagrams/HerShield_AI_System_Architecture_Updated.png) — System Architecture Diagram
 6. [`diagrams/HerShield_AI_Data_Flow_Diagram.png`](diagrams/HerShield_AI_Data_Flow_Diagram.png), [`diagrams/HerShield_AI_C4_Component_Diagram.png`](diagrams/HerShield_AI_C4_Component_Diagram.png), [`diagrams/HerShield_AI_Use_Case_Diagram.png`](diagrams/HerShield_AI_Use_Case_Diagram.png), [`diagrams/HerShield_AI_UML_Sequence_Diagram.png`](diagrams/HerShield_AI_UML_Sequence_Diagram.png) — Data Flow, C4 & UML Diagrams

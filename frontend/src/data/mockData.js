@@ -374,5 +374,49 @@ export const EMERGENCY_REFERENCE_NUMBERS = [
   { region: "Germany & European Union", emergency: "112 (Emergency) / 110 (Police in Germany)", note: "Free 24/7 EU-wide emergency line" },
   { region: "United Kingdom", emergency: "999 or 112", note: "Police, ambulance, fire, and emergency services" },
   { region: "United States & Canada", emergency: "911", note: "Immediate police, medical, and fire response" },
+  { region: "Pakistan", emergency: "15 (Police) / 1122 (Rescue) / 1099 (Human Rights)", note: "National police, Rescue 1122 & women's helpline" },
   { region: "International Helpline Lookup", emergency: "findahelpline.com", note: "Directory of free, confidential support services worldwide" },
+];
+
+export const EMERGENCY_REGIONS = [
+  {
+    id: "eu-de",
+    label: "Germany & EU",
+    police: "110",
+    emergency: "112",
+    summary: "112 (Emergency) / 110 (Police)",
+    note: "Free 24/7 EU-wide emergency response",
+  },
+  {
+    id: "uk",
+    label: "United Kingdom",
+    police: "999",
+    emergency: "999 / 112",
+    summary: "999 or 112",
+    note: "Police, ambulance, fire, and emergency services",
+  },
+  {
+    id: "us-ca",
+    label: "US & Canada",
+    police: "911",
+    emergency: "911",
+    summary: "911",
+    note: "Immediate police, medical, and fire response",
+  },
+  {
+    id: "pk",
+    label: "Pakistan",
+    police: "15",
+    emergency: "1122 / 15",
+    summary: "15 (Police) / 1122 (Rescue) / 1099 (Helpline)",
+    note: "National police, Rescue 1122 & Human Rights helpline",
+  },
+  {
+    id: "intl",
+    label: "International",
+    police: "Local emergency",
+    emergency: "112",
+    summary: "112 / findahelpline.com",
+    note: "Global directory of free, confidential support lines",
+  },
 ];

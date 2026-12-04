@@ -2,7 +2,7 @@
 
 > **GitHub Artefacts & Project Progress Report**  
 > **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
-> **Updated:** 2 December 2026
+> **Updated:** 4 December 2026
 
 ---
 
@@ -20,52 +20,55 @@
 |---|---|---|
 | **Frontend UI** | React 18, Vite 5, Tailwind CSS 3, Lucide React | Component-driven SPA, fast bundling, responsive utility styling |
 | **Routing & Access** | React Router v6 (`ProtectedRoute`) | Public/member route separation and 404 fallback |
-| **Maps & Geolocation** | Leaflet, React-Leaflet, OpenStreetMap, Overpass API | Interactive nearby police, hospital, pharmacy, and shelter discovery |
-| **Backend Server** | Node.js 22, Express 5 (`server.js`) | Serves frontend assets on port `3000` and proxies AI requests |
-| **AI Engine** | Google GenAI SDK (`@google/genai`, `gemini-4-hydrogen`) | Server-side multi-turn chat across 4 safety/wellness roles |
+| **Maps & Geolocation** | Leaflet, React-Leaflet, OSM Overpass + Nominatim | Proxied nearby police, hospital, pharmacy & shelter lookup sorted by distance |
+| **Backend Server** | Node.js 22, Express 5 (`server.js`) | Serves frontend/PWA assets on port `3000`, rate-limits & proxies AI/Map APIs |
+| **AI Engine** | Google GenAI SDK (`@google/genai`, `gemini-4-hydrogen`) | Server-side SSE streaming (`sendMessageStream`) across 4 safety/wellness roles |
+| **Offline & Resilience** | Vite PWA (`vite-plugin-pwa`, Workbox), ErrorBoundary | Offline precaching for guides/helplines, install prompt, and error recovery |
 | **Authentication** | Firebase Authentication | Email/password registration, sign-in, and UID identity |
 | **Database** | Google Cloud Firestore (`hershield-ai-80fbc`) | Serverless NoSQL document DB (`users/{uid}` and `contacts/{id}`) |
-| **Testing & QA** | Node.js Test Runner (`node --test`), Rules Playground | Automated unit/security guard suite (`tests/app.test.js`) + rules simulations |
+| **Testing, Lint & CI** | Node Test Runner (`13/13`), ESLint v10, GitHub Actions | Automated unit/security tests, linting, and CI verification (`.github/workflows/ci.yml`) |
 
 ### Reasoning Behind the Technology Choices
 
-- **React 18 + Vite + Tailwind CSS:** React modularizes complex workflows (multi-turn chat, interactive maps, CRUD forms, and simulators) into reusable components; Vite provides fast local builds and clean production bundling (`frontend/dist`); Tailwind CSS maintains consistent visual design (`navy`/`brand` palette) without sprawling custom stylesheets.
-- **Node.js + Express (`server.js`) as a Unified Backend:** Express serves both the built React frontend (or Vite dev middleware) on port `3000` and the `POST /api/ai/chat` proxy. Running Gemini SDK calls on the Express server ensures `GEMINI_API_KEY` stays strictly server-side in environment secrets (`process.env.GEMINI_API_KEY`) and is never exposed in browser bundles.
-- **Google Gemini (`@google/genai`, `gemini-4-hydrogen`):** Supports native multi-turn chat (`ai.chats.create`) with role-specific `systemInstruction`s (`Personal Safety Planner`, `Digital Privacy Advisor`, `Wellness Visit Prep`, `Bystander & Reporting`), enabling focused, structured guidance rather than generic chatbot answers.
+- **React 18 + Vite PWA + Tailwind CSS:** React modularizes complex workflows (streaming chat, interactive maps, CRUD forms, and simulators) into reusable components; `vite-plugin-pwa` with Workbox precaches safety guides, regional helplines, and the Quick Exit page for offline availability; Tailwind CSS maintains consistent visual design (`navy`/`brand` palette).
+- **Node.js + Express (`server.js`) as a Unified Backend:** Express serves both the built React/PWA frontend (or Vite dev middleware) on port `3000`, `POST /api/ai/chat/stream` (SSE) & `POST /api/ai/chat`, and `GET /api/nearby-places` with per-IP rate limiting (`lib/rateLimiter.js`) and explicit `503` overload handling. Keeping Gemini SDK calls server-side ensures `GEMINI_API_KEY` is never exposed in browser bundles.
+- **Google Gemini (`@google/genai`, `gemini-4-hydrogen`):** Supports native multi-turn streaming chat (`ai.chats.create` + `sendMessageStream`) with role-specific `systemInstruction`s (`Personal Safety Planner`, `Digital Privacy Advisor`, `Wellness Visit Prep`, `Bystander & Reporting`).
 - **Firebase Authentication + Google Cloud Firestore (NoSQL Document DB):** Eliminates custom password hashing and server-hosted SQL maintenance while naturally modeling HerShield AI's hierarchical user data (`users/{userId}` $\rightarrow$ `contacts/{contactId}`). Firestore Security Rules enforce strict owner isolation (`request.auth.uid == userId`) and field validation directly at the database boundary.
-- **Leaflet + OpenStreetMap + Overpass API:** Provides free, open-data interactive mapping and real-world emergency service lookups (`/location`) without proprietary map licensing lock-in, keeping user coordinates strictly in browser memory.
+- **Leaflet + Server-Proxied OSM Overpass & Nominatim Fallback:** `GET /api/nearby-places` (`lib/nearbyPlacesUtils.js`) resolves Overpass endpoints with an automatic Nominatim fallback, caches rounded 3-decimal grid lookups for 3 minutes, and sorts results closest-first via Haversine distance while keeping user GPS strictly browser-local.
 
 ---
 
 ## 3. Components, Modules & Features *(Compulsory)*
 
-### Application Modules (9 Routes)
+### Application Modules (10 Routes)
 
-1. **Home Page & SOS Safety Simulator (`/`, `HomePage.jsx` + `SOSButton.jsx`)**
+1. **Home Page, SOS Simulator & Safe Arrival Timer (`/`, `HomePage.jsx` + `SOSButton.jsx`)**
    - Auth-aware hero actions (`Create Free Account` / `Log In` when signed out, `Open Dashboard` when signed in).
-   - Compact **SOS Safety Simulator** (Home Page only) featuring scenario presets (`Late Commute`, `Unsafe Space`, `Medical Aid`, `Silent Check-In`), an optional 5-second abortable countdown, local primary-contact preview, optional browser-only coordinates preview, and copyable check-in draft (**Demo Only** — no real calls/SMS/alerts).
+   - Compact **SOS Safety Simulator** featuring scenario presets (`Late Commute`, `Unsafe Space`, `Medical Aid`, `Silent Check-In`), an optional 5-second abortable countdown, **Safe Arrival Check-In Timer** (`Off | 1m Demo | 10m | 20m | 30m` with `"I Arrived Safely"` reset), trusted contact selector, browser GPS link, and manual `Share` / `SMS` / `Email` / `Copy` actions (**Demo Only** — no automatic calls or external dispatch).
 2. **Member Dashboard (`/dashboard`, `DashboardPage.jsx`)**
    - Protected overview displaying Firestore-persisted `safetyStatus`, trusted-contact count, completed education module progress, and quick shortcuts.
 3. **AI Safety Assistant (`/assistant`, `AiAssistantPage.jsx`)**
-   - Multi-turn Gemini chat via `POST /api/ai/chat` with 4 selectable assistant roles, quick-start prompts, copy-reply button, and downloadable `.txt` transcript export.
+   - Real-time SSE streaming Gemini chat via `POST /api/ai/chat/stream` (with JSON fallback) across 4 selectable roles, quick-start prompts, copy-reply button, and downloadable `.txt` transcript export.
 4. **Trusted Contacts Network (`/contacts`, `EmergencyContactsPage.jsx`)**
    - User-scoped Firestore CRUD (`Add`, `Edit`, `Delete`, `Set Primary`) using atomic `writeBatch` operations so at most one contact is primary at a time, plus a local simulated check-in banner.
 5. **Location & Nearby Help (`/location`, `LocationSharingPage.jsx`)**
-   - Browser geolocation (in-session only, never stored in Firestore) paired with Leaflet/OpenStreetMap and Overpass API filters for nearby **Police Stations**, **Hospitals**, **Pharmacies**, and **Women's Support Centres**.
+   - Browser geolocation (in-session only, never stored in Firestore) paired with Leaflet/OpenStreetMap and Express `GET /api/nearby-places` (Overpass + Nominatim fallback, 3-min cache, Haversine distanceKm sorting) for nearby **Police Stations**, **Hospitals**, **Pharmacies**, and **Women's Support Centres**.
 6. **Safety Resources (`/resources`, `SafetyResourcesPage.jsx`)**
-   - **9 safety guides** including **Personal Self-Defence & Escape Fundamentals**, keyword search, category filtering, bookmark persistence (`localStorage`), expandable action checklists, and international emergency reference numbers (`112`, `999`, `911`).
+   - **9 safety guides** including **Personal Self-Defence & Escape Fundamentals**, keyword search, category filtering, bookmark persistence (`localStorage`), expandable action checklists, and international emergency reference numbers (`112`, `999`, `911`, Pakistan `15 / 1122 / 1099`).
 7. **Education & Awareness (`/education`, `EducationPage.jsx`)**
    - **8 self-paced learning modules** including **Self-Defence Basics: Awareness, De-escalation & Escape** and **Women's Rights: Legal Protections, Workplace Equity & Autonomy**, level filters, key takeaways, scenario practice tips, and browser progress tracking (`localStorage`).
 8. **Women's Health Hub (`/health`, `WomensHealthPage.jsx`)**
    - **6 wellness guides** covering preventive care, cycle health, mental resilience, postpartum support, nutrition, and long-term wellness, each with medical disclaimers and copyable doctor-appointment questions.
-9. **Registration & Login (`/register`, `/login`, `RegisterPage.jsx`, `LoginPage.jsx`)**
-   - Firebase email/password registration, sign-in with password visibility toggle, and a fallback `404 Page Not Found` route (`*`) in `App.jsx`.
+9. **Quick Exit Decoy Screen (`/focus-notes`, `FocusNotesPage.jsx`)**
+   - One-tap **Quick Exit** button in `Navbar.jsx` that replaces history cleanly inside the app and switches to a neutral `"Daily Study & Transit Notes"` screen without opening blocked external popups.
+10. **Registration, Login & 404 Fallback (`/register`, `/login`, `*`)**
+   - Firebase email/password registration, sign-in with password visibility toggle, and a `404 Page Not Found` route wrapped by `ErrorBoundary`.
 
-### Shared Components & Backend Services
+### Shared Components, PWA & Backend Services
 
-- **Layout & Navigation:** `Navbar.jsx`, `Footer.jsx`, `SafetyBanner.jsx`, `DashboardLayout.jsx`, `ProtectedRoute.jsx`
-- **Client Services:** `AuthContext.jsx` (Auth state, registration, login, `safetyStatus` sync), `contactsService.js` (Firestore `writeBatch` CRUD), `aiService.js` (`POST /api/ai/chat` client)
-- **Backend Modules:** `server.js` (Express server, retry wrapper, Vite/static router) & `lib/aiChatUtils.js` (`ROLE_INSTRUCTIONS`, `sanitizeHistory`)
+- **Layout, Safety UX & Resilience:** `Navbar.jsx` (with Quick Exit & `PWAInstallButton.jsx`), `SafetyBanner.jsx` (5 regional emergency presets + `EN / DE / FR` language switcher via `RegionContext.jsx`), `Footer.jsx`, `OfflineIndicator.jsx`, `ErrorBoundary.jsx`, `DashboardLayout.jsx`, `ProtectedRoute.jsx`
+- **Client Services & Hooks:** `AuthContext.jsx`, `RegionContext.jsx`, `contactsService.js`, `aiService.js` (`sendSafetyPromptStream` + `sendSafetyPrompt`), `usePWAInstall.js`
+- **Backend Modules:** `server.js` (Express server, SSE + nearby endpoints, retry/503 mapping, Vite/static router), `lib/aiChatUtils.js`, `lib/rateLimiter.js`, `lib/nearbyPlacesUtils.js`
 
 ---
 
@@ -112,7 +115,7 @@ erDiagram
 
 ```mermaid
 flowchart LR
-    UI["React Frontend (Pages & Components)"] --> Auth["Firebase Authentication"]
+    UI["React SPA + Offline PWA"] --> Auth["Firebase Authentication"]
     Auth -->|"UID + Auth Token"| AuthCtx["AuthContext.jsx"]
     UI --> AuthCtx
     UI --> ContactsSvc["contactsService.js"]
@@ -121,9 +124,10 @@ flowchart LR
     ContactsSvc -->|"getDocs / writeBatch / deleteDoc<br/>(users/{uid}/contacts/{id})"| Rules
     Rules --> DB[("Cloud Firestore<br/>hershield-ai-80fbc")]
 
-    UI -->|"POST /api/ai/chat"| Express["Express Server (server.js)"]
+    UI -->|"POST /api/ai/chat/stream (SSE)<br/>GET /api/nearby-places"| Express["Express Proxy (server.js)<br/>Rate Limit + 3m Cache"]
     Express -->|"GEMINI_API_KEY"| Gemini["Google Gemini API"]
-    UI -.->|"Session / Local Only"| Browser["Browser Geolocation, SOS Demo & localStorage"]
+    Express -->|"Overpass + Nominatim"| OSM["OpenStreetMap APIs"]
+    UI -.->|"Session / PWA Cache"| Browser["Browser GPS, SOS Timer, Quick Exit & localStorage"]
 ```
 
 *(Diagram image copy: [`diagrams/HerShield_AI_Data_Flow_Diagram.png`](diagrams/HerShield_AI_Data_Flow_Diagram.png))*
@@ -137,36 +141,36 @@ flowchart LR
 All architectural and UML diagrams were custom-generated for HerShield AI and are included directly below and in the [`diagrams/`](diagrams) folder:
 
 ### 5.1 System Architecture Diagram
-Shows how the React + Vite UI connects to the Node.js/Express backend (`server.js`), Firebase Authentication, Cloud Firestore NoSQL DB, Gemini AI proxy, Firestore Security Rules, and safety/privacy boundaries.  
+Shows how the React + Vite PWA frontend connects to the Node.js/Express proxy (`server.js`), rate limiter, SSE Gemini AI stream, cached OSM nearby proxy, Firebase Authentication, Cloud Firestore NoSQL DB, Firestore Security Rules, and CI pipeline.  
 *(Editable source: [`diagrams/HerShield_AI_System_Architecture_Updated.drawio`](diagrams/HerShield_AI_System_Architecture_Updated.drawio))*
 
 ![HerShield AI System Architecture Diagram](diagrams/HerShield_AI_System_Architecture_Updated.png)
 
 ### 5.2 C4 Component Diagram (Level 3)
-Breaks down the internal components inside the **React 18 SPA Container** (`Public UI Pages`, `Member UI Pages`, `aiService.js`, `AuthContext.jsx`, `contactsService.js`, `React-Leaflet`) and **Express Server Container** (`server.js`, `lib/aiChatUtils.js`) along with their external boundaries (`Firebase Auth`, `Cloud Firestore`, `OpenStreetMap/Overpass`, `Google Gemini API`).
+Breaks down the internal components inside the **React 18 SPA + Offline PWA Container** (`Protected UI`, `Public & Safety UX`, `Firebase Client Layer`, `Map & Regional UX`, `AI Stream & Offline PWA`) and **Express Server Container** (`server.js`, `lib/aiChatUtils.js`, `lib/rateLimiter.js`, `lib/nearbyPlacesUtils.js`) along with their external boundaries (`Firebase Auth`, `Cloud Firestore`, `OpenStreetMap Overpass/Nominatim`, `Google Gemini API`).
 
 ![HerShield AI C4 Component Diagram](diagrams/HerShield_AI_C4_Component_Diagram.png)
 
 ### 5.3 UML Use Case Diagram
-Illustrates interactions between **Visitor / Guest**, **Authenticated Member** (inheriting guest capabilities), and external services (`Google Gemini API`, `Firebase Auth & Firestore`, `OSM / Overpass API`), highlighting `<<include>>` authentication dependencies for check-in status and trusted contact management.
+Illustrates interactions between **Visitor / Guest**, **Authenticated Member** (inheriting guest capabilities), and external services (`Google Gemini API`, `Firebase Auth & Firestore`, `OSM Overpass & Nominatim via Proxy`), highlighting SOS Safe Arrival Timer, Quick Exit, offline PWA guides, and `<<include>>` authentication dependencies.
 
 ![HerShield AI UML Use Case Diagram](diagrams/HerShield_AI_Use_Case_Diagram.png)
 
 ### 5.4 UML Sequence Diagram
-Traces three core runtime flows step-by-step: **(A)** Sign-in and Firestore `safetyStatus` restore, **(B)** Atomic `writeBatch` primary contact update validated by Firestore Security Rules, and **(C)** Server-side Gemini AI chat query via `POST /api/ai/chat` without exposing `GEMINI_API_KEY` to the browser.
+Traces four core runtime flows step-by-step: **(1)** Sign-in and Firestore `safetyStatus` restore, **(2)** Atomic `writeBatch` primary contact update validated by Firestore Security Rules, **(3)** Rate-limited SSE streaming Gemini AI chat (`POST /api/ai/chat/stream`), and **(4)** Cached `GET /api/nearby-places` lookup with Overpass/Nominatim fallback and Haversine sorting.
 
 ![HerShield AI UML Sequence Diagram](diagrams/HerShield_AI_UML_Sequence_Diagram.png)
 
 ---
 
-## 6. Testing & Test Suite *(Compulsory)*
+## 6. Testing, Linting & CI Pipeline *(Compulsory)*
 
 ### Automated Test Suite (`npm test` → `tests/app.test.js`)
 
-The repository includes an automated test suite built with Node.js's native test runner (`node --test tests/app.test.js`) verifying application data integrity, AI chat sanitization/role guards, and static security invariants:
+The repository includes an automated test suite built with Node.js's native test runner (`node --test tests/app.test.js`) verifying application data integrity, rate limiting, nearby cache/distance sorting, regional helplines, and static security invariants:
 
 ```bash
-npm test
+npm test && npm run lint && npm run build
 ```
 
 | # | Test Case (`tests/app.test.js`) | Verification Scope | Result |
@@ -179,14 +183,19 @@ npm test
 | 6 | `Security & Data-Leakage Guard` | Asserts zero `GEMINI_API_KEY`, `innerHTML`, `eval`, or XSS sinks in `frontend/src` | **PASS** |
 | 7 | `Repository hygiene` | Asserts `.gitignore` excludes `.env` / `.env.*` and no `.env` is committed | **PASS** |
 | 8 | `Fictional user seed builder produces 100 unique schema-valid users & contacts` | Validates 100 unique demo UIDs/emails & 200 schema-valid contacts | **PASS** |
+| 9 | `createRateLimiter enforces sliding window limits and resets cleanly` | Enforces per-IP window limits, `retryAfterSec`, and window expiry | **PASS** |
+| 10 | `parseCoordinates validates numeric latitude and longitude bounds` | Rejects out-of-bounds or non-numeric lat/lng coordinates | **PASS** |
+| 11 | `haversineDistanceKm & sortPlacesByDistance sort closest places first` | Computes accurate km distance and sorts nearest help first | **PASS** |
+| 12 | `createNearbyCache caches results within TTL and evicts oldest on overflow` | Verifies 3-min cache hit/expiry and FIFO max-entry eviction | **PASS** |
+| 13 | `EMERGENCY_REGIONS covers EU/DE, UK, US/CA, Pakistan, and International` | Validates all 5 emergency helpline presets | **PASS** |
 
-*Latest execution:* **8/8 tests passing** (`0` failures).
+*Latest execution:* **13/13 tests passing**, **0 ESLint errors**, and **Vite PWA production build passing**.
 
-### Functional, Firestore Security Rules & Build Tests
+### Functional, Firestore Security Rules & CI Verification
 
-- **Website Functional Checks (Passed):** Registration/Login (`Test User 1`), loading existing trusted contacts, creating fictional contact (`Emily Johnson`), empty-name form guard, primary contact toggle, and deleting a contact.
+- **Website Functional Checks (Passed):** Registration/Login (`Test User 1`), loading existing trusted contacts, creating/editing/deleting contacts, Safe Arrival timer & GPS share links, Quick Exit (`/focus-notes`), live `/api/nearby-places` caching, and SSE `/api/ai/chat/stream`.
 - **Firebase Rules Playground Simulations (Passed):** Cross-user `read`, `create`, `update`, `delete` attempts denied; missing `name`, unexpected `secretAdmin` field, and numeric `name` writes denied.
-- **Production Build Check (`npm run build`):** Vite + React + Tailwind + Express bundle compiles cleanly.
+- **CI Workflow (`.github/workflows/ci.yml`):** Automatically runs `npm test`, `npm run lint`, and `npm run build` on pushes and pull requests to `main`.
 
 ---
 
@@ -232,9 +241,10 @@ git clone https://github.com/hussnainghumman-lgtm/HerShield-AI.git
 cd HerShield-AI
 npm install
 cp .env.example .env   # Add your GEMINI_API_KEY
-npm test               # Run automated test suite (8/8 passing)
+npm test               # Run automated test suite (13/13 passing)
+npm run lint           # Run ESLint across server, lib & frontend
 npm run dev            # Start Express + Vite on http://localhost:3000
-npm run build          # Production build
+npm run build          # Production build with offline PWA support
 npm start              # Run in production mode
 ```
 

@@ -5,12 +5,20 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ROLE_INSTRUCTIONS, sanitizeHistory } from "../lib/aiChatUtils.js";
+import { createRateLimiter } from "../lib/rateLimiter.js";
+import {
+  parseCoordinates,
+  haversineDistanceKm,
+  sortPlacesByDistance,
+  createNearbyCache,
+} from "../lib/nearbyPlacesUtils.js";
 import { buildFictionalUsers } from "../scripts/seedFictionalUsers.js";
 import {
   SAFETY_RESOURCES,
   EDUCATION_MODULES,
   WOMENS_HEALTH_TOPICS,
   EMERGENCY_REFERENCE_NUMBERS,
+  EMERGENCY_REGIONS,
 } from "../frontend/src/data/mockData.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -153,3 +161,80 @@ test("Fictional user seed builder produces 100 unique schema-valid users & conta
     }
   }
 });
+
+test("createRateLimiter enforces sliding window limits and resets cleanly", () => {
+  const limiter = createRateLimiter({ windowMs: 10_000, maxRequests: 2 });
+  const t0 = 1_000_000;
+
+  assert.deepEqual(limiter("1.2.3.4", t0), {
+    allowed: true,
+    remaining: 1,
+    retryAfterSec: 0,
+  });
+  assert.deepEqual(limiter("1.2.3.4", t0 + 1000), {
+    allowed: true,
+    remaining: 0,
+    retryAfterSec: 0,
+  });
+
+  const blocked = limiter("1.2.3.4", t0 + 2000);
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.remaining, 0);
+  assert.equal(blocked.retryAfterSec, 8);
+
+  // Separate client IP remains allowed
+  assert.equal(limiter("5.6.7.8", t0 + 2000).allowed, true);
+
+  // Original client allowed again once oldest timestamp leaves windowMs
+  assert.equal(limiter("1.2.3.4", t0 + 10_001).allowed, true);
+});
+
+test("parseCoordinates validates numeric latitude and longitude bounds", () => {
+  assert.deepEqual(parseCoordinates("52.52", "13.405"), { lat: 52.52, lng: 13.405 });
+  assert.equal(parseCoordinates("91", "13.4"), null);
+  assert.equal(parseCoordinates("-95", "13.4"), null);
+  assert.equal(parseCoordinates("52.5", "181"), null);
+  assert.equal(parseCoordinates("abc", "13.4"), null);
+  assert.equal(parseCoordinates(undefined, "13.4"), null);
+});
+
+test("haversineDistanceKm & sortPlacesByDistance sort closest places first", () => {
+  const origin = { lat: 52.52, lng: 13.405 };
+  const sorted = sortPlacesByDistance(origin.lat, origin.lng, [
+    { id: "far", name: "Hamburg Hospital", lat: 53.5511, lng: 9.9937 },
+    { id: "near", name: "Berlin Mitte Clinic", lat: 52.526, lng: 13.38 },
+  ]);
+
+  assert.equal(sorted[0].id, "near");
+  assert.equal(sorted[1].id, "far");
+  assert.ok(sorted[0].distanceKm < 5);
+  assert.ok(sorted[1].distanceKm > 240);
+  assert.equal(haversineDistanceKm(52.52, 13.405, 52.52, 13.405), 0);
+});
+
+test("createNearbyCache caches results within TTL and evicts oldest on overflow", () => {
+  const cache = createNearbyCache({ ttlMs: 5_000, maxEntries: 2 });
+  const t0 = 2_000_000;
+
+  cache.set(52.5201, 13.4051, { source: "nominatim", places: ["A"] }, t0);
+  assert.deepEqual(cache.get(52.5201, 13.4051, t0 + 1000), {
+    source: "nominatim",
+    places: ["A"],
+  });
+  assert.equal(cache.get(52.5201, 13.4051, t0 + 6000), null);
+
+  cache.set(10.0, 20.0, { places: ["1"] }, t0);
+  cache.set(11.0, 21.0, { places: ["2"] }, t0);
+  cache.set(12.0, 22.0, { places: ["3"] }, t0);
+  assert.equal(cache.get(10.0, 20.0, t0 + 100), null);
+  assert.deepEqual(cache.get(12.0, 22.0, t0 + 100), { places: ["3"] });
+});
+
+test("EMERGENCY_REGIONS covers EU/DE, UK, US/CA, Pakistan, and International", () => {
+  const ids = EMERGENCY_REGIONS.map((r) => r.id);
+  assert.deepEqual(ids, ["eu-de", "uk", "us-ca", "pk", "intl"]);
+  for (const region of EMERGENCY_REGIONS) {
+    assert.ok(region.label && region.emergency && region.summary && region.note);
+  }
+});
+

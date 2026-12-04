@@ -10,10 +10,15 @@
     "build": "npm run build --workspace=hershield-ai-frontend",
     "start": "NODE_ENV=production node server.js",
     "preview": "NODE_ENV=production node server.js",
-    "test": "node --test tests/app.test.js"
+    "test": "node --test tests/app.test.js",
+    "lint": "eslint server.js lib frontend/src"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
     "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

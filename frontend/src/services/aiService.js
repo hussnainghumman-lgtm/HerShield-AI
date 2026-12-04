@@ -21,3 +21,70 @@ export async function sendSafetyPrompt(message, history = [], role = "safety") {
 
   return data.reply;
 }
+
+export async function sendSafetyPromptStream(
+  message,
+  history = [],
+  role = "safety",
+  onChunk,
+  signal
+) {
+  const response = await fetch("/api/ai/chat/stream", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      message,
+      history,
+      role,
+    }),
+    signal,
+  });
+
+  const contentType = response.headers.get("content-type") || "";
+  if (!response.ok || !contentType.includes("text/event-stream") || !response.body) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(
+      data?.error || "Unable to reach the Gemini AI assistant. Please try again."
+    );
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let fullReply = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split("\n\n");
+    buffer = events.pop() || "";
+
+    for (const rawEvent of events) {
+      const line = rawEvent
+        .split("\n")
+        .find((l) => l.startsWith("data: "));
+      if (!line) continue;
+
+      const payload = JSON.parse(line.slice(6));
+      if (payload.error) {
+        throw new Error(payload.error);
+      }
+      if (payload.delta) {
+        fullReply += payload.delta;
+        if (typeof onChunk === "function") {
+          onChunk(fullReply);
+        }
+      }
+    }
+  }
+
+  if (!fullReply.trim()) {
+    throw new Error("The AI assistant returned an empty response. Please try again.");
+  }
+
+  return fullReply.trim();
+}

@@ -13,8 +13,10 @@ import {
   Mail,
   MessageSquare,
   ExternalLink,
+  Timer,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useRegion } from "../context/RegionContext";
 import { contactsService } from "../services/contactsService";
 
 const SCENARIOS = [
@@ -44,6 +46,21 @@ const SCENARIOS = [
   },
 ];
 
+const CHECKIN_OPTIONS = [
+  { id: "off", label: "Off", seconds: 0 },
+  { id: "1m", label: "1m Demo", seconds: 60 },
+  { id: "10m", label: "10m", seconds: 600 },
+  { id: "20m", label: "20m", seconds: 1200 },
+  { id: "30m", label: "30m", seconds: 1800 },
+];
+
+function formatTimerMMSS(totalSeconds) {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
 function extractDialablePhone(phoneNote) {
   if (typeof phoneNote !== "string") return "";
   const cleaned = phoneNote.replace(/[^\d+]/g, "");
@@ -53,11 +70,15 @@ function extractDialablePhone(phoneNote) {
 
 export default function SOSButton() {
   const { user } = useAuth();
+  const { currentRegion } = useRegion() || {};
   const [scenarioId, setScenarioId] = useState("commute");
   const [useCountdown, setUseCountdown] = useState(true);
   const [includeLocation, setIncludeLocation] = useState(true);
   const [phase, setPhase] = useState("idle"); // idle | countdown | active
   const [secondsLeft, setSecondsLeft] = useState(5);
+  const [checkInPreset, setCheckInPreset] = useState("off");
+  const [checkInSecondsLeft, setCheckInSecondsLeft] = useState(0);
+  const [arrivedNote, setArrivedNote] = useState("");
   const [localCoords, setLocalCoords] = useState(null);
   const [locStatus, setLocStatus] = useState("");
   const [capturingLoc, setCapturingLoc] = useState(false);
@@ -129,6 +150,9 @@ export default function SOSButton() {
   }, []);
 
   const activateAlert = useCallback(() => {
+    setCheckInPreset("off");
+    setCheckInSecondsLeft(0);
+    setArrivedNote("");
     setActivatedAt(new Date().toLocaleTimeString());
     setShareFeedback("");
     setPhase("active");
@@ -137,6 +161,7 @@ export default function SOSButton() {
     }
   }, [includeLocation, captureBrowserLocation]);
 
+  // 5-second SOS cancellation countdown
   useEffect(() => {
     if (phase !== "countdown") return;
 
@@ -152,9 +177,38 @@ export default function SOSButton() {
     return () => clearTimeout(timer);
   }, [phase, secondsLeft, activateAlert]);
 
+  // Safe Arrival Check-In countdown
+  useEffect(() => {
+    if (phase !== "idle" || checkInPreset === "off") return;
+
+    if (checkInSecondsLeft <= 0) {
+      activateAlert();
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setCheckInSecondsLeft((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [phase, checkInPreset, checkInSecondsLeft, activateAlert]);
+
+  const handleSelectCheckIn = (option) => {
+    setArrivedNote("");
+    setCheckInPreset(option.id);
+    setCheckInSecondsLeft(option.seconds);
+  };
+
+  const handleArrivedSafely = () => {
+    setCheckInPreset("off");
+    setCheckInSecondsLeft(0);
+    setArrivedNote("Arrival confirmed. Your Safe Arrival timer has been cleared.");
+  };
+
   const handleStart = () => {
     setCopied(false);
     setShareFeedback("");
+    setArrivedNote("");
     if (useCountdown) {
       setSecondsLeft(5);
       setPhase("countdown");
@@ -322,6 +376,59 @@ export default function SOSButton() {
           )}
         </div>
       </div>
+
+      {/* Safe Arrival Check-In Timer Bar */}
+      {phase === "idle" && (
+        <div className="px-5 py-2.5 border-t border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-navy-800">
+              <Timer className="w-3.5 h-3.5 text-brand-700" />
+              Safe Arrival Check-In:
+            </span>
+            <div className="inline-flex flex-wrap items-center gap-1">
+              {CHECKIN_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => handleSelectCheckIn(option)}
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition ${
+                    checkInPreset === option.id
+                      ? "bg-brand-700 text-white border-brand-700"
+                      : "bg-white text-navy-700 border-slate-200 hover:border-brand-400"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {checkInPreset !== "off" ? (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg tabular-nums">
+                Check-in due in {formatTimerMMSS(checkInSecondsLeft)}
+              </span>
+              <button
+                type="button"
+                onClick={handleArrivedSafely}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                I Arrived Safely
+              </button>
+            </div>
+          ) : arrivedNote ? (
+            <span className="text-[11px] font-medium text-emerald-700 inline-flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {arrivedNote}
+            </span>
+          ) : (
+            <span className="text-[11px] text-slate-500">
+              Prepares your SOS check-in automatically if the timer reaches 00:00.
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Countdown State */}
       {phase === "countdown" && (
@@ -522,7 +629,8 @@ export default function SOSButton() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
             <span>
-              In a real emergency, call 112 (EU), 999 (UK), or 911 (US/CA) directly.
+              In a real emergency{currentRegion ? ` (${currentRegion.label})` : ""}, call{" "}
+              {currentRegion ? currentRegion.summary : "112 (EU), 999 (UK), or 911 (US/CA)"} directly.
             </span>
             <button
               type="button"

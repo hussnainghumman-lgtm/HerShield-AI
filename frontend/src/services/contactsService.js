@@ -3,8 +3,6 @@ import {
   collection,
   doc,
   getDocs,
-  addDoc,
-  updateDoc,
   deleteDoc,
   writeBatch,
 } from "firebase/firestore";

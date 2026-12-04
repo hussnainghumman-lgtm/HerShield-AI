@@ -1,79 +1,79 @@
 <?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net" modified="2026-12-01T07:42:00.000Z" agent="HerShield-AI" version="24.7.17" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-04T21:05:00.000Z" agent="HerShield-AI" version="24.7.17" type="device">
   <diagram id="hershield-architecture-updated" name="System Architecture">
     <mxGraphModel dx="1600" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="960" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="&lt;b&gt;HerShield AI — System Architecture&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:12px'&gt;React/Vite frontend, Express + Gemini AI, Firebase Auth (100 demo accounts), Cloud Firestore (200 contacts), unchanged rules &amp;amp; privacy boundaries&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFFFFF;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="220" y="20" width="1160" height="70" as="geometry" />
+        <mxCell id="title" value="&lt;b&gt;HerShield AI — System Architecture&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:12px'&gt;React 18 + Offline PWA, Express Proxy &amp;amp; SSE AI Streaming, Firebase Auth (100 Demo Users), Cloud Firestore (200 Contacts) &amp;amp; CI/CD&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFFFFF;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="160" y="20" width="1280" height="70" as="geometry" />
         </mxCell>
 
-        <mxCell id="ui" value="&lt;b&gt;User Interface (React + Vite)&lt;/b&gt;&lt;br&gt;Home &amp;amp; SOS Demo (/) • Dashboard (/dashboard)&lt;br&gt;AI Assistant (/assistant) • Contacts (/contacts)&lt;br&gt;Location &amp;amp; Nearby Help (/location) • Auth&lt;br&gt;Resources (9) • Education (8) • Health (6) • No Admin UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF3FF;strokeColor=#34495E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="40" y="125" width="335" height="175" as="geometry" />
+        <mxCell id="ui" value="&lt;b&gt;1. User Interface (React + PWA)&lt;/b&gt;&lt;br&gt;Home &amp;amp; SOS Safe Arrival Timer (/)&lt;br&gt;Dashboard (/dashboard) • Contacts (/contacts)&lt;br&gt;AI Chat (/assistant) • Nearby Help (/location)&lt;br&gt;Resources (9) • Education (8) • Health (6)&lt;br&gt;Quick Exit (/focus-notes) • Region &amp;amp; EN/DE/FR&lt;br&gt;ErrorBoundary + Offline PWA Workbox Cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="335" height="190" as="geometry" />
         </mxCell>
 
-        <mxCell id="app" value="&lt;b&gt;Application &amp;amp; Backend Layer&lt;/b&gt;&lt;br&gt;Node.js / Express (server.js, port 3000)&lt;br&gt;React Router v6 + ProtectedRoute (no 100-user list)&lt;br&gt;AuthContext (uid + Firestore safetyStatus)&lt;br&gt;aiService.js → POST /api/ai/chat • contactsService.js" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F7F1;strokeColor=#34495E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="435" y="125" width="345" height="175" as="geometry" />
+        <mxCell id="app" value="&lt;b&gt;2. Express Backend (Port 3000)&lt;/b&gt;&lt;br&gt;Node.js 22 + Express 5 unified server.js&lt;br&gt;SSE Streaming: POST /api/ai/chat/stream&lt;br&gt;Nearby Proxy: GET /api/nearby-places&lt;br&gt;Per-IP Rate Limiting (lib/rateLimiter.js)&lt;br&gt;Geo Cache &amp;amp; Distance Sort (lib/nearbyPlacesUtils)&lt;br&gt;Hosts Vite dev middleware / React dist/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="435" y="120" width="345" height="190" as="geometry" />
         </mxCell>
 
-        <mxCell id="cloud" value="&lt;b&gt;Firebase Auth, Gemini &amp;amp; Map APIs&lt;/b&gt;&lt;br&gt;Firebase Auth: 100 fictional demo accounts&lt;br&gt;Google Gemini: gemini-4-hydrogen (server-only)&lt;br&gt;OpenStreetMap / Overpass API (/location)&lt;br&gt;No location or AI key persisted in browser" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF6E8;strokeColor=#34495E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="840" y="125" width="340" height="175" as="geometry" />
+        <mxCell id="cloud" value="&lt;b&gt;3. External Auth, AI &amp;amp; Map APIs&lt;/b&gt;&lt;br&gt;Firebase Auth: 100 fictional demo accounts&lt;br&gt;Google Gemini: gemini-4-hydrogen (server key)&lt;br&gt;OpenStreetMap Overpass + Nominatim fallback&lt;br&gt;Server-side retries &amp;amp; clean 503 handling&lt;br&gt;Zero API keys or GPS stored in cloud DB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="840" y="120" width="340" height="190" as="geometry" />
         </mxCell>
 
-        <mxCell id="db" value="&lt;b&gt;Cloud Firestore (NoSQL Document DB)&lt;/b&gt;&lt;br&gt;Project: hershield-ai-80fbc (sole cloud DB)&lt;br&gt;users/{userId}: 100 fictional demo profiles&lt;br&gt;users/{userId}/contacts/{id}: 200 contacts&lt;br&gt;Unchanged rules: owner accesses own data only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCEFF0;strokeColor=#34495E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="1240" y="125" width="320" height="175" as="geometry" />
+        <mxCell id="db" value="&lt;b&gt;4. Cloud Firestore (NoSQL DB)&lt;/b&gt;&lt;br&gt;Project: hershield-ai-80fbc (sole cloud DB)&lt;br&gt;users/{userId}: 100 demo profiles&lt;br&gt;users/{userId}/contacts/{id}: 200 contacts&lt;br&gt;Atomic writeBatch single-primary toggle&lt;br&gt;Unchanged owner-only Security Rules" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF1F2;strokeColor=#BE123C;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="120" width="320" height="190" as="geometry" />
         </mxCell>
 
-        <mxCell id="e1" value="UI / API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="ui" target="app">
+        <mxCell id="e1" value="API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="ui" target="app">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" value="Auth / AI" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="app" target="cloud">
+        <mxCell id="e2" value="Proxied" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="app" target="cloud">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" value="UID data" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="cloud" target="db">
+        <mxCell id="e3" value="UID" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="cloud" target="db">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="rules" value="&lt;b&gt;Firestore Security Rules (Unchanged)&lt;/b&gt;&lt;br&gt;Owner isolation: request.auth.uid == userId&lt;br&gt;Each authenticated user reads/writes own data only&lt;br&gt;Contacts: required fields, allow-list &amp;amp; length limits&lt;br&gt;Immutable createdAt timestamp on contact updates" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4E5;strokeColor=#B9770E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="rules" value="&lt;b&gt;Firestore Security Rules (Unchanged)&lt;/b&gt;&lt;br&gt;Owner isolation: request.auth.uid == userId&lt;br&gt;Authenticated users read/write only own docs&lt;br&gt;Strict field allow-list, types &amp;amp; length caps&lt;br&gt;Immutable createdAt on contact updates&lt;br&gt;No global admin or 100-user listing endpoint" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="45" y="405" width="430" height="195" as="geometry" />
         </mxCell>
 
-        <mxCell id="flows" value="&lt;b&gt;Core Workflows &amp;amp; Database Logic&lt;/b&gt;&lt;br&gt;Registration writes users/{uid}; Login restores status&lt;br&gt;Contacts CRUD + atomic writeBatch primary toggle&lt;br&gt;Multi-turn Gemini safety chat (4 roles) + export&lt;br&gt;Bookmarks &amp;amp; module progress saved in localStorage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF7F4;strokeColor=#287A64;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="flows" value="&lt;b&gt;Core Workflows &amp;amp; Resilience&lt;/b&gt;&lt;br&gt;SSE Streaming AI guidance across 4 safety roles&lt;br&gt;Cached /api/nearby-places ranked closest-first&lt;br&gt;Safe Arrival Timer auto-prepares SOS check-in&lt;br&gt;One-tap Quick Exit -&amp;gt; neutral /focus-notes&lt;br&gt;Regional helplines (EU, UK, US/CA, PK, Intl) + EN/DE/FR&lt;br&gt;Offline PWA caching + ErrorBoundary recovery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="585" y="405" width="430" height="195" as="geometry" />
         </mxCell>
 
-        <mxCell id="tests" value="&lt;b&gt;Verification &amp;amp; Test Evidence&lt;/b&gt;&lt;br&gt;Firebase Auth &amp;amp; contact persistence implemented &amp;amp; tested&lt;br&gt;Rules Playground: cross-user &amp;amp; invalid writes denied&lt;br&gt;Automated node --test suite verified (8/8 passing)&lt;br&gt;Existing app code &amp;amp; Firebase DB left unchanged" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2EDFA;strokeColor=#7655A3;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="tests" value="&lt;b&gt;Verification, QA &amp;amp; CI Pipeline&lt;/b&gt;&lt;br&gt;Automated Test Suite: 13/13 tests passing (npm test)&lt;br&gt;Covers rate limiter, distance sort, TTL cache, regions&lt;br&gt;Static Security Guard: 0 client keys or XSS sinks&lt;br&gt;ESLint v10 Code Verification (npm run lint)&lt;br&gt;GitHub Actions CI (.github/workflows/ci.yml)&lt;br&gt;Vite + PWA production build (npm run build)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1125" y="405" width="430" height="195" as="geometry" />
         </mxCell>
 
-        <mxCell id="e4" value="rules govern database access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="db" target="rules">
+        <mxCell id="e4" value="Rules govern all database read/write paths" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="db" target="rules">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1400" y="342" />
-              <mxPoint x="260" y="342" />
+              <mxPoint x="1400" y="348" />
+              <mxPoint x="260" y="348" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5" value="identity &amp;amp; AI" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cloud" target="flows">
+        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="app" target="flows">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e6" value="authorized ops" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="rules" target="flows">
+        <mxCell id="e6" value="Gated" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="rules" target="flows">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e7" value="verification" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="flows" target="tests">
+        <mxCell id="e7" value="CI/QA" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="flows" target="tests">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="safety" value="&lt;b&gt;Safety, Privacy &amp;amp; Data Boundaries&lt;/b&gt;&lt;br&gt;SOS is a demonstration only — no real calls, SMS, emails, or external alerts.&lt;br&gt;Location is displayed locally (/location) and is not shared with trusted contacts or Firestore.&lt;br&gt;100 accounts &amp;amp; 200 contacts are fictional demo data; GEMINI_API_KEY stays strictly server-side." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEEE;strokeColor=#B03A2E;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="360" y="685" width="880" height="160" as="geometry" />
+        <mxCell id="safety" value="&lt;b&gt;Safety, Privacy &amp;amp; Architectural Boundaries&lt;/b&gt;&lt;br&gt;Demo-First SOS Transparency: The SOS Safety Simulator and Safe Arrival timer never dispatch automated calls or external alerts; users explicitly choose Share, SMS, Email, or Copy to reach a selected trusted contact.&lt;br&gt;Zero Server/Cloud GPS Retention: Live coordinates remain in browser memory until cleared or manually shared; nearby searches cache only rounded 3-decimal grid POIs for 3 minutes without user identifiers.&lt;br&gt;Strict Secret &amp;amp; Demo Isolation: GEMINI_API_KEY stays strictly inside Express process.env; 100 users &amp;amp; 200 contacts remain fictional demo data." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;fontSize=12.5;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="300" y="680" width="1000" height="165" as="geometry" />
         </mxCell>
 
         <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="flows" target="safety">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="note" value="&lt;i&gt;Note: Rules Playground checks are simulations; automated Emulator Suite testing, AI evaluation, and a formal security/privacy audit remain recommended before production.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFFFFF;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="note" value="&lt;i&gt;HerShield AI • Updated System Architecture matching Express proxy, SSE streaming, Safe Arrival, Quick Exit, PWA offline support &amp;amp; CI pipeline&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFFFFF;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="220" y="880" width="1160" height="45" as="geometry" />
         </mxCell>
       </root>

@@ -9,6 +9,7 @@ import {
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import { useRegion } from "../context/RegionContext";
 
 // Fix default map marker icons
 delete L.Icon.Default.prototype._getIconUrl;
@@ -45,7 +46,20 @@ function getPlaceLabel(type) {
   }
 }
 
+function getSafeWebsiteUrl(rawUrl) {
+  if (typeof rawUrl !== "string" || !rawUrl.trim()) return "";
+  try {
+    const parsed = new URL(rawUrl.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+      ? parsed.href
+      : "";
+  } catch {
+    return "";
+  }
+}
+
 function LocationSharingPage() {
+  const { currentRegion } = useRegion() || {};
   const [location, setLocation] = useState(null);
   const [places, setPlaces] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -91,212 +105,39 @@ function LocationSharingPage() {
     );
   };
 
-  // Find nearby services using OpenStreetMap (Overpass with Nominatim fallback)
+  // Fetch nearby services via cached server proxy (/api/nearby-places)
   useEffect(() => {
     if (!location) return;
 
     const controller = new AbortController();
-
-    const fetchWithTimeout = async (url, options = {}, timeoutMs = 8000) => {
-      const timeoutController = new AbortController();
-      const onAbort = () => timeoutController.abort();
-      controller.signal.addEventListener("abort", onAbort, { once: true });
-      const timer = setTimeout(() => timeoutController.abort(), timeoutMs);
-      try {
-        return await fetch(url, {
-          ...options,
-          signal: timeoutController.signal,
-        });
-      } finally {
-        clearTimeout(timer);
-        controller.signal.removeEventListener("abort", onAbort);
-      }
-    };
-
-    const fetchFromOverpass = async () => {
-      const query = `
-        [out:json][timeout:15];
-        (
-          nwr(around:5000,${location.lat},${location.lng})
-            ["amenity"~"^(police|hospital|pharmacy)$"];
-
-          nwr(around:5000,${location.lat},${location.lng})
-            ["social_facility"="shelter"]
-            ["women"="yes"];
-        );
-        out center tags;
-      `;
-
-      const endpoints = [
-        "https://overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter",
-      ];
-
-      for (const endpoint of endpoints) {
-        try {
-          const response = await fetchWithTimeout(
-            `${endpoint}?data=${encodeURIComponent(query)}`,
-            {
-              method: "GET",
-              headers: { Accept: "application/json" },
-            },
-            4000
-          );
-
-          if (!response.ok) continue;
-
-          const data = await response.json();
-          if (!Array.isArray(data?.elements)) continue;
-
-          return data.elements
-            .map((place) => {
-              const lat = place.lat ?? place.center?.lat;
-              const lng = place.lon ?? place.center?.lon;
-
-              if (lat == null || lng == null) return null;
-
-              const type =
-                place.tags?.amenity ||
-                (place.tags?.social_facility === "shelter" &&
-                place.tags?.women === "yes"
-                  ? "women_support"
-                  : "other");
-
-              return {
-                id: `${place.type}-${place.id}`,
-                name: place.tags?.name || "Name not listed",
-                type,
-                lat,
-                lng,
-                phone:
-                  place.tags?.phone ||
-                  place.tags?.["contact:phone"],
-                website:
-                  place.tags?.website ||
-                  place.tags?.["contact:website"],
-                address: [
-                  place.tags?.["addr:street"],
-                  place.tags?.["addr:housenumber"],
-                  place.tags?.["addr:city"],
-                ]
-                  .filter(Boolean)
-                  .join(", "),
-              };
-            })
-            .filter(Boolean);
-        } catch (err) {
-          if (controller.signal.aborted) throw err;
-        }
-      }
-
-      throw new Error("Overpass endpoints unavailable.");
-    };
-
-    const fetchFromNominatim = async () => {
-      const latDelta = 0.045;
-      const lngDelta =
-        0.045 / Math.max(Math.cos((location.lat * Math.PI) / 180), 0.2);
-      const viewbox = [
-        (location.lng - lngDelta).toFixed(5),
-        (location.lat + latDelta).toFixed(5),
-        (location.lng + lngDelta).toFixed(5),
-        (location.lat - latDelta).toFixed(5),
-      ].join(",");
-
-      const searches = [
-        { q: "police", type: "police" },
-        { q: "hospital", type: "hospital" },
-        { q: "pharmacy", type: "pharmacy" },
-        { q: "women shelter", type: "women_support" },
-      ];
-
-      const collected = new Map();
-
-      for (const item of searches) {
-        if (controller.signal.aborted) break;
-        try {
-          const url =
-            `https://nominatim.openstreetmap.org/search?format=jsonv2` +
-            `&addressdetails=1&extratags=1&bounded=1&limit=8` +
-            `&viewbox=${viewbox}&q=${encodeURIComponent(item.q)}`;
-
-          const response = await fetchWithTimeout(
-            url,
-            { headers: { Accept: "application/json" } },
-            8000
-          );
-          if (!response.ok) continue;
-
-          const rows = await response.json();
-          if (!Array.isArray(rows)) continue;
-
-          for (const row of rows) {
-            if (row.category === "highway" || row.category === "waterway") {
-              continue;
-            }
-            const lat = Number(row.lat);
-            const lng = Number(row.lon);
-            if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-
-            const id = `nominatim-${row.place_id}`;
-            if (collected.has(id)) continue;
-
-            const addr = row.address || {};
-            const street = [addr.road, addr.house_number]
-              .filter(Boolean)
-              .join(" ");
-            const city = addr.city || addr.town || addr.village || addr.suburb;
-
-            collected.set(id, {
-              id,
-              name:
-                row.name ||
-                row.display_name?.split(",")[0] ||
-                "Name not listed",
-              type: item.type,
-              lat,
-              lng,
-              phone:
-                row.extratags?.phone ||
-                row.extratags?.["contact:phone"],
-              website:
-                row.extratags?.website ||
-                row.extratags?.["contact:website"],
-              address: [street, city].filter(Boolean).join(", "),
-            });
-          }
-        } catch (err) {
-          if (controller.signal.aborted) throw err;
-        }
-      }
-
-      if (collected.size === 0) {
-        throw new Error("No nearby services returned.");
-      }
-
-      return Array.from(collected.values());
-    };
 
     const findNearbyPlaces = async () => {
       setLoadingPlaces(true);
       setPlacesError("");
 
       try {
-        let nearbyPlaces;
-        try {
-          nearbyPlaces = await fetchFromOverpass();
-        } catch (overpassErr) {
-          if (controller.signal.aborted) return;
-          nearbyPlaces = await fetchFromNominatim();
+        const params = new URLSearchParams({
+          lat: String(location.lat),
+          lng: String(location.lng),
+        });
+        const response = await fetch(`/api/nearby-places?${params.toString()}`, {
+          signal: controller.signal,
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(
+            data?.error || "Could not load nearby places. Please try again later."
+          );
         }
 
         if (!controller.signal.aborted) {
-          setPlaces(nearbyPlaces);
+          setPlaces(Array.isArray(data?.places) ? data.places : []);
         }
       } catch (err) {
         if (!controller.signal.aborted) {
           setPlacesError(
-            "Could not load nearby places. Please try again later."
+            err?.message || "Could not load nearby places. Please try again later."
           );
         }
       } finally {
@@ -315,19 +156,17 @@ function LocationSharingPage() {
   const filteredPlaces =
     selectedCategory === "all"
       ? places
-      : places.filter(
-          (place) => place.type === selectedCategory
-        );
+      : places.filter((place) => place.type === selectedCategory);
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
       <h1 className="text-3xl font-bold mb-3">
-        My Location & Nearby Help
+        My Location &amp; Nearby Help
       </h1>
 
       <p className="text-gray-600 mb-5">
         Find your location and discover nearby police stations,
-        hospitals, pharmacies and women's support services.
+        hospitals, pharmacies and women&apos;s support services.
       </p>
 
       <button
@@ -365,9 +204,7 @@ function LocationSharingPage() {
             {categories.map((category) => (
               <button
                 key={category.id}
-                onClick={() =>
-                  setSelectedCategory(category.id)
-                }
+                onClick={() => setSelectedCategory(category.id)}
                 className={`px-4 py-2 rounded-full text-sm font-medium border transition ${
                   selectedCategory === category.id
                     ? "bg-rose-600 text-white border-rose-600"
@@ -396,49 +233,41 @@ function LocationSharingPage() {
             />
 
             {/* User location */}
-            <Marker
-              position={[location.lat, location.lng]}
-            >
+            <Marker position={[location.lat, location.lng]}>
               <Popup>Your current location</Popup>
             </Marker>
 
             {/* Nearby service markers */}
-            {filteredPlaces.map((place) => (
-              <Marker
-                key={place.id}
-                position={[place.lat, place.lng]}
-              >
-                <Popup>
-                  <strong>
-                    {getPlaceLabel(place.type)}
-                  </strong>
-
-                  <br />
-
-                  {place.name}
-
-                  {place.address && (
-                    <p>{place.address}</p>
-                  )}
-
-                  {place.phone && (
-                    <p>Phone: {place.phone}</p>
-                  )}
-
-                  {place.website && (
-                    <p>
-                      <a
-                        href={place.website}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Visit website
-                      </a>
-                    </p>
-                  )}
-                </Popup>
-              </Marker>
-            ))}
+            {filteredPlaces.map((place) => {
+              const safeWebsite = getSafeWebsiteUrl(place.website);
+              return (
+                <Marker key={place.id} position={[place.lat, place.lng]}>
+                  <Popup>
+                    <strong>{getPlaceLabel(place.type)}</strong>
+                    <br />
+                    {place.name}
+                    {typeof place.distanceKm === "number" && (
+                      <p className="font-medium tabular-nums">
+                        {place.distanceKm} km away
+                      </p>
+                    )}
+                    {place.address && <p>{place.address}</p>}
+                    {place.phone && <p>Phone: {place.phone}</p>}
+                    {safeWebsite && (
+                      <p>
+                        <a
+                          href={safeWebsite}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Visit website
+                        </a>
+                      </p>
+                    )}
+                  </Popup>
+                </Marker>
+              );
+            })}
           </MapContainer>
 
           {/* Nearby services list */}
@@ -457,41 +286,51 @@ function LocationSharingPage() {
               )}
 
             <div className="grid gap-3">
-              {filteredPlaces.map((place) => (
-                <div
-                  key={place.id}
-                  className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm"
-                >
-                  <h3 className="font-semibold">
-                    {getPlaceLabel(place.type)}
-                  </h3>
+              {filteredPlaces.map((place) => {
+                const safeWebsite = getSafeWebsiteUrl(place.website);
+                return (
+                  <div
+                    key={place.id}
+                    className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold">
+                        {getPlaceLabel(place.type)}
+                      </h3>
+                      {typeof place.distanceKm === "number" && (
+                        <span className="text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg tabular-nums shrink-0">
+                          {place.distanceKm} km away
+                        </span>
+                      )}
+                    </div>
 
-                  <p>{place.name}</p>
+                    <p className="mt-0.5">{place.name}</p>
 
-                  {place.address && (
-                    <p className="text-sm text-gray-600">
-                      {place.address}
-                    </p>
-                  )}
+                    {place.address && (
+                      <p className="text-sm text-gray-600">
+                        {place.address}
+                      </p>
+                    )}
 
-                  {place.phone && (
-                    <p className="text-sm text-gray-600">
-                      Phone: {place.phone}
-                    </p>
-                  )}
+                    {place.phone && (
+                      <p className="text-sm text-gray-600">
+                        Phone: {place.phone}
+                      </p>
+                    )}
 
-                  {place.website && (
-                    <a
-                      href={place.website}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-blue-700 underline text-sm"
-                    >
-                      Visit website
-                    </a>
-                  )}
-                </div>
-              ))}
+                    {safeWebsite && (
+                      <a
+                        href={safeWebsite}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-700 underline text-sm"
+                      >
+                        Visit website
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -518,8 +357,8 @@ function LocationSharingPage() {
       </p>
 
       <p className="text-sm text-red-700 mt-3 font-medium">
-        If you are in immediate danger in Germany, call 110
-        for police or 112 for ambulance/fire services.
+        If you are in immediate danger{currentRegion ? ` in ${currentRegion.label}` : ""}, call{" "}
+        {currentRegion ? currentRegion.summary : "112 (Emergency) / 110 (Police)"}.
         Do not rely on this map for emergency response.
       </p>
     </div>

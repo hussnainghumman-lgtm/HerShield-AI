@@ -14,7 +14,7 @@ import {
   Check,
   Download,
 } from "lucide-react";
-import { sendSafetyPrompt } from "../services/aiService";
+import { sendSafetyPromptStream } from "../services/aiService";
 
 const ASSISTANT_ROLES = [
   {
@@ -83,10 +83,17 @@ export default function AiAssistantPage() {
   const [error, setError] = useState("");
   const [copiedIdx, setCopiedIdx] = useState(null);
   const messagesEndRef = useRef(null);
+  const abortControllerRef = useRef(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const handleRoleChange = (roleId) => {
     if (roleId === selectedRole || loading) return;
@@ -138,14 +145,40 @@ export default function AiAssistantPage() {
     setError("");
     setLoading(true);
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    let streamStarted = false;
+
     try {
-      const reply = await sendSafetyPrompt(text, historyBeforeTurn, selectedRole);
-      setMessages((prev) => [...prev, { role: "assistant", text: reply }]);
-    } catch (err) {
-      setError(
-        err?.message || "Could not get a response from the AI assistant."
+      const reply = await sendSafetyPromptStream(
+        text,
+        historyBeforeTurn,
+        selectedRole,
+        (partialText) => {
+          setMessages((prev) => {
+            if (!streamStarted) {
+              streamStarted = true;
+              return [...prev, { role: "assistant", text: partialText }];
+            }
+            const next = [...prev];
+            next[next.length - 1] = { role: "assistant", text: partialText };
+            return next;
+          });
+        },
+        controller.signal
       );
+
+      if (!streamStarted) {
+        setMessages((prev) => [...prev, { role: "assistant", text: reply }]);
+      }
+    } catch (err) {
+      if (err?.name !== "AbortError") {
+        setError(
+          err?.message || "Could not get a response from the AI assistant."
+        );
+      }
     } finally {
+      abortControllerRef.current = null;
       setLoading(false);
     }
   };

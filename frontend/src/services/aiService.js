@@ -55,31 +55,42 @@ export async function sendSafetyPromptStream(
   let buffer = "";
   let fullReply = "";
 
+  const processSseEvent = (rawEvent) => {
+    const line = rawEvent
+      .split("\n")
+      .find((l) => l.startsWith("data: "));
+    if (!line) return;
+
+    const payload = JSON.parse(line.slice(6));
+    if (payload.error) {
+      throw new Error(payload.error);
+    }
+    if (payload.delta) {
+      fullReply += payload.delta;
+      if (typeof onChunk === "function") {
+        onChunk(fullReply);
+      }
+    }
+  };
+
   while (true) {
     const { done, value } = await reader.read();
-    if (done) break;
+    if (done) {
+      buffer += decoder.decode();
+      break;
+    }
 
     buffer += decoder.decode(value, { stream: true });
     const events = buffer.split("\n\n");
     buffer = events.pop() || "";
 
     for (const rawEvent of events) {
-      const line = rawEvent
-        .split("\n")
-        .find((l) => l.startsWith("data: "));
-      if (!line) continue;
-
-      const payload = JSON.parse(line.slice(6));
-      if (payload.error) {
-        throw new Error(payload.error);
-      }
-      if (payload.delta) {
-        fullReply += payload.delta;
-        if (typeof onChunk === "function") {
-          onChunk(fullReply);
-        }
-      }
+      processSseEvent(rawEvent);
     }
+  }
+
+  if (buffer.trim()) {
+    processSseEvent(buffer);
   }
 
   if (!fullReply.trim()) {

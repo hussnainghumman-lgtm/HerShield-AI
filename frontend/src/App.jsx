@@ -1,12 +1,6 @@
-import React, { useEffect, useRef } from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Link,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+
+import React from "react";
+import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { RegionProvider } from "./context/RegionContext";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -27,30 +21,10 @@ import WomensHealthPage from "./pages/WomensHealthPage";
 import AiAssistantPage from "./pages/AiAssistantPage";
 import LocationSharingPage from "./pages/LocationSharingPage";
 import FocusNotesPage from "./pages/FocusNotesPage";
-import TrackLocationPage from "./pages/TrackLocationPage";
 
 function AppShell() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const lastEscTimeRef = useRef(0);
   const isDecoyMode = pathname === "/focus-notes";
-
-  // Double-Esc Quick Exit shortcut anywhere outside decoy notes view
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key !== "Escape" || isDecoyMode) return;
-      const now = Date.now();
-      if (now - lastEscTimeRef.current <= 800) {
-        lastEscTimeRef.current = 0;
-        navigate("/focus-notes", { replace: true });
-      } else {
-        lastEscTimeRef.current = now;
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isDecoyMode, navigate]);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
@@ -68,7 +42,6 @@ function AppShell() {
           <Route path="/health" element={<WomensHealthPage />} />
           <Route path="/assistant" element={<AiAssistantPage />} />
           <Route path="/focus-notes" element={<FocusNotesPage />} />
-          <Route path="/track/:sessionId" element={<TrackLocationPage />} />
 
           {/* Authenticated Member Pages */}
           <Route

@@ -10,9 +10,6 @@ import {
   createNearbyCache,
   fetchNearbyPlacesFromOSM,
 } from "./lib/nearbyPlacesUtils.js";
-import { fetchWalkingRoute } from "./lib/routeUtils.js";
-import { createAnalyticsDb } from "./lib/analyticsDb.js";
-import { createLiveLocationStore } from "./lib/liveLocationStore.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,10 +19,7 @@ const HOST = "0.0.0.0";
 
 const aiRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 20 });
 const placesRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 30 });
-const liveUpdateRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 120 });
 const nearbyCache = createNearbyCache({ ttlMs: 180_000, maxEntries: 200 });
-const analyticsDb = createAnalyticsDb();
-const liveLocationStore = createLiveLocationStore();
 
 async function callWithRetry(fn, maxRetries = 2) {
   let attempt = 0;
@@ -122,169 +116,12 @@ async function startServer() {
     try {
       const result = await fetchNearbyPlacesFromOSM(coords.lat, coords.lng);
       nearbyCache.set(coords.lat, coords.lng, result);
-      try {
-        analyticsDb.recordAnonymousCoverage({
-          regionId: typeof req.query?.regionId === "string" ? req.query.regionId : "intl",
-          places: result.places,
-          lat: coords.lat,
-          lng: coords.lng,
-          source: result.source,
-        });
-      } catch {
-        // Non-blocking analytics logging
-      }
       return res.json({ ...result, cached: false });
     } catch {
       return res.status(503).json({
         error: "Could not load nearby places. Please try again later.",
       });
     }
-  });
-
-  // Walking route & ETA proxy (OSRM with direct fallback)
-  app.get("/api/route", async (req, res) => {
-    const limit = placesRateLimiter(getClientIp(req));
-    if (!limit.allowed) {
-      res.setHeader("Retry-After", String(limit.retryAfterSec));
-      return res.status(429).json({
-        error: "Too many route lookups. Please wait a moment and try again.",
-      });
-    }
-
-    const from = parseCoordinates(req.query?.fromLat, req.query?.fromLng);
-    const to = parseCoordinates(req.query?.toLat, req.query?.toLng);
-    if (!from || !to) {
-      return res.status(400).json({
-        error: "Valid origin and destination coordinates are required.",
-      });
-    }
-
-    const route = await fetchWalkingRoute(from.lat, from.lng, to.lat, to.lng);
-    return res.json(route);
-  });
-
-  // Polyglot SQLite 3NF OLAP / Reference safety insights
-  app.get("/api/analytics/insights", (req, res) => {
-    const limit = placesRateLimiter(getClientIp(req));
-    if (!limit.allowed) {
-      res.setHeader("Retry-After", String(limit.retryAfterSec));
-      return res.status(429).json({
-        error: "Too many analytics requests. Please wait a moment.",
-      });
-    }
-
-    const regionId =
-      typeof req.query?.regionId === "string" ? req.query.regionId : "eu-de";
-    const hourBand =
-      typeof req.query?.hourBand === "string" ? req.query.hourBand : "all";
-
-    const insights = analyticsDb.getInsights({ regionId, hourBand });
-    return res.json(insights);
-  });
-
-  // Ephemeral Live Location Sharing (Opt-in SSE Rooms)
-  app.post("/api/live-location/start", (req, res) => {
-    const limit = placesRateLimiter(getClientIp(req));
-    if (!limit.allowed) {
-      res.setHeader("Retry-After", String(limit.retryAfterSec));
-      return res.status(429).json({
-        error: "Too many live-share sessions started. Please wait a moment.",
-      });
-    }
-
-    const { label, ttlMinutes, initialLat, initialLng } = req.body ?? {};
-    const session = liveLocationStore.startSession({
-      label,
-      ttlMinutes,
-      initialLat,
-      initialLng,
-    });
-    return res.status(201).json(session);
-  });
-
-  app.post("/api/live-location/:sessionId/update", (req, res) => {
-    const limit = liveUpdateRateLimiter(getClientIp(req));
-    if (!limit.allowed) {
-      res.setHeader("Retry-After", String(limit.retryAfterSec));
-      return res.status(429).json({
-        error: "Location updates are arriving too fast. Please wait a few seconds.",
-      });
-    }
-
-    const headerToken = req.headers["x-owner-token"];
-    const ownerToken =
-      typeof headerToken === "string" ? headerToken : req.body?.ownerToken;
-    const { lat, lng, accuracy } = req.body ?? {};
-
-    const result = liveLocationStore.updateLocation(
-      req.params.sessionId,
-      ownerToken,
-      { lat, lng, accuracy }
-    );
-    if (result.error) {
-      return res.status(result.status || 400).json({ error: result.error });
-    }
-    return res.json(result.snapshot);
-  });
-
-  app.post("/api/live-location/:sessionId/stop", (req, res) => {
-    const headerToken = req.headers["x-owner-token"];
-    const ownerToken =
-      typeof headerToken === "string" ? headerToken : req.body?.ownerToken;
-
-    const result = liveLocationStore.stopSession(req.params.sessionId, ownerToken);
-    if (result.error) {
-      return res.status(result.status || 400).json({ error: result.error });
-    }
-    return res.json(result.snapshot);
-  });
-
-  app.get("/api/live-location/:sessionId/stream", (req, res) => {
-    const token = typeof req.query?.token === "string" ? req.query.token : "";
-    const snapshot = liveLocationStore.getSnapshot(req.params.sessionId, token);
-    if (!snapshot) {
-      return res.status(403).json({
-        error: "This live sharing link is invalid or has expired.",
-      });
-    }
-
-    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-    res.setHeader("Cache-Control", "no-cache, no-transform");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders?.();
-
-    const unsubscribe = liveLocationStore.subscribe(
-      req.params.sessionId,
-      token,
-      res
-    );
-    if (typeof unsubscribe !== "function") {
-      return res.end();
-    }
-
-    const pingTimer = setInterval(() => {
-      try {
-        res.write(": ping\n\n");
-      } catch {
-        clearInterval(pingTimer);
-      }
-    }, 25_000);
-
-    req.on("close", () => {
-      clearInterval(pingTimer);
-      unsubscribe();
-    });
-  });
-
-  app.get("/api/live-location/:sessionId", (req, res) => {
-    const token = typeof req.query?.token === "string" ? req.query.token : "";
-    const snapshot = liveLocationStore.getSnapshot(req.params.sessionId, token);
-    if (!snapshot) {
-      return res.status(404).json({
-        error: "Live sharing session not found or expired.",
-      });
-    }
-    return res.json(snapshot);
   });
 
   // Standard JSON AI Chat endpoint
@@ -315,17 +152,35 @@ async function startServer() {
     const { systemInstruction } = ROLE_INSTRUCTIONS[selectedRole];
     const sanitizedHistory = sanitizeHistory(history);
 
-    try {
-      const ai = createGeminiClient(apiKey);
-      const chat = ai.chats.create({
-        model: "gemini-4-hydrogen",
-        config: { systemInstruction },
-        history: sanitizedHistory,
-      });
+    const runChatWithModelFailover = async (useStream) => {
+      const models = ["gemini-4-hydrogen", "gemini-3.1-flash-lite"];
+      let lastError = null;
+      for (const model of models) {
+        try {
+          const ai = createGeminiClient(apiKey);
+          const chat = ai.chats.create({
+            model,
+            config: { systemInstruction },
+            history: sanitizedHistory,
+          });
+          return await callWithRetry(() =>
+            useStream
+              ? chat.sendMessageStream({ message: trimmedMessage })
+              : chat.sendMessage({ message: trimmedMessage })
+          );
+        } catch (err) {
+          lastError = err;
+          const status = Number(err?.status ?? err?.code);
+          if (status !== 503 && status !== 429) {
+            throw err;
+          }
+        }
+      }
+      throw lastError;
+    };
 
-      const response = await callWithRetry(() =>
-        chat.sendMessage({ message: trimmedMessage })
-      );
+    try {
+      const response = await runChatWithModelFailover(false);
 
       const reply = response.text?.trim();
       if (!reply) {
@@ -369,21 +224,38 @@ async function startServer() {
     const { systemInstruction } = ROLE_INSTRUCTIONS[selectedRole];
     const sanitizedHistory = sanitizeHistory(history);
 
-    try {
-      const ai = createGeminiClient(apiKey);
-      const chat = ai.chats.create({
-        model: "gemini-4-hydrogen",
-        config: { systemInstruction },
-        history: sanitizedHistory,
-      });
+    const streamWithFailover = async () => {
+      const models = ["gemini-4-hydrogen", "gemini-3.1-flash-lite"];
+      let lastError = null;
+      for (const model of models) {
+        try {
+          const ai = createGeminiClient(apiKey);
+          const chat = ai.chats.create({
+            model,
+            config: { systemInstruction },
+            history: sanitizedHistory,
+          });
+          return await callWithRetry(() =>
+            chat.sendMessageStream({ message: trimmedMessage })
+          );
+        } catch (err) {
+          lastError = err;
+          const status = Number(err?.status ?? err?.code);
+          if (status !== 503 && status !== 429) {
+            throw err;
+          }
+        }
+      }
+      throw lastError;
+    };
 
-      const streamResponse = await callWithRetry(() =>
-        chat.sendMessageStream({ message: trimmedMessage })
-      );
+    try {
+      const streamResponse = await streamWithFailover();
 
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, no-transform");
       res.setHeader("Connection", "keep-alive");
+      res.flushHeaders?.();
 
       let accumulated = "";
       for await (const chunk of streamResponse) {

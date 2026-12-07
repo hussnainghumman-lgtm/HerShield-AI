@@ -1,10 +1,10 @@
+
 import React, { useState, useEffect } from "react";
 import {
   MapContainer,
   TileLayer,
   Marker,
   Popup,
-  Polyline,
 } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
@@ -25,22 +25,22 @@ L.Icon.Default.mergeOptions({
 
 const categories = [
   { id: "all", label: "All Services" },
-  { id: "police", label: "Police Stations" },
-  { id: "hospital", label: "Hospitals" },
-  { id: "pharmacy", label: "Pharmacies" },
-  { id: "women_support", label: "Women's Support" },
+  { id: "police", label: "🚓 Police" },
+  { id: "hospital", label: "🏥 Hospitals" },
+  { id: "pharmacy", label: "💊 Pharmacies" },
+  { id: "women_support", label: "💜 Women's Support" },
 ];
 
 function getPlaceLabel(type) {
   switch (type) {
     case "police":
-      return "Police Station";
+      return "🚓 Police Station";
     case "hospital":
-      return "Hospital";
+      return "🏥 Hospital";
     case "pharmacy":
-      return "Pharmacy";
+      return "💊 Pharmacy";
     case "women_support":
-      return "Women's Support Centre";
+      return "💜 Women's Support Centre";
     default:
       return "Nearby Service";
   }
@@ -58,25 +58,11 @@ function getSafeWebsiteUrl(rawUrl) {
   }
 }
 
-function formatRouteDistance(meters) {
-  if (!Number.isFinite(meters)) return "";
-  if (meters >= 1000) {
-    return `${(meters / 1000).toFixed(1)} km`;
-  }
-  return `${Math.round(meters)} m`;
-}
-
 function LocationSharingPage() {
   const { currentRegion } = useRegion() || {};
-  const regionId = currentRegion?.id || "eu-de";
-
   const [location, setLocation] = useState(null);
   const [places, setPlaces] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [activeRoute, setActiveRoute] = useState(null);
-  const [loadingRouteId, setLoadingRouteId] = useState("");
-  const [routeError, setRouteError] = useState("");
-  const [areaInsights, setAreaInsights] = useState(null);
 
   const [error, setError] = useState("");
   const [placesError, setPlacesError] = useState("");
@@ -84,32 +70,10 @@ function LocationSharingPage() {
   const [loading, setLoading] = useState(false);
   const [loadingPlaces, setLoadingPlaces] = useState(false);
 
-  // Load regional 3NF safety metrics from SQLite analytics endpoint
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch(
-      `/api/analytics/insights?regionId=${encodeURIComponent(regionId)}&hourBand=late_night`,
-      { signal: controller.signal }
-    )
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!controller.signal.aborted && data) {
-          setAreaInsights(data);
-        }
-      })
-      .catch(() => {
-        // Non-blocking insights load
-      });
-
-    return () => controller.abort();
-  }, [regionId]);
-
   // Get the user's location after permission
   const getMyLocation = () => {
     setError("");
     setPlacesError("");
-    setRouteError("");
-    setActiveRoute(null);
     setPlaces([]);
 
     if (!navigator.geolocation) {
@@ -155,7 +119,6 @@ function LocationSharingPage() {
         const params = new URLSearchParams({
           lat: String(location.lat),
           lng: String(location.lng),
-          regionId,
         });
         const response = await fetch(`/api/nearby-places?${params.toString()}`, {
           signal: controller.signal,
@@ -187,43 +150,13 @@ function LocationSharingPage() {
     findNearbyPlaces();
 
     return () => controller.abort();
-  }, [location, regionId]);
-
-  const handleShowWalkingRoute = async (place) => {
-    if (!location || !place) return;
-    setLoadingRouteId(String(place.id));
-    setRouteError("");
-
-    try {
-      const params = new URLSearchParams({
-        fromLat: String(location.lat),
-        fromLng: String(location.lng),
-        toLat: String(place.lat),
-        toLng: String(place.lng),
-      });
-      const response = await fetch(`/api/route?${params.toString()}`);
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !Array.isArray(data?.coordinates)) {
-        throw new Error(data?.error || "Could not compute walking route.");
-      }
-      setActiveRoute({
-        place,
-        ...data,
-      });
-    } catch (err) {
-      setRouteError(err?.message || "Could not load walking route.");
-    } finally {
-      setLoadingRouteId("");
-    }
-  };
+  }, [location]);
 
   // Apply category filter
   const filteredPlaces =
     selectedCategory === "all"
       ? places
       : places.filter((place) => place.type === selectedCategory);
-
-  const primaryMetric = areaInsights?.metrics?.[0] || null;
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
@@ -232,37 +165,16 @@ function LocationSharingPage() {
       </h1>
 
       <p className="text-gray-600 mb-5">
-        Find your location, discover nearby police stations, hospitals, pharmacies,
-        and women&apos;s support centres, and preview walking routes directly on the map.
+        Find your location and discover nearby police stations,
+        hospitals, pharmacies and women&apos;s support services.
       </p>
-
-      {primaryMetric && (
-        <div className="mb-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Regional Late-Night Area Context ({primaryMetric.region_label})
-            </p>
-            <p className="text-sm font-semibold text-navy-900 mt-0.5">
-              {primaryMetric.district_name} &bull; Emergency {primaryMetric.emergency_number}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 font-semibold tabular-nums">
-              Safety Index: {primaryMetric.safety_index}/100
-            </span>
-            <span className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-medium tabular-nums">
-              Lighting: {primaryMetric.lighting_score} &bull; Support Density: {primaryMetric.support_density_score}
-            </span>
-          </div>
-        </div>
-      )}
 
       <button
         onClick={getMyLocation}
         disabled={loading}
         className="bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-semibold px-6 py-3 rounded-xl shadow-md transition"
       >
-        {loading ? "Detecting Location..." : "Find My Location"}
+        {loading ? "Detecting Location..." : "📍 Find My Location"}
       </button>
 
       {error && (
@@ -287,12 +199,6 @@ function LocationSharingPage() {
             </p>
           )}
 
-          {routeError && (
-            <p className="text-red-600 mb-3 text-sm">
-              {routeError}
-            </p>
-          )}
-
           {/* Category filters */}
           <div className="flex flex-wrap gap-2 mb-5">
             {categories.map((category) => (
@@ -310,55 +216,11 @@ function LocationSharingPage() {
             ))}
           </div>
 
-          {/* Active Walking Route Banner */}
-          {activeRoute && (
-            <div className="mb-5 bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-rose-700">
-                    Walking Route Active ({activeRoute.source === "osrm" ? "Street Routing" : "Direct Path"})
-                  </p>
-                  <h2 className="text-base font-bold text-navy-900">
-                    {activeRoute.place.name} &bull; {activeRoute.durationMinutes} min walk ({formatRouteDistance(activeRoute.distanceMeters)})
-                  </h2>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={`https://www.google.com/maps/dir/?api=1&origin=${location.lat},${location.lng}&destination=${activeRoute.place.lat},${activeRoute.place.lng}&travelmode=walking`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
-                  >
-                    Open in Google Maps
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setActiveRoute(null)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition"
-                  >
-                    Clear Route
-                  </button>
-                </div>
-              </div>
-
-              {Array.isArray(activeRoute.steps) && activeRoute.steps.length > 0 && (
-                <ol className="text-xs text-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-1.5 list-decimal list-inside">
-                  {activeRoute.steps.slice(0, 6).map((step, idx) => (
-                    <li key={idx} className="truncate">
-                      <span className="capitalize">{step.instruction}</span>{" "}
-                      <span className="text-slate-500 tabular-nums">({step.distanceMeters} m)</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          )}
-
           {/* Interactive map */}
           <MapContainer
             key={`${location.lat}-${location.lng}`}
             center={[location.lat, location.lng]}
-            zoom={14}
+            zoom={13}
             style={{
               height: "450px",
               width: "100%",
@@ -369,13 +231,6 @@ function LocationSharingPage() {
               attribution='&copy; OpenStreetMap contributors'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-
-            {activeRoute && Array.isArray(activeRoute.coordinates) && (
-              <Polyline
-                positions={activeRoute.coordinates}
-                pathOptions={{ color: "#e11d48", weight: 5, opacity: 0.88 }}
-              />
-            )}
 
             {/* User location */}
             <Marker position={[location.lat, location.lng]}>
@@ -398,25 +253,17 @@ function LocationSharingPage() {
                     )}
                     {place.address && <p>{place.address}</p>}
                     {place.phone && <p>Phone: {place.phone}</p>}
-                    <div className="mt-2 flex flex-col gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleShowWalkingRoute(place)}
-                        className="text-left text-xs font-semibold text-rose-700 underline"
-                      >
-                        Show Walking Route
-                      </button>
-                      {safeWebsite && (
+                    {safeWebsite && (
+                      <p>
                         <a
                           href={safeWebsite}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-blue-700 underline"
                         >
                           Visit website
                         </a>
-                      )}
-                    </div>
+                      </p>
+                    )}
                   </Popup>
                 </Marker>
               );
@@ -441,15 +288,10 @@ function LocationSharingPage() {
             <div className="grid gap-3">
               {filteredPlaces.map((place) => {
                 const safeWebsite = getSafeWebsiteUrl(place.website);
-                const isSelected = activeRoute?.place?.id === place.id;
-                const isLoadingRoute = loadingRouteId === String(place.id);
-
                 return (
                   <div
                     key={place.id}
-                    className={`bg-white border rounded-xl p-4 shadow-sm transition ${
-                      isSelected ? "border-rose-500 ring-1 ring-rose-300" : "border-gray-200"
-                    }`}
+                    className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-semibold">
@@ -462,7 +304,7 @@ function LocationSharingPage() {
                       )}
                     </div>
 
-                    <p className="mt-0.5 font-medium text-navy-900">{place.name}</p>
+                    <p className="mt-0.5">{place.name}</p>
 
                     {place.address && (
                       <p className="text-sm text-gray-600">
@@ -476,40 +318,16 @@ function LocationSharingPage() {
                       </p>
                     )}
 
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => handleShowWalkingRoute(place)}
-                        disabled={isLoadingRoute}
-                        className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-semibold transition"
-                      >
-                        {isLoadingRoute
-                          ? "Routing..."
-                          : isSelected
-                          ? "Route Displayed"
-                          : "Show Walking Route"}
-                      </button>
-
+                    {safeWebsite && (
                       <a
-                        href={`https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${location.lat},${location.lng};${place.lat},${place.lng}`}
+                        href={safeWebsite}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-medium text-slate-600 hover:text-navy-900 underline"
+                        className="text-blue-700 underline text-sm"
                       >
-                        OpenStreetMap Directions
+                        Visit website
                       </a>
-
-                      {safeWebsite && (
-                        <a
-                          href={safeWebsite}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-700 underline text-xs"
-                        >
-                          Visit website
-                        </a>
-                      )}
-                    </div>
+                    )}
                   </div>
                 );
               })}
@@ -520,10 +338,8 @@ function LocationSharingPage() {
             onClick={() => {
               setLocation(null);
               setPlaces([]);
-              setActiveRoute(null);
               setSelectedCategory("all");
               setPlacesError("");
-              setRouteError("");
             }}
             className="mt-5 bg-gray-600 hover:bg-gray-700 text-white px-5 py-3 rounded-xl"
           >
@@ -534,8 +350,10 @@ function LocationSharingPage() {
 
       {/* Privacy and safety notice */}
       <p className="text-sm text-gray-500 mt-5">
-        Your precise coordinates stay in your browser and are never saved to your profile.
-        Coarse area lookups log only anonymized 2-decimal grid category counts to help evaluate support coverage.
+        Your location is displayed in this browser and is not
+        saved to Firebase or shared with trusted contacts.
+        Nearby service information comes from OpenStreetMap
+        and may be incomplete or outdated.
       </p>
 
       <p className="text-sm text-red-700 mt-3 font-medium">

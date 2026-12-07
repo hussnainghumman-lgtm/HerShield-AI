@@ -8,4 +8,3 @@ dist/
 *serviceAccount*.json
 *service-account*.json
 firebase-debug.log*
-data/*.db*

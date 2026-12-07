@@ -12,9 +12,6 @@ import {
   sortPlacesByDistance,
   createNearbyCache,
 } from "../lib/nearbyPlacesUtils.js";
-import { createAnalyticsDb } from "../lib/analyticsDb.js";
-import { fetchWalkingRoute } from "../lib/routeUtils.js";
-import { createLiveLocationStore } from "../lib/liveLocationStore.js";
 import { buildFictionalUsers } from "../scripts/seedFictionalUsers.js";
 import {
   SAFETY_RESOURCES,
@@ -107,6 +104,7 @@ test("sanitizeHistory filters invalid turns, normalizes roles, and starts with u
   const cleaned = sanitizeHistory([
     { role: "assistant", text: "Leading model message should drop" },
     { role: "user", text: "   How do I plan a safe commute?  " },
+    { role: "user", text: "Any night bus tips?" },
     { role: "assistant", text: "Share your route with a trusted contact." },
     { role: "system", text: "Should be ignored" },
     { role: "user", text: "   " },
@@ -114,7 +112,8 @@ test("sanitizeHistory filters invalid turns, normalizes roles, and starts with u
 
   assert.equal(cleaned.length, 2);
   assert.equal(cleaned[0].role, "user");
-  assert.equal(cleaned[0].parts[0].text, "How do I plan a safe commute?");
+  assert.match(cleaned[0].parts[0].text, /How do I plan a safe commute\?/);
+  assert.match(cleaned[0].parts[0].text, /Any night bus tips\?/);
   assert.equal(cleaned[1].role, "model");
 });
 
@@ -239,136 +238,6 @@ test("EMERGENCY_REGIONS covers EU/DE, UK, US/CA, Pakistan, and International", (
   for (const region of EMERGENCY_REGIONS) {
     assert.ok(region.label && region.emergency && region.summary && region.note);
   }
-});
-
-test("createAnalyticsDb enforces 3NF schema, index plan, parameterized queries, and anonymous telemetry", () => {
-  const db = createAnalyticsDb(":memory:");
-  try {
-    const insights = db.getInsights({ regionId: "eu-de", hourBand: "late_night" });
-    assert.equal(insights.regionId, "eu-de");
-    assert.equal(insights.hourBand, "late_night");
-    assert.ok(insights.metrics.length >= 1);
-    assert.ok(insights.coverage.length === 4);
-    assert.ok(
-      insights.queryPlan.some((step) => /idx_metrics_region_hour/i.test(step)),
-      `Expected query plan to use composite index, got: ${insights.queryPlan.join("; ")}`
-    );
-
-    // SQL injection attempt safely falls back to allowlisted region without error
-    const injected = db.getInsights({
-      regionId: "eu-de' OR '1'='1",
-      hourBand: "evening'; DROP TABLE regions;--",
-    });
-    assert.equal(injected.regionId, "eu-de");
-    assert.equal(injected.hourBand, "all");
-
-    // Record anonymous coarse coverage and verify lookup counts increment
-    const beforePolice = insights.coverage.find((c) => c.category_id === "police").query_count;
-    db.recordAnonymousCoverage({
-      regionId: "eu-de",
-      lat: 52.521234,
-      lng: 13.405678,
-      places: [{ type: "police" }, { type: "police" }, { type: "hospital" }],
-      source: "overpass",
-    });
-    const after = db.getInsights({ regionId: "eu-de", hourBand: "late_night" });
-    const afterPolice = after.coverage.find((c) => c.category_id === "police").query_count;
-    assert.equal(afterPolice, beforePolice + 1);
-  } finally {
-    db.close();
-  }
-});
-
-test("fetchWalkingRoute parses OSRM route, falls back gracefully, and rejects invalid coordinates", async () => {
-  assert.equal(await fetchWalkingRoute("invalid", "13.4", "52.5", "13.4"), null);
-
-  const mockOsrmFetch = async () => ({
-    ok: true,
-    json: async () => ({
-      routes: [
-        {
-          distance: 420,
-          duration: 310,
-          geometry: {
-            coordinates: [
-              [13.405, 52.52],
-              [13.41, 52.522],
-            ],
-          },
-          legs: [
-            {
-              steps: [
-                {
-                  distance: 420,
-                  name: "Alexanderplatz",
-                  maneuver: { type: "turn_right" },
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    }),
-  });
-
-  const osrmRoute = await fetchWalkingRoute(52.52, 13.405, 52.522, 13.41, mockOsrmFetch);
-  assert.equal(osrmRoute.source, "osrm");
-  assert.equal(osrmRoute.distanceMeters, 420);
-  assert.equal(osrmRoute.durationMinutes, 5);
-  assert.deepEqual(osrmRoute.coordinates[0], [52.52, 13.405]);
-  assert.match(osrmRoute.steps[0].instruction, /turn right onto Alexanderplatz/i);
-
-  const fallbackRoute = await fetchWalkingRoute(52.52, 13.405, 52.525, 13.415, async () => {
-    throw new Error("OSRM timeout");
-  });
-  assert.equal(fallbackRoute.source, "direct-fallback");
-  assert.equal(fallbackRoute.coordinates.length, 2);
-  assert.ok(fallbackRoute.distanceMeters > 0);
-});
-
-test("createLiveLocationStore isolates tokens, broadcasts SSE updates, and stops cleanly", () => {
-  const store = createLiveLocationStore({ defaultTtlMs: 15 * 60_000 });
-  const created = store.startSession({
-    label: "Commute Check-In",
-    ttlMinutes: 15,
-    initialLat: 52.52,
-    initialLng: 13.405,
-  });
-
-  assert.ok(created.sessionId && created.ownerToken && created.shareToken);
-  assert.equal(store.getSnapshot(created.sessionId, "wrong-token"), null);
-
-  const rejectedPush = store.updateLocation(created.sessionId, "wrong-owner-token", {
-    lat: 52.53,
-    lng: 13.41,
-  });
-  assert.equal(rejectedPush.status, 403);
-
-  const sseWrites = [];
-  const unsubscribe = store.subscribe(created.sessionId, created.shareToken, {
-    write: (chunk) => sseWrites.push(chunk),
-  });
-  assert.equal(typeof unsubscribe, "function");
-  assert.match(sseWrites[0], /event: location:init/);
-
-  const pushOk = store.updateLocation(created.sessionId, created.ownerToken, {
-    lat: 52.53,
-    lng: 13.41,
-    accuracy: 12.4,
-  });
-  assert.equal(pushOk.snapshot.location.accuracy, 12);
-  assert.match(sseWrites[1], /event: location:update/);
-
-  const stopped = store.stopSession(created.sessionId, created.ownerToken);
-  assert.equal(stopped.snapshot.active, false);
-  assert.match(sseWrites[2], /event: location:stopped/);
-
-  const pushAfterStop = store.updateLocation(created.sessionId, created.ownerToken, {
-    lat: 52.54,
-    lng: 13.42,
-  });
-  assert.equal(pushAfterStop.status, 410);
-  unsubscribe();
 });
 
 

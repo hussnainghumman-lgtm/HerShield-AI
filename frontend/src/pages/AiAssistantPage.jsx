@@ -74,6 +74,7 @@ export default function AiAssistantPage() {
 
   const [messages, setMessages] = useState([
     {
+      id: "greeting-initial",
       role: "assistant",
       text: currentRole.greeting,
     },
@@ -101,13 +102,25 @@ export default function AiAssistantPage() {
       ASSISTANT_ROLES.find((r) => r.id === roleId) || ASSISTANT_ROLES[0];
     setSelectedRole(roleId);
     setError("");
-    setMessages([{ role: "assistant", text: nextRole.greeting }]);
+    setMessages([
+      {
+        id: `greeting-${roleId}-${Date.now()}`,
+        role: "assistant",
+        text: nextRole.greeting,
+      },
+    ]);
   };
 
   const handleResetChat = () => {
     if (loading) return;
     setError("");
-    setMessages([{ role: "assistant", text: currentRole.greeting }]);
+    setMessages([
+      {
+        id: `greeting-${selectedRole}-${Date.now()}`,
+        role: "assistant",
+        text: currentRole.greeting,
+      },
+    ]);
   };
 
   const handleCopyReply = async (text, idx) => {
@@ -140,7 +153,10 @@ export default function AiAssistantPage() {
     if (!text || loading) return;
 
     const historyBeforeTurn = messages;
-    setMessages((prev) => [...prev, { role: "user", text }]);
+    const userMsgId = `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const assistantMsgId = `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+    setMessages((prev) => [...prev, { id: userMsgId, role: "user", text }]);
     if (!promptText) setInput("");
     setError("");
     setLoading(true);
@@ -155,21 +171,28 @@ export default function AiAssistantPage() {
         historyBeforeTurn,
         selectedRole,
         (partialText) => {
+          const isFirstChunk = !streamStarted;
+          streamStarted = true;
           setMessages((prev) => {
-            if (!streamStarted) {
-              streamStarted = true;
-              return [...prev, { role: "assistant", text: partialText }];
+            if (isFirstChunk) {
+              return [
+                ...prev,
+                { id: assistantMsgId, role: "assistant", text: partialText },
+              ];
             }
-            const next = [...prev];
-            next[next.length - 1] = { role: "assistant", text: partialText };
-            return next;
+            return prev.map((msg) =>
+              msg.id === assistantMsgId ? { ...msg, text: partialText } : msg
+            );
           });
         },
         controller.signal
       );
 
       if (!streamStarted) {
-        setMessages((prev) => [...prev, { role: "assistant", text: reply }]);
+        setMessages((prev) => [
+          ...prev,
+          { id: assistantMsgId, role: "assistant", text: reply },
+        ]);
       }
     } catch (err) {
       if (err?.name !== "AbortError") {
@@ -275,7 +298,7 @@ export default function AiAssistantPage() {
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.map((msg, idx) => (
             <div
-              key={idx}
+              key={msg.id || idx}
               className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
             >
               <div

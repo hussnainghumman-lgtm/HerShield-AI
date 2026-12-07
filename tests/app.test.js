@@ -38,8 +38,8 @@ function collectFiles(dir, exts) {
   return results;
 }
 
-test("Safety Resources data includes 9 complete guides including self-defence", () => {
-  assert.equal(SAFETY_RESOURCES.length, 9);
+test("Safety Resources data includes 10 complete guides including self-defence and online abuse response", () => {
+  assert.equal(SAFETY_RESOURCES.length, 10);
   const ids = new Set(SAFETY_RESOURCES.map((item) => item.id));
   assert.equal(ids.size, SAFETY_RESOURCES.length);
 
@@ -51,6 +51,9 @@ test("Safety Resources data includes 9 complete guides including self-defence", 
 
   assert.ok(
     SAFETY_RESOURCES.some((r) => r.id === "res-9" && /self-defence/i.test(r.title))
+  );
+  assert.ok(
+    SAFETY_RESOURCES.some((r) => r.id === "res-10" && /doxxing|image-based/i.test(r.title))
   );
 });
 
@@ -74,11 +77,21 @@ test("Education Modules data includes 8 complete modules including self-defence 
 });
 
 test("Women's Health Hub & Emergency Reference Numbers are complete", () => {
-  assert.equal(WOMENS_HEALTH_TOPICS.length, 6);
+  assert.equal(WOMENS_HEALTH_TOPICS.length, 8);
+  const ids = new Set(WOMENS_HEALTH_TOPICS.map((t) => t.id));
+  assert.equal(ids.size, WOMENS_HEALTH_TOPICS.length);
+
   for (const topic of WOMENS_HEALTH_TOPICS) {
     assert.ok(topic.title && topic.summary);
     assert.ok(Array.isArray(topic.questionsForDoctor) && topic.questionsForDoctor.length >= 3);
   }
+
+  assert.ok(
+    WOMENS_HEALTH_TOPICS.some((t) => t.id === "health-7" && /pcos|endometriosis/i.test(t.title))
+  );
+  assert.ok(
+    WOMENS_HEALTH_TOPICS.some((t) => t.id === "health-8" && /pregnancy|maternal/i.test(t.title))
+  );
 
   const numbersText = EMERGENCY_REFERENCE_NUMBERS.map((n) => n.emergency).join(" ");
   assert.match(numbersText, /112/);

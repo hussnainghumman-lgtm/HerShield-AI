@@ -136,6 +136,23 @@ export const SAFETY_RESOURCES = [
       "Check local laws before carrying any personal safety alarm or tool, and consider a certified local women's self-defence workshop for hands-on practice.",
     ],
   },
+  {
+    id: "res-10",
+    category: "Digital & Online Privacy",
+    title: "Online Image-Based Abuse, Impersonation & Doxxing Response",
+    summary:
+      "Practical steps for handling non-consensual intimate photos or AI-manipulated deepfakes, fake impersonation accounts, doxxing, and workplace or university digital harassment.",
+    availability: "Tech Safety • 12 min read",
+    tags: ["Image Abuse", "Doxxing", "Reporting"],
+    checklist: [
+      "Capture full-screen evidence first (profile URLs, timestamps, account handles, and message threads) before blocking or reporting so records are not lost.",
+      "For non-consensual intimate images, use hash-matching protection tools such as StopNCII.org (adults) or Take It Down (youth) to help block uploads across participating platforms without sharing raw files publicly.",
+      "Submit formal impersonation and non-consensual imagery takedown reports directly in each platform's safety center, and request personal-information removal from Google Search if home addresses or phone numbers were doxxed.",
+      "Temporarily lock down public visibility on LinkedIn, university directories, WhatsApp/Telegram phone-number discovery, and personal domains to stop cross-platform targeting.",
+      "If harassment involves coworkers, classmates, or campus groups, escalate preserved logs to HR, a university Title IX / equality office, or an ombudsperson with a written request for protective measures.",
+      "Do not engage or pay extortion demands; contact a trusted cyber-safety helpline or local law enforcement cybercrime unit for legal and emotional support.",
+    ],
+  },
 ];
 
 export const EDUCATION_MODULES = [
@@ -366,6 +383,40 @@ export const WOMENS_HEALTH_TOPICS = [
       "How can I support long-term bone density and cardiovascular health starting now?",
       "Are my symptoms consistent with perimenopause or another hormonal change?",
       "What lifestyle or medical options are worth reviewing for symptom relief?",
+    ],
+  },
+  {
+    id: "health-7",
+    category: "Reproductive & Hormonal Health",
+    title: "PCOS & Endometriosis Advocacy",
+    summary:
+      "Prepare structured symptom logs and clear diagnostic questions when persistent pelvic pain, irregular cycles, or hormonal shifts are dismissed or under-investigated.",
+    highlights: [
+      "Track pain timing relative to your cycle, missed work/study days, GI symptoms, and cycle length across 2–3 months.",
+      "Understand that severe period pain or chronic pelvic discomfort warrants thorough evaluation rather than normalization.",
+      "Ask about hormone panels, pelvic ultrasound, and referrals to gynecology or pelvic pain specialists when symptoms persist.",
+    ],
+    questionsForDoctor: [
+      "Based on my symptom timeline, could PCOS, endometriosis, or another hormonal/gynecologic condition be contributing?",
+      "Which targeted blood tests, hormone panels, or imaging studies would help narrow down a diagnosis?",
+      "If initial results are normal while symptoms continue, when should we consider a specialist referral?",
+    ],
+  },
+  {
+    id: "health-8",
+    category: "Maternal & Reproductive Care",
+    title: "Pregnancy & Maternal Care Rights",
+    summary:
+      "Educational overview of prenatal appointment planning, warning signs requiring urgent clinical evaluation, informed medical consent, and workplace or academic accommodations.",
+    highlights: [
+      "Prepare a birth-preference and emergency-contact plan and confirm how to reach your maternity care team after hours.",
+      "Learn urgent maternal warning signs (severe headache, vision changes, chest pain, heavy bleeding, or sudden swelling) that need immediate medical assessment.",
+      "Review national/campus protections for prenatal leave, lactation spaces, and reasonable workplace or exam accommodations.",
+    ],
+    questionsForDoctor: [
+      "Which urgent pregnancy or postpartum warning symptoms mean I should call triage or go to emergency care right away?",
+      "What are the risks, benefits, and alternatives for recommended prenatal tests or delivery options?",
+      "Can you provide documentation if I need workplace or academic pregnancy accommodations?",
     ],
   },
 ];

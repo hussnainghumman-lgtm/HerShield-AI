@@ -1,7 +1,8 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Shield, Eye, EyeOff } from "lucide-react";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { auth } from "../firebase/config";
 import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
@@ -9,21 +10,47 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
+  const [resetMessage, setResetMessage] = useState("");
+  const [sendingReset, setSendingReset] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setResetMessage("");
     if (!email.trim() || password.length < 6) {
       setError("Please enter a valid email and a password (6+ characters).");
       return;
     }
     try {
-  await login({ email, password });
-  navigate("/dashboard");
-} catch (err) {
-  setError(err.message);
-}
+      await login({ email, password });
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    setError("");
+    setResetMessage("");
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      setError("Enter your email address above first to receive a password reset link.");
+      return;
+    }
+
+    setSendingReset(true);
+    try {
+      await sendPasswordResetEmail(auth, trimmedEmail);
+      setResetMessage(
+        `If an account exists for ${trimmedEmail}, a password reset email has been sent.`
+      );
+    } catch (err) {
+      setError(err?.message || "Could not send password reset email.");
+    } finally {
+      setSendingReset(false);
+    }
   };
 
   return (
@@ -45,6 +72,12 @@ export default function LoginPage() {
           </div>
         )}
 
+        {resetMessage && (
+          <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+            {resetMessage}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-navy-800 mb-1">
@@ -61,9 +94,19 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-navy-800 mb-1">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-sm font-medium text-navy-800">
+                Password
+              </label>
+              <button
+                type="button"
+                onClick={handleForgotPassword}
+                disabled={sendingReset}
+                className="text-xs font-semibold text-brand-700 hover:underline disabled:opacity-50"
+              >
+                {sendingReset ? "Sending..." : "Forgot password?"}
+              </button>
+            </div>
             <div className="relative">
               <input
                 type={showPw ? "text" : "password"}
@@ -92,7 +135,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link to="/register" className="text-brand-700 font-semibold hover:underline">
             Create one
           </Link>

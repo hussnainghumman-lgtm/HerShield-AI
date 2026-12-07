@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   ShieldAlert,
   Clock,
@@ -14,6 +14,7 @@ import {
   MessageSquare,
   ExternalLink,
   Timer,
+  Radio,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
@@ -88,6 +89,17 @@ export default function SOSButton() {
   const [shareFeedback, setShareFeedback] = useState("");
   const [activatedAt, setActivatedAt] = useState("");
 
+  // Ephemeral SSE live location sharing state
+  const [liveSession, setLiveSession] = useState(null);
+  const [startingLive, setStartingLive] = useState(false);
+  const [liveError, setLiveError] = useState("");
+  const watchIdRef = useRef(null);
+  const liveSessionRef = useRef(null);
+
+  useEffect(() => {
+    liveSessionRef.current = liveSession;
+  }, [liveSession]);
+
   const activeScenario =
     SCENARIOS.find((s) => s.id === scenarioId) || SCENARIOS[0];
 
@@ -125,6 +137,42 @@ export default function SOSButton() {
     };
   }, [user?.uid]);
 
+  const stopLiveStream = useCallback(async () => {
+    if (watchIdRef.current !== null && navigator.geolocation?.clearWatch) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+    const current = liveSessionRef.current;
+    setLiveSession(null);
+    setLiveError("");
+    if (current?.sessionId && current?.ownerToken) {
+      try {
+        await fetch(
+          `/api/live-location/${encodeURIComponent(current.sessionId)}/stop`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-owner-token": current.ownerToken,
+            },
+            body: JSON.stringify({ ownerToken: current.ownerToken }),
+          }
+        );
+      } catch {
+        // Ignore network error during cleanup
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (watchIdRef.current !== null && navigator.geolocation?.clearWatch) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
+    };
+  }, []);
+
   const captureBrowserLocation = useCallback(() => {
     if (!navigator.geolocation) {
       setLocStatus("Geolocation unavailable in this browser.");
@@ -148,6 +196,72 @@ export default function SOSButton() {
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
     );
   }, []);
+
+  const startLiveStream = async () => {
+    if (startingLive) return;
+    setStartingLive(true);
+    setLiveError("");
+
+    try {
+      const response = await fetch("/api/live-location/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          label: `${activeScenario.label} Check-In`,
+          ttlMinutes: 15,
+          initialLat: localCoords?.lat,
+          initialLng: localCoords?.lng,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.sessionId) {
+        throw new Error(data?.error || "Could not start live sharing room.");
+      }
+
+      setLiveSession(data);
+      setShareFeedback(
+        "15-minute live location room active. Share the compiled link with your trusted contact."
+      );
+
+      if (navigator.geolocation?.watchPosition) {
+        watchIdRef.current = navigator.geolocation.watchPosition(
+          (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            setLocalCoords({
+              lat: lat.toFixed(5),
+              lng: lng.toFixed(5),
+            });
+            fetch(
+              `/api/live-location/${encodeURIComponent(data.sessionId)}/update`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-owner-token": data.ownerToken,
+                },
+                body: JSON.stringify({
+                  lat,
+                  lng,
+                  accuracy: pos.coords.accuracy,
+                }),
+              }
+            ).catch(() => {
+              // Ignore transient watch update errors
+            });
+          },
+          () => {
+            setLiveError("Continuous GPS updates paused by browser permissions.");
+          },
+          { enableHighAccuracy: true, maximumAge: 4000, timeout: 10000 }
+        );
+      }
+    } catch (err) {
+      setLiveError(err?.message || "Unable to start live location share.");
+    } finally {
+      setStartingLive(false);
+    }
+  };
 
   const activateAlert = useCallback(() => {
     setCheckInPreset("off");
@@ -202,6 +316,7 @@ export default function SOSButton() {
   const handleArrivedSafely = () => {
     setCheckInPreset("off");
     setCheckInSecondsLeft(0);
+    stopLiveStream();
     setArrivedNote("Arrival confirmed. Your Safe Arrival timer has been cleared.");
   };
 
@@ -221,19 +336,31 @@ export default function SOSButton() {
     setPhase("idle");
     setSecondsLeft(5);
     setShareFeedback("");
+    stopLiveStream();
   };
 
   const mapUrl = localCoords
     ? `https://www.google.com/maps?q=${localCoords.lat},${localCoords.lng}`
     : "";
 
+  const liveShareUrl =
+    liveSession?.sharePath && typeof window !== "undefined"
+      ? `${window.location.origin}${liveSession.sharePath}`
+      : "";
+
   const recipientPrefix = selectedContact
     ? `Hi ${selectedContact.name}, `
     : "";
 
-  const compiledMessage = localCoords
-    ? `${recipientPrefix}${activeScenario.message}\nMy current location: ${localCoords.lat}, ${localCoords.lng}\nMap link: ${mapUrl}`
-    : `${recipientPrefix}${activeScenario.message}`;
+  const compiledMessage = [
+    `${recipientPrefix}${activeScenario.message}`,
+    localCoords
+      ? `My current location: ${localCoords.lat}, ${localCoords.lng}\nMap link: ${mapUrl}`
+      : "",
+    liveShareUrl ? `Live tracking link (15m): ${liveShareUrl}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const contactEmail =
     typeof selectedContact?.email === "string" &&
@@ -273,7 +400,7 @@ export default function SOSButton() {
       await navigator.share({
         title: `HerShield AI Check-In (${activeScenario.label})`,
         text: compiledMessage,
-        ...(mapUrl ? { url: mapUrl } : {}),
+        ...(liveShareUrl ? { url: liveShareUrl } : mapUrl ? { url: mapUrl } : {}),
       });
       setShareFeedback(
         selectedContact
@@ -305,7 +432,7 @@ export default function SOSButton() {
               </span>
             </div>
             <p className="text-xs text-slate-600 mt-0.5">
-              Prepare an SOS check-in with your browser location to share manually with a trusted contact. No automatic calls or alerts are dispatched.
+              Prepare an SOS check-in or start an opt-in 15-minute live location room to share with a trusted contact. No automatic calls or alerts are dispatched.
             </p>
           </div>
         </div>
@@ -474,7 +601,7 @@ export default function SOSButton() {
               SOS Check-In Prepared at {activatedAt} ({activeScenario.label})
             </div>
             <span className="text-[11px] font-medium text-slate-500">
-              Location stays in your browser until you send via Share, SMS, or Email
+              Location stays in your browser unless you start Live Share or share manually
             </span>
           </div>
 
@@ -515,12 +642,12 @@ export default function SOSButton() {
               )}
             </div>
 
-            {/* Step 2: Live Browser Location */}
-            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1.5">
+            {/* Step 2: Live Browser Location + Opt-in Live Share */}
+            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-semibold text-navy-900 inline-flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-brand-700" />
-                  Location Link
+                  Location &amp; Live Share
                 </p>
                 <button
                   type="button"
@@ -537,7 +664,7 @@ export default function SOSButton() {
               </div>
               {localCoords ? (
                 <div className="space-y-1">
-                  <p className="text-slate-700 font-medium">
+                  <p className="text-slate-700 font-medium tabular-nums">
                     {localCoords.lat}, {localCoords.lng}
                   </p>
                   <a
@@ -555,6 +682,43 @@ export default function SOSButton() {
                   {locStatus || "Click Include GPS to attach a map link."}
                 </p>
               )}
+
+              <div className="pt-1 border-t border-slate-100">
+                {!liveSession ? (
+                  <button
+                    type="button"
+                    onClick={startLiveStream}
+                    disabled={startingLive}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[11px] font-semibold transition"
+                  >
+                    <Radio className="w-3 h-3" />
+                    {startingLive ? "Starting..." : "Live Share (15m)"}
+                  </button>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={liveSession.sharePath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
+                    >
+                      <Radio className="w-3 h-3" />
+                      Live Stream Open
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={stopLiveStream}
+                      className="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-semibold"
+                    >
+                      Stop Live Share
+                    </button>
+                  </div>
+                )}
+                {liveError && (
+                  <p className="text-[11px] text-amber-700 mt-1">{liveError}</p>
+                )}
+              </div>
             </div>
 
             {/* Step 3: Share Location & Message with Contact */}

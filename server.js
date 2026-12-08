@@ -10,6 +10,16 @@ import {
   createNearbyCache,
   fetchNearbyPlacesFromOSM,
 } from "./lib/nearbyPlacesUtils.js";
+import { createRouteCache, fetchWalkingRoute } from "./lib/routeUtils.js";
+import { createLiveLocationStore } from "./lib/liveLocationStore.js";
+import { computePcosAnalytics } from "./lib/pcosValidation.js";
+import { requireAuth } from "./src/middleware/auth.ts";
+import {
+  listPcosLogsForUser,
+  createPcosLogForUser,
+  deletePcosLogForUser,
+  seedSamplePcosLogsForUser,
+} from "./src/db/pcosLogs.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,7 +29,14 @@ const HOST = "0.0.0.0";
 
 const aiRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 20 });
 const placesRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 30 });
+const pcosRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 60 });
+const liveShareRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 120 });
 const nearbyCache = createNearbyCache({ ttlMs: 180_000, maxEntries: 200 });
+const routeCache = createRouteCache({ ttlMs: 300_000, maxEntries: 250 });
+const liveLocationStore = createLiveLocationStore({
+  defaultTtlMs: 30 * 60_000,
+  maxRooms: 500,
+});
 
 async function callWithRetry(fn, maxRetries = 2) {
   let attempt = 0;
@@ -120,6 +137,273 @@ async function startServer() {
     } catch {
       return res.status(503).json({
         error: "Could not load nearby places. Please try again later.",
+      });
+    }
+  });
+
+  // Walking Route Proxy (OSRM foot router with geodesic fallback & 5m cache)
+  app.get("/api/route", async (req, res) => {
+    const limit = placesRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "Too many route requests. Please wait a moment and try again.",
+      });
+    }
+
+    const from = parseCoordinates(req.query?.fromLat, req.query?.fromLng);
+    const to = parseCoordinates(req.query?.toLat, req.query?.toLng);
+    if (!from || !to) {
+      return res.status(400).json({
+        error: "Valid origin and destination coordinates are required.",
+      });
+    }
+
+    const cached = routeCache.get(from.lat, from.lng, to.lat, to.lng);
+    if (cached) {
+      return res.json({ ...cached, cached: true });
+    }
+
+    const route = await fetchWalkingRoute({
+      fromLat: from.lat,
+      fromLng: from.lng,
+      toLat: to.lat,
+      toLng: to.lng,
+    });
+    routeCache.set(from.lat, from.lng, to.lat, to.lng, route);
+    return res.json({ ...route, cached: false });
+  });
+
+  // Ephemeral In-Memory Live Location Sharing Rooms (never stored in Firestore or PostgreSQL)
+  app.post("/api/live-share", (req, res) => {
+    const limit = liveShareRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "Too many live share requests. Please wait a moment.",
+      });
+    }
+
+    const coords = parseCoordinates(req.body?.lat, req.body?.lng);
+    if (!coords) {
+      return res.status(400).json({
+        error: "Valid latitude and longitude are required to start live sharing.",
+      });
+    }
+
+    const session = liveLocationStore.createSession({
+      lat: coords.lat,
+      lng: coords.lng,
+      label: req.body?.label,
+      durationMinutes: req.body?.durationMinutes,
+    });
+
+    return res.status(201).json({
+      ...session,
+      sharePath: `/track/${session.sessionId}`,
+    });
+  });
+
+  app.get("/api/live-share/:sessionId", (req, res) => {
+    const snapshot = liveLocationStore.getSessionSnapshot(req.params.sessionId);
+    if (!snapshot) {
+      return res.status(404).json({
+        error: "This live location session has expired or does not exist.",
+      });
+    }
+    return res.json(snapshot);
+  });
+
+  app.get("/api/live-share/:sessionId/stream", (req, res) => {
+    const { sessionId } = req.params;
+    const snapshot = liveLocationStore.getSessionSnapshot(sessionId);
+    if (!snapshot) {
+      return res.status(404).json({
+        error: "This live location session has expired or does not exist.",
+      });
+    }
+
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+
+    res.write(`data: ${JSON.stringify({ type: "snapshot", snapshot })}\n\n`);
+
+    if (!snapshot.active) {
+      res.write(`data: ${JSON.stringify({ type: "ended", reason: "stopped", snapshot })}\n\n`);
+      return res.end();
+    }
+
+    let closed = false;
+    let heartbeatTimer = null;
+
+    const scheduleHeartbeat = () => {
+      if (closed) return;
+      heartbeatTimer = setTimeout(() => {
+        if (!closed) {
+          res.write(": heartbeat\n\n");
+          scheduleHeartbeat();
+        }
+      }, 25_000);
+    };
+    scheduleHeartbeat();
+
+    const unsubscribe = liveLocationStore.subscribe(sessionId, (event) => {
+      if (closed) return;
+      res.write(`data: ${JSON.stringify(event)}\n\n`);
+      if (event.type === "ended") {
+        cleanup();
+        res.end();
+      }
+    });
+
+    const cleanup = () => {
+      if (closed) return;
+      closed = true;
+      if (heartbeatTimer) clearTimeout(heartbeatTimer);
+      if (typeof unsubscribe === "function") unsubscribe();
+    };
+
+    req.on("close", cleanup);
+    return undefined;
+  });
+
+  app.post("/api/live-share/:sessionId/update", (req, res) => {
+    const limit = liveShareRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({ error: "Too many location updates." });
+    }
+
+    const hostToken = req.headers["x-host-token"] || req.body?.hostToken;
+    const coords = parseCoordinates(req.body?.lat, req.body?.lng);
+    if (!coords) {
+      return res.status(400).json({ error: "Valid coordinates are required." });
+    }
+
+    const result = liveLocationStore.updateSessionLocation(
+      req.params.sessionId,
+      typeof hostToken === "string" ? hostToken : "",
+      coords
+    );
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error });
+    }
+    return res.json(result.snapshot);
+  });
+
+  app.post("/api/live-share/:sessionId/stop", (req, res) => {
+    const hostToken = req.headers["x-host-token"] || req.body?.hostToken;
+    const result = liveLocationStore.stopSession(
+      req.params.sessionId,
+      typeof hostToken === "string" ? hostToken : ""
+    );
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error });
+    }
+    return res.json(result.snapshot);
+  });
+
+  // PCOS & Endometriosis Symptom Tracker API (PostgreSQL + Firebase UID isolation)
+  app.get("/api/pcos-logs", requireAuth, async (req, res) => {
+    const limit = pcosRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "Too many requests. Please wait a moment and try again.",
+      });
+    }
+
+    try {
+      const startDate =
+        typeof req.query?.startDate === "string" ? req.query.startDate.trim() : "";
+      const endDate =
+        typeof req.query?.endDate === "string" ? req.query.endDate.trim() : "";
+      const logs = await listPcosLogsForUser(
+        req.user.uid,
+        req.user.email || "",
+        { startDate, endDate }
+      );
+      return res.json({
+        logs,
+        analytics: computePcosAnalytics(logs),
+      });
+    } catch (error) {
+      return res.status(error?.status || 500).json({
+        error: error?.message || "Unable to load symptom logs right now.",
+      });
+    }
+  });
+
+  app.post("/api/pcos-logs", requireAuth, async (req, res) => {
+    const limit = pcosRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "Too many requests. Please wait a moment and try again.",
+      });
+    }
+
+    try {
+      const log = await createPcosLogForUser(
+        req.user.uid,
+        req.user.email || "",
+        req.body ?? {}
+      );
+      return res.status(201).json({ log });
+    } catch (error) {
+      return res.status(error?.status || 500).json({
+        error: error?.message || "Unable to save symptom entry right now.",
+      });
+    }
+  });
+
+  app.post("/api/pcos-logs/sample", requireAuth, async (req, res) => {
+    const limit = pcosRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "Too many requests. Please wait a moment and try again.",
+      });
+    }
+
+    try {
+      const seeded = await seedSamplePcosLogsForUser(
+        req.user.uid,
+        req.user.email || ""
+      );
+      return res.status(seeded.length ? 201 : 200).json({ seeded });
+    } catch (error) {
+      return res.status(error?.status || 500).json({
+        error: error?.message || "Unable to load sample symptom entries right now.",
+      });
+    }
+  });
+
+  app.delete("/api/pcos-logs/:id", requireAuth, async (req, res) => {
+    const limit = pcosRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "Too many requests. Please wait a moment and try again.",
+      });
+    }
+
+    const logId = Number(req.params.id);
+    try {
+      const deleted = await deletePcosLogForUser(
+        req.user.uid,
+        req.user.email || "",
+        logId
+      );
+      if (!deleted) {
+        return res.status(404).json({ error: "Symptom entry not found." });
+      }
+      return res.json({ deleted: true, id: logId });
+    } catch (error) {
+      return res.status(error?.status || 500).json({
+        error: error?.message || "Unable to remove symptom entry right now.",
       });
     }
   });

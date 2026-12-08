@@ -1,6 +1,6 @@
 
-import React from "react";
-import { BrowserRouter, Routes, Route, Link, useLocation } from "react-router-dom";
+import React, { useEffect, useRef } from "react";
+import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { RegionProvider } from "./context/RegionContext";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -18,13 +18,33 @@ import EmergencyContactsPage from "./pages/EmergencyContactsPage";
 import SafetyResourcesPage from "./pages/SafetyResourcesPage";
 import EducationPage from "./pages/EducationPage";
 import WomensHealthPage from "./pages/WomensHealthPage";
+import PcosTrackerPage from "./pages/PcosTrackerPage";
 import AiAssistantPage from "./pages/AiAssistantPage";
 import LocationSharingPage from "./pages/LocationSharingPage";
+import TrackLocationPage from "./pages/TrackLocationPage";
 import FocusNotesPage from "./pages/FocusNotesPage";
 
 function AppShell() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const lastEscTimeRef = useRef(0);
   const isDecoyMode = pathname === "/focus-notes";
+
+  useEffect(() => {
+    if (isDecoyMode) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      const now = Date.now();
+      if (now - lastEscTimeRef.current <= 650) {
+        lastEscTimeRef.current = 0;
+        navigate("/focus-notes", { replace: true });
+      } else {
+        lastEscTimeRef.current = now;
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isDecoyMode, navigate]);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
@@ -40,7 +60,10 @@ function AppShell() {
           <Route path="/resources" element={<SafetyResourcesPage />} />
           <Route path="/education" element={<EducationPage />} />
           <Route path="/health" element={<WomensHealthPage />} />
+          <Route path="/health/pcos-tracker" element={<PcosTrackerPage />} />
           <Route path="/assistant" element={<AiAssistantPage />} />
+          <Route path="/location" element={<LocationSharingPage />} />
+          <Route path="/track/:sessionId" element={<TrackLocationPage />} />
           <Route path="/focus-notes" element={<FocusNotesPage />} />
 
           {/* Authenticated Member Pages */}
@@ -58,16 +81,6 @@ function AppShell() {
             element={
               <ProtectedRoute>
                 <EmergencyContactsPage />
-              </ProtectedRoute>
-            }
-          />
-
-          {/* Location Sharing */}
-          <Route
-            path="/location"
-            element={
-              <ProtectedRoute>
-                <LocationSharingPage />
               </ProtectedRoute>
             }
           />

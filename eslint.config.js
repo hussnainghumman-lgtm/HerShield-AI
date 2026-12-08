@@ -49,6 +49,7 @@ export default [
         URL: "readonly",
         URLSearchParams: "readonly",
         AbortController: "readonly",
+        EventSource: "readonly",
         TextDecoder: "readonly",
         Blob: "readonly",
         setTimeout: "readonly",

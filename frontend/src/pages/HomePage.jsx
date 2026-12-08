@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import SOSButton from "../components/SOSButton";
+import NearbyHelpExplorer from "../components/NearbyHelpExplorer";
 
 const PILLARS = [
   {
@@ -25,7 +26,7 @@ const PILLARS = [
   },
   {
     title: "Trusted Contacts Network",
-    desc: "Manage trusted contacts and test simulated safety check-in features using your account.",
+    desc: "Save your trusted contacts so you can alert them in one tap via SOS, WhatsApp, SMS, or Email.",
     icon: Users,
     to: "/contacts",
   },
@@ -118,18 +119,18 @@ export default function HomePage() {
             <div className="mt-8 flex items-center gap-2 text-xs text-slate-300">
               <Lock className="w-4 h-4 text-brand-200" />
               <span>
-                User accounts and trusted contacts are supported
-                by Firebase. Location is displayed locally in
-                your browser and is not shared with contacts.
+                Your account and trusted contacts stay private. Location stays
+                in your browser until you send an SOS or live link.
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SOS Demonstration */}
+      {/* Emergency SOS & Nearby Help */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <SOSButton />
+        <NearbyHelpExplorer compact />
       </section>
 
       {/* Core Features */}

@@ -10,6 +10,7 @@ import {
   ShieldAlert,
   ArrowRight,
   MapPin,
+  Activity,
 } from "lucide-react";
 
 import DashboardLayout from "../components/DashboardLayout";
@@ -57,20 +58,18 @@ export default function DashboardPage() {
     };
   }, [user?.uid]);
 
-  const handleSimulatedCheckIn = (status) => {
+  const handleUpdateCheckIn = (status) => {
     updateSafetyStatus(status);
 
-    setSimNotice(
-      `Simulation logged locally: Status set to "${status}". No real calls or messages were sent.`
-    );
+    setSimNotice(`Status updated to "${status}".`);
   };
 
   return (
     <DashboardLayout
       title={`Welcome back, ${user?.name || "Member"}`}
-      subtitle="Your personal safety overview, trusted contacts, and empowerment tools."
+      subtitle="Your personal safety overview, trusted contacts, and wellness tools."
     >
-      {/* Simulated Check-In Status Card */}
+      {/* Personal Check-In Status Card */}
       <div className="bg-gradient-to-r from-navy-900 to-brand-800 text-white rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -80,29 +79,28 @@ export default function DashboardPage() {
             </span>
 
             <h2 className="text-xl font-bold mt-2">
-              Personal Check-In Simulator (Demo Mode)
+              Personal Check-In Status
             </h2>
 
             <p className="text-sm text-slate-200 mt-1">
-              Test status check-ins locally. Real alerts and emergency calls
-              are disabled in HerShield AI.
+              Keep your safety status up to date or open Emergency SOS from the home page to share your live location.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => handleSimulatedCheckIn("Safe")}
+              onClick={() => handleUpdateCheckIn("Safe")}
               className="px-4 py-2 rounded-xl bg-white text-navy-900 text-sm font-semibold hover:bg-slate-100 transition"
             >
-              Mark Check-In Safe
+              Mark Safe
             </button>
 
             <button
-              onClick={() => handleSimulatedCheckIn("Needs Check-In (Demo)")}
+              onClick={() => handleUpdateCheckIn("Needs Check-In")}
               className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold inline-flex items-center gap-1.5 transition"
             >
               <ShieldAlert className="w-4 h-4" />
-              Simulate Alert Card
+              Needs Check-In
             </button>
           </div>
         </div>
@@ -216,10 +214,10 @@ export default function DashboardPage() {
           </div>
         </Link>
 
-        {/* NEW: Location Sharing */}
+        {/* Location Sharing */}
         <Link
           to="/location"
-          className="sm:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-500 transition flex items-start justify-between"
+          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-500 transition flex items-start justify-between"
         >
           <div>
             <p className="text-sm text-slate-500 font-medium">
@@ -237,6 +235,30 @@ export default function DashboardPage() {
 
           <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
             <MapPin className="w-5 h-5" />
+          </div>
+        </Link>
+
+        {/* PCOS & Endometriosis Symptom Tracker */}
+        <Link
+          to="/health/pcos-tracker"
+          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-500 transition flex items-start justify-between"
+        >
+          <div>
+            <p className="text-sm text-slate-500 font-medium">
+              Cycle &amp; Symptom Analytics
+            </p>
+
+            <p className="text-lg font-bold text-navy-900 mt-1">
+              PCOS Symptom Tracker
+            </p>
+
+            <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
+              Log &amp; view trends <ArrowRight className="w-3.5 h-3.5" />
+            </p>
+          </div>
+
+          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+            <Activity className="w-5 h-5" />
           </div>
         </Link>
 

@@ -1,5 +1,8 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import {
+  Activity,
+  ArrowRight,
   HeartPulse,
   ShieldAlert,
   ClipboardCheck,
@@ -38,15 +41,26 @@ export default function WomensHealthPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="bg-navy-900 text-white rounded-2xl p-8">
-        <div className="flex items-center gap-2 text-brand-200 text-sm font-semibold mb-2">
-          <HeartPulse className="w-4 h-4" />
-          Wellness &amp; Care Literacy
+      <div className="bg-navy-900 text-white rounded-2xl p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+          <div className="flex items-center gap-2 text-brand-200 text-sm font-semibold mb-2">
+            <HeartPulse className="w-4 h-4" />
+            Wellness &amp; Care Literacy
+          </div>
+          <h1 className="text-3xl font-bold">Women&apos;s Health Information</h1>
+          <p className="text-slate-300 mt-2 max-w-2xl text-sm sm:text-base">
+            {WOMENS_HEALTH_TOPICS.length} accessible wellness guides with ready-to-copy questions for upcoming healthcare visits.
+          </p>
         </div>
-        <h1 className="text-3xl font-bold">Women&apos;s Health Information</h1>
-        <p className="text-slate-300 mt-2 max-w-2xl text-sm sm:text-base">
-          {WOMENS_HEALTH_TOPICS.length} accessible wellness guides with ready-to-copy questions for upcoming healthcare visits.
-        </p>
+
+        <Link
+          to="/health/pcos-tracker"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold whitespace-nowrap shrink-0 transition"
+        >
+          <Activity className="w-4 h-4" />
+          Open PCOS Symptom Tracker
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
 
       <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3 text-sm text-navy-800">
@@ -99,6 +113,19 @@ export default function WomensHealthPage() {
                   ))}
                 </ul>
               </div>
+
+              {topic.id === "health-7" && (
+                <div className="mt-4">
+                  <Link
+                    to="/health/pcos-tracker"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition"
+                  >
+                    <Activity className="w-3.5 h-3.5" />
+                    Open Symptom Tracker &amp; Analytics
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              )}
             </div>
 
             {topic.questionsForDoctor?.length > 0 && (

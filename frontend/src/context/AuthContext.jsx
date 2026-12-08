@@ -6,6 +6,7 @@ import {
   signOut,
   onAuthStateChanged,
   updateProfile,
+  sendPasswordResetEmail,
 } from "firebase/auth";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../firebase/config";
@@ -146,6 +147,20 @@ export function AuthProvider({ children }) {
     }));
   };
 
+  // Send password reset email.
+  const resetPassword = async (email) => {
+    if (!auth) {
+      throw new Error(
+        "Firebase is not configured. Set VITE_FIREBASE_* variables in .env."
+      );
+    }
+    const trimmed = typeof email === "string" ? email.trim() : "";
+    if (!trimmed) {
+      throw new Error("Please enter your account email address first.");
+    }
+    await sendPasswordResetEmail(auth, trimmed);
+  };
+
   // Sign out.
   const logout = async () => {
     if (auth) {
@@ -161,6 +176,7 @@ export function AuthProvider({ children }) {
         loading,
         login,
         register,
+        resetPassword,
         updateSafetyStatus,
         logout,
       }}

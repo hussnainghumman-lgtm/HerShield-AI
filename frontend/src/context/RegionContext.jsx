@@ -9,7 +9,7 @@ export const UI_TRANSLATIONS = {
     langLabel: "EN",
     safetyNoticePrefix: "Safety Notice:",
     safetyNoticeBody:
-      "HerShield AI is an informational & empowerment preview. It does not place real emergency calls.",
+      "HerShield AI does not place automatic emergency calls.",
     immediateHelpLabel: "Emergency:",
     quickExit: "Quick Exit",
     navHome: "Home",
@@ -26,7 +26,7 @@ export const UI_TRANSLATIONS = {
     langLabel: "DE",
     safetyNoticePrefix: "Sicherheitshinweis:",
     safetyNoticeBody:
-      "HerShield AI ist eine Informations- & Vorsorgeplattform und tätigt keine echten Notrufe.",
+      "HerShield AI tätigt keine automatischen Notrufe.",
     immediateHelpLabel: "Notruf:",
     quickExit: "Schnell verlassen",
     navHome: "Start",
@@ -43,7 +43,7 @@ export const UI_TRANSLATIONS = {
     langLabel: "FR",
     safetyNoticePrefix: "Avis de sécurité :",
     safetyNoticeBody:
-      "HerShield AI est une plateforme d'information et de prévention ; elle ne passe pas d'appels d'urgence.",
+      "HerShield AI ne passe pas d'appels d'urgence automatiques.",
     immediateHelpLabel: "Urgence :",
     quickExit: "Sortie rapide",
     navHome: "Accueil",

@@ -38,15 +38,13 @@ export default function Footer() {
 
         <div className="mt-8 pt-6 border-t border-navy-800 text-xs text-slate-400 flex flex-col sm:flex-row justify-between gap-3">
           <p>
-            HerShield AI — Safety, Education & Empowerment Platform.
-            Firebase Authentication and Firestore support user accounts
-            and trusted contacts.
+            HerShield AI — Women&apos;s Safety, Education &amp; Health Platform.
+            Your account and trusted contacts stay private.
           </p>
 
           <p>
-            Informational use only. SOS is a demonstration feature.
-            Location is displayed locally and is not shared with contacts.
-            Not a substitute for emergency services or medical care.
+            Location is only shared when you send an SOS alert or live tracking link.
+            Not a substitute for emergency services or professional medical care.
           </p>
         </div>
       </div>

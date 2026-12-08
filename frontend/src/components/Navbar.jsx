@@ -70,10 +70,13 @@ export default function Navbar() {
             type="button"
             onClick={handleQuickExit}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-300 whitespace-nowrap shrink-0 transition"
-            title="Switch immediately to a neutral study notes screen"
+            title="Switch immediately to a neutral study notes screen (or press Esc twice)"
           >
             <EyeOff className="w-3.5 h-3.5" />
             {t.quickExit}
+            <span className="hidden xl:inline text-[10px] font-medium text-slate-500">
+              (2× Esc)
+            </span>
           </button>
 
           {user ? (

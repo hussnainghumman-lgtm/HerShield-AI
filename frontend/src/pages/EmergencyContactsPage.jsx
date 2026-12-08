@@ -177,25 +177,25 @@ export default function EmergencyContactsPage() {
     }
   };
 
-  // Demo check-in only.
-  const handleSimulatePreview = (contact) => {
+  const handleQuickCheckInNotice = (contact) => {
     setTestBanner(
-      `Demo Preview Only: Prepared check-in card for ${contact.name} (${contact.relationship}). No real phone call or SMS was placed.`
+      `Ready to check in with ${contact.name} (${contact.relationship}). Use the Emergency SOS button on the home page to send your live location via Share, WhatsApp, SMS, or Email.`
     );
   };
 
   return (
     <DashboardLayout
       title="Emergency & Trusted Contacts"
-      subtitle="Organize your trusted support circle. Contacts are stored in your own Firebase account."
+      subtitle="Organize your trusted support circle so you can alert them quickly during an SOS check-in."
     >
       <div className="space-y-6">
         <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3 text-sm text-navy-800">
           <Info className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" />
           <p>
-            <strong>Important:</strong> HerShield AI does not initiate real
-            emergency calls or messages. Contact your local emergency services
-            directly if you need immediate assistance.
+            <strong>Important:</strong> HerShield AI prepares alerts and live
+            location links for you to send via Share, WhatsApp, SMS, or Email,
+            but it does not place automatic phone calls. Contact local emergency
+            services directly if you need immediate assistance.
           </p>
         </div>
 
@@ -375,11 +375,11 @@ export default function EmergencyContactsPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => handleSimulatePreview(contact)}
+                      onClick={() => handleQuickCheckInNotice(contact)}
                       className="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-semibold inline-flex items-center gap-1"
                     >
                       <BellRing className="w-3.5 h-3.5" />
-                      Simulate Check-In
+                      Quick Check-In
                     </button>
 
                     <button

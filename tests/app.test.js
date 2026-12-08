@@ -12,6 +12,12 @@ import {
   sortPlacesByDistance,
   createNearbyCache,
 } from "../lib/nearbyPlacesUtils.js";
+import {
+  validatePcosLogInput,
+  computePcosAnalytics,
+} from "../lib/pcosValidation.js";
+import { createRouteCache, fetchWalkingRoute } from "../lib/routeUtils.js";
+import { createLiveLocationStore } from "../lib/liveLocationStore.js";
 import { buildFictionalUsers } from "../scripts/seedFictionalUsers.js";
 import {
   SAFETY_RESOURCES,
@@ -252,5 +258,147 @@ test("EMERGENCY_REGIONS covers EU/DE, UK, US/CA, Pakistan, and International", (
     assert.ok(region.label && region.emergency && region.summary && region.note);
   }
 });
+
+test("validatePcosLogInput distinguishes explicit 0 from null and enforces bounds", () => {
+  const valid = validatePcosLogInput({
+    logDate: "2026-12-08",
+    cycleDay: 15,
+    painLevel: 0,
+    fatigueLevel: "",
+    acneSeverity: null,
+    sleepHours: 7.5,
+    mood: "Steady",
+  });
+  assert.equal(valid.ok, true);
+  assert.equal(valid.data.painLevel, 0);
+  assert.equal(valid.data.fatigueLevel, null);
+  assert.equal(valid.data.acneSeverity, null);
+  assert.equal(valid.data.sleepHours, 7.5);
+
+  const emptyMetrics = validatePcosLogInput({ logDate: "2026-12-08" });
+  assert.equal(emptyMetrics.ok, false);
+
+  const outOfRange = validatePcosLogInput({
+    logDate: "2026-12-08",
+    painLevel: 11,
+  });
+  assert.equal(outOfRange.ok, false);
+});
+
+test("computePcosAnalytics preserves null gaps and counts zero distinctly in severity bands", () => {
+  const analytics = computePcosAnalytics([
+    {
+      id: 2,
+      logDate: "2026-12-07",
+      cycleDay: 15,
+      painLevel: 7,
+      fatigueLevel: 7,
+      acneSeverity: 0,
+      sleepHours: 8,
+      mood: "Steady",
+    },
+    {
+      id: 1,
+      logDate: "2026-11-26",
+      cycleDay: 12,
+      painLevel: 0,
+      fatigueLevel: 4,
+      acneSeverity: 1,
+      sleepHours: 7.5,
+      mood: "Steady",
+    },
+    {
+      id: 3,
+      logDate: "2026-11-28",
+      cycleDay: 14,
+      painLevel: 3,
+      fatigueLevel: null,
+      acneSeverity: null,
+      sleepHours: 6.5,
+      mood: "Tired",
+    },
+  ]);
+
+  assert.equal(analytics.kpis.count, 3);
+  assert.equal(analytics.kpis.avgPain, 3.3);
+  assert.equal(analytics.kpis.avgFatigue, 5.5);
+  assert.equal(analytics.kpis.avgSleep, 7.3);
+  assert.equal(analytics.kpis.latestCycleDay, 15);
+  assert.deepEqual(
+    analytics.chronological.map((r) => r.logDate),
+    ["2026-11-26", "2026-11-28", "2026-12-07"]
+  );
+  assert.equal(analytics.severityDistribution.pain.total, 3);
+  assert.equal(analytics.severityDistribution.pain.bands[0].count, 1); // None (0)
+  assert.equal(analytics.severityDistribution.fatigue.total, 2); // excludes null
+});
+
+test("createRouteCache caches walking routes and fetchWalkingRoute falls back cleanly", async () => {
+  const cache = createRouteCache({ ttlMs: 5_000, maxEntries: 2 });
+  const t0 = 1_000_000;
+  cache.set(52.52, 13.4, 52.53, 13.41, { distanceKm: 1.3 }, t0);
+  assert.deepEqual(cache.get(52.52, 13.4, 52.53, 13.41, t0 + 1000), {
+    distanceKm: 1.3,
+  });
+  assert.equal(cache.get(52.52, 13.4, 52.53, 13.41, t0 + 6000), null);
+
+  const fallback = await fetchWalkingRoute(
+    { fromLat: 52.52, fromLng: 13.405, toLat: 52.525, toLng: 13.41 },
+    async () => ({ ok: false })
+  );
+  assert.equal(fallback.source, "fallback");
+  assert.equal(fallback.geometry.length, 2);
+  assert.ok(fallback.distanceKm > 0 && fallback.durationMin >= 1);
+});
+
+test("createLiveLocationStore manages ephemeral sessions, host tokens, SSE updates, and expiry", () => {
+  const store = createLiveLocationStore({ defaultTtlMs: 300_000, maxRooms: 10 });
+  const t0 = 5_000_000;
+
+  const created = store.createSession(
+    { lat: 52.52, lng: 13.405, label: "Walk Home", durationMinutes: 10 },
+    t0
+  );
+  assert.ok(created.sessionId && created.hostToken);
+  assert.equal(created.active, true);
+
+  const snapshot = store.getSessionSnapshot(created.sessionId, t0 + 1000);
+  assert.equal(snapshot.hostToken, undefined);
+  assert.equal(snapshot.label, "Walk Home");
+
+  const events = [];
+  const unsub = store.subscribe(created.sessionId, (e) => events.push(e), t0 + 1000);
+
+  const badUpdate = store.updateSessionLocation(
+    created.sessionId,
+    "wrong-token",
+    { lat: 52.521, lng: 13.406 },
+    t0 + 2000
+  );
+  assert.equal(badUpdate.ok, false);
+  assert.equal(badUpdate.status, 403);
+
+  const goodUpdate = store.updateSessionLocation(
+    created.sessionId,
+    created.hostToken,
+    { lat: 52.522, lng: 13.407 },
+    t0 + 3000
+  );
+  assert.equal(goodUpdate.ok, true);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].type, "update");
+
+  const stopped = store.stopSession(created.sessionId, created.hostToken, t0 + 4000);
+  assert.equal(stopped.ok, true);
+  assert.equal(events[1].type, "ended");
+  unsub();
+
+  assert.equal(
+    store.getSessionSnapshot(created.sessionId, t0 + 11 * 60_000),
+    null
+  );
+});
+
+
 
 

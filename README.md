@@ -138,9 +138,13 @@ erDiagram
   - [UML Sequence Diagram](phase%201%20diagrams/HerShield_AI_UML_Sequence_Diagram.png)
 
 - **Phase 2 Polyglot & Real-Time Diagrams** live in the separate [`phase 2 diagrams/`](phase%202%20diagrams) folder:
-  - [`phase 2 diagrams/HerShield_AI_Phase2_System_Architecture.png`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.png), [`HerShield_AI_Phase2_Architecture.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Architecture.svg) & [`HerShield_AI_Phase2_System_Architecture.drawio`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.drawio) — Full Phase 2 architecture (Cloud SQL PostgreSQL, One-Tap Emergency SOS, Home & `/location` maps, Walking Routes, Live Location SSE, Double-`Esc` Quick Exit)
-  - [`phase 2 diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg) — Polyglot ER model across Cloud Firestore, PostgreSQL, and Ephemeral RAM
-  - [`phase 2 diagrams/HerShield_AI_Phase2_Diagrams.md`](phase%202%20diagrams/HerShield_AI_Phase2_Diagrams.md) — Embedded Mermaid ERD and runtime sequence flows
+  - [`HerShield_AI_Phase2_System_Architecture.png`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.png), [`HerShield_AI_Phase2_Architecture.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Architecture.svg) & [`HerShield_AI_Phase2_System_Architecture.drawio`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.drawio) — Full Phase 2 system architecture
+  - [`HerShield_AI_Phase2_Use_Case_Diagram.png`](phase%202%20diagrams/HerShield_AI_Phase2_Use_Case_Diagram.png) — Updated UML Use Case Diagram (public Emergency SOS/Nearby Help/Live Viewer vs. PostgreSQL PCOS Tracker & Contacts)
+  - [`HerShield_AI_Phase2_UML_Sequence_Diagram.png`](phase%202%20diagrams/HerShield_AI_Phase2_UML_Sequence_Diagram.png) — Updated UML Sequence Diagram (Auth, PostgreSQL PCOS logs, SSE SOS Live Share, OSRM Walking Routes & Gemini AI)
+  - [`HerShield_AI_Phase2_Data_Flow_Diagram.png`](phase%202%20diagrams/HerShield_AI_Phase2_Data_Flow_Diagram.png) — Updated Polyglot Data Flow Diagram (Firestore + Cloud SQL PostgreSQL + Express Proxies + Ephemeral RAM + Local PWA)
+  - [`HerShield_AI_Phase2_C4_Component_Diagram.png`](phase%202%20diagrams/HerShield_AI_Phase2_C4_Component_Diagram.png) — Updated C4 Component Diagram (Level 3)
+  - [`HerShield_AI_Phase2_Polyglot_ERD.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg) — Polyglot ER model across Cloud Firestore, PostgreSQL, and Ephemeral RAM
+  - [`HerShield_AI_Phase2_Diagrams.md`](phase%202%20diagrams/HerShield_AI_Phase2_Diagrams.md) — Embedded Mermaid ERD and runtime sequence flows
 
 ---
 

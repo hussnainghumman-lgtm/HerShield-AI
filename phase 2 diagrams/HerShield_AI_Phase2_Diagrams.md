@@ -4,8 +4,12 @@ Phase 1 diagrams remain untouched in `phase 1 diagrams/`. This `phase 2 diagrams
 
 1. `HerShield_AI_Phase2_System_Architecture.drawio` — Editable Draw.io Phase 2 architecture diagram
 2. `HerShield_AI_Phase2_System_Architecture.png` — High-resolution PNG export of the Phase 2 system architecture diagram
-3. `HerShield_AI_Phase2_Architecture.svg` — Vector Phase 2 system architecture overview (PostgreSQL PCOS Tracker, One-Tap Emergency SOS, Live Location Sharing, Walking Routes, Double-`Esc` Quick Exit)
-4. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Polyglot persistence model (Cloud Firestore + Cloud SQL PostgreSQL + Ephemeral Live Share Memory)
+3. `HerShield_AI_Phase2_Architecture.svg` — Vector Phase 2 system architecture overview
+4. `HerShield_AI_Phase2_Use_Case_Diagram.png` — Phase 2 UML Use Case Diagram (public SOS/Nearby Help vs. member PCOS Tracker & Contacts)
+5. `HerShield_AI_Phase2_UML_Sequence_Diagram.png` — Phase 2 UML Sequence Diagram (Auth, PostgreSQL PCOS logs, SOS SSE, OSRM Walking Routes & Gemini AI)
+6. `HerShield_AI_Phase2_Data_Flow_Diagram.png` — Phase 2 Polyglot Data Flow Diagram (Firestore, PostgreSQL, Express Proxies, Ephemeral RAM & PWA)
+7. `HerShield_AI_Phase2_C4_Component_Diagram.png` — Phase 2 C4 Component Diagram (Level 3)
+8. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Polyglot persistence model (Cloud Firestore + Cloud SQL PostgreSQL + Ephemeral Live Share Memory)
 
 ## Polyglot Entity-Relationship Diagram (Mermaid)
 

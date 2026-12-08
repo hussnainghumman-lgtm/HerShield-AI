@@ -130,12 +130,12 @@ erDiagram
 
 ## 5. Diagrams *(Phase 1 Baseline & Phase 2 Additions)*
 
-- **Phase 1 Baseline Diagrams** remain untouched in [`diagrams/`](diagrams):
-  - System Architecture ([PNG](diagrams/HerShield_AI_System_Architecture_Updated.png) / [Draw.io](diagrams/HerShield_AI_System_Architecture_Updated.drawio))
-  - [Data Flow Diagram](diagrams/HerShield_AI_Data_Flow_Diagram.png)
-  - [C4 Component Diagram](diagrams/HerShield_AI_C4_Component_Diagram.png)
-  - [UML Use Case Diagram](diagrams/HerShield_AI_Use_Case_Diagram.png)
-  - [UML Sequence Diagram](diagrams/HerShield_AI_UML_Sequence_Diagram.png)
+- **Phase 1 Baseline Diagrams** remain untouched in [`phase 1 diagrams/`](phase%201%20diagrams):
+  - System Architecture ([PNG](phase%201%20diagrams/HerShield_AI_System_Architecture_Updated.png) / [Draw.io](phase%201%20diagrams/HerShield_AI_System_Architecture_Updated.drawio))
+  - [Data Flow Diagram](phase%201%20diagrams/HerShield_AI_Data_Flow_Diagram.png)
+  - [C4 Component Diagram](phase%201%20diagrams/HerShield_AI_C4_Component_Diagram.png)
+  - [UML Use Case Diagram](phase%201%20diagrams/HerShield_AI_Use_Case_Diagram.png)
+  - [UML Sequence Diagram](phase%201%20diagrams/HerShield_AI_UML_Sequence_Diagram.png)
 
 - **Phase 2 Polyglot & Real-Time Diagrams** live in the separate [`phase 2 diagrams/`](phase%202%20diagrams) folder:
   - [`phase 2 diagrams/HerShield_AI_Phase2_Architecture.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Architecture.svg) & [`phase 2 diagrams/HerShield_AI_Phase2_System_Architecture.drawio`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.drawio) — Full Phase 2 architecture (Cloud SQL PostgreSQL, One-Tap Emergency SOS, Home & `/location` maps, Walking Routes, Live Location SSE, Double-`Esc` Quick Exit)

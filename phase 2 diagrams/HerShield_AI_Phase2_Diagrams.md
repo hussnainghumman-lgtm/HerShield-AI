@@ -1,6 +1,6 @@
 # HerShield AI — Phase 2 Architecture & Database Diagrams
 
-Phase 1 diagrams remain untouched in `diagrams/`. This `phase 2 diagrams/` folder documents all Phase 2 architecture, polyglot persistence, and real-time extensions:
+Phase 1 diagrams remain untouched in `phase 1 diagrams/`. This `phase 2 diagrams/` folder documents all Phase 2 architecture, polyglot persistence, and real-time extensions:
 
 1. `HerShield_AI_Phase2_System_Architecture.drawio` — Editable Draw.io Phase 2 architecture diagram
 2. `HerShield_AI_Phase2_Architecture.svg` — Vector Phase 2 system architecture overview (PostgreSQL PCOS Tracker, One-Tap Emergency SOS, Live Location Sharing, Walking Routes, Double-`Esc` Quick Exit)

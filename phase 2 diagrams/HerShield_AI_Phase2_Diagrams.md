@@ -3,8 +3,9 @@
 Phase 1 diagrams remain untouched in `phase 1 diagrams/`. This `phase 2 diagrams/` folder documents all Phase 2 architecture, polyglot persistence, and real-time extensions:
 
 1. `HerShield_AI_Phase2_System_Architecture.drawio` — Editable Draw.io Phase 2 architecture diagram
-2. `HerShield_AI_Phase2_Architecture.svg` — Vector Phase 2 system architecture overview (PostgreSQL PCOS Tracker, One-Tap Emergency SOS, Live Location Sharing, Walking Routes, Double-`Esc` Quick Exit)
-3. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Polyglot persistence model (Cloud Firestore + Cloud SQL PostgreSQL + Ephemeral Live Share Memory)
+2. `HerShield_AI_Phase2_System_Architecture.png` — High-resolution PNG export of the Phase 2 system architecture diagram
+3. `HerShield_AI_Phase2_Architecture.svg` — Vector Phase 2 system architecture overview (PostgreSQL PCOS Tracker, One-Tap Emergency SOS, Live Location Sharing, Walking Routes, Double-`Esc` Quick Exit)
+4. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Polyglot persistence model (Cloud Firestore + Cloud SQL PostgreSQL + Ephemeral Live Share Memory)
 
 ## Polyglot Entity-Relationship Diagram (Mermaid)
 

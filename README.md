@@ -138,7 +138,7 @@ erDiagram
   - [UML Sequence Diagram](phase%201%20diagrams/HerShield_AI_UML_Sequence_Diagram.png)
 
 - **Phase 2 Polyglot & Real-Time Diagrams** live in the separate [`phase 2 diagrams/`](phase%202%20diagrams) folder:
-  - [`phase 2 diagrams/HerShield_AI_Phase2_Architecture.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Architecture.svg) & [`phase 2 diagrams/HerShield_AI_Phase2_System_Architecture.drawio`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.drawio) — Full Phase 2 architecture (Cloud SQL PostgreSQL, One-Tap Emergency SOS, Home & `/location` maps, Walking Routes, Live Location SSE, Double-`Esc` Quick Exit)
+  - [`phase 2 diagrams/HerShield_AI_Phase2_System_Architecture.png`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.png), [`HerShield_AI_Phase2_Architecture.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Architecture.svg) & [`HerShield_AI_Phase2_System_Architecture.drawio`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.drawio) — Full Phase 2 architecture (Cloud SQL PostgreSQL, One-Tap Emergency SOS, Home & `/location` maps, Walking Routes, Live Location SSE, Double-`Esc` Quick Exit)
   - [`phase 2 diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg) — Polyglot ER model across Cloud Firestore, PostgreSQL, and Ephemeral RAM
   - [`phase 2 diagrams/HerShield_AI_Phase2_Diagrams.md`](phase%202%20diagrams/HerShield_AI_Phase2_Diagrams.md) — Embedded Mermaid ERD and runtime sequence flows
 

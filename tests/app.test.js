@@ -11,6 +11,8 @@ import {
   haversineDistanceKm,
   sortPlacesByDistance,
   createNearbyCache,
+  createGeocodeCache,
+  geocodePlaceQuery,
 } from "../lib/nearbyPlacesUtils.js";
 import {
   validatePcosLogInput,
@@ -398,6 +400,39 @@ test("createLiveLocationStore manages ephemeral sessions, host tokens, SSE updat
     null
   );
 });
+
+test("createGeocodeCache and geocodePlaceQuery handle lookups, caching, and invalid input", async () => {
+  const cache = createGeocodeCache({ ttlMs: 5_000, maxEntries: 2 });
+  const t0 = 3_000_000;
+  cache.set("  London ", { lat: 51.5074, lng: -0.1278, displayName: "London, UK" }, t0);
+  assert.deepEqual(cache.get("london", t0 + 1000), {
+    lat: 51.5074,
+    lng: -0.1278,
+    displayName: "London, UK",
+  });
+  assert.equal(cache.get("london", t0 + 6000), null);
+
+  assert.equal(await geocodePlaceQuery(" "), null);
+
+  const match = await geocodePlaceQuery("Berlin", async () => ({
+    ok: true,
+    json: async () => [
+      { lat: "52.5200", lon: "13.4050", display_name: "Berlin, Germany" },
+    ],
+  }));
+  assert.deepEqual(match, {
+    lat: 52.52,
+    lng: 13.405,
+    displayName: "Berlin, Germany",
+  });
+
+  const empty = await geocodePlaceQuery("NowherevilleXYZ", async () => ({
+    ok: true,
+    json: async () => [],
+  }));
+  assert.equal(empty, null);
+});
+
 
 
 

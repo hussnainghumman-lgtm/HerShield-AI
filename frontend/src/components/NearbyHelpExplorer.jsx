@@ -15,8 +15,10 @@ import {
   Copy,
   Footprints,
   MapPin,
+  MessageSquare,
   Navigation,
   Radio,
+  Search,
   Share2,
   Square,
   X,
@@ -93,13 +95,34 @@ function FitRouteBounds({ routeKey, geometry }) {
   return null;
 }
 
+function RecenterMap({ anchor }) {
+  const map = useMap();
+  const lastAnchorRef = useRef("");
+
+  useEffect(() => {
+    if (!anchor) return;
+    const key = `${anchor.lat.toFixed(5)},${anchor.lng.toFixed(5)}`;
+    if (key !== lastAnchorRef.current) {
+      lastAnchorRef.current = key;
+      map.setView([anchor.lat, anchor.lng], Math.max(map.getZoom(), 14));
+    }
+  }, [anchor, map]);
+
+  return null;
+}
+
 export default function NearbyHelpExplorer({ compact = false }) {
   const { currentRegion } = useRegion() || {};
   const [expanded, setExpanded] = useState(!compact);
   const [location, setLocation] = useState(null);
+  const [locationMode, setLocationMode] = useState(null);
+  const [areaLabel, setAreaLabel] = useState("");
   const [placesAnchor, setPlacesAnchor] = useState(null);
   const [places, setPlaces] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchingArea, setSearchingArea] = useState(false);
 
   const [error, setError] = useState("");
   const [placesError, setPlacesError] = useState("");
@@ -206,42 +229,115 @@ export default function NearbyHelpExplorer({ compact = false }) {
     setExpanded(true);
     setError("");
     setPlacesError("");
+    setRouteError("");
     setPlaces([]);
     setActiveRoute(null);
     placesOriginRef.current = null;
     routeOriginRef.current = null;
 
     if (!navigator.geolocation) {
-      setError("Your browser does not support location access.");
+      setError(
+        "Your browser does not support GPS location access. Search your city or postcode below instead."
+      );
       return;
     }
 
     setLoading(true);
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const coords = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        };
-        placesOriginRef.current = coords;
-        setLocation(coords);
-        setPlacesAnchor(coords);
-        setLoading(false);
-        startContinuousWatch();
-      },
-      () => {
+    const applyGpsCoords = (position) => {
+      const coords = {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+      };
+      placesOriginRef.current = coords;
+      setLocationMode("gps");
+      setAreaLabel("");
+      setLocation(coords);
+      setPlacesAnchor(coords);
+      setLoading(false);
+      startContinuousWatch();
+    };
+
+    const handleFinalGeoError = (geoError) => {
+      if (geoError?.code === 1) {
         setError(
-          "Location access was denied or unavailable. Check your browser permissions."
+          "Location access is blocked by your browser or preview frame. Click the lock/tune icon in the address bar to allow Location (or open the app in a new tab), or search your city or postcode below."
         );
-        setLoading(false);
+      } else {
+        setError(
+          "Could not detect your device GPS right now. You can search your city, street, or postcode below to find nearby help."
+        );
+      }
+      setLoading(false);
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      applyGpsCoords,
+      (firstError) => {
+        if (firstError?.code === 1) {
+          handleFinalGeoError(firstError);
+          return;
+        }
+        // Retry once with coarse/network-based accuracy (fixes desktop/laptop GPS timeouts)
+        navigator.geolocation.getCurrentPosition(
+          applyGpsCoords,
+          handleFinalGeoError,
+          {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 60000,
+          }
+        );
       },
       {
         enableHighAccuracy: true,
-        timeout: 10000,
+        timeout: 8000,
         maximumAge: 0,
       }
     );
+  };
+
+  const handleAreaSearch = async (e) => {
+    e.preventDefault();
+    const query = searchQuery.trim();
+    if (query.length < 2) {
+      setError("Please enter at least 2 characters for a city, area, or postcode.");
+      return;
+    }
+
+    setExpanded(true);
+    setError("");
+    setPlacesError("");
+    setRouteError("");
+    setSearchingArea(true);
+    clearGeoWatch();
+    routeAbortRef.current?.abort();
+    setActiveRoute(null);
+    routeOriginRef.current = null;
+
+    try {
+      const response = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(
+          data?.error || "Could not find that area. Try a city name or postcode."
+        );
+      }
+
+      const coords = { lat: Number(data.lat), lng: Number(data.lng) };
+      placesOriginRef.current = coords;
+      setPlaces([]);
+      setLocationMode("manual");
+      setAreaLabel(data.displayName || query);
+      setLocation(coords);
+      setPlacesAnchor(coords);
+    } catch (err) {
+      setError(
+        err?.message || "Could not search that location right now. Please try again."
+      );
+    } finally {
+      setSearchingArea(false);
+    }
   };
 
   useEffect(() => {
@@ -363,7 +459,9 @@ export default function NearbyHelpExplorer({ compact = false }) {
         geometry: data.geometry,
         source: data.source,
       });
-      startContinuousWatch();
+      if (locationMode === "gps") {
+        startContinuousWatch();
+      }
     } catch (err) {
       setRouteError(err?.message || "Unable to compute walking route right now.");
     } finally {
@@ -382,7 +480,10 @@ export default function NearbyHelpExplorer({ compact = false }) {
         body: JSON.stringify({
           lat: location.lat,
           lng: location.lng,
-          label: "Live Safety Walk",
+          label:
+            locationMode === "manual" && areaLabel
+              ? `Safety Area: ${areaLabel.split(",")[0]}`
+              : "Live Safety Walk",
           durationMinutes: 30,
         }),
       });
@@ -397,7 +498,9 @@ export default function NearbyHelpExplorer({ compact = false }) {
         expiresAt: data.expiresAt,
         shareUrl,
       });
-      startContinuousWatch();
+      if (locationMode === "gps") {
+        startContinuousWatch();
+      }
     } catch (err) {
       setLiveShareError(err?.message || "Could not start live sharing.");
     } finally {
@@ -434,6 +537,8 @@ export default function NearbyHelpExplorer({ compact = false }) {
     routeAbortRef.current?.abort();
     stopLiveShare();
     setLocation(null);
+    setLocationMode(null);
+    setAreaLabel("");
     setPlacesAnchor(null);
     setPlaces([]);
     setActiveRoute(null);
@@ -469,7 +574,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
             className="bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2 text-sm transition"
           >
             <Radio className="w-4 h-4" />
-            {liveShareBusy ? "Starting Live Share..." : "Start 30m Live Share Link"}
+            {liveShareBusy ? "Starting Live Walk..." : "Share Live Walk (30m)"}
           </button>
         )}
 
@@ -480,7 +585,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
             className="bg-navy-900 hover:bg-navy-800 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2 text-sm transition"
           >
             <Square className="w-4 h-4" />
-            Stop Live Share
+            Stop Live Walk
           </button>
         )}
 
@@ -493,9 +598,35 @@ export default function NearbyHelpExplorer({ compact = false }) {
             Stop Location
           </button>
         )}
+
+        <form
+          onSubmit={handleAreaSearch}
+          className="flex items-center gap-2 flex-1 min-w-[230px] sm:max-w-sm"
+        >
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Or search city / postcode (e.g. London)"
+            aria-label="Search city, street, or postcode"
+            className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-navy-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+          <button
+            type="submit"
+            disabled={searchingArea}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 text-xs font-semibold text-navy-900 whitespace-nowrap transition"
+          >
+            <Search className="w-3.5 h-3.5 text-brand-700" />
+            {searchingArea ? "Searching..." : "Search Area"}
+          </button>
+        </form>
       </div>
 
-      {error && <p className="text-red-600 text-sm">{error}</p>}
+      {error && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900">
+          {error}
+        </div>
+      )}
       {liveShareError && <p className="text-red-600 text-sm">{liveShareError}</p>}
 
       {liveSession && (
@@ -503,14 +634,14 @@ export default function NearbyHelpExplorer({ compact = false }) {
           <div className="min-w-0">
             <p className="text-xs font-bold text-brand-800 flex items-center gap-1.5">
               <Radio className="w-3.5 h-3.5 animate-pulse" />
-              Live Location Room Active (expires{" "}
+              Live Walk Link Active (expires{" "}
               {new Date(liveSession.expiresAt).toLocaleTimeString()})
             </p>
             <p className="text-xs text-navy-900 font-mono truncate mt-1">
               {liveSession.shareUrl}
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleCopyShareUrl}
@@ -528,6 +659,26 @@ export default function NearbyHelpExplorer({ compact = false }) {
                 </>
               )}
             </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `I'm sharing my live walk location with you for the next 30 minutes: ${liveSession.shareUrl}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              WhatsApp
+            </a>
+            <a
+              href={`sms:?body=${encodeURIComponent(
+                `I'm sharing my live walk location with you for the next 30 minutes: ${liveSession.shareUrl}`
+              )}`}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              SMS
+            </a>
             {typeof navigator !== "undefined" &&
               typeof navigator.share === "function" && (
                 <button
@@ -545,9 +696,15 @@ export default function NearbyHelpExplorer({ compact = false }) {
 
       {location && (
         <div className="space-y-4">
-          <p className="text-emerald-700 text-sm font-semibold tabular-nums">
-            Live GPS active ({location.lat.toFixed(4)}, {location.lng.toFixed(4)}) — marker updates automatically as you move.
-          </p>
+          {locationMode === "manual" ? (
+            <p className="text-brand-800 text-sm font-semibold tabular-nums">
+              Showing area: {areaLabel || `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}`} — click &ldquo;Refresh Location&rdquo; to switch to live GPS.
+            </p>
+          ) : (
+            <p className="text-emerald-700 text-sm font-semibold tabular-nums">
+              Live GPS active ({location.lat.toFixed(4)}, {location.lng.toFixed(4)}) — marker updates automatically as you move.
+            </p>
+          )}
 
           {loadingPlaces && (
             <p className="text-brand-700 text-sm">Searching for nearby services...</p>
@@ -619,6 +776,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
                 attribution="&copy; OpenStreetMap contributors"
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
+              <RecenterMap anchor={placesAnchor} />
 
               {activeRoute?.geometry && (
                 <>
@@ -634,7 +792,11 @@ export default function NearbyHelpExplorer({ compact = false }) {
               )}
 
               <Marker position={[location.lat, location.lng]}>
-                <Popup>Your live location</Popup>
+                <Popup>
+                  {locationMode === "manual"
+                    ? areaLabel || "Selected search area"
+                    : "Your live location"}
+                </Popup>
               </Marker>
 
               {filteredPlaces.map((place) => {

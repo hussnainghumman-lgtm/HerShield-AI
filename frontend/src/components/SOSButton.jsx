@@ -203,16 +203,38 @@ export default function SOSButton() {
       createOrUpdateLiveShare(latNum, lngNum);
     };
 
-    const handleGeoError = () => {
-      setLocStatus("Location permission denied or unavailable. You can retry or send without coordinates.");
+    const handleFinalGeoError = (geoErr) => {
+      if (geoErr?.code === 1) {
+        setLocStatus(
+          "Location permission is blocked by your browser or preview frame. Allow Location in the address bar (or open in a new tab), or send your SOS without coordinates."
+        );
+      } else {
+        setLocStatus(
+          "Could not read GPS on this device right now. Tap Retry GPS or send your SOS alert without coordinates."
+        );
+      }
       setCapturingLoc(false);
     };
 
-    navigator.geolocation.getCurrentPosition(handleCoords, handleGeoError, {
-      enableHighAccuracy: true,
-      timeout: 8000,
-      maximumAge: 0,
-    });
+    navigator.geolocation.getCurrentPosition(
+      handleCoords,
+      (firstErr) => {
+        if (firstErr?.code === 1) {
+          handleFinalGeoError(firstErr);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(handleCoords, handleFinalGeoError, {
+          enableHighAccuracy: false,
+          timeout: 10000,
+          maximumAge: 60000,
+        });
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 8000,
+        maximumAge: 0,
+      }
+    );
 
     watchIdRef.current = navigator.geolocation.watchPosition(
       handleCoords,

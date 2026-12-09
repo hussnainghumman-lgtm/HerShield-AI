@@ -9,6 +9,8 @@ import {
   parseCoordinates,
   createNearbyCache,
   fetchNearbyPlacesFromOSM,
+  createGeocodeCache,
+  geocodePlaceQuery,
 } from "./lib/nearbyPlacesUtils.js";
 import { createRouteCache, fetchWalkingRoute } from "./lib/routeUtils.js";
 import { createLiveLocationStore } from "./lib/liveLocationStore.js";
@@ -32,6 +34,7 @@ const placesRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 30 
 const pcosRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 60 });
 const liveShareRateLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 120 });
 const nearbyCache = createNearbyCache({ ttlMs: 180_000, maxEntries: 200 });
+const geocodeCache = createGeocodeCache({ ttlMs: 600_000, maxEntries: 200 });
 const routeCache = createRouteCache({ ttlMs: 300_000, maxEntries: 250 });
 const liveLocationStore = createLiveLocationStore({
   defaultTtlMs: 30 * 60_000,
@@ -137,6 +140,44 @@ async function startServer() {
     } catch {
       return res.status(503).json({
         error: "Could not load nearby places. Please try again later.",
+      });
+    }
+  });
+
+  // City / Postcode Lookup Proxy (OSM Nominatim fallback when browser GPS is unavailable)
+  app.get("/api/geocode", async (req, res) => {
+    const limit = placesRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "Too many location searches. Please wait a few seconds and try again.",
+      });
+    }
+
+    const rawQuery = typeof req.query?.q === "string" ? req.query.q.trim() : "";
+    if (rawQuery.length < 2 || rawQuery.length > 120) {
+      return res.status(400).json({
+        error: "Please enter a city, street, or postcode (at least 2 characters).",
+      });
+    }
+
+    const cached = geocodeCache.get(rawQuery);
+    if (cached) {
+      return res.json({ ...cached, cached: true });
+    }
+
+    try {
+      const match = await geocodePlaceQuery(rawQuery);
+      if (!match) {
+        return res.status(404).json({
+          error: "No matching city, area, or postcode was found. Try another search.",
+        });
+      }
+      geocodeCache.set(rawQuery, match);
+      return res.json({ ...match, cached: false });
+    } catch {
+      return res.status(503).json({
+        error: "Location search is temporarily unavailable. Please try again.",
       });
     }
   });

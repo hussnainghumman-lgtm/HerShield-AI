@@ -2,7 +2,7 @@
 
 > **GitHub Artefacts & Project Progress Report (Phase 1 + Phase 2)**  
 > **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
-> **Live Published App:** [HerShield AI Live Web App](https://ais-pre-yqm7kf7i2daqebktgjxfpn-426818969712.europe-west2.run.app)  
+> **Live Published App:** [https://hershieldai-315726698357.europe-west2.run.app/](https://hershieldai-315726698357.europe-west2.run.app/)  
 > **Updated:** 9 December 2026
 
 ---

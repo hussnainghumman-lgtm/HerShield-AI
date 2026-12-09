@@ -89,6 +89,11 @@ export default function AiAssistantPage() {
     voiceError === "unsupported"
       ? t?.voiceUnsupported ||
         "Voice dictation is not supported in this browser. Please type your message."
+      : voiceError === "iframeBlocked"
+      ? t?.voiceIframeBlocked ||
+        "Microphone access is blocked by this preview frame even when enabled in settings. Open the app in a new tab to use voice input."
+      : voiceError === "noMic"
+      ? t?.voiceNoMic || "No working microphone was detected on this device."
       : voiceError === "permission"
       ? t?.voicePermissionDenied ||
         "Microphone permission is blocked. Allow microphone access in browser settings and try again."
@@ -378,21 +383,33 @@ export default function AiAssistantPage() {
                 : "border-rose-200 bg-rose-50 text-rose-800"
             }`}
           >
-            <span className="truncate">
+            <span className="min-w-0">
               {voiceErrorMessage ||
                 `${t?.voiceListening || "Listening..."}${
                   interimText ? ` ${interimText}` : ""
                 }`}
             </span>
-            {voiceErrorMessage && (
-              <button
-                type="button"
-                onClick={clearVoiceError}
-                className="font-semibold underline shrink-0"
-              >
-                {t?.aiDismiss || "Dismiss"}
-              </button>
-            )}
+            <div className="flex items-center gap-3 shrink-0">
+              {voiceError === "iframeBlocked" && typeof window !== "undefined" && (
+                <a
+                  href={window.location.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline text-brand-700 hover:text-brand-800"
+                >
+                  {t?.openInNewTab || "Open in New Tab"}
+                </a>
+              )}
+              {voiceErrorMessage && (
+                <button
+                  type="button"
+                  onClick={clearVoiceError}
+                  className="font-semibold underline"
+                >
+                  {t?.aiDismiss || "Dismiss"}
+                </button>
+              )}
+            </div>
           </div>
         )}
 

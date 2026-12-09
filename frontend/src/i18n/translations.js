@@ -360,6 +360,9 @@ const EN = {
   voiceListening: "Listening...",
   voiceUnsupported: "Voice dictation is not supported in this browser. Please type your message.",
   voicePermissionDenied: "Microphone permission is blocked. Allow microphone access in browser settings and try again.",
+  voiceIframeBlocked: "Microphone access is blocked by this preview frame even when enabled in settings. Open the app in a new tab to use voice input.",
+  voiceNoMic: "No working microphone was detected on this device.",
+  openInNewTab: "Open in New Tab",
   voiceNoSpeech: "No speech detected. Speak clearly near your microphone and try again.",
   voiceFailed: "Voice recognition could not start. Please try again or type your message.",
 
@@ -768,6 +771,9 @@ const DE = {
   voiceListening: "Hört zu...",
   voiceUnsupported: "Spracheingabe wird in diesem Browser nicht unterstützt. Bitte tippen Sie Ihre Nachricht.",
   voicePermissionDenied: "Mikrofonzugriff blockiert. Bitte erlauben Sie das Mikrofon in den Browsereinstellungen.",
+  voiceIframeBlocked: "Das Mikrofon wird von diesem Vorschaufenster blockiert. Öffnen Sie die App in einem neuen Tab für Spracheingabe.",
+  voiceNoMic: "Auf diesem Gerät wurde kein funktionierendes Mikrofon erkannt.",
+  openInNewTab: "In neuem Tab öffnen",
   voiceNoSpeech: "Keine Sprache erkannt. Bitte sprechen Sie deutlich ins Mikrofon.",
   voiceFailed: "Spracherkennung konnte nicht gestartet werden. Bitte erneut versuchen oder tippen.",
 
@@ -1173,6 +1179,9 @@ const FR = {
   voiceListening: "Écoute en cours...",
   voiceUnsupported: "La dictée vocale n'est pas prise en charge par ce navigateur. Veuillez saisir votre message.",
   voicePermissionDenied: "Accès au microphone bloqué. Autorisez le microphone dans votre navigateur et réessayez.",
+  voiceIframeBlocked: "L'accès au microphone est bloqué par cet aperçu intégré. Ouvrez l'application dans un nouvel onglet pour dicter.",
+  voiceNoMic: "Aucun microphone actif n'a été détecté sur cet appareil.",
+  openInNewTab: "Ouvrir dans un nouvel onglet",
   voiceNoSpeech: "Aucune voix détectée. Parlez clairement près du microphone.",
   voiceFailed: "Impossible de démarrer la reconnaissance vocale. Veuillez réessayer ou écrire.",
 
@@ -1576,6 +1585,9 @@ const ES = {
   voiceListening: "Escuchando...",
   voiceUnsupported: "El dictado por voz no es compatible con este navegador. Escribe tu mensaje.",
   voicePermissionDenied: "Permiso de micrófono bloqueado. Habilítalo en tu navegador e inténtalo de nuevo.",
+  voiceIframeBlocked: "El micrófono está bloqueado en este marco de vista previa. Abre la app en una nueva pestaña para usar la voz.",
+  voiceNoMic: "No se detectó ningún micrófono disponible en este dispositivo.",
+  openInNewTab: "Abrir en nueva pestaña",
   voiceNoSpeech: "No se detectó voz. Habla cerca del micrófono e inténtalo de nuevo.",
   voiceFailed: "No se pudo iniciar el reconocimiento de voz. Inténtalo de nuevo o escribe.",
 
@@ -1979,6 +1991,9 @@ const AR = {
   voiceListening: "جارٍ الاستماع...",
   voiceUnsupported: "الإملاء الصوتي غير مدعوم في هذا المتصفح. يرجى كتابة رسالتكِ.",
   voicePermissionDenied: "إذن الميكروفون محظور. يرجى السماح بالوصول إلى الميكروفون في إعدادات المتصفح.",
+  voiceIframeBlocked: "إطار المعاينة الحالي يمنع الوصول إلى الميكروفون. افتحي التطبيق في تبويب جديد لاستخدام الإدخال الصوتي.",
+  voiceNoMic: "لم يتم العثور على ميكروفون متاح على هذا الجهاز.",
+  openInNewTab: "فتح في تبويب جديد",
   voiceNoSpeech: "لم يتم التقاط صوت. تحدثي بوضوح قرب الميكروفون وحاولي مجددًا.",
   voiceFailed: "تعذر بدء التعرف على الصوت. يرجى المحاولة مرة أخرى أو الكتابة.",
 
@@ -2382,6 +2397,9 @@ const UR = {
   voiceListening: "سن رہا ہے...",
   voiceUnsupported: "اس براؤزر میں وائس ٹائپنگ دستیاب نہیں ہے۔ براہ کرم اپنا پیغام ٹائپ کریں۔",
   voicePermissionDenied: "مائیکروفون کی اجازت بند ہے۔ براؤزر سیٹنگز میں مائیکروفون کی اجازت دیں۔",
+  voiceIframeBlocked: "یہ پری ویو فریم مائیکروفون تک رسائی روک رہا ہے۔ وائس ان پٹ کے لیے ایپ کو نئے ٹیب میں کھولیں۔",
+  voiceNoMic: "اس ڈیوائس پر کوئی فعال مائیکروفون نہیں ملا۔",
+  openInNewTab: "نئے ٹیب میں کھولیں",
   voiceNoSpeech: "آواز سنائی نہیں دی۔ مائیکروفون کے قریب واضح بولیں اور دوبارہ کوشش کریں۔",
   voiceFailed: "وائس ریکگنیشن شروع نہیں ہو سکی۔ دوبارہ کوشش کریں یا ٹائپ کریں۔",
 
@@ -2785,6 +2803,9 @@ const HI = {
   voiceListening: "सुन रहा है...",
   voiceUnsupported: "इस ब्राउज़र में वॉइस डिक्टेशन समर्थित नहीं है। कृपया अपना संदेश टाइप करें।",
   voicePermissionDenied: "माइक्रोफ़ोन अनुमति अवरुद्ध है। ब्राउज़र सेटिंग में माइक्रोफ़ोन की अनुमति दें।",
+  voiceIframeBlocked: "यह प्रीव्यू फ़्रेम माइक्रोफ़ोन एक्सेस को ब्लॉक कर रहा है। वॉइस इनपुट के लिए ऐप को नए टैब में खोलें।",
+  voiceNoMic: "इस डिवाइस पर कोई कार्यशील माइक्रोफ़ोन नहीं मिला।",
+  openInNewTab: "नए टैब में खोलें",
   voiceNoSpeech: "कोई आवाज़ नहीं मिली। माइक्रोफ़ोन के पास स्पष्ट बोलें।",
   voiceFailed: "वॉइस पहचान शुरू नहीं हो सकी। पुनः प्रयास करें या टाइप करें।",
 
@@ -3162,6 +3183,9 @@ const ZH = {
   voiceListening: "正在聆听...",
   voiceUnsupported: "当前浏览器不支持语音听写，请直接输入文字。",
   voicePermissionDenied: "麦克风权限被阻止，请在浏览器设置中允许使用麦克风后重试。",
+  voiceIframeBlocked: "当前预览窗口阻止了麦克风权限。请在新标签页中打开应用以使用语音输入。",
+  voiceNoMic: "在此设备上未检测到可用的麦克风。",
+  openInNewTab: "在新标签页中打开",
   voiceNoSpeech: "未检测到语音，请靠近麦克风清晰说话后重试。",
   voiceFailed: "无法启动语音识别，请重试或手动输入。",
 

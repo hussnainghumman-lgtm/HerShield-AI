@@ -6,6 +6,28 @@ export function isSpeechRecognitionSupported() {
   return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
+function isEmbeddedIframe() {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+function isIframeMicBlockedByPolicy() {
+  if (typeof document === "undefined") return false;
+  try {
+    const policy = document.featurePolicy || document.permissionsPolicy;
+    if (policy && typeof policy.allowsFeature === "function") {
+      return policy.allowsFeature("microphone") === false;
+    }
+  } catch {
+    // Ignore unsupported featurePolicy checks
+  }
+  return false;
+}
+
 export function useVoiceDictation({ language = "en", onTranscript }) {
   const supported = isSpeechRecognitionSupported();
   const [listening, setListening] = useState(false);
@@ -14,12 +36,14 @@ export function useVoiceDictation({ language = "en", onTranscript }) {
 
   const recognitionRef = useRef(null);
   const onTranscriptRef = useRef(onTranscript);
+  const requestEpochRef = useRef(0);
 
   useEffect(() => {
     onTranscriptRef.current = onTranscript;
   }, [onTranscript]);
 
   const stopListening = useCallback(() => {
+    requestEpochRef.current += 1;
     const rec = recognitionRef.current;
     recognitionRef.current = null;
     if (rec) {
@@ -38,6 +62,7 @@ export function useVoiceDictation({ language = "en", onTranscript }) {
 
   useEffect(() => {
     return () => {
+      requestEpochRef.current += 1;
       const rec = recognitionRef.current;
       recognitionRef.current = null;
       if (rec) {
@@ -54,14 +79,46 @@ export function useVoiceDictation({ language = "en", onTranscript }) {
     stopListening();
   }, [language, stopListening]);
 
-  const startListening = useCallback(() => {
+  const startListening = useCallback(async () => {
     if (!supported) {
       setVoiceError("unsupported");
       return;
     }
 
+    if (isIframeMicBlockedByPolicy()) {
+      setVoiceError("iframeBlocked");
+      return;
+    }
+
     stopListening();
+    const epoch = requestEpochRef.current;
     setVoiceError("");
+
+    // Request getUserMedia first when available so Chrome prompts for the app's own origin
+    // instead of failing silently inside an embedded frame or before first prompt.
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.mediaDevices &&
+      typeof navigator.mediaDevices.getUserMedia === "function"
+    ) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+      } catch (mediaErr) {
+        if (epoch !== requestEpochRef.current) return;
+        const name = mediaErr?.name || "";
+        if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          setVoiceError("noMic");
+        } else if (isEmbeddedIframe()) {
+          setVoiceError("iframeBlocked");
+        } else {
+          setVoiceError("permission");
+        }
+        return;
+      }
+    }
+
+    if (epoch !== requestEpochRef.current) return;
 
     const SpeechRecognitionCtor =
       window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -97,7 +154,9 @@ export function useVoiceDictation({ language = "en", onTranscript }) {
         const code = event?.error;
         if (code === "aborted") return;
         if (code === "not-allowed" || code === "service-not-allowed") {
-          setVoiceError("permission");
+          setVoiceError(isEmbeddedIframe() ? "iframeBlocked" : "permission");
+        } else if (code === "audio-capture") {
+          setVoiceError("noMic");
         } else if (code === "no-speech") {
           setVoiceError("noSpeech");
         } else {

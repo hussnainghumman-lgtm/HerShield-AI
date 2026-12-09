@@ -90,6 +90,11 @@ export default function SOSButton() {
     voiceError === "unsupported"
       ? t?.voiceUnsupported ||
         "Voice dictation is not supported in this browser. Please type your message."
+      : voiceError === "iframeBlocked"
+      ? t?.voiceIframeBlocked ||
+        "Microphone access is blocked by this preview frame even when enabled in settings. Open the app in a new tab to use voice input."
+      : voiceError === "noMic"
+      ? t?.voiceNoMic || "No working microphone was detected on this device."
       : voiceError === "permission"
       ? t?.voicePermissionDenied ||
         "Microphone permission is blocked. Allow microphone access in browser settings and try again."
@@ -593,16 +598,28 @@ export default function SOSButton() {
               />
 
               {(voiceListening || sosVoiceErrorText) && (
-                <p
-                  className={`text-[11px] ${
+                <div
+                  className={`text-[11px] flex flex-wrap items-center gap-2 ${
                     sosVoiceErrorText ? "text-amber-700" : "text-rose-700"
                   }`}
                 >
-                  {sosVoiceErrorText ||
-                    `${t?.voiceListening || "Listening..."}${
-                      voiceInterim ? ` ${voiceInterim}` : ""
-                    }`}
-                </p>
+                  <span>
+                    {sosVoiceErrorText ||
+                      `${t?.voiceListening || "Listening..."}${
+                        voiceInterim ? ` ${voiceInterim}` : ""
+                      }`}
+                  </span>
+                  {voiceError === "iframeBlocked" && typeof window !== "undefined" && (
+                    <a
+                      href={window.location.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold underline text-brand-700"
+                    >
+                      {t?.openInNewTab || "Open in New Tab"}
+                    </a>
+                  )}
+                </div>
               )}
 
               <div className="flex flex-wrap gap-1.5">

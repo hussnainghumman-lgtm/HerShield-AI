@@ -2,7 +2,8 @@
 
 > **GitHub Artefacts & Project Progress Report (Phase 1 + Phase 2)**  
 > **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
-> **Updated:** 8 December 2026
+> **Live Published App:** [HerShield AI Live Web App](https://ais-pre-yqm7kf7i2daqebktgjxfpn-426818969712.europe-west2.run.app)  
+> **Updated:** 9 December 2026
 
 ---
 
@@ -32,13 +33,13 @@ HerShield AI brings these workflows together in one calm workspace combining a *
 | **Document DB & Auth** | Firebase Authentication & Cloud Firestore (`hershield-ai-80fbc`) | Email/password auth, Forgot Password reset, owner-isolated `users/{uid}/contacts` |
 | **AI Engine** | Google GenAI SDK (`@google/genai`, `gemini-4-hydrogen` + failover) | Server-side SSE streaming (`sendMessageStream`) across 4 safety/wellness roles |
 | **Offline & Resilience** | Vite PWA (`vite-plugin-pwa`, Workbox), ErrorBoundary | Offline precaching for guides/helplines/Quick Exit, install prompt & error recovery |
-| **Testing, Lint & CI** | Node Test Runner (`17/17`), ESLint v10, GitHub Actions | Automated unit/API/security tests, linting, and CI verification (`.github/workflows/ci.yml`) |
+| **Testing, Lint & CI** | Node Test Runner (`18/18`), ESLint v10, GitHub Actions | Automated unit/API/security tests, linting, and CI verification (`.github/workflows/ci.yml`) |
 
 ### Reasoning Behind the Technology Choices
 
 - **Polyglot Persistence (Cloud Firestore + Cloud SQL PostgreSQL + Ephemeral RAM):** Matches each workload to the right data model. Hierarchical user profiles and trusted contacts (`users/{uid}/contacts/{id}`) fit Firestore's owner-isolated security rules cleanly, whereas clinical symptom tracking (`pcos_logs`) requires strict relational schema enforcement (`CHECK` bounds, typed numerics, nullable fields distinct from `0`, foreign-key cascade, and date-range SQL queries) in PostgreSQL via Drizzle ORM. Ephemeral 30-minute live location links live strictly in server RAM with host-token verification and automatic expiry so GPS history is never written to persistent storage.
-- **Node.js 22 + Express 5 Unified Server (`server.js`):** Serves the Vite/React SPA on port `3000`, verifies Firebase Bearer tokens via `firebase-admin` before PostgreSQL access, handles OSRM walking routes (`GET /api/route`), Overpass/Nominatim nearby searches (`GET /api/nearby-places`), SSE live location rooms (`/api/live-share`), and SSE Gemini chat while keeping `GEMINI_API_KEY` and SQL credentials strictly server-side.
-- **Leaflet + OSRM Foot Router + Overpass Fallback:** Renders interactive maps both on the home page (expandable below SOS) and `/location` with continuous `watchPosition` updates, automatic walking route recalculation, 3-minute nearby caching, 5-minute route caching, and Haversine closest-first sorting.
+- **Node.js 22 + Express 5 Unified Server (`server.js`):** Serves the Vite/React SPA on port `3000`, verifies Firebase Bearer tokens via `firebase-admin` before PostgreSQL access, handles OSRM walking routes (`GET /api/route`), Overpass/Nominatim nearby searches (`GET /api/nearby-places`), city/postcode geocoding fallback (`GET /api/geocode`), SSE live location rooms (`/api/live-share`), and SSE Gemini chat while keeping `GEMINI_API_KEY` and SQL credentials strictly server-side.
+- **Leaflet + OSRM Foot Router + Overpass Fallback:** Renders interactive maps both on the home page (expandable below SOS) and `/location` with continuous `watchPosition` updates, automatic coarse-location & manual city/postcode fallbacks, walking route recalculation, 3-minute nearby caching, 5-minute route caching, and Haversine closest-first sorting.
 
 ---
 
@@ -154,7 +155,7 @@ erDiagram
 npm test && npm run lint && npm run build
 ```
 
-All **17 automated unit & security tests** in `tests/app.test.js` pass alongside ESLint (`eslint server.js lib frontend/src`) and Vite PWA production compilation:
+All **18 automated unit & security tests** in `tests/app.test.js` pass alongside ESLint (`eslint server.js lib frontend/src`) and Vite PWA production compilation:
 
 | # | Test Case (`tests/app.test.js`) | Verification Scope | Result |
 |---|---|---|---|
@@ -167,6 +168,7 @@ All **17 automated unit & security tests** in `tests/app.test.js` pass alongside
 | 15 | `computePcosAnalytics` | Null-gap preservation in trend series and explicit-`0` severity banding | **PASS** |
 | 16 | `createRouteCache` & `fetchWalkingRoute` | Walking route caching and graceful geodesic fallback | **PASS** |
 | 17 | `createLiveLocationStore` | Ephemeral room creation, timing-safe `hostToken` verification, SSE events & TTL expiry | **PASS** |
+| 18 | `createGeocodeCache` & `geocodePlaceQuery` | City/postcode geocoding query validation, Nominatim parsing & TTL caching | **PASS** |
 
 ---
 
@@ -185,7 +187,7 @@ git clone https://github.com/hussnainghumman-lgtm/HerShield-AI.git
 cd HerShield-AI
 npm install
 cp .env.example .env   # Configure GEMINI_API_KEY and Cloud SQL / Firebase settings
-npm test               # Run automated test suite (17/17 passing)
+npm test               # Run automated test suite (18/18 passing)
 npm run lint           # Run ESLint across server, lib & frontend
 npm run dev            # Start Express + Vite on http://localhost:3000
 npm run build          # Production build with offline PWA support

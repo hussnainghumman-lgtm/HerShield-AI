@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   Bot,
   Send,
-  Sparkles,
   Info,
   RotateCcw,
   Shield,
@@ -13,70 +12,56 @@ import {
   Copy,
   Check,
   Download,
+  Mic,
+  MicOff,
 } from "lucide-react";
 import { sendSafetyPromptStream } from "../services/aiService";
-
-const ASSISTANT_ROLES = [
-  {
-    id: "safety",
-    label: "Personal Safety Planner",
-    icon: Shield,
-    greeting:
-      "Hello! I am your Personal Safety Planner powered by Gemini. Ask me about planning safer commutes, situational awareness, or travel checklists.",
-    prompts: [
-      "How do I create a commute safety plan?",
-      "What should I check when staying at a hotel alone?",
-      "How can I prepare before traveling alone to a new city?",
-    ],
-  },
-  {
-    id: "privacy",
-    label: "Digital Privacy Advisor",
-    icon: Lock,
-    greeting:
-      "Hello! I am your Digital Privacy Advisor powered by Gemini. Ask me about securing social accounts, auditing phone location permissions, or digital anti-stalking hygiene.",
-    prompts: [
-      "How can I secure my social media privacy?",
-      "Which phone location settings should I audit?",
-      "How do I check for unknown Bluetooth trackers?",
-    ],
-  },
-  {
-    id: "wellness",
-    label: "Wellness Visit Prep",
-    icon: HeartPulse,
-    greeting:
-      "Hello! I am your Wellness Visit Prep Guide powered by Gemini. I can help you organize symptom notes and prepare questions for healthcare checkups.",
-    prompts: [
-      "What should I ask at an annual wellness checkup?",
-      "How should I track cycle symptoms before a doctor visit?",
-      "What grounding techniques help manage acute stress?",
-    ],
-  },
-  {
-    id: "bystander",
-    label: "Bystander & Reporting",
-    icon: Users,
-    greeting:
-      "Hello! I am your Bystander & Reporting Guide powered by Gemini. Ask me about safe non-escalatory bystander actions or preserving factual documentation.",
-    prompts: [
-      "What are the 5 Ds of active bystander support?",
-      "How should I document online harassment safely?",
-      "How can I support a friend who feels unsafe?",
-    ],
-  },
-];
+import { useRegion } from "../context/RegionContext";
+import { useVoiceDictation } from "../hooks/useVoiceDictation";
+import { appendTranscript } from "../utils/voiceUtils";
 
 export default function AiAssistantPage() {
-  const [selectedRole, setSelectedRole] = useState("safety");
-  const currentRole =
-    ASSISTANT_ROLES.find((r) => r.id === selectedRole) || ASSISTANT_ROLES[0];
+  const { language, t, localizedContent } = useRegion() || {};
+  const greetingText =
+    t?.aiGreeting ||
+    "Hello! I am your HerShield AI Assistant. Ask me anything in one conversation—commute safety planning, digital privacy hygiene, preparing questions for a wellness visit, or safe bystander and reporting steps.";
+
+  const topicPrompts = [
+    {
+      id: "safety",
+      label: t?.aiTopicSafety || "Personal Safety",
+      icon: Shield,
+      prompts: localizedContent?.aiPrompts?.safety || [],
+    },
+    {
+      id: "privacy",
+      label: t?.aiTopicPrivacy || "Digital Privacy",
+      icon: Lock,
+      prompts: localizedContent?.aiPrompts?.privacy || [],
+    },
+    {
+      id: "wellness",
+      label: t?.aiTopicWellness || "Wellness Visit Prep",
+      icon: HeartPulse,
+      prompts: localizedContent?.aiPrompts?.wellness || [],
+    },
+    {
+      id: "bystander",
+      label: t?.aiTopicBystander || "Bystander & Reporting",
+      icon: Users,
+      prompts: localizedContent?.aiPrompts?.bystander || [],
+    },
+  ];
+
+  const [selectedTopic, setSelectedTopic] = useState("safety");
+  const currentTopic =
+    topicPrompts.find((topic) => topic.id === selectedTopic) || topicPrompts[0];
 
   const [messages, setMessages] = useState([
     {
       id: "greeting-initial",
       role: "assistant",
-      text: currentRole.greeting,
+      text: greetingText,
     },
   ]);
   const [input, setInput] = useState("");
@@ -85,6 +70,44 @@ export default function AiAssistantPage() {
   const [copiedIdx, setCopiedIdx] = useState(null);
   const messagesEndRef = useRef(null);
   const abortControllerRef = useRef(null);
+
+  const {
+    listening,
+    interimText,
+    voiceError,
+    clearVoiceError,
+    stopListening,
+    toggleListening,
+  } = useVoiceDictation({
+    language: language || "en",
+    onTranscript: (spoken) => {
+      setInput((prev) => appendTranscript(prev, spoken));
+    },
+  });
+
+  const voiceErrorMessage =
+    voiceError === "unsupported"
+      ? t?.voiceUnsupported ||
+        "Voice dictation is not supported in this browser. Please type your message."
+      : voiceError === "permission"
+      ? t?.voicePermissionDenied ||
+        "Microphone permission is blocked. Allow microphone access in browser settings and try again."
+      : voiceError === "noSpeech"
+      ? t?.voiceNoSpeech ||
+        "No speech detected. Speak clearly near your microphone and try again."
+      : voiceError
+      ? t?.voiceFailed ||
+        "Voice recognition could not start. Please try again or type your message."
+      : "";
+
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0]?.id?.startsWith("greeting-")) {
+        return [{ ...prev[0], text: greetingText }];
+      }
+      return prev;
+    });
+  }, [greetingText]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -96,29 +119,14 @@ export default function AiAssistantPage() {
     };
   }, []);
 
-  const handleRoleChange = (roleId) => {
-    if (roleId === selectedRole || loading) return;
-    const nextRole =
-      ASSISTANT_ROLES.find((r) => r.id === roleId) || ASSISTANT_ROLES[0];
-    setSelectedRole(roleId);
-    setError("");
-    setMessages([
-      {
-        id: `greeting-${roleId}-${Date.now()}`,
-        role: "assistant",
-        text: nextRole.greeting,
-      },
-    ]);
-  };
-
   const handleResetChat = () => {
     if (loading) return;
     setError("");
     setMessages([
       {
-        id: `greeting-${selectedRole}-${Date.now()}`,
+        id: `greeting-general-${Date.now()}`,
         role: "assistant",
-        text: currentRole.greeting,
+        text: greetingText,
       },
     ]);
   };
@@ -135,7 +143,7 @@ export default function AiAssistantPage() {
 
   const handleExportTranscript = () => {
     const lines = messages.map(
-      (m) => `[${m.role === "user" ? "You" : currentRole.label}]\n${m.text}\n`
+      (m) => `[${m.role === "user" ? "You" : t?.aiTitle || "HerShield AI Assistant"}]\n${m.text}\n`
     );
     const blob = new Blob([lines.join("\n")], {
       type: "text/plain;charset=utf-8;",
@@ -143,7 +151,7 @@ export default function AiAssistantPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `hershield-${selectedRole}-chat.txt`;
+    link.download = "hershield-assistant-chat.txt";
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -151,6 +159,7 @@ export default function AiAssistantPage() {
   const handleSend = async (promptText) => {
     const text = (promptText ?? input).trim();
     if (!text || loading) return;
+    if (listening) stopListening();
 
     const historyBeforeTurn = messages;
     const userMsgId = `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -169,7 +178,7 @@ export default function AiAssistantPage() {
       const reply = await sendSafetyPromptStream(
         text,
         historyBeforeTurn,
-        selectedRole,
+        "general",
         (partialText) => {
           const isFirstChunk = !streamStarted;
           streamStarted = true;
@@ -185,7 +194,8 @@ export default function AiAssistantPage() {
             );
           });
         },
-        controller.signal
+        controller.signal,
+        language || "en"
       );
 
       if (!streamStarted) {
@@ -207,73 +217,48 @@ export default function AiAssistantPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-5">
       <div className="bg-navy-900 text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-brand-600 flex items-center justify-center">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-brand-600 flex items-center justify-center shrink-0">
             <Bot className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">HerShield AI Safety Assistant</h1>
-            <p className="text-xs text-slate-300">
-              Powered by Gemini AI — Multi-turn safety, privacy, bystander &amp; wellness guidance
+            <h1 className="text-xl font-bold">{t?.aiTitle || "HerShield AI Assistant"}</h1>
+            <p className="text-xs text-slate-300 mt-0.5">
+              {t?.aiSubtitle ||
+                "One unified conversation for personal safety planning, digital privacy, wellness visit prep, and bystander support"}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-white/10 text-brand-100 w-fit">
-            <Sparkles className="w-3.5 h-3.5" />
-            Gemini Multi-Turn Chat
-          </span>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleExportTranscript}
-            className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"
-            title="Download chat transcript"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"
+            title={t?.aiExport || "Export"}
           >
             <Download className="w-3.5 h-3.5" />
-            Export
+            {t?.aiExport || "Export"}
           </button>
           <button
             type="button"
             onClick={handleResetChat}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 text-white transition"
-            title="Start a new conversation"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 text-white transition"
+            title={t?.aiNewChat || "New Chat"}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            New Chat
+            {t?.aiNewChat || "New Chat"}
           </button>
         </div>
       </div>
 
-      {/* Assistant Role Selector */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {ASSISTANT_ROLES.map(({ id, label, icon: Icon }) => {
-          const active = selectedRole === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => handleRoleChange(id)}
-              disabled={loading}
-              className={`flex items-center gap-2.5 px-4 py-3 rounded-xl border text-left text-sm font-semibold transition ${
-                active
-                  ? "bg-brand-700 text-white border-brand-700 shadow-sm"
-                  : "bg-white text-navy-800 border-slate-200 hover:border-brand-500"
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="bg-brand-50 border border-brand-200 rounded-xl p-3.5 text-xs text-navy-800 flex items-center gap-2">
+      <div className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-3 text-xs text-navy-800 flex items-center gap-2">
         <Info className="w-4 h-4 text-brand-700 shrink-0" />
         <span>
-          This assistant provides general safety &amp; educational information and cannot contact emergency services.
+          {t?.aiBanner ||
+            "Provides general safety, privacy, and wellness preparation information only—not medical diagnosis or emergency dispatch (call 112, 999, or 911 in danger)."}
         </span>
       </div>
 
@@ -288,13 +273,13 @@ export default function AiAssistantPage() {
             onClick={() => setError("")}
             className="font-semibold underline hover:text-red-900 shrink-0"
           >
-            Dismiss
+            {t?.aiDismiss || "Dismiss"}
           </button>
         </div>
       )}
 
-      {/* Chat Container */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[500px]">
+      {/* Unified Chat Container */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[540px]">
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.map((msg, idx) => (
             <div
@@ -319,12 +304,12 @@ export default function AiAssistantPage() {
                       {copiedIdx === idx ? (
                         <>
                           <Check className="w-3 h-3 text-emerald-600" />
-                          Copied
+                          {t?.copied || "Copied"}
                         </>
                       ) : (
                         <>
                           <Copy className="w-3 h-3" />
-                          Copy
+                          {t?.aiCopy || "Copy"}
                         </>
                       )}
                     </button>
@@ -336,27 +321,80 @@ export default function AiAssistantPage() {
           {loading && (
             <div className="flex justify-start">
               <div className="bg-slate-100 text-slate-500 rounded-2xl px-4 py-2.5 text-sm">
-                Thinking...
+                {t?.aiThinking || "Thinking..."}
               </div>
             </div>
           )}
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Quick Prompts */}
-        <div className="px-4 py-2.5 border-t border-slate-100 flex flex-wrap gap-2 bg-slate-50">
-          {currentRole.prompts.map((q) => (
-            <button
-              key={q}
-              type="button"
-              disabled={loading}
-              onClick={() => handleSend(q)}
-              className="text-xs px-3 py-1.5 rounded-full bg-white border border-slate-200 text-navy-800 hover:border-brand-500 hover:text-brand-700 disabled:opacity-50 transition"
-            >
-              {q}
-            </button>
-          ))}
+        {/* Suggested Prompts Bar (switching topics keeps your active chat intact) */}
+        <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/80 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 me-1">
+              {t?.aiStarterTopics || "Starter Topics:"}
+            </span>
+            {topicPrompts.map(({ id, label, icon: Icon }) => {
+              const active = selectedTopic === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSelectedTopic(id)}
+                  className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition ${
+                    active
+                      ? "bg-brand-700 text-white border-brand-700"
+                      : "bg-white text-navy-800 border-slate-200 hover:border-brand-400"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {currentTopic.prompts.map((q) => (
+              <button
+                key={q}
+                type="button"
+                disabled={loading}
+                onClick={() => handleSend(q)}
+                className="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-navy-800 hover:border-brand-500 hover:text-brand-700 disabled:opacity-50 transition text-start"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
         </div>
+
+        {/* Voice Status / Error Feedback */}
+        {(listening || voiceErrorMessage) && (
+          <div
+            className={`px-4 py-2 border-t text-xs flex items-center justify-between gap-2 ${
+              voiceErrorMessage
+                ? "border-amber-200 bg-amber-50 text-amber-900"
+                : "border-rose-200 bg-rose-50 text-rose-800"
+            }`}
+          >
+            <span className="truncate">
+              {voiceErrorMessage ||
+                `${t?.voiceListening || "Listening..."}${
+                  interimText ? ` ${interimText}` : ""
+                }`}
+            </span>
+            {voiceErrorMessage && (
+              <button
+                type="button"
+                onClick={clearVoiceError}
+                className="font-semibold underline shrink-0"
+              >
+                {t?.aiDismiss || "Dismiss"}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Input Form */}
         <form
@@ -370,16 +408,45 @@ export default function AiAssistantPage() {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={`Ask ${currentRole.label}...`}
+            placeholder={
+              t?.aiInputPlaceholder ||
+              "Ask about safety planning, digital privacy, wellness prep, or reporting..."
+            }
             className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
+          <button
+            type="button"
+            onClick={toggleListening}
+            disabled={loading}
+            aria-label={
+              listening
+                ? t?.voiceStop || "Stop voice"
+                : t?.voiceStart || "Voice input"
+            }
+            title={
+              listening
+                ? t?.voiceStop || "Stop voice"
+                : t?.voiceStart || "Voice input"
+            }
+            className={`px-3 py-2.5 rounded-xl border font-semibold inline-flex items-center justify-center transition disabled:opacity-50 ${
+              listening
+                ? "border-rose-300 bg-rose-50 text-rose-700 animate-pulse"
+                : "border-slate-300 bg-white text-navy-800 hover:bg-slate-50"
+            }`}
+          >
+            {listening ? (
+              <MicOff className="w-4 h-4" />
+            ) : (
+              <Mic className="w-4 h-4" />
+            )}
+          </button>
           <button
             type="submit"
             disabled={loading || !input.trim()}
             className="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-50 text-white font-semibold inline-flex items-center gap-1.5 transition"
           >
             <Send className="w-4 h-4" />
-            <span className="hidden sm:inline">Send</span>
+            <span className="hidden sm:inline">{t?.aiSend || "Send"}</span>
           </button>
         </form>
       </div>

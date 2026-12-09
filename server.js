@@ -3,7 +3,12 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { GoogleGenAI } from "@google/genai";
-import { ROLE_INSTRUCTIONS, sanitizeHistory } from "./lib/aiChatUtils.js";
+import {
+  ROLE_INSTRUCTIONS,
+  UNIFIED_ASSISTANT_INSTRUCTION,
+  buildLocalizedSystemInstruction,
+  sanitizeHistory,
+} from "./lib/aiChatUtils.js";
 import { createRateLimiter } from "./lib/rateLimiter.js";
 import {
   parseCoordinates,
@@ -467,14 +472,18 @@ async function startServer() {
       });
     }
 
-    const { message, history, role } = req.body ?? {};
+    const { message, history, role, language } = req.body ?? {};
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({ error: "Please enter a valid message." });
     }
 
     const trimmedMessage = message.trim().slice(0, 4000);
-    const selectedRole = ROLE_INSTRUCTIONS[role] ? role : "safety";
-    const { systemInstruction } = ROLE_INSTRUCTIONS[selectedRole];
+    const hasSpecificRole = typeof role === "string" && Boolean(ROLE_INSTRUCTIONS[role]);
+    const selectedRole = hasSpecificRole ? role : "general";
+    const baseInstruction = hasSpecificRole
+      ? ROLE_INSTRUCTIONS[selectedRole].systemInstruction
+      : UNIFIED_ASSISTANT_INSTRUCTION;
+    const systemInstruction = buildLocalizedSystemInstruction(baseInstruction, language);
     const sanitizedHistory = sanitizeHistory(history);
 
     const runChatWithModelFailover = async (useStream) => {
@@ -539,14 +548,18 @@ async function startServer() {
       });
     }
 
-    const { message, history, role } = req.body ?? {};
+    const { message, history, role, language } = req.body ?? {};
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({ error: "Please enter a valid message." });
     }
 
     const trimmedMessage = message.trim().slice(0, 4000);
-    const selectedRole = ROLE_INSTRUCTIONS[role] ? role : "safety";
-    const { systemInstruction } = ROLE_INSTRUCTIONS[selectedRole];
+    const hasSpecificRole = typeof role === "string" && Boolean(ROLE_INSTRUCTIONS[role]);
+    const selectedRole = hasSpecificRole ? role : "general";
+    const baseInstruction = hasSpecificRole
+      ? ROLE_INSTRUCTIONS[selectedRole].systemInstruction
+      : UNIFIED_ASSISTANT_INSTRUCTION;
+    const systemInstruction = buildLocalizedSystemInstruction(baseInstruction, language);
     const sanitizedHistory = sanitizeHistory(history);
 
     const streamWithFailover = async () => {

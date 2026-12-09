@@ -10,19 +10,21 @@ import {
   Bot,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-
-const SIDEBAR_ITEMS = [
-  { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { to: "/contacts", label: "Emergency Contacts", icon: Users },
-  { to: "/location", label: "Location & Nearby Help", icon: MapPin },
-  { to: "/assistant", label: "AI Safety Assistant", icon: Bot },
-  { to: "/resources", label: "Safety Resources", icon: LifeBuoy },
-  { to: "/education", label: "Education & Awareness", icon: BookOpen },
-  { to: "/health", label: "Women's Health", icon: HeartPulse },
-];
+import { useRegion } from "../context/RegionContext";
 
 export default function DashboardLayout({ title, subtitle, children }) {
   const { user } = useAuth();
+  const { t } = useRegion();
+
+  const sidebarItems = [
+    { to: "/dashboard", label: t.dashOverview, icon: LayoutDashboard },
+    { to: "/contacts", label: t.dashContacts, icon: Users },
+    { to: "/location", label: t.dashLocation, icon: MapPin },
+    { to: "/assistant", label: t.dashAssistant, icon: Bot },
+    { to: "/resources", label: t.dashResources, icon: LifeBuoy },
+    { to: "/education", label: t.dashEducation, icon: BookOpen },
+    { to: "/health", label: t.dashHealth, icon: HeartPulse },
+  ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
@@ -32,7 +34,7 @@ export default function DashboardLayout({ title, subtitle, children }) {
           <div className="bg-navy-900 text-white rounded-2xl p-5 shadow-sm sticky top-24">
             <div className="pb-4 mb-4 border-b border-navy-700">
               <p className="text-xs uppercase tracking-wider text-brand-200 font-semibold">
-                Member Workspace
+                {t.dashWorkspace}
               </p>
               <p className="text-lg font-bold mt-1 truncate">
                 {user?.name || "Member"}
@@ -41,7 +43,7 @@ export default function DashboardLayout({ title, subtitle, children }) {
             </div>
 
             <nav className="space-y-1">
-              {SIDEBAR_ITEMS.map(({ to, label, icon: Icon }) => (
+              {sidebarItems.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}

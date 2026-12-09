@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { UserPlus } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useRegion } from "../context/RegionContext";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -11,6 +12,7 @@ export default function RegisterPage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const { register } = useAuth();
+  const { t } = useRegion() || {};
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -25,11 +27,11 @@ export default function RegisterPage() {
       return;
     }
     try {
-  await register({ name, email, password });
-  navigate("/dashboard");
-} catch (err) {
-  setError(err.message);
-}
+      await register({ name, email, password });
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -39,9 +41,12 @@ export default function RegisterPage() {
           <div className="w-12 h-12 rounded-xl bg-navy-900 text-white flex items-center justify-center mx-auto mb-3">
             <UserPlus className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-bold text-navy-900">Create Account</h1>
+          <h1 className="text-2xl font-bold text-navy-900">
+            {t?.registerTitle || "Create Account"}
+          </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Join HerShield AI to personalize your safety tools
+            {t?.registerSubtitle ||
+              "Join HerShield AI to personalize your safety tools"}
           </p>
         </div>
 
@@ -54,7 +59,7 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-navy-800 mb-1">
-              Full Name
+              {t?.registerFullName || "Full Name"}
             </label>
             <input
               type="text"
@@ -68,7 +73,7 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-sm font-medium text-navy-800 mb-1">
-              Email Address
+              {t?.authEmailLabel || "Email Address"}
             </label>
             <input
               type="email"
@@ -82,13 +87,13 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-sm font-medium text-navy-800 mb-1">
-              Password
+              {t?.authPasswordLabel || "Password"}
             </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
+              placeholder="••••••"
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
               required
             />
@@ -96,13 +101,13 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-sm font-medium text-navy-800 mb-1">
-              Confirm Password
+              {t?.registerConfirmPw || "Confirm Password"}
             </label>
             <input
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              placeholder="Re-enter password"
+              placeholder="••••••"
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
               required
             />
@@ -112,14 +117,14 @@ export default function RegisterPage() {
             type="submit"
             className="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold transition"
           >
-            Create Account
+            {t?.registerTitle || "Create Account"}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          Already registered?{" "}
+          {t?.registerAlready || "Already registered?"}{" "}
           <Link to="/login" className="text-brand-700 font-semibold hover:underline">
-            Sign in
+            {t?.authSignInBtn || "Sign In"}
           </Link>
         </p>
       </div>

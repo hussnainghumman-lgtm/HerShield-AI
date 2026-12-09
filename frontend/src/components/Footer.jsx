@@ -1,11 +1,13 @@
-
 import React from "react";
 import { Shield } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useRegion } from "../context/RegionContext";
 
 export default function Footer() {
+  const { t } = useRegion();
+
   return (
-    <footer className="bg-navy-900 text-slate-300 border-t border-navy-800 mt-auto">
+    <footer className="bg-navy-900 text-slate-300 border-t border-navy-800 mt-auto print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="flex items-center gap-2.5">
@@ -14,38 +16,29 @@ export default function Footer() {
             </div>
             <div>
               <p className="font-semibold text-white">HerShield AI</p>
-              <p className="text-xs text-slate-400">
-                Women's Safety, Education & Empowerment Platform
-              </p>
+              <p className="text-xs text-slate-400">{t.footerTagline}</p>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-5 text-sm">
             <Link to="/resources" className="hover:text-white transition">
-              Safety Resources
+              {t.navResources}
             </Link>
             <Link to="/education" className="hover:text-white transition">
-              Education
+              {t.navEducation}
             </Link>
             <Link to="/health" className="hover:text-white transition">
-              Women's Health
+              {t.navHealth}
             </Link>
             <Link to="/assistant" className="hover:text-white transition">
-              AI Assistant
+              {t.navAssistant}
             </Link>
           </div>
         </div>
 
         <div className="mt-8 pt-6 border-t border-navy-800 text-xs text-slate-400 flex flex-col sm:flex-row justify-between gap-3">
-          <p>
-            HerShield AI — Women&apos;s Safety, Education &amp; Health Platform.
-            Your account and trusted contacts stay private.
-          </p>
-
-          <p>
-            Location is only shared when you send an SOS alert or live tracking link.
-            Not a substitute for emergency services or professional medical care.
-          </p>
+          <p>{t.footerPrivacy}</p>
+          <p>{t.footerDisclaimer}</p>
         </div>
       </div>
     </footer>

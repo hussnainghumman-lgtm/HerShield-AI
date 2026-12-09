@@ -39,26 +39,18 @@ L.Icon.Default.mergeOptions({
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
 });
 
-const categories = [
-  { id: "all", label: "All Services" },
-  { id: "police", label: "Police Stations" },
-  { id: "hospital", label: "Hospitals" },
-  { id: "pharmacy", label: "Pharmacies" },
-  { id: "women_support", label: "Women's Support" },
-];
-
-function getPlaceLabel(type) {
+function getPlaceLabel(type, t) {
   switch (type) {
     case "police":
-      return "Police Station";
+      return t?.typePolice || "Police Station";
     case "hospital":
-      return "Hospital";
+      return t?.typeHospital || "Hospital";
     case "pharmacy":
-      return "Pharmacy";
+      return t?.typePharmacy || "Pharmacy";
     case "women_support":
-      return "Women's Support Centre";
+      return t?.typeWomenSupport || "Women's Support Centre";
     default:
-      return "Nearby Service";
+      return t?.typeOther || "Nearby Service";
   }
 }
 
@@ -112,7 +104,14 @@ function RecenterMap({ anchor }) {
 }
 
 export default function NearbyHelpExplorer({ compact = false }) {
-  const { currentRegion } = useRegion() || {};
+  const { currentRegion, t } = useRegion() || {};
+  const categoryList = [
+    { id: "all", label: t?.catAllServices || "All Services" },
+    { id: "police", label: t?.catPolice || "Police Stations" },
+    { id: "hospital", label: t?.catHospital || "Hospitals" },
+    { id: "pharmacy", label: t?.catPharmacy || "Pharmacies" },
+    { id: "women_support", label: t?.catWomenSupport || "Women's Support" },
+  ];
   const [expanded, setExpanded] = useState(!compact);
   const [location, setLocation] = useState(null);
   const [locationMode, setLocationMode] = useState(null);
@@ -563,7 +562,11 @@ export default function NearbyHelpExplorer({ compact = false }) {
           className="bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2 text-sm transition"
         >
           <Navigation className="w-4 h-4" />
-          {loading ? "Detecting Location..." : location ? "Refresh Location" : "Find My Location"}
+          {loading
+            ? t?.detectingLocation || "Detecting Location..."
+            : location
+            ? t?.refreshLocation || "Refresh Location"
+            : t?.findMyLocation || "Find My Location"}
         </button>
 
         {location && !liveSession && (
@@ -574,7 +577,9 @@ export default function NearbyHelpExplorer({ compact = false }) {
             className="bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2 text-sm transition"
           >
             <Radio className="w-4 h-4" />
-            {liveShareBusy ? "Starting Live Walk..." : "Share Live Walk (30m)"}
+            {liveShareBusy
+              ? t?.startingLiveWalk || "Starting Live Walk..."
+              : t?.shareLiveWalk || "Share Live Walk (30m)"}
           </button>
         )}
 
@@ -585,7 +590,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
             className="bg-navy-900 hover:bg-navy-800 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2 text-sm transition"
           >
             <Square className="w-4 h-4" />
-            Stop Live Walk
+            {t?.stopLiveWalk || "Stop Live Walk"}
           </button>
         )}
 
@@ -595,7 +600,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
             onClick={handleStopLocation}
             className="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-navy-800 text-xs font-semibold px-4 py-2.5 rounded-xl transition"
           >
-            Stop Location
+            {t?.stopLocation || "Stop Location"}
           </button>
         )}
 
@@ -607,7 +612,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Or search city / postcode (e.g. London)"
+            placeholder={t?.searchAreaPlaceholder || "Or search city / postcode (e.g. London)"}
             aria-label="Search city, street, or postcode"
             className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-navy-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
@@ -617,7 +622,9 @@ export default function NearbyHelpExplorer({ compact = false }) {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 text-xs font-semibold text-navy-900 whitespace-nowrap transition"
           >
             <Search className="w-3.5 h-3.5 text-brand-700" />
-            {searchingArea ? "Searching..." : "Search Area"}
+            {searchingArea
+              ? t?.searchingAreaBtn || "Searching..."
+              : t?.searchAreaBtn || "Search Area"}
           </button>
         </form>
       </div>
@@ -634,7 +641,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
           <div className="min-w-0">
             <p className="text-xs font-bold text-brand-800 flex items-center gap-1.5">
               <Radio className="w-3.5 h-3.5 animate-pulse" />
-              Live Walk Link Active (expires{" "}
+              {t?.liveWalkActive || "Live Walk Link Active"} (
               {new Date(liveSession.expiresAt).toLocaleTimeString()})
             </p>
             <p className="text-xs text-navy-900 font-mono truncate mt-1">
@@ -650,12 +657,12 @@ export default function NearbyHelpExplorer({ compact = false }) {
               {copiedLink ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  Copied
+                  {t?.copied || "Copied"}
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  Copy Link
+                  {t?.copyLink || "Copy Link"}
                 </>
               )}
             </button>
@@ -668,7 +675,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              WhatsApp
+              {t?.whatsapp || "WhatsApp"}
             </a>
             <a
               href={`sms:?body=${encodeURIComponent(
@@ -677,7 +684,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              SMS
+              {t?.sms || "SMS"}
             </a>
             {typeof navigator !== "undefined" &&
               typeof navigator.share === "function" && (
@@ -687,7 +694,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800 transition"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                  Share
+                  {t?.shareBtn || "Share"}
                 </button>
               )}
           </div>
@@ -698,16 +705,22 @@ export default function NearbyHelpExplorer({ compact = false }) {
         <div className="space-y-4">
           {locationMode === "manual" ? (
             <p className="text-brand-800 text-sm font-semibold tabular-nums">
-              Showing area: {areaLabel || `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}`} — click &ldquo;Refresh Location&rdquo; to switch to live GPS.
+              {t?.showingAreaPrefix || "Showing area:"}{" "}
+              {areaLabel || `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}`}{" "}
+              {t?.showingAreaSuffix || "— click \"Refresh Location\" to switch to live GPS."}
             </p>
           ) : (
             <p className="text-emerald-700 text-sm font-semibold tabular-nums">
-              Live GPS active ({location.lat.toFixed(4)}, {location.lng.toFixed(4)}) — marker updates automatically as you move.
+              {t?.liveGpsActivePrefix || "Live GPS active"} ({location.lat.toFixed(4)},{" "}
+              {location.lng.toFixed(4)}){" "}
+              {t?.liveGpsActiveSuffix || "— marker updates automatically as you move."}
             </p>
           )}
 
           {loadingPlaces && (
-            <p className="text-brand-700 text-sm">Searching for nearby services...</p>
+            <p className="text-brand-700 text-sm">
+              {t?.searchingServices || "Searching for nearby services..."}
+            </p>
           )}
           {placesError && <p className="text-red-600 text-sm">{placesError}</p>}
           {routeError && <p className="text-red-600 text-sm">{routeError}</p>}
@@ -719,14 +732,13 @@ export default function NearbyHelpExplorer({ compact = false }) {
                 <span>
                   {activeRoute.distanceKm <= 0.03 ? (
                     <>
-                      Arriving at <strong>{activeRoute.place.name}</strong> (within ~30 m)
+                      <strong>{activeRoute.place.name}</strong> (~30 m)
                     </>
                   ) : (
                     <>
-                      Walking route to <strong>{activeRoute.place.name}</strong>:{" "}
+                      <strong>{activeRoute.place.name}</strong>:{" "}
                       <strong className="tabular-nums">{activeRoute.distanceKm} km</strong> ·{" "}
                       <strong className="tabular-nums">~{activeRoute.durationMin} min</strong>
-                      {activeRoute.source === "fallback" ? " (direct estimate)" : ""} · auto-updating
                     </>
                   )}
                 </span>
@@ -740,13 +752,13 @@ export default function NearbyHelpExplorer({ compact = false }) {
                 className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline"
               >
                 <X className="w-3.5 h-3.5" />
-                Clear Route
+                {t?.clearRoute || "Clear Route"}
               </button>
             </div>
           )}
 
           <div className="flex flex-wrap gap-2">
-            {categories.map((category) => (
+            {categoryList.map((category) => (
               <button
                 key={category.id}
                 type="button"
@@ -804,16 +816,16 @@ export default function NearbyHelpExplorer({ compact = false }) {
                 return (
                   <Marker key={place.id} position={[place.lat, place.lng]}>
                     <Popup>
-                      <strong>{getPlaceLabel(place.type)}</strong>
+                      <strong>{getPlaceLabel(place.type, t)}</strong>
                       <br />
                       {place.name}
                       {typeof place.distanceKm === "number" && (
                         <p className="font-medium tabular-nums">
-                          {place.distanceKm} km away
+                          {place.distanceKm} {t?.kmAway || "km away"}
                         </p>
                       )}
                       {place.address && <p>{place.address}</p>}
-                      {place.phone && <p>Phone: {place.phone}</p>}
+                      {place.phone && <p>{place.phone}</p>}
                       {safeWebsite && (
                         <p>
                           <a
@@ -821,7 +833,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            Visit website
+                            {t?.visitWebsite || "Visit website"}
                           </a>
                         </p>
                       )}
@@ -834,14 +846,15 @@ export default function NearbyHelpExplorer({ compact = false }) {
 
           <div>
             <h3 className="text-lg font-bold text-navy-900 mb-3">
-              Nearby Services
+              {t?.nearbyServicesTitle || "Nearby Services"}
             </h3>
 
             {!loadingPlaces &&
               !placesError &&
               filteredPlaces.length === 0 && (
                 <p className="text-slate-600 text-sm">
-                  No services found in this category in the available OpenStreetMap data.
+                  {t?.noServicesCategory ||
+                    "No services found in this category in the available OpenStreetMap data."}
                 </p>
               )}
 
@@ -857,11 +870,11 @@ export default function NearbyHelpExplorer({ compact = false }) {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h4 className="font-semibold text-navy-900 text-sm">
-                          {getPlaceLabel(place.type)}
+                          {getPlaceLabel(place.type, t)}
                         </h4>
                         {typeof place.distanceKm === "number" && (
                           <span className="text-xs font-semibold text-brand-700 tabular-nums">
-                            · {place.distanceKm} km away
+                            · {place.distanceKm} {t?.kmAway || "km away"}
                           </span>
                         )}
                       </div>
@@ -874,7 +887,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
                         <p className="text-xs text-slate-600 mt-0.5">{place.address}</p>
                       )}
                       {place.phone && (
-                        <p className="text-xs text-slate-600">Phone: {place.phone}</p>
+                        <p className="text-xs text-slate-600">{place.phone}</p>
                       )}
                       {safeWebsite && (
                         <a
@@ -883,7 +896,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
                           rel="noopener noreferrer"
                           className="text-brand-700 underline text-xs inline-block mt-1"
                         >
-                          Visit website
+                          {t?.visitWebsite || "Visit website"}
                         </a>
                       )}
                     </div>
@@ -900,10 +913,10 @@ export default function NearbyHelpExplorer({ compact = false }) {
                     >
                       <Footprints className="w-3.5 h-3.5" />
                       {routeLoadingId === place.id
-                        ? "Routing..."
+                        ? t?.routing || "Routing..."
                         : isSelectedRoute
-                        ? "Route Shown"
-                        : "Walking Route"}
+                        ? t?.routeShown || "Route Shown"
+                        : t?.walkingRoute || "Walking Route"}
                     </button>
                   </div>
                 );
@@ -914,13 +927,16 @@ export default function NearbyHelpExplorer({ compact = false }) {
       )}
 
       <p className="text-xs text-slate-500">
-        Your live coordinates stay temporary and are never saved permanently to your account. Nearby service and walking route data comes from OpenStreetMap / OSRM and may be incomplete.
+        {t?.locPrivacyNote ||
+          "Your live coordinates stay temporary and are never saved permanently to your account. Nearby service and walking route data comes from OpenStreetMap / OSRM and may be incomplete."}
       </p>
 
       <p className="text-xs sm:text-sm text-red-700 font-medium">
-        If you are in immediate danger{currentRegion ? ` in ${currentRegion.label}` : ""}, call{" "}
-        {currentRegion ? currentRegion.summary : "112 (Emergency) / 110 (Police)"}.
-        Do not rely on this map for emergency response.
+        {t?.sosDangerPrefix || "If you are in immediate danger"}
+        {currentRegion ? ` (${currentRegion.label})` : ""},{" "}
+        {t?.sosCallDirectly || "call"}{" "}
+        {currentRegion ? currentRegion.summary : "112 (Emergency) / 110 (Police)"}.{" "}
+        {t?.locDangerSuffix || "Do not rely on this map for emergency response."}
       </p>
     </div>
   );
@@ -938,10 +954,11 @@ export default function NearbyHelpExplorer({ compact = false }) {
           </div>
           <div>
             <h2 className="text-base font-bold text-navy-900">
-              Location &amp; Nearby Help
+              {t?.locCardTitle || "Location & Nearby Help"}
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">
-              Find nearby police stations, hospitals, pharmacies, and shelters with live walking routes and 30-minute Live Share links.
+              {t?.locCardDesc ||
+                "Find nearby police stations, hospitals, pharmacies, and shelters with live walking routes and 30-minute Live Share links."}
             </p>
           </div>
         </div>
@@ -955,7 +972,9 @@ export default function NearbyHelpExplorer({ compact = false }) {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold whitespace-nowrap transition"
             >
               <Navigation className="w-3.5 h-3.5" />
-              {loading ? "Detecting..." : "Find Nearby Help"}
+              {loading
+                ? t?.detectingShort || "Detecting..."
+                : t?.findNearbyHelp || "Find Nearby Help"}
             </button>
           )}
 
@@ -967,12 +986,12 @@ export default function NearbyHelpExplorer({ compact = false }) {
             {expanded ? (
               <>
                 <ChevronUp className="w-3.5 h-3.5" />
-                Hide Map Panel
+                {t?.hideMapPanel || "Hide Map Panel"}
               </>
             ) : (
               <>
                 <ChevronDown className="w-3.5 h-3.5" />
-                Open Map Panel
+                {t?.openMapPanel || "Open Map Panel"}
               </>
             )}
           </button>
@@ -981,7 +1000,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
             to="/location"
             className="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-brand-700 hover:bg-brand-50 whitespace-nowrap transition"
           >
-            Full View
+            {t?.fullView || "Full View"}
           </Link>
         </div>
       </div>

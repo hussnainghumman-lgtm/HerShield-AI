@@ -1,62 +1,12 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
 import { EMERGENCY_REGIONS } from "../data/mockData";
+import { LANGUAGE_OPTIONS, getTranslations, UI_TRANSLATIONS } from "../i18n/translations";
+import { getLocalizedContent } from "../i18n/contentTranslations";
 
 const REGION_KEY = "hershield_region_id";
 const LANG_KEY = "hershield_ui_lang";
 
-export const UI_TRANSLATIONS = {
-  en: {
-    langLabel: "EN",
-    safetyNoticePrefix: "Safety Notice:",
-    safetyNoticeBody:
-      "HerShield AI does not place automatic emergency calls.",
-    immediateHelpLabel: "Emergency:",
-    quickExit: "Quick Exit",
-    navHome: "Home",
-    navResources: "Safety Resources",
-    navEducation: "Education",
-    navHealth: "Women's Health",
-    navAssistant: "AI Assistant",
-    login: "Log In",
-    getStarted: "Get Started",
-    dashboard: "Dashboard",
-    signOut: "Sign Out",
-  },
-  de: {
-    langLabel: "DE",
-    safetyNoticePrefix: "Sicherheitshinweis:",
-    safetyNoticeBody:
-      "HerShield AI tätigt keine automatischen Notrufe.",
-    immediateHelpLabel: "Notruf:",
-    quickExit: "Schnell verlassen",
-    navHome: "Start",
-    navResources: "Sicherheitstipps",
-    navEducation: "Lernmodule",
-    navHealth: "Frauengesundheit",
-    navAssistant: "KI-Assistent",
-    login: "Anmelden",
-    getStarted: "Registrieren",
-    dashboard: "Übersicht",
-    signOut: "Abmelden",
-  },
-  fr: {
-    langLabel: "FR",
-    safetyNoticePrefix: "Avis de sécurité :",
-    safetyNoticeBody:
-      "HerShield AI ne passe pas d'appels d'urgence automatiques.",
-    immediateHelpLabel: "Urgence :",
-    quickExit: "Sortie rapide",
-    navHome: "Accueil",
-    navResources: "Ressources",
-    navEducation: "Éducation",
-    navHealth: "Santé des femmes",
-    navAssistant: "Assistant IA",
-    login: "Connexion",
-    getStarted: "Commencer",
-    dashboard: "Tableau de bord",
-    signOut: "Déconnexion",
-  },
-};
+export { UI_TRANSLATIONS, LANGUAGE_OPTIONS };
 
 const RegionContext = createContext(null);
 
@@ -86,17 +36,33 @@ export function RegionProvider({ children }) {
     }
   }, [regionId]);
 
+  const currentLangMeta = useMemo(
+    () =>
+      LANGUAGE_OPTIONS.find((item) => item.code === language) ||
+      LANGUAGE_OPTIONS[0],
+    [language]
+  );
+
   useEffect(() => {
     try {
       localStorage.setItem(LANG_KEY, language);
     } catch {
       // Ignore storage failure
     }
-  }, [language]);
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = currentLangMeta.code;
+      document.documentElement.dir = currentLangMeta.dir;
+    }
+  }, [language, currentLangMeta]);
 
   const currentRegion =
     EMERGENCY_REGIONS.find((r) => r.id === regionId) || EMERGENCY_REGIONS[0];
-  const t = UI_TRANSLATIONS[language] || UI_TRANSLATIONS.en;
+
+  const t = useMemo(() => getTranslations(language), [language]);
+  const localizedContent = useMemo(
+    () => getLocalizedContent(language),
+    [language]
+  );
 
   return (
     <RegionContext.Provider
@@ -107,8 +73,11 @@ export function RegionProvider({ children }) {
         regions: EMERGENCY_REGIONS,
         language,
         setLanguage,
-        languages: Object.keys(UI_TRANSLATIONS),
+        languages: LANGUAGE_OPTIONS.map((item) => item.code),
+        languageOptions: LANGUAGE_OPTIONS,
+        currentLangMeta,
         t,
+        localizedContent,
       }}
     >
       {children}

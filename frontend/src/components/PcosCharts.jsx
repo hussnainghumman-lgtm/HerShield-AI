@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useRegion } from "../context/RegionContext";
 
 function formatShortDate(isoDate) {
   if (!isoDate || typeof isoDate !== "string") return "";
@@ -24,39 +25,96 @@ function buildContiguousSegments(points) {
   return segments;
 }
 
+function getFrequencyLabel(item, t) {
+  const map = {
+    pain: t?.chartFreqPain,
+    fatigue: t?.chartFreqFatigue,
+    acne: t?.chartFreqAcne,
+    cycleDay: t?.chartFreqCycle,
+    sleepHours: t?.chartFreqSleep,
+    mood: t?.chartFreqMood,
+  };
+  return map[item.key] || item.label;
+}
+
+function getFrequencySubtitle(item, language, t) {
+  if (!language || language === "en") return item.subtitle;
+  if (!item.loggedCount) {
+    return t?.chartNoEntriesWord || item.subtitle;
+  }
+  if (item.key === "mood") {
+    return `${item.loggedCount} ${t?.chartEntriesWord || "entries logged"}`;
+  }
+  const avgMatch =
+    typeof item.subtitle === "string"
+      ? item.subtitle.match(/Avg\s+(Day\s+\d+|[^\s]+)/i)
+      : null;
+  if (avgMatch) {
+    const val = avgMatch[1].replace(/^Day\s+/i, `${t?.pcosDayPrefix || "Day"} `);
+    return `${t?.chartAvgWord || "Avg"} ${val} · ${item.loggedCount} ${
+      t?.chartLoggedWord || "logged"
+    }`;
+  }
+  return `${item.loggedCount} ${t?.chartLoggedWord || "logged"}`;
+}
+
+function getBandLabel(label, t) {
+  if (label === "None (0)") return t?.bandNone || label;
+  if (label === "Mild") return t?.bandMild || label;
+  if (label === "Moderate") return t?.bandModerate || label;
+  if (label === "Severe") return t?.bandSevere || label;
+  return label;
+}
+
 export function SymptomFrequencyPanel({ frequency = [], totalLogs = 0 }) {
+  const { language, t } = useRegion() || {};
   const maxEntries = Math.max(
     1,
     totalLogs,
     ...frequency.map((item) => item.entries || 0)
   );
+  const entryUnit =
+    maxEntries === 1
+      ? t?.chartEntrySingular || "entry"
+      : t?.chartEntryPlural || "entries";
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+    <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between break-inside-avoid">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-base font-bold text-navy-900">Symptom Frequency</h2>
+          <h2 className="text-base font-bold text-navy-900">
+            {t?.chartFreqTitle || "Symptom Frequency"}
+          </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Counts recorded non-zero symptom occurrences (pain, fatigue, acne) and logged cycle, sleep, and mood metrics.
+            {t?.chartFreqDesc ||
+              "Counts recorded non-zero symptom occurrences (pain, fatigue, acne) and logged cycle, sleep, and mood metrics."}
           </p>
         </div>
         <span className="text-xs font-medium text-slate-500 tabular-nums shrink-0">
-          Baseline: 0 – {maxEntries} {maxEntries === 1 ? "entry" : "entries"}
+          {t?.chartBaselinePrefix || "Baseline: 0 –"} {maxEntries} {entryUnit}
         </span>
       </div>
 
       <div className="space-y-4">
         {frequency.map((item) => {
           const widthPct = Math.round(((item.entries || 0) / maxEntries) * 100);
+          const itemUnit =
+            item.entries === 1
+              ? t?.chartEntrySingular || "entry"
+              : t?.chartEntryPlural || "entries";
           return (
             <div key={item.key}>
               <div className="flex items-baseline justify-between gap-2 text-xs mb-1.5">
                 <div>
-                  <span className="font-semibold text-navy-900">{item.label}</span>{" "}
-                  <span className="text-slate-500">{item.subtitle}</span>
+                  <span className="font-semibold text-navy-900">
+                    {getFrequencyLabel(item, t)}
+                  </span>{" "}
+                  <span className="text-slate-500">
+                    {getFrequencySubtitle(item, language, t)}
+                  </span>
                 </div>
                 <span className="font-semibold text-navy-900 tabular-nums shrink-0">
-                  {item.entries} {item.entries === 1 ? "entry" : "entries"}
+                  {item.entries} {itemUnit}
                 </span>
               </div>
               <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
@@ -74,6 +132,7 @@ export function SymptomFrequencyPanel({ frequency = [], totalLogs = 0 }) {
 }
 
 export function PainFatigueTrendChart({ chronological = [] }) {
+  const { t } = useRegion() || {};
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   const width = Math.max(460, chronological.length * 76);
@@ -112,20 +171,22 @@ export function PainFatigueTrendChart({ chronological = [] }) {
   const fatigueSegments = buildContiguousSegments(fatiguePoints);
   const yTicks = [0, 2.5, 5, 7.5, 10];
   const inspected = hoveredIdx !== null ? chronological[hoveredIdx] : null;
+  const unrecordedLabel = t?.pcosUnrecorded || "Unrecorded";
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+    <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between break-inside-avoid">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div>
           <h2 className="text-base font-bold text-navy-900">
-            Pain &amp; Fatigue Intensity Trend
+            {t?.chartPainFatigueTitle || "Pain & Fatigue Intensity Trend"}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Chronological 0–10 intensity series. Unlogged metrics remain blank rather than zero.
+            {t?.chartPainFatigueDesc ||
+              "Chronological 0–10 intensity series. Unlogged metrics remain blank rather than zero."}
           </p>
         </div>
         <span className="text-xs font-medium text-slate-500 tabular-nums shrink-0">
-          Y-axis: 0 – 10 Severity
+          {t?.chartYAxisSeverity || "Y-axis: 0 – 10 Severity"}
         </span>
       </div>
 
@@ -134,7 +195,7 @@ export function PainFatigueTrendChart({ chronological = [] }) {
           viewBox={`0 0 ${width} ${height}`}
           className="w-full min-w-[380px] h-56 select-none"
           role="img"
-          aria-label="Pain and fatigue intensity trend over time"
+          aria-label={t?.chartPainFatigueTitle || "Pain and fatigue intensity trend over time"}
         >
           {yTicks.map((tick) => {
             const y = getY(tick);
@@ -202,9 +263,9 @@ export function PainFatigueTrendChart({ chronological = [] }) {
                 onFocus={() => setHoveredIdx(idx)}
                 onBlur={() => setHoveredIdx(null)}
                 tabIndex={0}
-                aria-label={`${row.logDate}: Pain ${
-                  row.painLevel ?? "unrecorded"
-                }, Fatigue ${row.fatigueLevel ?? "unrecorded"}`}
+                aria-label={`${row.logDate}: ${t?.pcosColPain || "Pain"} ${
+                  row.painLevel ?? unrecordedLabel
+                }, ${t?.pcosColFatigue || "Fatigue"} ${row.fatigueLevel ?? unrecordedLabel}`}
               >
                 <rect
                   x={x - 18}
@@ -257,25 +318,27 @@ export function PainFatigueTrendChart({ chronological = [] }) {
         </svg>
       </div>
 
-      <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 min-h-[42px] flex items-center justify-between gap-2">
+      <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 min-h-[42px] flex items-center justify-between gap-2 print:hidden">
         {inspected ? (
           <span className="tabular-nums">
-            <strong className="text-navy-900">{inspected.logDate}</strong> · Pain:{" "}
+            <strong className="text-navy-900">{inspected.logDate}</strong> ·{" "}
+            {t?.pcosColPain || "Pain"}:{" "}
             <strong>
               {inspected.painLevel !== null && inspected.painLevel !== undefined
                 ? `${inspected.painLevel}/10`
-                : "Unrecorded"}
+                : unrecordedLabel}
             </strong>{" "}
-            · Fatigue:{" "}
+            · {t?.pcosColFatigue || "Fatigue"}:{" "}
             <strong>
               {inspected.fatigueLevel !== null && inspected.fatigueLevel !== undefined
                 ? `${inspected.fatigueLevel}/10`
-                : "Unrecorded"}
+                : unrecordedLabel}
             </strong>
           </span>
         ) : (
           <span>
-            Hover or tab across data points to inspect values. Gaps indicate unrecorded observations, never plotted as zero.
+            {t?.chartHoverPrompt ||
+              "Hover or tab across data points to inspect values. Gaps indicate unrecorded observations, never plotted as zero."}
           </span>
         )}
       </div>
@@ -283,11 +346,11 @@ export function PainFatigueTrendChart({ chronological = [] }) {
       <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-0.5 bg-brand-700 inline-block" />
-          Pain Level (0–10)
+          {t?.chartPainLegend || "Pain Level (0–10)"}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-0.5 bg-teal-600 inline-block" />
-          Fatigue Level (0–10)
+          {t?.chartFatigueLegend || "Fatigue Level (0–10)"}
         </span>
       </div>
     </div>
@@ -305,6 +368,7 @@ function getPainDotColor(painLevel) {
 }
 
 export function CycleDayHistoryChart({ chronological = [] }) {
+  const { t } = useRegion() || {};
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
   const cycleValues = chronological
@@ -329,20 +393,22 @@ export function CycleDayHistoryChart({ chronological = [] }) {
   const getY = (day) => padTop + ((maxScale - day) / maxScale) * plotH;
   const baselineY = padTop + plotH;
   const inspected = hoveredIdx !== null ? chronological[hoveredIdx] : null;
+  const unrecordedLabel = t?.pcosUnrecorded || "Unrecorded";
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5">
+    <div className="bg-white rounded-2xl border border-slate-200 p-5 break-inside-avoid">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
         <div>
           <h2 className="text-base font-bold text-navy-900">
-            Menstrual Cycle Day History
+            {t?.chartCycleTitle || "Menstrual Cycle Day History"}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Tracks recorded cycle day progressions over time. Unlogged cycle days remain blank rather than zero.
+            {t?.chartCycleDesc ||
+              "Tracks recorded cycle day progressions over time. Unlogged cycle days remain blank rather than zero."}
           </p>
         </div>
         <span className="text-xs font-medium text-slate-500 tabular-nums shrink-0">
-          Scale: Day 1 – {maxScale}
+          {t?.chartCycleScalePrefix || "Scale: Day 1 –"} {maxScale}
         </span>
       </div>
 
@@ -351,7 +417,7 @@ export function CycleDayHistoryChart({ chronological = [] }) {
           viewBox={`0 0 ${width} ${height}`}
           className="w-full min-w-[460px] h-52 select-none"
           role="img"
-          aria-label="Menstrual cycle day history chart"
+          aria-label={t?.chartCycleTitle || "Menstrual cycle day history chart"}
         >
           {[0, midTick, maxScale].map((tick) => {
             const y = getY(tick);
@@ -393,8 +459,8 @@ export function CycleDayHistoryChart({ chronological = [] }) {
                 onFocus={() => setHoveredIdx(idx)}
                 onBlur={() => setHoveredIdx(null)}
                 tabIndex={0}
-                aria-label={`${row.logDate}: Cycle Day ${
-                  hasCycle ? row.cycleDay : "unrecorded"
+                aria-label={`${row.logDate}: ${t?.pcosColCycle || "Cycle Day"} ${
+                  hasCycle ? row.cycleDay : unrecordedLabel
                 }`}
               >
                 <rect
@@ -442,22 +508,24 @@ export function CycleDayHistoryChart({ chronological = [] }) {
       <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
         {inspected ? (
           <span className="tabular-nums">
-            <strong className="text-navy-900">{inspected.logDate}</strong> · Cycle Day:{" "}
+            <strong className="text-navy-900">{inspected.logDate}</strong> ·{" "}
+            {t?.pcosColCycle || "Cycle Day"}:{" "}
             <strong>
               {inspected.cycleDay !== null && inspected.cycleDay !== undefined
-                ? `Day ${inspected.cycleDay}`
-                : "Unrecorded"}
+                ? `${t?.pcosDayPrefix || "Day"} ${inspected.cycleDay}`
+                : unrecordedLabel}
             </strong>{" "}
-            · Pain:{" "}
+            · {t?.pcosColPain || "Pain"}:{" "}
             <strong>
               {inspected.painLevel !== null && inspected.painLevel !== undefined
                 ? `${inspected.painLevel}/10`
-                : "Unrecorded"}
+                : unrecordedLabel}
             </strong>
           </span>
         ) : (
           <span>
-            Dot color indicates recorded pain level: Lavender (0–3 / unlogged), Amber (4–6), Crimson (7–10).
+            {t?.chartCycleDotLegend ||
+              "Dot color indicates recorded pain level: Lavender (0–3 / unlogged), Amber (4–6), Crimson (7–10)."}
           </span>
         )}
       </div>
@@ -466,29 +534,31 @@ export function CycleDayHistoryChart({ chronological = [] }) {
 }
 
 export function SeverityDistributionPanel({ severityDistribution }) {
+  const { t } = useRegion() || {};
   const panels = [
     {
-      title: "Pain Intensity (0–10)",
+      title: t?.chartSeverityPainPanel || "Pain Intensity (0–10)",
       data: severityDistribution?.pain || { total: 0, bands: [] },
     },
     {
-      title: "Fatigue Intensity (0–10)",
+      title: t?.chartSeverityFatiguePanel || "Fatigue Intensity (0–10)",
       data: severityDistribution?.fatigue || { total: 0, bands: [] },
     },
     {
-      title: "Acne Severity (0–5)",
+      title: t?.chartSeverityAcnePanel || "Acne Severity (0–5)",
       data: severityDistribution?.acne || { total: 0, bands: [] },
     },
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5">
+    <div className="bg-white rounded-2xl border border-slate-200 p-5 break-inside-avoid">
       <div className="mb-4">
         <h2 className="text-base font-bold text-navy-900">
-          Symptom Severity Distribution
+          {t?.chartSeverityTitle || "Symptom Severity Distribution"}
         </h2>
         <p className="text-xs text-slate-500 mt-1">
-          Distribution across None (0), Mild, Moderate, and Severe bands over recorded non-null entries (zero is counted distinctly from unlogged metrics).
+          {t?.chartSeverityDesc ||
+            "Distribution across None (0), Mild, Moderate, and Severe bands over recorded non-null entries (zero is counted distinctly from unlogged metrics)."}
         </p>
       </div>
 
@@ -509,7 +579,7 @@ export function SeverityDistributionPanel({ severityDistribution }) {
               {panel.data.bands.map((band) => (
                 <div key={band.label}>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-slate-600">{band.label}</span>
+                    <span className="text-slate-600">{getBandLabel(band.label, t)}</span>
                     <span className="font-semibold text-navy-900 tabular-nums">
                       {band.count} ({band.pct}%)
                     </span>

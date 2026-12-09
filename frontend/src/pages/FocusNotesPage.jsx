@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { NotebookPen, CheckSquare, Plus } from "lucide-react";
+import { useRegion } from "../context/RegionContext";
 
 const INITIAL_NOTES = [
   "Review weekly transit timetable and express bus departure times",
@@ -11,22 +12,26 @@ const INITIAL_NOTES = [
 
 export default function FocusNotesPage() {
   const navigate = useNavigate();
-  const [notes, setNotes] = useState(INITIAL_NOTES);
+  const { t, localizedContent } = useRegion() || {};
+  const starterNotes = localizedContent?.focusNotes || INITIAL_NOTES;
+  const [customNotes, setCustomNotes] = useState([]);
   const [draft, setDraft] = useState("");
+
+  const notes = [...customNotes, ...starterNotes];
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Daily Study & Transit Notes";
+    document.title = t?.focusTitle || "Daily Study & Transit Notes";
     return () => {
       document.title = previousTitle;
     };
-  }, []);
+  }, [t?.focusTitle]);
 
   const handleAddNote = (e) => {
     e.preventDefault();
     const cleaned = draft.trim();
     if (!cleaned) return;
-    setNotes((prev) => [cleaned, ...prev.slice(0, 14)]);
+    setCustomNotes((prev) => [cleaned, ...prev.slice(0, 10)]);
     setDraft("");
   };
 
@@ -37,10 +42,12 @@ export default function FocusNotesPage() {
           <div className="flex items-center gap-2.5">
             <NotebookPen className="w-5 h-5 text-slate-700" />
             <h1 className="text-lg font-semibold text-slate-900">
-              Daily Study &amp; Transit Notes
+              {t?.focusTitle || "Daily Study & Transit Notes"}
             </h1>
           </div>
-          <span className="text-xs text-slate-500">Personal Scratchpad</span>
+          <span className="text-xs text-slate-500">
+            {t?.focusPersonal || "Personal Scratchpad"}
+          </span>
         </div>
       </header>
 
@@ -50,7 +57,7 @@ export default function FocusNotesPage() {
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Add a quick reminder or study task..."
+            placeholder={t?.focusPlaceholder || "Add a quick reminder or study task..."}
             className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
           />
           <button
@@ -58,7 +65,7 @@ export default function FocusNotesPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition"
           >
             <Plus className="w-4 h-4" />
-            Add
+            {t?.focusAdd || "Add"}
           </button>
         </form>
 
@@ -73,13 +80,13 @@ export default function FocusNotesPage() {
       </main>
 
       <footer className="max-w-3xl w-full mx-auto px-6 py-6 flex items-center justify-between text-xs text-slate-400">
-        <span>Local browser scratchpad — notes clear on reload</span>
+        <span>{t?.focusFooter || "Local browser scratchpad — notes clear on reload"}</span>
         <button
           type="button"
           onClick={() => navigate("/", { replace: true })}
           className="text-slate-500 hover:text-slate-800 underline transition"
         >
-          Return to HerShield AI
+          {t?.trackReturnHome || "Return to HerShield AI"}
         </button>
       </footer>
     </div>

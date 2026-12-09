@@ -11,12 +11,14 @@ import {
   HeartPulse,
   Lock,
   Plus,
+  Printer,
   RefreshCw,
   ShieldAlert,
   Sparkles,
   Trash2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useRegion } from "../context/RegionContext";
 import {
   PCOS_CLINICAL_REFERENCES,
   PCOS_EDUCATION_CARDS,
@@ -47,8 +49,16 @@ const EMPTY_FORM = {
   mood: "",
 };
 
+function getMoodLabel(mood, t) {
+  if (!mood) return "—";
+  const key = `mood${mood}`;
+  return t?.[key] || mood;
+}
+
 export default function PcosTrackerPage() {
   const { user, loading: authLoading } = useAuth();
+  const { language, t, localizedContent } = useRegion() || {};
+  const pcosCards = localizedContent?.pcosCards || PCOS_EDUCATION_CARDS;
 
   const [logs, setLogs] = useState([]);
   const [analytics, setAnalytics] = useState(null);
@@ -113,7 +123,7 @@ export default function PcosTrackerPage() {
         mood: form.mood || null,
       });
       setForm({ ...EMPTY_FORM, logDate: getTodayIso() });
-      setNotice("Symptom entry saved.");
+      setNotice(t?.pcosSavedNotice || "Symptom entry saved.");
       await loadData();
     } catch (err) {
       setError(err?.message || "Unable to save symptom entry.");
@@ -128,7 +138,7 @@ export default function PcosTrackerPage() {
     setNotice("");
     try {
       await deletePcosLog(id);
-      setNotice("Symptom entry removed.");
+      setNotice(t?.pcosRemovedNotice || "Symptom entry removed.");
       await loadData();
     } catch (err) {
       setError(err?.message || "Unable to remove symptom entry.");
@@ -144,7 +154,10 @@ export default function PcosTrackerPage() {
     try {
       const seeded = await seedSamplePcosLogs();
       if (seeded.length > 0) {
-        setNotice("Added 4 sample entries so you can explore the charts right away.");
+        setNotice(
+          t?.pcosSamplesLoadedNotice ||
+            "Added 4 sample entries so you can explore the charts right away."
+        );
       }
       await loadData();
     } catch (err) {
@@ -158,35 +171,36 @@ export default function PcosTrackerPage() {
     if (!analytics || logs.length === 0) return;
     const kpis = analytics.kpis || {};
     const lines = [
-      `PCOS & Endometriosis Symptom Summary (${startDate || "All recorded dates"}${
-        endDate ? ` to ${endDate}` : ""
-      })`,
-      `Total Logged Entries: ${kpis.count ?? logs.length}`,
-      `Average Pelvic/Body Pain: ${
-        kpis.avgPain !== null && kpis.avgPain !== undefined ? `${kpis.avgPain}/10` : "Not logged"
+      `${t?.pcosReportTitle || "PCOS & Endometriosis Symptom Summary"} (${
+        startDate || t?.pcosAllDatesLabel || "All recorded dates"
+      }${endDate ? ` ${t?.pcosToLabel || "to"} ${endDate}` : ""})`,
+      `${t?.pcosKpiLogs || "Matching Logs"}: ${kpis.count ?? logs.length}`,
+      `${t?.pcosKpiPain || "Avg Pain"}: ${
+        kpis.avgPain !== null && kpis.avgPain !== undefined ? `${kpis.avgPain}/10` : t?.pcosUnrecorded || "Unrecorded"
       }`,
-      `Average Fatigue: ${
+      `${t?.pcosKpiFatigue || "Avg Fatigue"}: ${
         kpis.avgFatigue !== null && kpis.avgFatigue !== undefined
           ? `${kpis.avgFatigue}/10`
-          : "Not logged"
+          : t?.pcosUnrecorded || "Unrecorded"
       }`,
-      `Average Sleep: ${
-        kpis.avgSleep !== null && kpis.avgSleep !== undefined ? `${kpis.avgSleep}h` : "Not logged"
+      `${t?.pcosKpiSleep || "Avg Sleep"}: ${
+        kpis.avgSleep !== null && kpis.avgSleep !== undefined ? `${kpis.avgSleep}h` : t?.pcosUnrecorded || "Unrecorded"
       }`,
-      `Latest Recorded Cycle Day: ${
+      `${t?.pcosKpiCycle || "Latest Cycle Day"}: ${
         kpis.latestCycleDay !== null && kpis.latestCycleDay !== undefined
-          ? `Day ${kpis.latestCycleDay}`
-          : "Not logged"
+          ? `${t?.pcosDayPrefix || "Day"} ${kpis.latestCycleDay}`
+          : t?.pcosUnrecorded || "Unrecorded"
       }`,
       "",
-      "Recent Entries:",
       ...logs.slice(0, 10).map(
         (row) =>
-          `- ${row.logDate}: Cycle Day ${row.cycleDay ?? "—"}, Pain ${
-            row.painLevel ?? "—"
-          }/10, Fatigue ${row.fatigueLevel ?? "—"}/10, Acne ${
-            row.acneSeverity ?? "—"
-          }/5, Sleep ${row.sleepHours ?? "—"}h, Mood ${row.mood ?? "—"}`
+          `- ${row.logDate}: ${t?.pcosColCycle || "Cycle Day"} ${row.cycleDay ?? "—"}, ${
+            t?.pcosColPain || "Pain"
+          } ${row.painLevel ?? "—"}/10, ${t?.pcosColFatigue || "Fatigue"} ${
+            row.fatigueLevel ?? "—"
+          }/10, ${t?.pcosColAcne || "Acne"} ${row.acneSeverity ?? "—"}/5, ${
+            t?.pcosColSleep || "Sleep"
+          } ${row.sleepHours ?? "—"}h, ${t?.pcosColMood || "Mood"} ${getMoodLabel(row.mood, t)}`
       ),
     ];
 
@@ -195,7 +209,13 @@ export default function PcosTrackerPage() {
       setCopiedSummary(true);
       setTimeout(() => setCopiedSummary(false), 2000);
     } catch {
-      setError("Clipboard permission unavailable in this browser.");
+      setError(t?.pcosClipboardUnavailable || "Clipboard permission unavailable in this browser.");
+    }
+  };
+
+  const handlePrintReport = () => {
+    if (typeof window !== "undefined" && typeof window.print === "function") {
+      window.print();
     }
   };
 
@@ -207,38 +227,83 @@ export default function PcosTrackerPage() {
     latestCycleDay: null,
   };
 
+  const recordUnit =
+    logs.length === 1
+      ? t?.pcosRecordSingular || "record"
+      : t?.pcosRecordPlural || "records";
+
+  const activeRangeLabel =
+    startDate || endDate
+      ? `${startDate || "…"} ${t?.pcosToLabel || "to"} ${endDate || getTodayIso()}`
+      : t?.pcosAllDatesLabel || "All recorded dates";
+
   const filterDescription =
     startDate || endDate
-      ? `Filtered ${startDate || "start"} to ${endDate || "today"} — Summary cards and all 4 charts aggregate ${logs.length} matching ${
-          logs.length === 1 ? "record" : "records"
-        }.`
-      : `Showing all recorded dates — Summary cards and all 4 charts aggregate ${logs.length} matching ${
-          logs.length === 1 ? "record" : "records"
-        }.`;
+      ? `${t?.pcosFilterFilteredPrefix || "Filtered"} (${activeRangeLabel}) — ${
+          t?.pcosFilterAggregatesMid || "Summary cards and all 4 charts aggregate"
+        } ${logs.length} ${t?.pcosFilterAggregatesEnd || "matching"} ${recordUnit}.`
+      : `${t?.pcosFilterAllPrefix || "Showing all recorded dates"} — ${
+          t?.pcosFilterAggregatesMid || "Summary cards and all 4 charts aggregate"
+        } ${logs.length} ${t?.pcosFilterAggregatesEnd || "matching"} ${recordUnit}.`;
+
+  const generatedTimestamp = new Date().toLocaleDateString(language || "en", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 print:px-0 print:py-0 print:space-y-4">
+      {/* Print-Only Formal Clinical Visit Report Header */}
+      {user && (
+        <div className="hidden print:block border-b-2 border-navy-900 pb-4 mb-2">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="text-xl font-bold text-navy-900">
+                {t?.pcosReportTitle || "HerShield AI — Clinical Visit Symptom Summary"}
+              </h1>
+              <p className="text-xs text-slate-600 mt-1">
+                {t?.pcosDisclaimerBody}
+              </p>
+            </div>
+            <div className="text-end text-xs text-slate-700 space-y-0.5 shrink-0">
+              <p>
+                <strong>{t?.pcosReportPatient || "Account:"}</strong>{" "}
+                {user.displayName || user.email}
+              </p>
+              <p>
+                <strong>{t?.pcosReportRange || "Date Range:"}</strong> {activeRangeLabel}
+              </p>
+              <p>
+                <strong>{t?.pcosReportGenerated || "Generated:"}</strong> {generatedTimestamp}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top Breadcrumb & Page Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-brand-700 mb-2">
             <Link
               to="/health"
               className="inline-flex items-center gap-1 hover:text-brand-800 transition"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Women&apos;s Health Hub
+              <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+              {t?.dashHealth || "Women's Health Hub"}
             </Link>
             <span className="text-slate-300">/</span>
-            <span className="text-slate-500">PCOS &amp; Endometriosis Tracker</span>
+            <span className="text-slate-500">{t?.dashPcosTracker || "PCOS & Endometriosis Tracker"}</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-bold text-navy-900 flex items-center gap-2.5">
             <Activity className="w-6 h-6 text-brand-700 shrink-0" />
-            PCOS &amp; Endometriosis Symptom Tracker &amp; Analytics
+            {t?.pcosTitle || "PCOS & Endometriosis Symptom Tracker & Analytics"}
           </h1>
           <p className="text-sm text-slate-600 mt-1.5 max-w-3xl">
-            Record cycle days, pelvic pain, fatigue, acne, sleep, and mood to spot longitudinal patterns and copy a structured summary for medical visits.
+            {t?.pcosSubtitle ||
+              "Record cycle days, pelvic pain, fatigue, acne, sleep, and mood to spot longitudinal patterns and copy a structured summary for medical visits."}
           </p>
         </div>
 
@@ -253,14 +318,24 @@ export default function PcosTrackerPage() {
               {copiedSummary ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  Summary Copied
+                  {t?.pcosSummaryCopied || "Summary Copied"}
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  Copy Visit Summary
+                  {t?.pcosCopySummary || "Copy Visit Summary"}
                 </>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handlePrintReport}
+              disabled={logs.length === 0}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap transition"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              {t?.pcosPrintReport || "Print / PDF Report"}
             </button>
 
             <button
@@ -270,17 +345,19 @@ export default function PcosTrackerPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-xs font-semibold text-navy-800 whitespace-nowrap transition"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-              Refresh Logs
+              {t?.pcosRefreshLogs || "Refresh Logs"}
             </button>
           </div>
         )}
       </div>
 
       {/* Medical Disclaimer */}
-      <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3 text-xs sm:text-sm text-navy-800">
+      <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3 text-xs sm:text-sm text-navy-800 print:border-slate-300 print:bg-white">
         <ShieldAlert className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" />
         <p>
-          <strong>Educational &amp; Visit-Prep Tool Only:</strong> Symptom trends support conversations with a gynecologist, endocrinologist, or primary care clinician and do not constitute a medical diagnosis.
+          <strong>{t?.pcosDisclaimerPrefix || "Educational & Visit-Prep Tool Only:"}</strong>{" "}
+          {t?.pcosDisclaimerBody ||
+            "Symptom trends support conversations with a gynecologist, endocrinologist, or primary care clinician and do not constitute a medical diagnosis."}
         </p>
       </div>
 
@@ -291,23 +368,24 @@ export default function PcosTrackerPage() {
             <Lock className="w-6 h-6" />
           </div>
           <h2 className="text-xl font-bold text-navy-900">
-            Sign in to record and analyze your symptom history
+            {t?.pcosAuthTitle || "Sign in to record and analyze your symptom history"}
           </h2>
           <p className="text-sm text-slate-600 max-w-xl mx-auto">
-            Your symptom records are strictly isolated to your personal account so only you can view, add, filter, or delete entries across sessions.
+            {t?.pcosAuthBody ||
+              "Your symptom records are strictly isolated to your personal account so only you can view, add, filter, or delete entries across sessions."}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
               to="/login"
               className="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition"
             >
-              Log In to Track Symptoms
+              {t?.pcosLoginBtn || "Log In to Track Symptoms"}
             </Link>
             <Link
               to="/register"
               className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-navy-900 text-sm font-semibold transition"
             >
-              Create Free Account
+              {t?.createFreeAccount || "Create Free Account"}
             </Link>
           </div>
         </div>
@@ -317,23 +395,23 @@ export default function PcosTrackerPage() {
       {user && (
         <>
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 print:hidden">
               {error}
             </div>
           )}
 
           {notice && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 print:hidden">
               {notice}
             </div>
           )}
 
           {/* Date Range Filter */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 print:hidden">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm font-bold text-navy-900">
                 <Filter className="w-4 h-4 text-brand-700" />
-                Filter Symptom Records by Date Range
+                {t?.pcosFilterTitle || "Filter Symptom Records by Date Range"}
               </div>
               <button
                 type="button"
@@ -341,7 +419,7 @@ export default function PcosTrackerPage() {
                 disabled={!startDate && !endDate}
                 className="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-40 text-white text-xs font-semibold whitespace-nowrap transition"
               >
-                Reset Date Filter
+                {t?.pcosResetFilter || "Reset Date Filter"}
               </button>
             </div>
 
@@ -351,7 +429,7 @@ export default function PcosTrackerPage() {
                   htmlFor="pcos-start-date"
                   className="block text-xs font-semibold text-navy-800 mb-1.5"
                 >
-                  Start Date (From)
+                  {t?.pcosStartDate || "Start Date (From)"}
                 </label>
                 <div className="relative">
                   <input
@@ -369,7 +447,7 @@ export default function PcosTrackerPage() {
                   htmlFor="pcos-end-date"
                   className="block text-xs font-semibold text-navy-800 mb-1.5"
                 >
-                  End Date (To)
+                  {t?.pcosEndDate || "End Date (To)"}
                 </label>
                 <div className="relative">
                   <input
@@ -391,14 +469,14 @@ export default function PcosTrackerPage() {
           {/* 5 KPI Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs font-medium text-slate-500">Matching Logs</p>
+              <p className="text-xs font-medium text-slate-500">{t?.pcosKpiLogs || "Matching Logs"}</p>
               <p className="text-2xl font-bold text-navy-900 mt-1 tabular-nums">
                 {loading ? "…" : kpis.count}
               </p>
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs font-medium text-slate-500">Avg Pain</p>
+              <p className="text-xs font-medium text-slate-500">{t?.pcosKpiPain || "Avg Pain"}</p>
               <p className="text-2xl font-bold text-navy-900 mt-1 tabular-nums">
                 {loading
                   ? "…"
@@ -409,7 +487,7 @@ export default function PcosTrackerPage() {
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs font-medium text-slate-500">Avg Fatigue</p>
+              <p className="text-xs font-medium text-slate-500">{t?.pcosKpiFatigue || "Avg Fatigue"}</p>
               <p className="text-2xl font-bold text-navy-900 mt-1 tabular-nums">
                 {loading
                   ? "…"
@@ -420,7 +498,7 @@ export default function PcosTrackerPage() {
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs font-medium text-slate-500">Avg Sleep</p>
+              <p className="text-xs font-medium text-slate-500">{t?.pcosKpiSleep || "Avg Sleep"}</p>
               <p className="text-2xl font-bold text-navy-900 mt-1 tabular-nums">
                 {loading
                   ? "…"
@@ -431,12 +509,12 @@ export default function PcosTrackerPage() {
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200 p-4 col-span-2 sm:col-span-1">
-              <p className="text-xs font-medium text-slate-500">Latest Cycle Day</p>
+              <p className="text-xs font-medium text-slate-500">{t?.pcosKpiCycle || "Latest Cycle Day"}</p>
               <p className="text-2xl font-bold text-navy-900 mt-1 tabular-nums">
                 {loading
                   ? "…"
                   : kpis.latestCycleDay !== null && kpis.latestCycleDay !== undefined
-                  ? `Day ${kpis.latestCycleDay}`
+                  ? `${t?.pcosDayPrefix || "Day"} ${kpis.latestCycleDay}`
                   : "—"}
               </p>
             </div>
@@ -453,13 +531,16 @@ export default function PcosTrackerPage() {
               <HeartPulse className="w-8 h-8 text-brand-700 mx-auto" />
               <h2 className="text-lg font-bold text-navy-900">
                 {startDate || endDate
-                  ? "No symptom entries match your selected date range"
-                  : "No symptom entries recorded yet"}
+                  ? t?.pcosEmptyFilteredTitle ||
+                    "No symptom entries match your selected date range"
+                  : t?.pcosEmptyNoRecordsTitle || "No symptom entries recorded yet"}
               </h2>
               <p className="text-sm text-slate-600 max-w-lg mx-auto">
                 {startDate || endDate
-                  ? "Try clearing your date filter or adding a new entry below."
-                  : "Add your first entry in the form below, or load 4 realistic sample records to preview all interactive charts immediately."}
+                  ? t?.pcosEmptyFilteredDesc ||
+                    "Try clearing your date filter or adding a new entry below."
+                  : t?.pcosEmptyNoRecordsDesc ||
+                    "Add your first entry in the form below, or load 4 realistic sample records to preview all interactive charts immediately."}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 {!startDate && !endDate && (
@@ -470,7 +551,7 @@ export default function PcosTrackerPage() {
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-50 text-white text-xs font-semibold transition"
                   >
                     <Sparkles className="w-4 h-4" />
-                    {seeding ? "Adding Sample Logs..." : "Load 4 Sample Entries"}
+                    {seeding ? "..." : t?.pcosLoadSamplesBtn || "Load 4 Sample Entries"}
                   </button>
                 )}
                 {(startDate || endDate) && (
@@ -479,7 +560,7 @@ export default function PcosTrackerPage() {
                     onClick={handleResetFilters}
                     className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-navy-900 text-xs font-semibold transition"
                   >
-                    Show All Dates
+                    {t?.pcosShowAllDates || "Show All Dates"}
                   </button>
                 )}
               </div>
@@ -509,14 +590,15 @@ export default function PcosTrackerPage() {
           {/* Add Entry Form */}
           <form
             onSubmit={handleAddEntry}
-            className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4"
+            className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 print:hidden"
           >
             <div>
               <h2 className="text-base font-bold text-navy-900">
-                Add Symptom Log Entry
+                {t?.pcosAddEntryTitle || "Add Symptom Log Entry"}
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Leave any optional metric blank to record unrecorded (null), distinct from an explicit 0 symptom rating.
+                {t?.pcosAddEntryHint ||
+                  "Leave any optional metric blank to record unrecorded (null), distinct from an explicit 0 symptom rating."}
               </p>
             </div>
 
@@ -526,7 +608,7 @@ export default function PcosTrackerPage() {
                   htmlFor="entry-date"
                   className="block text-xs font-semibold text-navy-800 mb-1"
                 >
-                  Log Date
+                  {t?.pcosFieldDate || "Log Date"}
                 </label>
                 <input
                   id="entry-date"
@@ -543,7 +625,7 @@ export default function PcosTrackerPage() {
                   htmlFor="entry-cycle"
                   className="block text-xs font-semibold text-navy-800 mb-1"
                 >
-                  Cycle Day (1–180)
+                  {t?.pcosFieldCycle || "Cycle Day (1–180)"}
                 </label>
                 <input
                   id="entry-cycle"
@@ -551,7 +633,7 @@ export default function PcosTrackerPage() {
                   min={1}
                   max={180}
                   step={1}
-                  placeholder="e.g. 15"
+                  placeholder="15"
                   value={form.cycleDay}
                   onChange={(e) => handleFieldChange("cycleDay", e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm text-navy-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -563,7 +645,7 @@ export default function PcosTrackerPage() {
                   htmlFor="entry-pain"
                   className="block text-xs font-semibold text-navy-800 mb-1"
                 >
-                  Pain (0–10)
+                  {t?.pcosFieldPain || "Pain (0–10)"}
                 </label>
                 <input
                   id="entry-pain"
@@ -583,7 +665,7 @@ export default function PcosTrackerPage() {
                   htmlFor="entry-fatigue"
                   className="block text-xs font-semibold text-navy-800 mb-1"
                 >
-                  Fatigue (0–10)
+                  {t?.pcosFieldFatigue || "Fatigue (0–10)"}
                 </label>
                 <input
                   id="entry-fatigue"
@@ -603,7 +685,7 @@ export default function PcosTrackerPage() {
                   htmlFor="entry-acne"
                   className="block text-xs font-semibold text-navy-800 mb-1"
                 >
-                  Acne (0–5)
+                  {t?.pcosFieldAcne || "Acne (0–5)"}
                 </label>
                 <input
                   id="entry-acne"
@@ -623,7 +705,7 @@ export default function PcosTrackerPage() {
                   htmlFor="entry-sleep"
                   className="block text-xs font-semibold text-navy-800 mb-1"
                 >
-                  Sleep (hrs)
+                  {t?.pcosFieldSleep || "Sleep (hrs)"}
                 </label>
                 <input
                   id="entry-sleep"
@@ -631,7 +713,7 @@ export default function PcosTrackerPage() {
                   min={0}
                   max={24}
                   step={0.5}
-                  placeholder="e.g. 7.5"
+                  placeholder="7.5"
                   value={form.sleepHours}
                   onChange={(e) => handleFieldChange("sleepHours", e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm text-navy-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -643,7 +725,7 @@ export default function PcosTrackerPage() {
                   htmlFor="entry-mood"
                   className="block text-xs font-semibold text-navy-800 mb-1"
                 >
-                  Mood
+                  {t?.pcosFieldMood || "Mood"}
                 </label>
                 <select
                   id="entry-mood"
@@ -651,10 +733,10 @@ export default function PcosTrackerPage() {
                   onChange={(e) => handleFieldChange("mood", e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm text-navy-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                 >
-                  <option value="">Unrecorded</option>
+                  <option value="">{t?.pcosUnrecorded || "Unrecorded"}</option>
                   {PCOS_MOOD_OPTIONS.map((m) => (
                     <option key={m} value={m}>
-                      {m}
+                      {getMoodLabel(m, t)}
                     </option>
                   ))}
                 </select>
@@ -664,7 +746,8 @@ export default function PcosTrackerPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
                 <Calendar className="w-3.5 h-3.5" />
-                Structured numeric fields keep your log easy to review in clinical visits.
+                {t?.pcosSubtitle ||
+                  "Structured numeric fields keep your log easy to review in clinical visits."}
               </span>
 
               <button
@@ -673,26 +756,28 @@ export default function PcosTrackerPage() {
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap transition"
               >
                 <Plus className="w-4 h-4" />
-                {submitting ? "Saving..." : "Add Symptom Entry"}
+                {submitting
+                  ? t?.pcosSaving || "Saving..."
+                  : t?.pcosAddEntryBtn || "Add Symptom Entry"}
               </button>
             </div>
           </form>
 
           {/* Structured Log History Table */}
           {logs.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden break-inside-avoid">
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full text-start border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
-                      <th className="py-3 px-4">Date</th>
-                      <th className="py-3 px-4 text-right">Cycle Day</th>
-                      <th className="py-3 px-4 text-right">Pain</th>
-                      <th className="py-3 px-4 text-right">Fatigue</th>
-                      <th className="py-3 px-4 text-right">Acne</th>
-                      <th className="py-3 px-4 text-right">Sleep</th>
-                      <th className="py-3 px-4">Mood</th>
-                      <th className="py-3 px-4 text-right">Action</th>
+                      <th className="py-3 px-4 text-start">{t?.pcosColDate || "Date"}</th>
+                      <th className="py-3 px-4 text-end">{t?.pcosColCycle || "Cycle Day"}</th>
+                      <th className="py-3 px-4 text-end">{t?.pcosColPain || "Pain"}</th>
+                      <th className="py-3 px-4 text-end">{t?.pcosColFatigue || "Fatigue"}</th>
+                      <th className="py-3 px-4 text-end">{t?.pcosColAcne || "Acne"}</th>
+                      <th className="py-3 px-4 text-end">{t?.pcosColSleep || "Sleep"}</th>
+                      <th className="py-3 px-4 text-start">{t?.pcosColMood || "Mood"}</th>
+                      <th className="py-3 px-4 text-end print:hidden">{t?.pcosColAction || "Action"}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -701,35 +786,35 @@ export default function PcosTrackerPage() {
                         <td className="py-3 px-4 font-medium text-navy-900 tabular-nums whitespace-nowrap">
                           {row.logDate}
                         </td>
-                        <td className="py-3 px-4 text-right text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-700 tabular-nums">
                           {row.cycleDay !== null && row.cycleDay !== undefined
                             ? row.cycleDay
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-right text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-700 tabular-nums">
                           {row.painLevel !== null && row.painLevel !== undefined
                             ? `${row.painLevel}/10`
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-right text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-700 tabular-nums">
                           {row.fatigueLevel !== null && row.fatigueLevel !== undefined
                             ? `${row.fatigueLevel}/10`
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-right text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-700 tabular-nums">
                           {row.acneSeverity !== null && row.acneSeverity !== undefined
                             ? `${row.acneSeverity}/5`
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-right text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-700 tabular-nums">
                           {row.sleepHours !== null && row.sleepHours !== undefined
                             ? `${Number(row.sleepHours).toFixed(1)}h`
                             : "—"}
                         </td>
                         <td className="py-3 px-4 text-slate-700">
-                          {row.mood || "—"}
+                          {getMoodLabel(row.mood, t)}
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3 px-4 text-end print:hidden">
                           <button
                             type="button"
                             onClick={() => handleDeleteEntry(row.id)}
@@ -737,7 +822,9 @@ export default function PcosTrackerPage() {
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 text-xs font-medium text-slate-700 disabled:opacity-50 transition"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                            {deletingId === row.id ? "Removing..." : "Remove"}
+                            {deletingId === row.id
+                              ? t?.pcosRemoving || "Removing..."
+                              : t?.pcosRemove || "Remove"}
                           </button>
                         </td>
                       </tr>
@@ -751,12 +838,12 @@ export default function PcosTrackerPage() {
       )}
 
       {/* Educational Overview Cards */}
-      <div className="space-y-3">
+      <div className="space-y-3 break-inside-avoid">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-          PCOS &amp; Endometriosis Clinical Literacy Overview
+          {t?.pcosOverviewHeading || "PCOS & Endometriosis Clinical Literacy Overview"}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {PCOS_EDUCATION_CARDS.map((card) => (
+          {pcosCards.map((card) => (
             <div
               key={card.title}
               className="bg-white rounded-2xl border border-slate-200 p-5"
@@ -771,9 +858,10 @@ export default function PcosTrackerPage() {
       </div>
 
       {/* Verified Clinical Reference Sources */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 print:hidden">
         <h2 className="text-sm font-bold text-navy-900 mb-3">
-          Verified Clinical Reference Sources (PCOS &amp; Endometriosis)
+          {t?.pcosSourcesHeading ||
+            "Verified Clinical Reference Sources (PCOS & Endometriosis)"}
         </h2>
         <div className="divide-y divide-slate-100">
           {PCOS_CLINICAL_REFERENCES.map((ref) => (
@@ -792,7 +880,7 @@ export default function PcosTrackerPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800 whitespace-nowrap shrink-0"
               >
-                Source
+                {t?.pcosSourceLink || "Source"}
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Activity,
@@ -10,24 +10,32 @@ import {
   Check,
 } from "lucide-react";
 import { WOMENS_HEALTH_TOPICS } from "../data/mockData";
+import { useRegion } from "../context/RegionContext";
+
+const ALL_FILTER = "__ALL__";
 
 export default function WomensHealthPage() {
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const { language, t, localizedContent } = useRegion() || {};
+  const topics =
+    localizedContent?.womensHealthTopics || WOMENS_HEALTH_TOPICS;
+
+  const [selectedCategory, setSelectedCategory] = useState(ALL_FILTER);
   const [copiedId, setCopiedId] = useState(null);
 
-  const categories = [
-    "All",
-    ...new Set(WOMENS_HEALTH_TOPICS.map((t) => t.category)),
-  ];
+  useEffect(() => {
+    setSelectedCategory(ALL_FILTER);
+  }, [language]);
+
+  const categories = [ALL_FILTER, ...new Set(topics.map((item) => item.category))];
 
   const visibleTopics =
-    selectedCategory === "All"
-      ? WOMENS_HEALTH_TOPICS
-      : WOMENS_HEALTH_TOPICS.filter((t) => t.category === selectedCategory);
+    selectedCategory === ALL_FILTER
+      ? topics
+      : topics.filter((item) => item.category === selectedCategory);
 
   const handleCopyQuestions = async (topic) => {
     if (!topic.questionsForDoctor?.length) return;
-    const text = `${topic.title} — Appointment Questions:\n${topic.questionsForDoctor
+    const text = `${topic.title} — ${t?.healthQuestionsTitle || "Questions for Your Appointment"}:\n${topic.questionsForDoctor
       .map((q, idx) => `${idx + 1}. ${q}`)
       .join("\n")}`;
     try {
@@ -45,11 +53,15 @@ export default function WomensHealthPage() {
         <div>
           <div className="flex items-center gap-2 text-brand-200 text-sm font-semibold mb-2">
             <HeartPulse className="w-4 h-4" />
-            Wellness &amp; Care Literacy
+            {t?.healthBadge || "Wellness & Care Literacy"}
           </div>
-          <h1 className="text-3xl font-bold">Women&apos;s Health Information</h1>
+          <h1 className="text-3xl font-bold">
+            {t?.healthTitle || "Women's Health Information"}
+          </h1>
           <p className="text-slate-300 mt-2 max-w-2xl text-sm sm:text-base">
-            {WOMENS_HEALTH_TOPICS.length} accessible wellness guides with ready-to-copy questions for upcoming healthcare visits.
+            {t?.healthSubtitle ||
+              "Accessible wellness guides with ready-to-copy questions for upcoming healthcare visits."}{" "}
+            ({topics.length})
           </p>
         </div>
 
@@ -58,15 +70,17 @@ export default function WomensHealthPage() {
           className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold whitespace-nowrap shrink-0 transition"
         >
           <Activity className="w-4 h-4" />
-          Open PCOS Symptom Tracker
-          <ArrowRight className="w-4 h-4" />
+          {t?.healthOpenTracker || "Open PCOS Symptom Tracker"}
+          <ArrowRight className="w-4 h-4 rtl:rotate-180" />
         </Link>
       </div>
 
       <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3 text-sm text-navy-800">
         <ShieldAlert className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" />
         <p>
-          <strong>Medical Disclaimer:</strong> This information is for general education only and does not constitute medical diagnosis or treatment. Always consult a qualified healthcare professional for personal medical advice.
+          <strong>{t?.healthDisclaimerPrefix || "Medical Disclaimer:"}</strong>{" "}
+          {t?.healthDisclaimerBody ||
+            "This information is for general education only and does not constitute medical diagnosis or treatment. Always consult a qualified healthcare professional for personal medical advice."}
         </p>
       </div>
 
@@ -83,7 +97,7 @@ export default function WomensHealthPage() {
                 : "bg-white border border-slate-200 text-navy-800 hover:bg-slate-100"
             }`}
           >
-            {cat}
+            {cat === ALL_FILTER ? t?.resAll || "All" : cat}
           </button>
         ))}
       </div>
@@ -105,9 +119,9 @@ export default function WomensHealthPage() {
 
               <div className="mt-4 pt-4 border-t border-slate-100">
                 <p className="text-xs font-semibold uppercase tracking-wider text-navy-700 mb-2">
-                  Helpful Highlights
+                  {t?.healthHighlights || "Helpful Highlights"}
                 </p>
-                <ul className="space-y-1.5 text-sm text-slate-700 list-disc pl-5">
+                <ul className="space-y-1.5 text-sm text-slate-700 list-disc ps-5">
                   {topic.highlights.map((h, i) => (
                     <li key={i}>{h}</li>
                   ))}
@@ -121,8 +135,8 @@ export default function WomensHealthPage() {
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition"
                   >
                     <Activity className="w-3.5 h-3.5" />
-                    Open Symptom Tracker &amp; Analytics
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    {t?.healthOpenAnalytics || "Open Symptom Tracker & Analytics"}
+                    <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                   </Link>
                 </div>
               )}
@@ -133,7 +147,7 @@ export default function WomensHealthPage() {
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-brand-800 inline-flex items-center gap-1.5">
                     <ClipboardCheck className="w-3.5 h-3.5" />
-                    Questions for Your Appointment
+                    {t?.healthQuestionsTitle || "Questions for Your Appointment"}
                   </p>
                   <button
                     type="button"
@@ -143,17 +157,17 @@ export default function WomensHealthPage() {
                     {copiedId === topic.id ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        Copied
+                        {t?.copied || "Copied"}
                       </>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" />
-                        Copy
+                        {t?.aiCopy || "Copy"}
                       </>
                     )}
                   </button>
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+                <ul className="space-y-1.5 text-xs text-slate-700 list-disc ps-4">
                   {topic.questionsForDoctor.map((q, idx) => (
                     <li key={idx}>{q}</li>
                   ))}

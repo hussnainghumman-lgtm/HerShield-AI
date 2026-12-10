@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Shield, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useRegion } from "../context/RegionContext";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const [resetMessage, setResetMessage] = useState("");
   const [error, setError] = useState("");
   const { login, resetPassword } = useAuth();
+  const { t } = useRegion() || {};
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -59,12 +61,14 @@ export default function LoginPage() {
             <Shield className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-bold text-navy-900">
-            {resetMode ? "Reset Password" : "Welcome Back"}
+            {resetMode
+              ? t?.loginResetTitle || "Reset Password"
+              : t?.loginWelcome || "Welcome Back"}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             {resetMode
-              ? "Receive a password reset link via email"
-              : "Sign in to your HerShield AI workspace"}
+              ? t?.loginResetSubtitle || "Receive a password reset link via email"
+              : t?.loginSubtitle || "Sign in to your HerShield AI workspace"}
           </p>
         </div>
 
@@ -84,7 +88,7 @@ export default function LoginPage() {
           <form onSubmit={handlePasswordReset} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-navy-800 mb-1">
-                Email Address
+                {t?.authEmailLabel || "Email Address"}
               </label>
               <input
                 type="email"
@@ -101,7 +105,7 @@ export default function LoginPage() {
               disabled={resetLoading}
               className="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white font-semibold transition"
             >
-              {resetLoading ? "Sending Reset Link..." : "Send Reset Link"}
+              {resetLoading ? "..." : t?.authSendResetBtn || "Send Reset Link"}
             </button>
 
             <button
@@ -113,14 +117,14 @@ export default function LoginPage() {
               }}
               className="w-full py-2 text-xs font-semibold text-navy-700 hover:text-brand-700"
             >
-              Back to Sign In
+              {t?.authBackToSignIn || "Back to Sign In"}
             </button>
           </form>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-navy-800 mb-1">
-                Email Address
+                {t?.authEmailLabel || "Email Address"}
               </label>
               <input
                 type="email"
@@ -135,7 +139,7 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-sm font-medium text-navy-800">
-                  Password
+                  {t?.authPasswordLabel || "Password"}
                 </label>
                 <button
                   type="button"
@@ -146,7 +150,7 @@ export default function LoginPage() {
                   }}
                   className="text-xs font-semibold text-brand-700 hover:underline"
                 >
-                  Forgot password?
+                  {t?.authForgotPassword || "Forgot password?"}
                 </button>
               </div>
               <div className="relative">
@@ -154,14 +158,14 @@ export default function LoginPage() {
                   type={showPw ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 pr-10"
+                  placeholder="••••••"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 pe-10"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw(!showPw)}
-                  className="absolute right-3 top-2.5 text-slate-500 hover:text-navy-800"
+                  className="absolute end-3 top-2.5 text-slate-500 hover:text-navy-800"
                 >
                   {showPw ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -172,19 +176,16 @@ export default function LoginPage() {
               type="submit"
               className="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold transition"
             >
-              Sign In
+              {t?.authSignInBtn || "Sign In"}
             </button>
           </form>
         )}
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          Don&apos;t have an account?{" "}
+          {t?.authNoAccount || "Don't have an account?"}{" "}
           <Link to="/register" className="text-brand-700 font-semibold hover:underline">
-            Create one
+            {t?.authCreateOne || "Create one"}
           </Link>
-        </p>
-        <p className="mt-2 text-center text-xs text-slate-400">
-          Protected account sign-in.
         </p>
       </div>
     </div>

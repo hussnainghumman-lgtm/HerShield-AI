@@ -1,4 +1,9 @@
-export async function sendSafetyPrompt(message, history = [], role = "safety") {
+export async function sendSafetyPrompt(
+  message,
+  history = [],
+  role = "general",
+  language = "en"
+) {
   const response = await fetch("/api/ai/chat", {
     method: "POST",
     headers: {
@@ -8,6 +13,7 @@ export async function sendSafetyPrompt(message, history = [], role = "safety") {
       message,
       history,
       role,
+      language,
     }),
   });
 
@@ -25,9 +31,10 @@ export async function sendSafetyPrompt(message, history = [], role = "safety") {
 export async function sendSafetyPromptStream(
   message,
   history = [],
-  role = "safety",
+  role = "general",
   onChunk,
-  signal
+  signal,
+  language = "en"
 ) {
   const response = await fetch("/api/ai/chat/stream", {
     method: "POST",
@@ -38,6 +45,7 @@ export async function sendSafetyPromptStream(
       message,
       history,
       role,
+      language,
     }),
     signal,
   });

@@ -2,7 +2,7 @@
 import React, { useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
-import { RegionProvider } from "./context/RegionContext";
+import { RegionProvider, useRegion } from "./context/RegionContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import OfflineIndicator from "./components/OfflineIndicator";
 import SafetyBanner from "./components/SafetyBanner";
@@ -27,6 +27,7 @@ import FocusNotesPage from "./pages/FocusNotesPage";
 function AppShell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { t } = useRegion();
   const lastEscTimeRef = useRef(0);
   const isDecoyMode = pathname === "/focus-notes";
 
@@ -91,16 +92,16 @@ function AppShell() {
             element={
               <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
                 <h1 className="text-3xl font-bold text-navy-900">
-                  Page Not Found
+                  {t.notFoundTitle}
                 </h1>
                 <p className="text-sm text-slate-600">
-                  The page you requested could not be found.
+                  {t.notFoundDesc}
                 </p>
                 <Link
                   to="/"
                   className="inline-block px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition"
                 >
-                  Return to Home
+                  {t.notFoundBtn}
                 </Link>
               </div>
             }

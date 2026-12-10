@@ -15,11 +15,13 @@ import {
 
 import DashboardLayout from "../components/DashboardLayout";
 import { useAuth } from "../context/AuthContext";
+import { useRegion } from "../context/RegionContext";
 import { contactsService } from "../services/contactsService";
 import { EDUCATION_MODULES, WOMENS_HEALTH_TOPICS } from "../data/mockData";
 
 export default function DashboardPage() {
   const { user, updateSafetyStatus } = useAuth();
+  const { t } = useRegion() || {};
 
   const [simNotice, setSimNotice] = useState("");
   const [contacts, setContacts] = useState([]);
@@ -61,13 +63,20 @@ export default function DashboardPage() {
   const handleUpdateCheckIn = (status) => {
     updateSafetyStatus(status);
 
-    setSimNotice(`Status updated to "${status}".`);
+    const displayStatus =
+      status === "Safe"
+        ? t?.dashMarkSafe || "Safe"
+        : t?.dashNeedsCheckIn || status;
+    setSimNotice(`${t?.dashCurrentStatus || "Current Status:"} ${displayStatus}`);
   };
 
   return (
     <DashboardLayout
-      title={`Welcome back, ${user?.name || "Member"}`}
-      subtitle="Your personal safety overview, trusted contacts, and wellness tools."
+      title={`${t?.dashWelcome || "Welcome back,"} ${user?.name || "Member"}`}
+      subtitle={
+        t?.dashSubtitle ||
+        "Your personal safety overview, trusted contacts, and wellness tools."
+      }
     >
       {/* Personal Check-In Status Card */}
       <div className="bg-gradient-to-r from-navy-900 to-brand-800 text-white rounded-2xl p-6 shadow-sm">
@@ -75,15 +84,17 @@ export default function DashboardPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-xs font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-              Current Status: {user?.safetyStatus || "Safe"}
+              {t?.dashCurrentStatus || "Current Status:"}{" "}
+              {user?.safetyStatus || "Safe"}
             </span>
 
             <h2 className="text-xl font-bold mt-2">
-              Personal Check-In Status
+              {t?.dashCheckInTitle || "Personal Check-In Status"}
             </h2>
 
             <p className="text-sm text-slate-200 mt-1">
-              Keep your safety status up to date or open Emergency SOS from the home page to share your live location.
+              {t?.dashCheckInDesc ||
+                "Keep your safety status up to date or open Emergency SOS from the home page to share your live location."}
             </p>
           </div>
 
@@ -92,7 +103,7 @@ export default function DashboardPage() {
               onClick={() => handleUpdateCheckIn("Safe")}
               className="px-4 py-2 rounded-xl bg-white text-navy-900 text-sm font-semibold hover:bg-slate-100 transition"
             >
-              Mark Safe
+              {t?.dashMarkSafe || "Mark Safe"}
             </button>
 
             <button
@@ -100,7 +111,7 @@ export default function DashboardPage() {
               className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold inline-flex items-center gap-1.5 transition"
             >
               <ShieldAlert className="w-4 h-4" />
-              Needs Check-In
+              {t?.dashNeedsCheckIn || "Needs Check-In"}
             </button>
           </div>
         </div>
@@ -114,7 +125,6 @@ export default function DashboardPage() {
 
       {/* Dashboard Feature Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
         {/* Trusted Contacts */}
         <Link
           to="/contacts"
@@ -122,7 +132,7 @@ export default function DashboardPage() {
         >
           <div>
             <p className="text-sm text-slate-500 font-medium">
-              Trusted Contacts
+              {t?.pillarContactsTitle || "Trusted Contacts"}
             </p>
 
             <p className="text-3xl font-bold text-navy-900 mt-1">
@@ -130,7 +140,8 @@ export default function DashboardPage() {
             </p>
 
             <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
-              Manage contacts <ArrowRight className="w-3.5 h-3.5" />
+              {t?.dashManageContacts || "Manage contacts"}{" "}
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
@@ -146,15 +157,16 @@ export default function DashboardPage() {
         >
           <div>
             <p className="text-sm text-slate-500 font-medium">
-              AI Safety Assistant
+              {t?.dashAssistant || "AI Safety Assistant"}
             </p>
 
             <p className="text-lg font-bold text-navy-900 mt-1">
-              24/7 Safety Guidance
+              {t?.dashGuidance247 || "24/7 Safety Guidance"}
             </p>
 
             <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
-              Open assistant <ArrowRight className="w-3.5 h-3.5" />
+              {t?.dashOpenAssistant || "Open assistant"}{" "}
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
@@ -170,18 +182,20 @@ export default function DashboardPage() {
         >
           <div>
             <p className="text-sm text-slate-500 font-medium">
-              Education & Awareness
+              {t?.dashEducation || "Education & Awareness"}
             </p>
 
             <p className="text-lg font-bold text-navy-900 mt-1">
-              {EDUCATION_MODULES.length} Core Modules
+              {EDUCATION_MODULES.length}
             </p>
             <p className="text-xs text-slate-500 mt-0.5">
-              {completedModulesCount} of {EDUCATION_MODULES.length} completed
+              {completedModulesCount} / {EDUCATION_MODULES.length}{" "}
+              {t?.eduCompletedBtn || "Completed"}
             </p>
 
             <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
-              Continue learning <ArrowRight className="w-3.5 h-3.5" />
+              {t?.dashContinueLearning || "Continue learning"}{" "}
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
@@ -197,15 +211,16 @@ export default function DashboardPage() {
         >
           <div>
             <p className="text-sm text-slate-500 font-medium">
-              Women's Health Hub
+              {t?.pillarHealthTitle || "Women's Health Hub"}
             </p>
 
             <p className="text-lg font-bold text-navy-900 mt-1">
-              {WOMENS_HEALTH_TOPICS.length} Wellness Guides
+              {WOMENS_HEALTH_TOPICS.length}
             </p>
 
             <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
-              View guides <ArrowRight className="w-3.5 h-3.5" />
+              {t?.dashViewGuides || "View guides"}{" "}
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
@@ -221,15 +236,16 @@ export default function DashboardPage() {
         >
           <div>
             <p className="text-sm text-slate-500 font-medium">
-              Live Location & Emergency Services
+              {t?.locCardTitle || "Location & Nearby Help"}
             </p>
 
             <p className="text-lg font-bold text-navy-900 mt-1">
-              Location & Nearby Help
+              {t?.dashLocation || "Location & Nearby Help"}
             </p>
 
             <p className="text-xs text-rose-700 font-semibold mt-2 inline-flex items-center gap-1">
-              Open location map <ArrowRight className="w-3.5 h-3.5" />
+              {t?.dashOpenLocationMap || "Open location map"}{" "}
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
@@ -245,15 +261,16 @@ export default function DashboardPage() {
         >
           <div>
             <p className="text-sm text-slate-500 font-medium">
-              Cycle &amp; Symptom Analytics
+              {t?.dashPcosAnalytics || "Cycle & Symptom Analytics"}
             </p>
 
             <p className="text-lg font-bold text-navy-900 mt-1">
-              PCOS Symptom Tracker
+              {t?.dashPcosTracker || "PCOS Symptom Tracker"}
             </p>
 
             <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
-              Log &amp; view trends <ArrowRight className="w-3.5 h-3.5" />
+              {t?.dashLogViewTrends || "Log & view trends"}{" "}
+              <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
@@ -261,7 +278,6 @@ export default function DashboardPage() {
             <Activity className="w-5 h-5" />
           </div>
         </Link>
-
       </div>
     </DashboardLayout>
   );

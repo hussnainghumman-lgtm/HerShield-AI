@@ -28,7 +28,7 @@ function RecenterMap({ lat, lng }) {
 
 export default function TrackLocationPage() {
   const { sessionId } = useParams();
-  const { currentRegion } = useRegion() || {};
+  const { currentRegion, t } = useRegion() || {};
 
   const [snapshot, setSnapshot] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -109,20 +109,21 @@ export default function TrackLocationPage() {
             {snapshot && snapshot.active && !endedReason ? (
               <span className="inline-flex items-center gap-1.5 text-emerald-700">
                 <Radio className="w-4 h-4 animate-pulse" />
-                Live Ephemeral Location Stream
+                {t?.trackLiveStream || "Live Ephemeral Location Stream"}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 text-slate-500">
                 <MapPin className="w-4 h-4" />
-                Live Location Share
+                {t?.trackLiveShare || "Live Location Share"}
               </span>
             )}
           </div>
           <h1 className="text-2xl font-bold text-navy-900">
-            {snapshot?.label || "Shared Safety Check-In"}
+            {snapshot?.label || t?.trackDefaultTitle || "Shared Safety Check-In"}
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Coordinates remain temporary in memory only and expire automatically without permanent storage.
+            {t?.trackSubtitle ||
+              "Coordinates remain temporary in memory only and expire automatically without permanent storage."}
           </p>
         </div>
 
@@ -133,7 +134,7 @@ export default function TrackLocationPage() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold whitespace-nowrap shrink-0 transition"
           >
-            Open in Google Maps
+            {t?.openGoogleMaps || "Open in Google Maps"}
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         )}
@@ -148,13 +149,14 @@ export default function TrackLocationPage() {
           <ShieldAlert className="w-10 h-10 text-amber-600 mx-auto" />
           <h2 className="text-lg font-bold text-navy-900">{error}</h2>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
-            Live share rooms expire automatically after their configured window or when the sender ends sharing.
+            {t?.trackSubtitle ||
+              "Live share rooms expire automatically after their configured window or when the sender ends sharing."}
           </p>
           <Link
             to="/"
             className="inline-block px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition"
           >
-            Return to HerShield AI
+            {t?.trackReturnHome || "Return to HerShield AI"}
           </Link>
         </div>
       )}
@@ -171,20 +173,26 @@ export default function TrackLocationPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs text-slate-500">Coordinates</p>
+              <p className="text-xs text-slate-500">
+                {t?.trackCoordinates || "Coordinates"}
+              </p>
               <p className="text-sm font-bold text-navy-900 mt-1 tabular-nums">
                 {snapshot.lat.toFixed(5)}, {snapshot.lng.toFixed(5)}
               </p>
             </div>
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs text-slate-500">Last Updated</p>
+              <p className="text-xs text-slate-500">
+                {t?.trackLastUpdated || "Last Updated"}
+              </p>
               <p className="text-sm font-bold text-navy-900 mt-1 tabular-nums inline-flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-brand-700" />
                 {new Date(snapshot.updatedAt).toLocaleTimeString()}
               </p>
             </div>
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs text-slate-500">Expires At</p>
+              <p className="text-xs text-slate-500">
+                {t?.trackExpiresAt || "Expires At"}
+              </p>
               <p className="text-sm font-bold text-navy-900 mt-1 tabular-nums">
                 {new Date(snapshot.expiresAt).toLocaleTimeString()}
               </p>
@@ -206,7 +214,7 @@ export default function TrackLocationPage() {
                 <Popup>
                   <strong>{snapshot.label}</strong>
                   <br />
-                  Updated {new Date(snapshot.updatedAt).toLocaleTimeString()}
+                  {new Date(snapshot.updatedAt).toLocaleTimeString()}
                 </Popup>
               </Marker>
             </MapContainer>
@@ -215,8 +223,11 @@ export default function TrackLocationPage() {
       )}
 
       <p className="text-xs text-red-700 font-medium">
-        If someone is in immediate danger{currentRegion ? ` in ${currentRegion.label}` : ""}, call{" "}
-        {currentRegion ? currentRegion.summary : "112 (Emergency) / 110 (Police)"} directly.
+        {t?.sosDangerPrefix || "In immediate danger"}
+        {currentRegion ? ` (${currentRegion.label})` : ""},{" "}
+        {t?.sosCallDirectly || "call"}{" "}
+        {currentRegion ? currentRegion.summary : "112 (Emergency) / 110 (Police)"}{" "}
+        {t?.sosDirectlyWord || "directly."}
       </p>
     </div>
   );

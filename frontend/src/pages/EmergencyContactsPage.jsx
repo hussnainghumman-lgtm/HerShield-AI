@@ -13,6 +13,7 @@ import {
 import DashboardLayout from "../components/DashboardLayout";
 import { contactsService } from "../services/contactsService";
 import { useAuth } from "../context/AuthContext";
+import { useRegion } from "../context/RegionContext";
 
 const emptyForm = {
   name: "",
@@ -24,6 +25,7 @@ const emptyForm = {
 
 export default function EmergencyContactsPage() {
   const { user } = useAuth();
+  const { t } = useRegion() || {};
 
   const [contacts, setContacts] = useState([]);
   const [form, setForm] = useState(emptyForm);
@@ -179,23 +181,25 @@ export default function EmergencyContactsPage() {
 
   const handleQuickCheckInNotice = (contact) => {
     setTestBanner(
-      `Ready to check in with ${contact.name} (${contact.relationship}). Use the Emergency SOS button on the home page to send your live location via Share, WhatsApp, SMS, or Email.`
+      `${contact.name} (${contact.relationship}) — ${t?.sosDispatchHint || "Use Emergency SOS on Home to alert via Share, WhatsApp, SMS, or Email."}`
     );
   };
 
   return (
     <DashboardLayout
-      title="Emergency & Trusted Contacts"
-      subtitle="Organize your trusted support circle so you can alert them quickly during an SOS check-in."
+      title={t?.contactsPageTitle || "Emergency & Trusted Contacts"}
+      subtitle={
+        t?.contactsPageSubtitle ||
+        "Organize your trusted support circle so you can alert them quickly during an SOS check-in."
+      }
     >
       <div className="space-y-6">
         <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3 text-sm text-navy-800">
           <Info className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" />
           <p>
-            <strong>Important:</strong> HerShield AI prepares alerts and live
-            location links for you to send via Share, WhatsApp, SMS, or Email,
-            but it does not place automatic phone calls. Contact local emergency
-            services directly if you need immediate assistance.
+            <strong>{t?.safetyNoticePrefix || "Safety Notice:"}</strong>{" "}
+            {t?.safetyNoticeBody ||
+              "HerShield AI does not place automatic emergency calls."}
           </p>
         </div>
 
@@ -212,7 +216,7 @@ export default function EmergencyContactsPage() {
               onClick={() => setTestBanner("")}
               className="text-xs px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25"
             >
-              Dismiss
+              {t?.aiDismiss || "Dismiss"}
             </button>
           </div>
         )}
@@ -225,12 +229,14 @@ export default function EmergencyContactsPage() {
           >
             <h2 className="font-bold text-lg text-navy-900 flex items-center gap-2">
               <UserPlus className="w-5 h-5 text-brand-700" />
-              {editingId ? "Edit Trusted Contact" : "Add Trusted Contact"}
+              {editingId
+                ? t?.contactsEditTitle || "Edit Trusted Contact"
+                : t?.contactsAddTitle || "Add Trusted Contact"}
             </h2>
 
             <div>
               <label className="block text-xs font-semibold text-navy-700 mb-1">
-                Full Name *
+                {t?.contactsFullName || "Full Name *"}
               </label>
               <input
                 type="text"
@@ -239,14 +245,14 @@ export default function EmergencyContactsPage() {
                 onChange={(e) =>
                   setForm({ ...form, name: e.target.value })
                 }
-                placeholder="e.g., Sarah Jenkins"
+                placeholder="Sarah Jenkins"
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-navy-700 mb-1">
-                Relationship *
+                {t?.contactsRelationship || "Relationship *"}
               </label>
               <input
                 type="text"
@@ -255,14 +261,14 @@ export default function EmergencyContactsPage() {
                 onChange={(e) =>
                   setForm({ ...form, relationship: e.target.value })
                 }
-                placeholder="Sister, Friend, Mentor..."
+                placeholder="Sister, Friend..."
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-navy-700 mb-1">
-                Phone Reference (Informational)
+                {t?.contactsPhone || "Phone Reference (Informational)"}
               </label>
               <input
                 type="text"
@@ -277,7 +283,7 @@ export default function EmergencyContactsPage() {
 
             <div>
               <label className="block text-xs font-semibold text-navy-700 mb-1">
-                Email
+                {t?.emailLabel || "Email"}
               </label>
               <input
                 type="email"
@@ -299,7 +305,7 @@ export default function EmergencyContactsPage() {
                 }
                 className="rounded text-brand-700 focus:ring-brand-500"
               />
-              Set as primary trusted contact
+              {t?.contactsSetPrimary || "Set as primary trusted contact"}
             </label>
 
             <button
@@ -308,10 +314,10 @@ export default function EmergencyContactsPage() {
               className="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-50 text-white text-sm font-semibold transition"
             >
               {saving
-                ? "Saving..."
+                ? t?.pcosSaving || "Saving..."
                 : editingId
-                ? "Update Contact"
-                : "Save Contact"}
+                ? t?.contactsUpdateBtn || "Update Contact"
+                : t?.contactsSaveBtn || "Save Contact"}
             </button>
 
             {editingId && (
@@ -320,8 +326,8 @@ export default function EmergencyContactsPage() {
                 onClick={handleCancelEdit}
                 className="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50"
               >
-                <X className="w-4 h-4 inline mr-1" />
-                Cancel Editing
+                <X className="w-4 h-4 inline me-1" />
+                {t?.contactsCancelEdit || "Cancel Editing"}
               </button>
             )}
           </form>
@@ -330,11 +336,12 @@ export default function EmergencyContactsPage() {
           <div className="lg:col-span-7 space-y-4">
             {loadingContacts ? (
               <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
-                Loading your trusted contacts...
+                {t?.sosLocating || "Loading..."}
               </div>
             ) : contacts.length === 0 ? (
               <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
-                No contacts added yet. Use the form to add a trusted person.
+                {t?.contactsEmpty ||
+                  "No contacts added yet. Use the form to add a trusted person."}
               </div>
             ) : (
               contacts.map((contact) => (
@@ -350,7 +357,7 @@ export default function EmergencyContactsPage() {
 
                       {contact.isPrimary && (
                         <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-100 text-brand-800">
-                          Primary
+                          {t?.contactsPrimaryBadge || "Primary"}
                         </span>
                       )}
                     </div>
@@ -379,14 +386,14 @@ export default function EmergencyContactsPage() {
                       className="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-semibold inline-flex items-center gap-1"
                     >
                       <BellRing className="w-3.5 h-3.5" />
-                      Quick Check-In
+                      {t?.contactsQuickCheckIn || "Quick Check-In"}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleEdit(contact)}
                       className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-brand-700"
-                      title="Edit contact"
+                      title={t?.contactsEditTitle || "Edit contact"}
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
@@ -397,7 +404,7 @@ export default function EmergencyContactsPage() {
                         onClick={() => handlePrimary(contact.id)}
                         disabled={saving}
                         className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-brand-700 disabled:opacity-50"
-                        title="Make primary"
+                        title={t?.contactsSetPrimary || "Make primary"}
                       >
                         <Star className="w-4 h-4" />
                       </button>
@@ -408,7 +415,7 @@ export default function EmergencyContactsPage() {
                       onClick={() => setDeleteId(contact.id)}
                       disabled={saving}
                       className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:text-red-600 disabled:opacity-50"
-                      title="Delete contact"
+                      title={t?.contactsYesDelete || "Delete contact"}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -418,7 +425,8 @@ export default function EmergencyContactsPage() {
                   {deleteId === contact.id && (
                     <div className="w-full bg-red-50 border border-red-200 rounded-xl p-4">
                       <p className="text-sm text-red-800 font-semibold mb-3">
-                        Are you sure you want to delete {contact.name}?
+                        {t?.contactsDeleteConfirm || "Are you sure you want to delete"}{" "}
+                        {contact.name}?
                       </p>
 
                       <div className="flex gap-2">
@@ -428,7 +436,7 @@ export default function EmergencyContactsPage() {
                           disabled={saving}
                           className="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50"
                         >
-                          Yes, Delete
+                          {t?.contactsYesDelete || "Yes, Delete"}
                         </button>
 
                         <button
@@ -436,7 +444,7 @@ export default function EmergencyContactsPage() {
                           onClick={() => setDeleteId(null)}
                           className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold"
                         >
-                          Cancel
+                          {t?.contactsCancel || "Cancel"}
                         </button>
                       </div>
                     </div>

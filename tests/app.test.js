@@ -4,7 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { ROLE_INSTRUCTIONS, sanitizeHistory } from "../lib/aiChatUtils.js";
+import {
+  ROLE_INSTRUCTIONS,
+  UNIFIED_ASSISTANT_INSTRUCTION,
+  SUPPORTED_LANGUAGE_NAMES,
+  buildLocalizedSystemInstruction,
+  sanitizeHistory,
+} from "../lib/aiChatUtils.js";
 import { createRateLimiter } from "../lib/rateLimiter.js";
 import {
   parseCoordinates,
@@ -28,6 +34,17 @@ import {
   EMERGENCY_REFERENCE_NUMBERS,
   EMERGENCY_REGIONS,
 } from "../frontend/src/data/mockData.js";
+import {
+  LANGUAGE_OPTIONS,
+  UI_TRANSLATIONS,
+  getTranslations,
+} from "../frontend/src/i18n/translations.js";
+import { getLocalizedContent } from "../frontend/src/i18n/contentTranslations.js";
+import {
+  SPEECH_LOCALE_MAP,
+  getSpeechLocale,
+  appendTranscript,
+} from "../frontend/src/utils/voiceUtils.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -116,6 +133,8 @@ test("AI Chat ROLE_INSTRUCTIONS exposes all 4 roles with safety boundaries", () 
   ]);
   assert.match(ROLE_INSTRUCTIONS.safety.systemInstruction, /112.*911.*999/);
   assert.match(ROLE_INSTRUCTIONS.wellness.systemInstruction, /do not provide medical diagnoses/i);
+  assert.match(UNIFIED_ASSISTANT_INSTRUCTION, /112.*911.*999/);
+  assert.match(UNIFIED_ASSISTANT_INSTRUCTION, /do not provide medical diagnoses/i);
 });
 
 test("sanitizeHistory filters invalid turns, normalizes roles, and starts with user", () => {
@@ -432,6 +451,131 @@ test("createGeocodeCache and geocodePlaceQuery handle lookups, caching, and inva
   }));
   assert.equal(empty, null);
 });
+
+test("Multi-language i18n supports 8 popular languages with RTL metadata and localized AI prompt directives", () => {
+  const codes = LANGUAGE_OPTIONS.map((item) => item.code);
+  assert.deepEqual(codes, ["en", "de", "fr", "es", "ar", "ur", "hi", "zh"]);
+
+  for (const item of LANGUAGE_OPTIONS) {
+    assert.ok(UI_TRANSLATIONS[item.code], `Missing UI_TRANSLATIONS for ${item.code}`);
+    assert.ok(SUPPORTED_LANGUAGE_NAMES[item.code], `Missing AI language name for ${item.code}`);
+    const merged = getTranslations(item.code);
+    assert.ok(merged.homeHeroDesc && merged.aiTitle && merged.resTitle);
+  }
+
+  assert.equal(LANGUAGE_OPTIONS.find((item) => item.code === "ar")?.dir, "rtl");
+  assert.equal(LANGUAGE_OPTIONS.find((item) => item.code === "ur")?.dir, "rtl");
+  assert.equal(LANGUAGE_OPTIONS.find((item) => item.code === "en")?.dir, "ltr");
+
+  assert.equal(
+    buildLocalizedSystemInstruction("Base prompt", "en"),
+    "Base prompt"
+  );
+  assert.match(
+    buildLocalizedSystemInstruction("Base prompt", "ur"),
+    /Respond in Urdu/
+  );
+  assert.match(
+    buildLocalizedSystemInstruction("Base prompt", "ar"),
+    /Respond in Arabic/
+  );
+});
+
+test("Voice dictation helpers map all 8 languages to BCP-47 locales and append transcripts cleanly", () => {
+  assert.deepEqual(Object.keys(SPEECH_LOCALE_MAP), [
+    "en",
+    "de",
+    "fr",
+    "es",
+    "ar",
+    "ur",
+    "hi",
+    "zh",
+  ]);
+  assert.equal(getSpeechLocale("de"), "de-DE");
+  assert.equal(getSpeechLocale("ur"), "ur-PK");
+  assert.equal(getSpeechLocale("ar"), "ar-SA");
+  assert.equal(getSpeechLocale("zh"), "zh-CN");
+  assert.equal(getSpeechLocale("unknown"), "en-GB");
+
+  assert.equal(appendTranscript("", "Hello safety planner"), "Hello safety planner");
+  assert.equal(
+    appendTranscript(
+      "SOS! I need help right now.",
+      "Please meet me at Main Station",
+      {
+        replaceIfDefault: true,
+        defaultText: "SOS! I need help right now.",
+      }
+    ),
+    "Please meet me at Main Station"
+  );
+  assert.equal(
+    appendTranscript("First part", "second part"),
+    "First part second part"
+  );
+});
+
+test("Complete 8-language UI & content localization covers voice, print report, charts, notes, and checklists", () => {
+  const enContent = getLocalizedContent("en");
+
+  for (const item of LANGUAGE_OPTIONS) {
+    const t = getTranslations(item.code);
+    assert.ok(t.voiceStart && t.voiceStop && t.voiceListening);
+    assert.ok(t.pcosPrintReport && t.pcosReportTitle && t.chartFreqTitle);
+    assert.ok(t.chartPainFatigueTitle && t.chartCycleTitle && t.chartSeverityTitle);
+    assert.ok(t.bandNone && t.moodSteady);
+
+    const content = getLocalizedContent(item.code);
+    assert.equal(content.safetyResources.length, enContent.safetyResources.length);
+    assert.equal(content.educationModules.length, enContent.educationModules.length);
+    assert.equal(content.womensHealthTopics.length, enContent.womensHealthTopics.length);
+    assert.equal(content.pcosCards.length, 3);
+    assert.equal(content.focusNotes.length, 4);
+    assert.equal(content.emergencyRefNumbers.length, 5);
+
+    content.safetyResources.forEach((res, idx) => {
+      assert.equal(
+        res.checklist.length,
+        enContent.safetyResources[idx].checklist.length,
+        `Checklist count mismatch for ${res.id} in ${item.code}`
+      );
+      if (item.code !== "en") {
+        assert.notEqual(res.checklist[0], enContent.safetyResources[idx].checklist[0]);
+      }
+    });
+
+    content.educationModules.forEach((mod, idx) => {
+      assert.equal(
+        mod.keyTakeaways.length,
+        enContent.educationModules[idx].keyTakeaways.length,
+        `Takeaway count mismatch for ${mod.id} in ${item.code}`
+      );
+      assert.ok(mod.scenarioTip);
+      if (item.code !== "en") {
+        assert.notEqual(mod.scenarioTip, enContent.educationModules[idx].scenarioTip);
+      }
+    });
+
+    content.womensHealthTopics.forEach((topic, idx) => {
+      assert.equal(
+        topic.highlights.length,
+        enContent.womensHealthTopics[idx].highlights.length
+      );
+      assert.equal(
+        topic.questionsForDoctor.length,
+        enContent.womensHealthTopics[idx].questionsForDoctor.length
+      );
+      if (item.code !== "en") {
+        assert.notEqual(
+          topic.questionsForDoctor[0],
+          enContent.womensHealthTopics[idx].questionsForDoctor[0]
+        );
+      }
+    });
+  }
+});
+
 
 
 

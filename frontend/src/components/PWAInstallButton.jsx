@@ -1,9 +1,11 @@
 import React from "react";
 import { Download } from "lucide-react";
 import { usePWAInstall } from "../hooks/usePWAInstall";
+import { useRegion } from "../context/RegionContext";
 
 export default function PWAInstallButton({ compact = false }) {
   const { isInstallable, promptInstall } = usePWAInstall();
+  const { t } = useRegion() || {};
 
   if (!isInstallable) return null;
 
@@ -17,7 +19,7 @@ export default function PWAInstallButton({ compact = false }) {
       title="Install HerShield AI for quick offline access"
     >
       <Download className="w-3.5 h-3.5" />
-      Install App
+      {t?.installApp || "Install App"}
     </button>
   );
 }

@@ -26,5 +26,12 @@
   "devDependencies": {
     "eslint": "^10.16.0",
     "vite-plugin-pwa": "^2.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true,
+    "esbuild@0.18.20": true,
+    "protobufjs@7.6.6": true
   }
 }

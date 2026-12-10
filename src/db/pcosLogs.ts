@@ -112,6 +112,56 @@ export async function createPcosLogForUser(
   }
 }
 
+export async function updatePcosLogForUser(
+  uid: string,
+  email: string,
+  logId: number,
+  rawInput: Record<string, unknown>
+) {
+  if (!Number.isInteger(logId) || logId <= 0) {
+    const err = new Error("Invalid symptom log ID.");
+    (err as Error & { status?: number }).status = 400;
+    throw err;
+  }
+
+  const validated = validatePcosLogInput(rawInput);
+  if (!validated.ok) {
+    const err = new Error(validated.error);
+    (err as Error & { status?: number }).status = 400;
+    throw err;
+  }
+
+  try {
+    const userRow = await getOrCreateUser(uid, email);
+    const updated = await db
+      .update(pcosLogs)
+      .set({
+        ...validated.data,
+      })
+      .where(and(eq(pcosLogs.id, logId), eq(pcosLogs.userId, userRow.id)))
+      .returning({
+        id: pcosLogs.id,
+        logDate: pcosLogs.logDate,
+        cycleDay: pcosLogs.cycleDay,
+        painLevel: pcosLogs.painLevel,
+        fatigueLevel: pcosLogs.fatigueLevel,
+        acneSeverity: pcosLogs.acneSeverity,
+        sleepHours: pcosLogs.sleepHours,
+        mood: pcosLogs.mood,
+        menstrualFlow: pcosLogs.menstrualFlow,
+        focusMode: pcosLogs.focusMode,
+        createdAt: pcosLogs.createdAt,
+      });
+
+    return updated[0] || null;
+  } catch (error) {
+    console.error("Failed to update symptom log:", error);
+    throw new Error("Unable to update symptom entry right now.", {
+      cause: error,
+    });
+  }
+}
+
 export async function deletePcosLogForUser(
   uid: string,
   email: string,

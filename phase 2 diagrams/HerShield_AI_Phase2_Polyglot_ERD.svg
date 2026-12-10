@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 560" width="1160" height="560" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
-  <rect width="1160" height="560" fill="#F8FAFC" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 620" width="1160" height="620" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <rect width="1160" height="620" fill="#F8FAFC" />
   <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">HerShield AI — Phase 2 Polyglot Database ER Model</text>
 
   <!-- Store 1: Cloud Firestore -->
-  <rect x="30" y="64" width="350" height="466" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
+  <rect x="30" y="64" width="350" height="526" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
   <text x="205" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">1. Cloud Firestore (NoSQL Document DB)</text>
 
   <rect x="52" y="114" width="306" height="164" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
@@ -15,7 +15,7 @@
   <text x="68" y="228" font-size="12" fill="#334155">    safetyStatus : string</text>
   <text x="68" y="248" font-size="12" fill="#334155">    createdAt, lastCheckIn : timestamp</text>
 
-  <rect x="52" y="314" width="306" height="194" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
+  <rect x="52" y="314" width="306" height="202" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
   <text x="68" y="338" font-size="13" font-weight="700" fill="#0F172A">TRUSTED_CONTACT (subcollection)</text>
   <line x1="52" y1="348" x2="358" y2="348" stroke="#FDE68A" />
   <text x="68" y="368" font-size="12" fill="#334155">PK  contactId : string</text>
@@ -30,7 +30,7 @@
   <text x="215" y="300" font-size="11" font-weight="700" fill="#92400E">1 : N</text>
 
   <!-- Store 2: Cloud SQL PostgreSQL -->
-  <rect x="410" y="64" width="390" height="466" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="2" />
+  <rect x="410" y="64" width="390" height="526" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="2" />
   <text x="605" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">2. Cloud SQL PostgreSQL (3NF Relational)</text>
 
   <rect x="434" y="114" width="342" height="122" rx="10" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5" />
@@ -41,7 +41,7 @@
   <text x="450" y="208" font-size="12" fill="#334155">    email : text NOT NULL</text>
   <text x="450" y="226" font-size="12" fill="#334155">    created_at : timestamp DEFAULT now()</text>
 
-  <rect x="434" y="274" width="342" height="234" rx="10" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5" />
+  <rect x="434" y="274" width="342" height="294" rx="10" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5" />
   <text x="450" y="298" font-size="13" font-weight="700" fill="#0F172A">public.pcos_logs</text>
   <line x1="434" y1="308" x2="776" y2="308" stroke="#BBF7D0" />
   <text x="450" y="328" font-size="12" fill="#334155">PK  id : serial NOT NULL</text>
@@ -52,14 +52,17 @@
   <text x="450" y="428" font-size="12" fill="#334155">    fatigue_level : integer NULL (CHECK 0..10)</text>
   <text x="450" y="448" font-size="12" fill="#334155">    acne_severity : integer NULL (CHECK 0..5)</text>
   <text x="450" y="468" font-size="12" fill="#334155">    sleep_hours : real NULL (CHECK 0..24)</text>
-  <text x="450" y="488" font-size="12" fill="#334155">    mood : text NULL · created_at : timestamp</text>
+  <text x="450" y="488" font-size="12" fill="#334155">    mood : text NULL</text>
+  <text x="450" y="508" font-size="12" fill="#166534">    menstrual_flow : text NULL (CHECK 5 values)</text>
+  <text x="450" y="528" font-size="12" fill="#166534">    focus_mode : text NULL (CHECK 3 modes)</text>
+  <text x="450" y="548" font-size="12" fill="#334155">    created_at : timestamp DEFAULT now()</text>
 
   <line x1="605" y1="236" x2="605" y2="274" stroke="#16A34A" stroke-width="2" />
   <text x="615" y="260" font-size="11" font-weight="700" fill="#166534">1 : N (ON DELETE CASCADE)</text>
 
-  <!-- Store 3: Ephemeral Memory Store -->
-  <rect x="830" y="64" width="300" height="466" rx="14" fill="#FFF1F2" stroke="#E11D48" stroke-width="2" />
-  <text x="980" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#9F1239">3. Ephemeral In-Memory Store</text>
+  <!-- Store 3: Ephemeral Memory & Offline Browser Cache -->
+  <rect x="830" y="64" width="300" height="526" rx="14" fill="#FFF1F2" stroke="#E11D48" stroke-width="2" />
+  <text x="980" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#9F1239">3. Ephemeral RAM &amp; Local Cache</text>
 
   <rect x="850" y="114" width="260" height="250" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
   <text x="866" y="138" font-size="13" font-weight="700" fill="#0F172A">LIVE_LOCATION_ROOM</text>
@@ -73,6 +76,16 @@
   <text x="866" y="288" font-size="12" fill="#334155">    expiresAt : ms (5–60m TTL)</text>
   <text x="866" y="314" font-size="11.5" font-weight="600" fill="#9F1239">Zero Disk / Zero DB Persistence</text>
   <text x="866" y="334" font-size="11.5" fill="#475569">Real-time SSE subscriber broadcast</text>
+
+  <rect x="850" y="384" width="260" height="184" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
+  <text x="866" y="408" font-size="13" font-weight="700" fill="#0F172A">BROWSER_OFFLINE_CACHE</text>
+  <line x1="850" y1="418" x2="1110" y2="418" stroke="#FECDD3" />
+  <text x="866" y="438" font-size="12" fill="#334155">    cachedContacts : JSON (per UID)</text>
+  <text x="866" y="458" font-size="12" fill="#334155">    savedPlaces : JSON (offline stays/help)</text>
+  <text x="866" y="478" font-size="12" fill="#334155">    theme : "light" | "dark"</text>
+  <text x="866" y="498" font-size="12" fill="#334155">    focusMode : symptom tracker pref</text>
+  <text x="866" y="524" font-size="11.5" font-weight="600" fill="#9F1239">localStorage only (Offline SOS ready)</text>
+  <text x="866" y="544" font-size="11.5" fill="#475569">Syncs automatically when back online</text>
 
   <line x1="358" y1="175" x2="434" y2="175" stroke="#6D28D9" stroke-width="2" stroke-dasharray="5 3" />
   <text x="396" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D28D9">UID link</text>

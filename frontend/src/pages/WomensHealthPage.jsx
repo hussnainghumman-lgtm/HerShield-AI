@@ -70,13 +70,13 @@ export default function WomensHealthPage() {
           className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold whitespace-nowrap shrink-0 transition"
         >
           <Activity className="w-4 h-4" />
-          {t?.healthOpenTracker || "Open PCOS Symptom Tracker"}
+          {t?.healthOpenTracker || "Open Women's Symptom Tracker"}
           <ArrowRight className="w-4 h-4 rtl:rotate-180" />
         </Link>
       </div>
 
-      <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3 text-sm text-navy-800">
-        <ShieldAlert className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" />
+      <div className="bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 rounded-2xl p-4 flex items-start gap-3 text-sm text-navy-800 dark:text-slate-200">
+        <ShieldAlert className="w-5 h-5 text-brand-700 dark:text-brand-300 shrink-0 mt-0.5" />
         <p>
           <strong>{t?.healthDisclaimerPrefix || "Medical Disclaimer:"}</strong>{" "}
           {t?.healthDisclaimerBody ||
@@ -94,7 +94,7 @@ export default function WomensHealthPage() {
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
               selectedCategory === cat
                 ? "bg-brand-700 text-white"
-                : "bg-white border border-slate-200 text-navy-800 hover:bg-slate-100"
+                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             {cat === ALL_FILTER ? t?.resAll || "All" : cat}
@@ -106,22 +106,22 @@ export default function WomensHealthPage() {
         {visibleTopics.map((topic) => (
           <div
             key={topic.id}
-            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between"
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between"
           >
             <div>
-              <span className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 mb-3">
+              <span className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 mb-3">
                 {topic.category}
               </span>
-              <h2 className="text-xl font-bold text-navy-900">{topic.title}</h2>
-              <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+              <h2 className="text-xl font-bold text-navy-900 dark:text-slate-100">{topic.title}</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
                 {topic.summary}
               </p>
 
-              <div className="mt-4 pt-4 border-t border-slate-100">
-                <p className="text-xs font-semibold uppercase tracking-wider text-navy-700 mb-2">
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <p className="text-xs font-semibold uppercase tracking-wider text-navy-700 dark:text-slate-300 mb-2">
                   {t?.healthHighlights || "Helpful Highlights"}
                 </p>
-                <ul className="space-y-1.5 text-sm text-slate-700 list-disc ps-5">
+                <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-300 list-disc ps-5">
                   {topic.highlights.map((h, i) => (
                     <li key={i}>{h}</li>
                   ))}
@@ -143,20 +143,20 @@ export default function WomensHealthPage() {
             </div>
 
             {topic.questionsForDoctor?.length > 0 && (
-              <div className="mt-5 pt-4 border-t border-slate-100 bg-slate-50 rounded-xl p-4">
+              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 rounded-xl p-4">
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-800 inline-flex items-center gap-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-800 dark:text-brand-300 inline-flex items-center gap-1.5">
                     <ClipboardCheck className="w-3.5 h-3.5" />
                     {t?.healthQuestionsTitle || "Questions for Your Appointment"}
                   </p>
                   <button
                     type="button"
                     onClick={() => handleCopyQuestions(topic)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-800 dark:hover:text-brand-200"
                   >
                     {copiedId === topic.id ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         {t?.copied || "Copied"}
                       </>
                     ) : (
@@ -167,7 +167,7 @@ export default function WomensHealthPage() {
                     )}
                   </button>
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-700 list-disc ps-4">
+                <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 list-disc ps-4">
                   {topic.questionsForDoctor.map((q, idx) => (
                     <li key={idx}>{q}</li>
                   ))}

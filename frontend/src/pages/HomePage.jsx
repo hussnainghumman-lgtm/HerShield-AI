@@ -146,10 +146,10 @@ export default function HomePage() {
       {/* Core Features */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="text-3xl font-bold text-navy-900">
+          <h2 className="text-3xl font-bold text-navy-900 dark:text-slate-100">
             {t?.homeSectionTitle || "Designed for Clarity, Privacy & Confidence"}
           </h2>
-          <p className="mt-3 text-slate-600">
+          <p className="mt-3 text-slate-600 dark:text-slate-300">
             {t?.homeSectionSubtitle ||
               "Explore safety tools, trusted contacts, location-based information, educational content, and supportive resources."}
           </p>
@@ -160,23 +160,23 @@ export default function HomePage() {
             <Link
               key={to}
               to={to}
-              className="group bg-white rounded-2xl border border-slate-200 p-6 hover:border-brand-500 hover:shadow-md transition flex flex-col justify-between"
+              className="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 hover:border-brand-500 hover:shadow-md transition flex flex-col justify-between"
             >
               <div>
-                <div className="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4 group-hover:bg-brand-700 group-hover:text-white transition">
+                <div className="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center mb-4 group-hover:bg-brand-700 group-hover:text-white transition">
                   <Icon className="w-5 h-5" />
                 </div>
 
-                <h3 className="text-lg font-bold text-navy-900">
+                <h3 className="text-lg font-bold text-navy-900 dark:text-slate-100">
                   {title}
                 </h3>
 
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {desc}
                 </p>
               </div>
 
-              <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">
+              <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 dark:text-brand-300">
                 {t?.exploreAction || "Explore"} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </span>
             </Link>

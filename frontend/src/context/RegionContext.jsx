@@ -5,6 +5,7 @@ import { getLocalizedContent } from "../i18n/contentTranslations";
 
 const REGION_KEY = "hershield_region_id";
 const LANG_KEY = "hershield_ui_lang";
+const THEME_KEY = "hershield_theme";
 
 export { UI_TRANSLATIONS, LANGUAGE_OPTIONS };
 
@@ -25,6 +26,15 @@ export function RegionProvider({ children }) {
       return saved && UI_TRANSLATIONS[saved] ? saved : "en";
     } catch {
       return "en";
+    }
+  });
+
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      return saved === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
     }
   });
 
@@ -55,6 +65,21 @@ export function RegionProvider({ children }) {
     }
   }, [language, currentLangMeta]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore storage failure
+    }
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
+
   const currentRegion =
     EMERGENCY_REGIONS.find((r) => r.id === regionId) || EMERGENCY_REGIONS[0];
 
@@ -76,6 +101,9 @@ export function RegionProvider({ children }) {
         languages: LANGUAGE_OPTIONS.map((item) => item.code),
         languageOptions: LANGUAGE_OPTIONS,
         currentLangMeta,
+        theme,
+        setTheme,
+        toggleTheme,
         t,
         localizedContent,
       }}

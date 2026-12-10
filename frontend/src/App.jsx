@@ -48,7 +48,7 @@ function AppShell() {
   }, [isDecoyMode, navigate]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 dark:text-slate-100 transition-colors">
       {!isDecoyMode && <OfflineIndicator />}
       {!isDecoyMode && <SafetyBanner />}
       {!isDecoyMode && <Navbar />}
@@ -91,10 +91,10 @@ function AppShell() {
             path="*"
             element={
               <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-                <h1 className="text-3xl font-bold text-navy-900">
+                <h1 className="text-3xl font-bold text-navy-900 dark:text-slate-100">
                   {t.notFoundTitle}
                 </h1>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
                   {t.notFoundDesc}
                 </p>
                 <Link

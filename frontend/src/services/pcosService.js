@@ -127,6 +127,20 @@ export async function seedSamplePcosLogs() {
   return data.seeded || [];
 }
 
+export async function updatePcosLog(id, entry) {
+  const headers = await getAuthHeaders();
+  const response = await fetch(`/api/pcos-logs/${id}`, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify(entry),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data?.error || "Unable to update symptom entry right now.");
+  }
+  return data.log;
+}
+
 export async function deletePcosLog(id) {
   const headers = await getAuthHeaders();
   const response = await fetch(`/api/pcos-logs/${id}`, {

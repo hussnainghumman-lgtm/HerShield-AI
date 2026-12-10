@@ -36,29 +36,29 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-8">
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-navy-900 text-white flex items-center justify-center mx-auto mb-3">
+          <div className="w-12 h-12 rounded-xl bg-navy-900 dark:bg-brand-700 text-white flex items-center justify-center mx-auto mb-3">
             <UserPlus className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-bold text-navy-900">
+          <h1 className="text-2xl font-bold text-navy-900 dark:text-slate-100">
             {t?.registerTitle || "Create Account"}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
             {t?.registerSubtitle ||
               "Join HerShield AI to personalize your safety tools"}
           </p>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+          <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-200 text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-navy-800 mb-1">
+            <label className="block text-sm font-medium text-navy-800 dark:text-slate-200 mb-1">
               {t?.registerFullName || "Full Name"}
             </label>
             <input
@@ -66,13 +66,13 @@ export default function RegisterPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Maya Lin"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-navy-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-navy-800 mb-1">
+            <label className="block text-sm font-medium text-navy-800 dark:text-slate-200 mb-1">
               {t?.authEmailLabel || "Email Address"}
             </label>
             <input
@@ -80,13 +80,13 @@ export default function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="maya@example.com"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-navy-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-navy-800 mb-1">
+            <label className="block text-sm font-medium text-navy-800 dark:text-slate-200 mb-1">
               {t?.authPasswordLabel || "Password"}
             </label>
             <input
@@ -94,13 +94,13 @@ export default function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-navy-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-navy-800 mb-1">
+            <label className="block text-sm font-medium text-navy-800 dark:text-slate-200 mb-1">
               {t?.registerConfirmPw || "Confirm Password"}
             </label>
             <input
@@ -108,7 +108,7 @@ export default function RegisterPage() {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               placeholder="••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-navy-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               required
             />
           </div>
@@ -121,9 +121,9 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-300">
           {t?.registerAlready || "Already registered?"}{" "}
-          <Link to="/login" className="text-brand-700 font-semibold hover:underline">
+          <Link to="/login" className="text-brand-700 dark:text-brand-300 font-semibold hover:underline">
             {t?.authSignInBtn || "Sign In"}
           </Link>
         </p>

@@ -8,6 +8,10 @@ import {
 } from "firebase/firestore";
 
 import { db } from "../firebase/config";
+import {
+  loadCachedContacts,
+  saveCachedContacts,
+} from "../utils/offlineSafetyStorage";
 
 // Each user's contacts are stored in their own Firestore collection.
 const getContactsCollection = (userId) => {
@@ -20,15 +24,31 @@ const getContactsCollection = (userId) => {
 };
 
 export const contactsService = {
-  // Get all contacts belonging to one user.
-  async getAll(userId) {
-    if (!db) return [];
-    const snapshot = await getDocs(getContactsCollection(userId));
+  getCachedSnapshot(userId) {
+    return loadCachedContacts(userId);
+  },
 
-    return snapshot.docs.map((document) => ({
-      id: document.id,
-      ...document.data(),
-    }));
+  // Get all contacts belonging to one user, with offline local cache fallback.
+  async getAll(userId) {
+    const cached = loadCachedContacts(userId);
+    if (!db || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+      return cached.contacts;
+    }
+
+    try {
+      const snapshot = await getDocs(getContactsCollection(userId));
+      const list = snapshot.docs.map((document) => ({
+        id: document.id,
+        ...document.data(),
+      }));
+      saveCachedContacts(userId, list);
+      return list;
+    } catch (error) {
+      if (cached.contacts.length > 0) {
+        return cached.contacts;
+      }
+      throw error;
+    }
   },
 
   // Add a new contact.

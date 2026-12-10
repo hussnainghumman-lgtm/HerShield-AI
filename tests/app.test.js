@@ -19,12 +19,16 @@ import {
   createNearbyCache,
   createGeocodeCache,
   geocodePlaceQuery,
+  classifyOsmPlace,
+  mapOverpassElements,
+  isMatchingWomenAccommodationNominatimRow,
 } from "../lib/nearbyPlacesUtils.js";
 import {
   PCOS_FLOW_OPTIONS,
   PCOS_FOCUS_MODES,
   validatePcosLogInput,
   computePcosAnalytics,
+  formatPcosLogsCsv,
 } from "../lib/pcosValidation.js";
 import { createRouteCache, fetchWalkingRoute } from "../lib/routeUtils.js";
 import { createLiveLocationStore } from "../lib/liveLocationStore.js";
@@ -569,6 +573,30 @@ test("Complete 8-language UI & content localization covers voice, print report, 
     assert.ok(t.focusModeCycle && t.focusModePerimenopause && t.focusModePostpartum);
     assert.ok(t.flowNone && t.flowSpotting && t.flowLight && t.flowMedium && t.flowHeavy);
     assert.ok(t.pcosFieldFlow && t.pcosKpiFlow && t.chartSeverityFlowPanel);
+    assert.ok(
+      t.catWomenAccommodation &&
+        t.typeWomenAccommodation &&
+        t.stayNoteWomenOnly &&
+        t.stayNoteFemaleRooms &&
+        t.noWomenAccommodationNote
+    );
+    assert.ok(
+      t.pcosUpdatedNotice &&
+        t.pcosExportCsv &&
+        t.pcosEdit &&
+        t.pcosEditEntryTitle &&
+        t.pcosSaveChanges &&
+        t.pcosCancelEdit &&
+        t.contactsOfflineNotice &&
+        t.savePlaceBtn &&
+        t.savedPlaceBtn &&
+        t.savedPlacesTitle &&
+        t.savedPlacesEmpty &&
+        t.removeSavedPlace &&
+        t.searchGoogleMapsStays &&
+        t.themeDarkLabel &&
+        t.themeLightLabel
+    );
 
     const content = getLocalizedContent(item.code);
     assert.equal(content.safetyResources.length, enContent.safetyResources.length);
@@ -619,6 +647,128 @@ test("Complete 8-language UI & content localization covers voice, print report, 
     });
   }
 });
+
+test("classifyOsmPlace and mapOverpassElements detect women-only accommodation and shelters without mixing regular hotels", () => {
+  assert.deepEqual(
+    classifyOsmPlace({ tourism: "hotel", female: "only", name: "Safe Haven Stay" }),
+    { type: "women_accommodation", stayScope: "women_only" }
+  );
+  assert.deepEqual(
+    classifyOsmPlace({ tourism: "hotel", name: "Frauenhotel Artemisia" }),
+    { type: "women_accommodation", stayScope: "women_only" }
+  );
+  assert.deepEqual(
+    classifyOsmPlace({ tourism: "hostel", female: "yes", name: "City Hostel" }),
+    { type: "women_accommodation", stayScope: "female_rooms" }
+  );
+  assert.deepEqual(
+    classifyOsmPlace({ social_facility: "shelter", women: "yes", name: "Frauenhaus" }),
+    { type: "women_support", stayScope: null }
+  );
+  assert.equal(
+    classifyOsmPlace({ tourism: "hotel", name: "Grand Plaza Hotel" }),
+    null
+  );
+
+  const mapped = mapOverpassElements([
+    {
+      type: "node",
+      id: 101,
+      lat: 52.495,
+      lon: 13.314,
+      tags: { tourism: "hotel", name: "Frauenhotel Artemisia", female: "only" },
+    },
+    {
+      type: "node",
+      id: 101,
+      lat: 52.495,
+      lon: 13.314,
+      tags: { tourism: "hotel", name: "Frauenhotel Artemisia", female: "only" },
+    },
+    {
+      type: "way",
+      id: 202,
+      center: { lat: 52.52, lon: 13.4 },
+      tags: { tourism: "hotel", name: "Regular Mixed Hotel" },
+    },
+  ]);
+
+  assert.equal(mapped.length, 1);
+  assert.equal(mapped[0].type, "women_accommodation");
+  assert.equal(mapped[0].stayScope, "women_only");
+
+  assert.equal(
+    isMatchingWomenAccommodationNominatimRow({
+      name: "Church Army Hostel for Women",
+      category: "tourism",
+      type: "hostel",
+    }),
+    true
+  );
+  assert.equal(
+    isMatchingWomenAccommodationNominatimRow({
+      name: "Frauenhotel Hanseatin",
+      category: "tourism",
+      type: "hotel",
+      extratags: { description: "Frauenhotel" },
+    }),
+    true
+  );
+  assert.equal(
+    isMatchingWomenAccommodationNominatimRow({
+      name: "The Bloomsbury",
+      category: "tourism",
+      type: "hotel",
+      extratags: {},
+    }),
+    false
+  );
+});
+
+test("formatPcosLogsCsv outputs CSV headers, keeps zero values, escapes quotes, and neutralizes formula prefixes", () => {
+  const csv = formatPcosLogsCsv([
+    {
+      id: 101,
+      logDate: "2026-05-01",
+      focusMode: "Cycle & PCOS",
+      cycleDay: 1,
+      menstrualFlow: "Heavy",
+      painLevel: 0,
+      fatigueLevel: 6,
+      acneSeverity: null,
+      sleepHours: 7.5,
+      mood: "=CMD('calc')",
+    },
+    {
+      id: 102,
+      logDate: "2026-05-02",
+      focusMode: 'Perimenopause, "Note"',
+      cycleDay: null,
+      menstrualFlow: null,
+      painLevel: 4,
+      fatigueLevel: null,
+      acneSeverity: 2,
+      sleepHours: null,
+      mood: "Steady",
+    },
+  ]);
+
+  const lines = csv.split("\r\n");
+  assert.equal(lines.length, 3);
+  assert.equal(
+    lines[0],
+    "ID,Date,Focus Mode,Cycle Day,Menstrual Flow,Pain (0-10),Fatigue (0-10),Acne (0-5),Sleep (hrs),Mood"
+  );
+  assert.equal(
+    lines[1],
+    "101,2026-05-01,Cycle & PCOS,1,Heavy,0,6,,7.5,'=CMD('calc')"
+  );
+  assert.equal(
+    lines[2],
+    '102,2026-05-02,"Perimenopause, ""Note""",,,4,,2,,Steady'
+  );
+});
+
 
 
 

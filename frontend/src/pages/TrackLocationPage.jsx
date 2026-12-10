@@ -5,6 +5,7 @@ import { Clock, ExternalLink, MapPin, Radio, ShieldAlert } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useRegion } from "../context/RegionContext";
+import ImmediateDangerCallout from "../components/ImmediateDangerCallout";
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -28,7 +29,7 @@ function RecenterMap({ lat, lng }) {
 
 export default function TrackLocationPage() {
   const { sessionId } = useParams();
-  const { currentRegion, t } = useRegion() || {};
+  const { t } = useRegion() || {};
 
   const [snapshot, setSnapshot] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -103,25 +104,25 @@ export default function TrackLocationPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold mb-1.5">
             {snapshot && snapshot.active && !endedReason ? (
-              <span className="inline-flex items-center gap-1.5 text-emerald-700">
+              <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                 <Radio className="w-4 h-4 animate-pulse" />
                 {t?.trackLiveStream || "Live Ephemeral Location Stream"}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-slate-500">
+              <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                 <MapPin className="w-4 h-4" />
                 {t?.trackLiveShare || "Live Location Share"}
               </span>
             )}
           </div>
-          <h1 className="text-2xl font-bold text-navy-900">
+          <h1 className="text-2xl font-bold text-navy-900 dark:text-slate-100">
             {snapshot?.label || t?.trackDefaultTitle || "Shared Safety Check-In"}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
             {t?.trackSubtitle ||
               "Coordinates remain temporary in memory only and expire automatically without permanent storage."}
           </p>
@@ -141,14 +142,14 @@ export default function TrackLocationPage() {
       </div>
 
       {loading && (
-        <div className="h-80 bg-white rounded-2xl border border-slate-200 animate-pulse p-6" />
+        <div className="h-80 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 animate-pulse p-6" />
       )}
 
       {!loading && error && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4">
-          <ShieldAlert className="w-10 h-10 text-amber-600 mx-auto" />
-          <h2 className="text-lg font-bold text-navy-900">{error}</h2>
-          <p className="text-sm text-slate-600 max-w-md mx-auto">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-4">
+          <ShieldAlert className="w-10 h-10 text-amber-600 dark:text-amber-400 mx-auto" />
+          <h2 className="text-lg font-bold text-navy-900 dark:text-slate-100">{error}</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
             {t?.trackSubtitle ||
               "Live share rooms expire automatically after their configured window or when the sender ends sharing."}
           </p>
@@ -164,7 +165,7 @@ export default function TrackLocationPage() {
       {!loading && snapshot && (
         <div className="space-y-4">
           {endedReason && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
               {endedReason === "expired"
                 ? "This temporary sharing session reached its expiry time. Showing the last received location."
                 : "The sender stopped live sharing. Showing the last received location."}
@@ -172,34 +173,34 @@ export default function TrackLocationPage() {
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs text-slate-500">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {t?.trackCoordinates || "Coordinates"}
               </p>
-              <p className="text-sm font-bold text-navy-900 mt-1 tabular-nums">
+              <p className="text-sm font-bold text-navy-900 dark:text-slate-100 mt-1 tabular-nums">
                 {snapshot.lat.toFixed(5)}, {snapshot.lng.toFixed(5)}
               </p>
             </div>
-            <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs text-slate-500">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {t?.trackLastUpdated || "Last Updated"}
               </p>
-              <p className="text-sm font-bold text-navy-900 mt-1 tabular-nums inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-brand-700" />
+              <p className="text-sm font-bold text-navy-900 dark:text-slate-100 mt-1 tabular-nums inline-flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-brand-700 dark:text-brand-300" />
                 {new Date(snapshot.updatedAt).toLocaleTimeString()}
               </p>
             </div>
-            <div className="bg-white rounded-2xl border border-slate-200 p-4">
-              <p className="text-xs text-slate-500">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {t?.trackExpiresAt || "Expires At"}
               </p>
-              <p className="text-sm font-bold text-navy-900 mt-1 tabular-nums">
+              <p className="text-sm font-bold text-navy-900 dark:text-slate-100 mt-1 tabular-nums">
                 {new Date(snapshot.expiresAt).toLocaleTimeString()}
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden p-2">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden p-2">
             <MapContainer
               center={[snapshot.lat, snapshot.lng]}
               zoom={15}
@@ -222,13 +223,7 @@ export default function TrackLocationPage() {
         </div>
       )}
 
-      <p className="text-xs text-red-700 font-medium">
-        {t?.sosDangerPrefix || "In immediate danger"}
-        {currentRegion ? ` (${currentRegion.label})` : ""},{" "}
-        {t?.sosCallDirectly || "call"}{" "}
-        {currentRegion ? currentRegion.summary : "112 (Emergency) / 110 (Police)"}{" "}
-        {t?.sosDirectlyWord || "directly."}
-      </p>
+      <ImmediateDangerCallout />
     </div>
   );
 }

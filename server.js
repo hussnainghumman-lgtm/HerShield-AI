@@ -24,6 +24,7 @@ import { requireAuth } from "./src/middleware/auth.ts";
 import {
   listPcosLogsForUser,
   createPcosLogForUser,
+  updatePcosLogForUser,
   deletePcosLogForUser,
   seedSamplePcosLogsForUser,
 } from "./src/db/pcosLogs.ts";
@@ -430,6 +431,37 @@ async function startServer() {
       });
     }
   });
+
+  const handleUpdatePcosLog = async (req, res) => {
+    const limit = pcosRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "Too many requests. Please wait a moment and try again.",
+      });
+    }
+
+    const logId = Number(req.params.id);
+    try {
+      const updated = await updatePcosLogForUser(
+        req.user.uid,
+        req.user.email || "",
+        logId,
+        req.body ?? {}
+      );
+      if (!updated) {
+        return res.status(404).json({ error: "Symptom entry not found." });
+      }
+      return res.json({ log: updated });
+    } catch (error) {
+      return res.status(error?.status || 500).json({
+        error: error?.message || "Unable to update symptom entry right now.",
+      });
+    }
+  };
+
+  app.patch("/api/pcos-logs/:id", requireAuth, handleUpdatePcosLog);
+  app.put("/api/pcos-logs/:id", requireAuth, handleUpdatePcosLog);
 
   app.delete("/api/pcos-logs/:id", requireAuth, async (req, res) => {
     const limit = pcosRateLimiter(getClientIp(req));

@@ -20,6 +20,7 @@ import { useRegion } from "../context/RegionContext";
 import { contactsService } from "../services/contactsService";
 import { useVoiceDictation } from "../hooks/useVoiceDictation";
 import { appendTranscript } from "../utils/voiceUtils";
+import ImmediateDangerCallout from "./ImmediateDangerCallout";
 
 const DEFAULT_SOS_TEXT =
   "SOS! I need help right now. Please check my location and contact me immediately.";
@@ -33,7 +34,7 @@ function extractDialablePhone(phoneNote) {
 
 export default function SOSButton() {
   const { user } = useAuth();
-  const { currentRegion, language, t } = useRegion() || {};
+  const { language, t } = useRegion() || {};
 
   const [active, setActive] = useState(false);
   const [sosText, setSosText] = useState("");
@@ -129,7 +130,16 @@ export default function SOSButton() {
         }
       })
       .catch(() => {
-        // Ignore contact fetch failure in widget
+        const snapshot = contactsService.getCachedSnapshot(user.uid);
+        if (mounted && snapshot.contacts.length > 0) {
+          const sorted = [...snapshot.contacts].sort(
+            (a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary))
+          );
+          setContacts(sorted);
+          setSelectedContactId((prev) =>
+            prev && sorted.some((c) => c.id === prev) ? prev : sorted[0].id
+          );
+        }
       });
 
     return () => {
@@ -383,18 +393,18 @@ export default function SOSButton() {
   };
 
   return (
-    <div className="my-4 rounded-2xl border border-red-200 bg-white shadow-sm overflow-hidden">
+    <div className="my-4 rounded-2xl border border-red-200 dark:border-red-900/70 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
       {/* Main SOS Bar */}
-      <div className="px-5 py-4 bg-gradient-to-r from-red-50 via-white to-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="px-5 py-4 bg-gradient-to-r from-red-50 via-white to-slate-50 dark:from-red-950/40 dark:via-slate-900 dark:to-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-navy-900">
+            <h2 className="text-base font-bold text-navy-900 dark:text-slate-100">
               {t?.sosTitle || "Emergency SOS"}
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
               {t?.sosDesc ||
                 "Press SOS to immediately capture your GPS location and prepare an \"I need help\" alert to send to a trusted contact."}
             </p>
@@ -423,15 +433,22 @@ export default function SOSButton() {
         </div>
       </div>
 
+      {/* Always-visible highlighted emergency call bar when drawer is closed */}
+      {!active && (
+        <div className="px-5 py-3 border-t border-red-100 dark:border-red-900/50 bg-red-50/40 dark:bg-red-950/20">
+          <ImmediateDangerCallout />
+        </div>
+      )}
+
       {/* Active SOS Drawer */}
       {active && (
-        <div className="px-5 py-4 border-t border-red-100 bg-slate-50 space-y-3">
+        <div className="px-5 py-4 border-t border-red-100 dark:border-red-900/50 bg-slate-50 dark:bg-slate-950/60 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-red-700">
+            <div className="flex items-center gap-2 text-xs font-bold text-red-700 dark:text-red-300">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               {t?.sosReadyAt || "SOS Ready at"} {activatedAt}
             </div>
-            <span className="text-[11px] font-medium text-slate-500">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               {t?.sosDispatchHint ||
                 "Tap Share, WhatsApp, SMS, or Email below to send immediately"}
             </span>
@@ -439,9 +456,9 @@ export default function SOSButton() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             {/* Step 1: Trusted Contact */}
-            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
-              <p className="font-semibold text-navy-900 inline-flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-brand-700" />
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+              <p className="font-semibold text-navy-900 dark:text-slate-100 inline-flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-brand-700 dark:text-brand-400" />
                 {t?.sosTrustedContact || "Trusted Contact"}
               </p>
               {contacts.length > 0 ? (
@@ -450,7 +467,7 @@ export default function SOSButton() {
                     value={selectedContact?.id || ""}
                     onChange={(e) => setSelectedContactId(e.target.value)}
                     aria-label="Select trusted contact to alert"
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-navy-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     {contacts.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -459,7 +476,7 @@ export default function SOSButton() {
                       </option>
                     ))}
                   </select>
-                  <p className="text-[11px] text-slate-500 truncate">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     {contactEmail || contactPhone
                       ? [contactPhone, contactEmail].filter(Boolean).join(" • ")
                       : t?.sosNoContactDetails ||
@@ -467,7 +484,7 @@ export default function SOSButton() {
                   </p>
                 </div>
               ) : (
-                <p className="text-slate-600">
+                <p className="text-slate-600 dark:text-slate-300">
                   {user
                     ? t?.sosNoContactsSignedIn ||
                       "No trusted contacts saved yet. You can still send via WhatsApp, SMS, Share, or Copy."
@@ -478,9 +495,9 @@ export default function SOSButton() {
             </div>
 
             {/* Step 2: Live Location */}
-            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1.5">
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold text-navy-900 inline-flex items-center gap-1.5">
+                <p className="font-semibold text-navy-900 dark:text-slate-100 inline-flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-red-600" />
                   {t?.sosYourLocation || "Your Location"}
                 </p>
@@ -488,7 +505,7 @@ export default function SOSButton() {
                   type="button"
                   onClick={startLocationTracking}
                   disabled={capturingLoc}
-                  className="text-[11px] font-semibold text-brand-700 hover:underline disabled:opacity-50"
+                  className="text-[11px] font-semibold text-brand-700 dark:text-brand-400 hover:underline disabled:opacity-50"
                 >
                   {capturingLoc
                     ? t?.sosLocating || "Locating..."
@@ -499,7 +516,7 @@ export default function SOSButton() {
               </div>
               {localCoords ? (
                 <div className="space-y-1.5">
-                  <p className="text-slate-700 font-medium tabular-nums">
+                  <p className="text-slate-700 dark:text-slate-200 font-medium tabular-nums">
                     {localCoords.lat}, {localCoords.lng}
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
@@ -507,13 +524,13 @@ export default function SOSButton() {
                       href={mapUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 dark:text-brand-400 hover:underline"
                     >
                       {t?.sosOpenMapPin || "Open Map Pin"}
                       <ExternalLink className="w-3 h-3" />
                     </a>
                     {creatingLiveShare ? (
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
                         {t?.sosCreatingLive || "Creating live link..."}
                       </span>
                     ) : liveSession?.url ? (
@@ -521,7 +538,7 @@ export default function SOSButton() {
                         href={liveSession.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
                       >
                         <Radio className="w-3 h-3" />
                         {t?.sosLiveTrackActive || "Live Track Active"}
@@ -530,16 +547,16 @@ export default function SOSButton() {
                   </div>
                 </div>
               ) : (
-                <p className="text-slate-600">
+                <p className="text-slate-600 dark:text-slate-300">
                   {locStatus || t?.sosDetectingBrowser || "Detecting your browser location..."}
                 </p>
               )}
             </div>
 
             {/* Step 3: SOS Message & Send Options */}
-            <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold text-navy-900">
+                <p className="font-semibold text-navy-900 dark:text-slate-100">
                   {t?.sosMessageTitle || "SOS Message"}
                 </p>
                 <div className="flex items-center gap-2.5">
@@ -554,7 +571,7 @@ export default function SOSButton() {
                     className={`inline-flex items-center gap-1 text-[11px] font-semibold transition ${
                       voiceListening
                         ? "text-rose-700 animate-pulse"
-                        : "text-brand-700 hover:underline"
+                        : "text-brand-700 dark:text-brand-400 hover:underline"
                     }`}
                   >
                     {voiceListening ? (
@@ -572,7 +589,7 @@ export default function SOSButton() {
                   <button
                     type="button"
                     onClick={handleCopyMessage}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 dark:text-brand-400 hover:underline"
                   >
                     {copied ? (
                       <>
@@ -594,13 +611,13 @@ export default function SOSButton() {
                 value={sosText || defaultSosPrompt}
                 onChange={(e) => setSosText(e.target.value)}
                 aria-label="SOS message"
-                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-navy-900 focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"
+                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-navy-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"
               />
 
               {(voiceListening || sosVoiceErrorText) && (
                 <div
                   className={`text-[11px] flex flex-wrap items-center gap-2 ${
-                    sosVoiceErrorText ? "text-amber-700" : "text-rose-700"
+                    sosVoiceErrorText ? "text-amber-700 dark:text-amber-300" : "text-rose-700 dark:text-rose-300"
                   }`}
                 >
                   <span>
@@ -614,7 +631,7 @@ export default function SOSButton() {
                       href={window.location.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold underline text-brand-700"
+                      className="font-semibold underline text-brand-700 dark:text-brand-300"
                     >
                       {t?.openInNewTab || "Open in New Tab"}
                     </a>
@@ -664,29 +681,25 @@ export default function SOSButton() {
               </div>
 
               {shareFeedback && (
-                <p className="text-[11px] font-medium text-emerald-700">
+                <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                   {shareFeedback}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
-            <span>
-              {t?.sosDangerPrefix || "In immediate danger"}
-              {currentRegion ? ` (${currentRegion.label})` : ""},{" "}
-              {t?.sosCallDirectly || "call"}{" "}
-              {currentRegion ? currentRegion.summary : "112 (EU), 999 (UK), or 911 (US/CA)"}{" "}
-              {t?.sosDirectlyWord || "directly."}
-            </span>
-            <button
-              type="button"
-              onClick={handleEndSos}
-              className="font-semibold text-navy-800 hover:text-red-700"
-            >
-              {t?.sosBtnEnd || "End SOS"}
-            </button>
-          </div>
+          <ImmediateDangerCallout
+            className="mt-1"
+            rightAction={
+              <button
+                type="button"
+                onClick={handleEndSos}
+                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
+              >
+                {t?.sosBtnEnd || "End SOS"}
+              </button>
+            }
+          />
         </div>
       )}
     </div>

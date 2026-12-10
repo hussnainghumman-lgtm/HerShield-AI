@@ -67,9 +67,9 @@
 
   <!-- ================= ROW 1: AUTH & CONTACTS (y=156..256, center=206) ================= -->
   <rect x="60" y="156" width="330" height="100" rx="10" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.5" />
-  <text x="76" y="178" font-size="12.5" font-weight="700" fill="#4C1D95">Auth, Dashboard &amp; Quick Exit</text>
+  <text x="76" y="178" font-size="12.5" font-weight="700" fill="#4C1D95">Auth, Contacts &amp; Offline Cache</text>
   <text x="76" y="198" font-size="11" fill="#334155">• Login / Register / Forgot Password</text>
-  <text x="76" y="216" font-size="11" fill="#334155">• Trusted Contacts &amp; Check-In Status</text>
+  <text x="76" y="216" font-size="11" fill="#334155">• Offline Contacts Snapshot &amp; Light/Dark Mode</text>
   <text x="76" y="234" font-size="11" fill="#334155">• Double-Esc &amp; Button Quick Exit (/focus-notes)</text>
 
   <rect x="550" y="156" width="340" height="100" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.5" />
@@ -98,22 +98,22 @@
 
   <!-- ================= ROW 2: PCOS TRACKER & POSTGRESQL (y=276..386, center=331) ================= -->
   <rect x="60" y="276" width="330" height="110" rx="10" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.5" />
-  <text x="76" y="298" font-size="12.5" font-weight="700" fill="#4C1D95">PCOS &amp; Endometriosis Tracker</text>
-  <text x="76" y="318" font-size="11" fill="#334155">• Date Filter (7d / 30d / 90d / All) + 5 KPIs</text>
-  <text x="76" y="336" font-size="11" fill="#334155">• 4 SVG Charts (Null-Gap Preserving)</text>
-  <text x="76" y="354" font-size="11" fill="#334155">• Entry Form (0 vs null) + Visit Summary</text>
+  <text x="76" y="298" font-size="12.5" font-weight="700" fill="#4C1D95">Women's Symptom Tracker &amp; Modes</text>
+  <text x="76" y="318" font-size="11" fill="#334155">• 3 Focus Modes + Menstrual Flow + 5 KPIs</text>
+  <text x="76" y="336" font-size="11" fill="#334155">• Inline Edit, CSV Export &amp; Print/PDF Report</text>
+  <text x="76" y="354" font-size="11" fill="#334155">• 4 SVG Charts (0 vs null Gap Preserving)</text>
 
   <rect x="550" y="276" width="340" height="110" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5" />
-  <text x="566" y="298" font-size="12.5" font-weight="700" fill="#166534">PCOS REST API + Drizzle ORM</text>
-  <text x="566" y="318" font-size="11" fill="#334155">• GET / POST / DELETE /api/pcos-logs (+/sample)</text>
-  <text x="566" y="336" font-size="11" fill="#334155">• Null-vs-0 validation &amp; analytics engine</text>
+  <text x="566" y="298" font-size="12.5" font-weight="700" fill="#166534">Symptom REST API + Drizzle ORM</text>
+  <text x="566" y="318" font-size="11" fill="#334155">• GET/POST/PATCH/PUT/DELETE /api/pcos-logs</text>
+  <text x="566" y="336" font-size="11" fill="#334155">• Null-vs-0 + flow/focusMode validation</text>
   <text x="566" y="354" font-size="11" fill="#334155">• Lazy pg.Pool via Cloud SQL Auth Proxy</text>
 
   <rect x="1050" y="276" width="330" height="110" rx="10" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.5" />
   <text x="1066" y="298" font-size="12.5" font-weight="700" fill="#166534">Cloud SQL — PostgreSQL (europe-west2)</text>
   <text x="1066" y="318" font-size="11" fill="#334155">• 3NF: users (PK id) 1:N → pcos_logs (CASCADE)</text>
   <text x="1066" y="336" font-size="11" fill="#334155">• Indexed (user_id, log_date) queries</text>
-  <text x="1066" y="354" font-size="11" fill="#334155">• Strict CHECK bounds (1..180, 0..10, 0..5, 0..24)</text>
+  <text x="1066" y="354" font-size="11" fill="#334155">• CHECKs: numeric bounds, flow &amp; focus_mode</text>
 
   <!-- Straight Row 2 Connectors -->
   <line x1="390" y1="331" x2="548" y2="331" stroke="#6D28D9" stroke-width="2" marker-end="url(#arrowPurple)" />
@@ -154,14 +154,14 @@
 
   <!-- ================= ROW 4: MAPS & WALKING ROUTES (y=532..638, center=585) ================= -->
   <rect x="60" y="532" width="330" height="106" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5" />
-  <text x="76" y="554" font-size="12.5" font-weight="700" fill="#075985">Nearby Help &amp; Walking Routes</text>
+  <text x="76" y="554" font-size="12.5" font-weight="700" fill="#075985">Nearby Help, Stays &amp; Saved Places</text>
   <text x="76" y="574" font-size="11" fill="#334155">• Home Expandable Bar &amp; Public /location</text>
-  <text x="76" y="592" font-size="11" fill="#334155">• Continuous watchPosition GPS Marker</text>
+  <text x="76" y="592" font-size="11" fill="#334155">• Women-Only Stays + Maps Fallback + Bookmarks</text>
   <text x="76" y="610" font-size="11" fill="#334155">• Live Walking Route Polylines (Leaflet)</text>
 
   <rect x="550" y="532" width="340" height="106" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5" />
   <text x="566" y="554" font-size="12.5" font-weight="700" fill="#075985">OSM Places &amp; Walking Route Proxy</text>
-  <text x="566" y="574" font-size="11" fill="#334155">• GET /api/nearby-places (3m cache + Haversine)</text>
+  <text x="566" y="574" font-size="11" fill="#334155">• GET /api/nearby-places + /api/geocode</text>
   <text x="566" y="592" font-size="11" fill="#334155">• GET /api/route (5m cache + fallback)</text>
   <text x="566" y="610" font-size="11" fill="#334155">• Decoupled origin + rate-limited proxy</text>
 
@@ -169,7 +169,7 @@
   <text x="1066" y="554" font-size="12.5" font-weight="700" fill="#075985">OpenStreetMap &amp; OSRM Services</text>
   <text x="1066" y="574" font-size="11" fill="#334155">• Overpass API + Nominatim fallback</text>
   <text x="1066" y="592" font-size="11" fill="#334155">• OSRM Foot Router (Walking Geometry)</text>
-  <text x="1066" y="610" font-size="11" fill="#334155">• Police, Hospitals, Pharmacies &amp; Support</text>
+  <text x="1066" y="610" font-size="11" fill="#334155">• Police, Health, Support &amp; Women Stays</text>
 
   <!-- Straight Row 4 Connectors -->
   <line x1="390" y1="585" x2="548" y2="585" stroke="#0284C7" stroke-width="2" marker-end="url(#arrowBlue)" />
@@ -182,10 +182,10 @@
 
   <!-- ================= ROW 5: GEMINI AI & OFFLINE GUIDES (y=658..758, center=708) ================= -->
   <rect x="60" y="658" width="330" height="100" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.5" />
-  <text x="76" y="680" font-size="12.5" font-weight="700" fill="#4C1D95">AI Assistant &amp; Offline Guides</text>
-  <text x="76" y="700" font-size="11" fill="#334155">• 4-Role Gemini SSE Streaming Chat</text>
+  <text x="76" y="680" font-size="12.5" font-weight="700" fill="#4C1D95">Unified AI, Voice &amp; 8-Lang PWA</text>
+  <text x="76" y="700" font-size="11" fill="#334155">• Unified Gemini SSE Chat + Voice Input</text>
   <text x="76" y="718" font-size="11" fill="#334155">• 10 Safety Guides, 8 Edu, 8 Health Modules</text>
-  <text x="76" y="736" font-size="11" fill="#334155">• Workbox Offline PWA + 5 Regional Presets</text>
+  <text x="76" y="736" font-size="11" fill="#334155">• 8 Languages (RTL) + Workbox Offline PWA</text>
 
   <rect x="550" y="658" width="340" height="100" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.5" />
   <text x="566" y="680" font-size="12.5" font-weight="700" fill="#4C1D95">Gemini AI Proxy (SSE + Failover)</text>

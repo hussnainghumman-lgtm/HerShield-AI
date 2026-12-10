@@ -21,6 +21,8 @@ import {
   geocodePlaceQuery,
 } from "../lib/nearbyPlacesUtils.js";
 import {
+  PCOS_FLOW_OPTIONS,
+  PCOS_FOCUS_MODES,
   validatePcosLogInput,
   computePcosAnalytics,
 } from "../lib/pcosValidation.js";
@@ -284,19 +286,45 @@ test("validatePcosLogInput distinguishes explicit 0 from null and enforces bound
   const valid = validatePcosLogInput({
     logDate: "2026-12-08",
     cycleDay: 15,
+    menstrualFlow: "Light",
     painLevel: 0,
     fatigueLevel: "",
     acneSeverity: null,
     sleepHours: 7.5,
     mood: "Steady",
+    focusMode: "Perimenopause",
   });
   assert.equal(valid.ok, true);
   assert.equal(valid.data.painLevel, 0);
   assert.equal(valid.data.fatigueLevel, null);
   assert.equal(valid.data.acneSeverity, null);
   assert.equal(valid.data.sleepHours, 7.5);
+  assert.equal(valid.data.menstrualFlow, "Light");
+  assert.equal(valid.data.focusMode, "Perimenopause");
 
-  const emptyMetrics = validatePcosLogInput({ logDate: "2026-12-08" });
+  const flowOnly = validatePcosLogInput({
+    logDate: "2026-12-08",
+    menstrualFlow: "Spotting",
+    focusMode: "Postpartum",
+  });
+  assert.equal(flowOnly.ok, true);
+  assert.equal(flowOnly.data.menstrualFlow, "Spotting");
+  assert.equal(flowOnly.data.focusMode, "Postpartum");
+
+  const badFlow = validatePcosLogInput({
+    logDate: "2026-12-08",
+    menstrualFlow: "Extreme",
+  });
+  assert.equal(badFlow.ok, false);
+
+  const badMode = validatePcosLogInput({
+    logDate: "2026-12-08",
+    painLevel: 2,
+    focusMode: "Unknown",
+  });
+  assert.equal(badMode.ok, false);
+
+  const emptyMetrics = validatePcosLogInput({ logDate: "2026-12-08", focusMode: "Cycle & PCOS" });
   assert.equal(emptyMetrics.ok, false);
 
   const outOfRange = validatePcosLogInput({
@@ -304,6 +332,9 @@ test("validatePcosLogInput distinguishes explicit 0 from null and enforces bound
     painLevel: 11,
   });
   assert.equal(outOfRange.ok, false);
+
+  assert.deepEqual(PCOS_FLOW_OPTIONS, ["None", "Spotting", "Light", "Medium", "Heavy"]);
+  assert.deepEqual(PCOS_FOCUS_MODES, ["Cycle & PCOS", "Perimenopause", "Postpartum"]);
 });
 
 test("computePcosAnalytics preserves null gaps and counts zero distinctly in severity bands", () => {
@@ -312,31 +343,37 @@ test("computePcosAnalytics preserves null gaps and counts zero distinctly in sev
       id: 2,
       logDate: "2026-12-07",
       cycleDay: 15,
+      menstrualFlow: "Heavy",
       painLevel: 7,
       fatigueLevel: 7,
       acneSeverity: 0,
       sleepHours: 8,
       mood: "Steady",
+      focusMode: "Cycle & PCOS",
     },
     {
       id: 1,
       logDate: "2026-11-26",
       cycleDay: 12,
+      menstrualFlow: "None",
       painLevel: 0,
       fatigueLevel: 4,
       acneSeverity: 1,
       sleepHours: 7.5,
       mood: "Steady",
+      focusMode: "Cycle & PCOS",
     },
     {
       id: 3,
       logDate: "2026-11-28",
       cycleDay: 14,
+      menstrualFlow: null,
       painLevel: 3,
       fatigueLevel: null,
       acneSeverity: null,
       sleepHours: 6.5,
       mood: "Tired",
+      focusMode: "Perimenopause",
     },
   ]);
 
@@ -345,6 +382,8 @@ test("computePcosAnalytics preserves null gaps and counts zero distinctly in sev
   assert.equal(analytics.kpis.avgFatigue, 5.5);
   assert.equal(analytics.kpis.avgSleep, 7.3);
   assert.equal(analytics.kpis.latestCycleDay, 15);
+  assert.equal(analytics.kpis.latestFlow, "Heavy");
+  assert.equal(analytics.kpis.bleedingDays, 1);
   assert.deepEqual(
     analytics.chronological.map((r) => r.logDate),
     ["2026-11-26", "2026-11-28", "2026-12-07"]
@@ -352,6 +391,8 @@ test("computePcosAnalytics preserves null gaps and counts zero distinctly in sev
   assert.equal(analytics.severityDistribution.pain.total, 3);
   assert.equal(analytics.severityDistribution.pain.bands[0].count, 1); // None (0)
   assert.equal(analytics.severityDistribution.fatigue.total, 2); // excludes null
+  assert.equal(analytics.severityDistribution.flow.total, 2); // excludes null
+  assert.equal(analytics.severityDistribution.flow.bands[4].count, 1); // Heavy
 });
 
 test("createRouteCache caches walking routes and fetchWalkingRoute falls back cleanly", async () => {
@@ -525,6 +566,9 @@ test("Complete 8-language UI & content localization covers voice, print report, 
     assert.ok(t.pcosPrintReport && t.pcosReportTitle && t.chartFreqTitle);
     assert.ok(t.chartPainFatigueTitle && t.chartCycleTitle && t.chartSeverityTitle);
     assert.ok(t.bandNone && t.moodSteady);
+    assert.ok(t.focusModeCycle && t.focusModePerimenopause && t.focusModePostpartum);
+    assert.ok(t.flowNone && t.flowSpotting && t.flowLight && t.flowMedium && t.flowHeavy);
+    assert.ok(t.pcosFieldFlow && t.pcosKpiFlow && t.chartSeverityFlowPanel);
 
     const content = getLocalizedContent(item.code);
     assert.equal(content.safetyResources.length, enContent.safetyResources.length);

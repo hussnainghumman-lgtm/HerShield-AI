@@ -54,6 +54,8 @@ export async function listPcosLogsForUser(
         acneSeverity: pcosLogs.acneSeverity,
         sleepHours: pcosLogs.sleepHours,
         mood: pcosLogs.mood,
+        menstrualFlow: pcosLogs.menstrualFlow,
+        focusMode: pcosLogs.focusMode,
         createdAt: pcosLogs.createdAt,
       })
       .from(pcosLogs)
@@ -96,6 +98,8 @@ export async function createPcosLogForUser(
         acneSeverity: pcosLogs.acneSeverity,
         sleepHours: pcosLogs.sleepHours,
         mood: pcosLogs.mood,
+        menstrualFlow: pcosLogs.menstrualFlow,
+        focusMode: pcosLogs.focusMode,
         createdAt: pcosLogs.createdAt,
       });
 
@@ -165,6 +169,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         acneSeverity: 1,
         sleepHours: 7.5,
         mood: "Steady",
+        menstrualFlow: "None",
+        focusMode: "Cycle & PCOS",
       },
       {
         userId: userRow.id,
@@ -175,6 +181,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         acneSeverity: null,
         sleepHours: 6.5,
         mood: "Tired",
+        menstrualFlow: "Spotting",
+        focusMode: "Cycle & PCOS",
       },
       {
         userId: userRow.id,
@@ -185,6 +193,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         acneSeverity: 0,
         sleepHours: 8.0,
         mood: "Steady",
+        menstrualFlow: "Medium",
+        focusMode: "Cycle & PCOS",
       },
       {
         userId: userRow.id,
@@ -195,6 +205,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         acneSeverity: 1,
         sleepHours: 7.5,
         mood: "Steady",
+        menstrualFlow: "Light",
+        focusMode: "Cycle & PCOS",
       },
     ];
 
@@ -207,6 +219,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
       acneSeverity: pcosLogs.acneSeverity,
       sleepHours: pcosLogs.sleepHours,
       mood: pcosLogs.mood,
+      menstrualFlow: pcosLogs.menstrualFlow,
+      focusMode: pcosLogs.focusMode,
       createdAt: pcosLogs.createdAt,
     });
   } catch (error) {

@@ -432,6 +432,32 @@ const EN = {
   moodLow: "Low",
   moodIrritable: "Irritable",
   moodEnergized: "Energized",
+
+  pcosFocusModeLabel: "Focus Mode:",
+  focusModeCycle: "Cycle & PCOS",
+  focusModePerimenopause: "Perimenopause",
+  focusModePostpartum: "Postpartum",
+  focusModeCycleDesc:
+    "Tracks cycle progression, pelvic pain, hormonal acne, fatigue, and menstrual flow for PCOS or endometriosis visits.",
+  focusModePeriDesc:
+    "Tracks cycle shifts, spotting or heavy flow changes, fatigue, sleep disruption, and mood patterns during perimenopause.",
+  focusModePostDesc:
+    "Tracks postpartum recovery bleeding (flow), pelvic or body pain, sleep hours, fatigue, and mood after birth.",
+  pcosReportFocusMode: "Focus Mode:",
+  pcosFieldFlow: "Menstrual Flow",
+  pcosFieldFocusMode: "Focus Mode",
+  pcosColFlow: "Flow",
+  pcosColMode: "Mode",
+  pcosKpiFlow: "Latest Flow",
+  pcosBleedingDaysSuffix: "bleeding",
+  flowNone: "None",
+  flowSpotting: "Spotting",
+  flowLight: "Light",
+  flowMedium: "Medium",
+  flowHeavy: "Heavy",
+  chartFreqFlow: "Menstrual Flow",
+  chartBleedingWord: "bleeding",
+  chartSeverityFlowPanel: "Menstrual Flow Breakdown",
 };
 
 const DE = {
@@ -841,6 +867,32 @@ const DE = {
   moodLow: "Niedergeschlagen",
   moodIrritable: "Reizbar",
   moodEnergized: "Energiegeladen",
+
+  pcosFocusModeLabel: "Fokusmodus:",
+  focusModeCycle: "Zyklus & PCOS",
+  focusModePerimenopause: "Perimenopause",
+  focusModePostpartum: "Wochenbett (Postpartum)",
+  focusModeCycleDesc:
+    "Dokumentiert Zyklusverlauf, Beckenschmerzen, hormonelle Akne, Erschöpfung und Blutungsstärke für PCOS- oder Endometriose-Termine.",
+  focusModePeriDesc:
+    "Dokumentiert Zyklusveränderungen, Schmier- oder starke Blutungen, Erschöpfung, Schlafstörungen und Stimmung in den Wechseljahren.",
+  focusModePostDesc:
+    "Dokumentiert Wochenfluss/Blutung, Erholungsschmerzen, Schlafstunden, Erschöpfung und Stimmung nach der Geburt.",
+  pcosReportFocusMode: "Fokusmodus:",
+  pcosFieldFlow: "Blutungsstärke",
+  pcosFieldFocusMode: "Fokusmodus",
+  pcosColFlow: "Blutung",
+  pcosColMode: "Modus",
+  pcosKpiFlow: "Letzte Blutung",
+  pcosBleedingDaysSuffix: "Blutungstage",
+  flowNone: "Keine",
+  flowSpotting: "Schmierblutung",
+  flowLight: "Leicht",
+  flowMedium: "Mittel",
+  flowHeavy: "Stark",
+  chartFreqFlow: "Blutungsstärke",
+  chartBleedingWord: "mit Blutung",
+  chartSeverityFlowPanel: "Verteilung Blutungsstärke",
 };
 
 const FR = {
@@ -1249,6 +1301,32 @@ const FR = {
   moodLow: "Basse",
   moodIrritable: "Irritable",
   moodEnergized: "Énergique",
+
+  pcosFocusModeLabel: "Mode ciblé :",
+  focusModeCycle: "Cycle & SOPK",
+  focusModePerimenopause: "Périménopause",
+  focusModePostpartum: "Post-partum",
+  focusModeCycleDesc:
+    "Suit l'évolution du cycle, les douleurs pelviennes, l'acné hormonale, la fatigue et le flux menstruel pour vos visites SOPK ou endométriose.",
+  focusModePeriDesc:
+    "Suit les variations du cycle, spottings ou flux abondants, fatigue, sommeil perturbé et humeur pendant la périménopause.",
+  focusModePostDesc:
+    "Suit les saignements post-accouchement (flux), douleurs de récupération, heures de sommeil, fatigue et humeur après la naissance.",
+  pcosReportFocusMode: "Mode ciblé :",
+  pcosFieldFlow: "Flux menstruel",
+  pcosFieldFocusMode: "Mode ciblé",
+  pcosColFlow: "Flux",
+  pcosColMode: "Mode",
+  pcosKpiFlow: "Dernier flux",
+  pcosBleedingDaysSuffix: "avec flux",
+  flowNone: "Aucun",
+  flowSpotting: "Spotting",
+  flowLight: "Léger",
+  flowMedium: "Moyen",
+  flowHeavy: "Abondant",
+  chartFreqFlow: "Flux menstruel",
+  chartBleedingWord: "saignement",
+  chartSeverityFlowPanel: "Répartition du flux menstruel",
 };
 
 const ES = {
@@ -1655,6 +1733,32 @@ const ES = {
   moodLow: "Decaída",
   moodIrritable: "Irritable",
   moodEnergized: "Con energía",
+
+  pcosFocusModeLabel: "Modo de enfoque:",
+  focusModeCycle: "Ciclo y SOP",
+  focusModePerimenopause: "Perimenopausia",
+  focusModePostpartum: "Posparto",
+  focusModeCycleDesc:
+    "Registra el progreso del ciclo, dolor pélvico, acné hormonal, fatiga y flujo menstrual para consultas de SOP o endometriosis.",
+  focusModePeriDesc:
+    "Registra cambios del ciclo, manchado o flujo abundante, fatiga, alteraciones del sueño y estado de ánimo en la perimenopausia.",
+  focusModePostDesc:
+    "Registra el sangrado posparto (flujo), dolor de recuperación, horas de sueño, fatiga y ánimo tras el parto.",
+  pcosReportFocusMode: "Modo de enfoque:",
+  pcosFieldFlow: "Flujo menstrual",
+  pcosFieldFocusMode: "Modo",
+  pcosColFlow: "Flujo",
+  pcosColMode: "Modo",
+  pcosKpiFlow: "Último flujo",
+  pcosBleedingDaysSuffix: "con flujo",
+  flowNone: "Ninguno",
+  flowSpotting: "Manchado",
+  flowLight: "Ligero",
+  flowMedium: "Moderado",
+  flowHeavy: "Abundante",
+  chartFreqFlow: "Flujo menstrual",
+  chartBleedingWord: "con sangrado",
+  chartSeverityFlowPanel: "Distribución del flujo menstrual",
 };
 
 const AR = {
@@ -2061,6 +2165,32 @@ const AR = {
   moodLow: "منخفض",
   moodIrritable: "سريعة الانفعال",
   moodEnergized: "نشيطة",
+
+  pcosFocusModeLabel: "وضع المتابعة:",
+  focusModeCycle: "الدورة وتكيس المبايض",
+  focusModePerimenopause: "ما قبل انقطاع الطمث",
+  focusModePostpartum: "فترة ما بعد الولادة",
+  focusModeCycleDesc:
+    "يتابع تطور الدورة وألم الحوض وحب الشباب الهرموني والإرهاق وغزارة التدفق لمراجعات PCOS وبطانة الرحم.",
+  focusModePeriDesc:
+    "يتابع تغيرات الدورة والتبقيع أو النزيف الغزير والإرهاق واضطرابات النوم وتقلبات المزاج في مرحلة ما قبل انقطاع الطمث.",
+  focusModePostDesc:
+    "يتابع نزيف التعافي بعد الولادة وآلام الجسم وساعات النوم والإرهاق والمزاج خلال الأسابيع التالية للولادة.",
+  pcosReportFocusMode: "وضع المتابعة:",
+  pcosFieldFlow: "غزارة الدورة",
+  pcosFieldFocusMode: "وضع المتابعة",
+  pcosColFlow: "التدفق",
+  pcosColMode: "الوضع",
+  pcosKpiFlow: "آخر تدفق",
+  pcosBleedingDaysSuffix: "أيام نزيف",
+  flowNone: "لا يوجد",
+  flowSpotting: "تبقيع خفيف",
+  flowLight: "خفيف",
+  flowMedium: "متوسط",
+  flowHeavy: "غزير",
+  chartFreqFlow: "غزارة الدورة",
+  chartBleedingWord: "نزيف",
+  chartSeverityFlowPanel: "توزيع غزارة الدورة",
 };
 
 const UR = {
@@ -2467,6 +2597,32 @@ const UR = {
   moodLow: "اداس",
   moodIrritable: "چڑچڑا",
   moodEnergized: "چست و توانا",
+
+  pcosFocusModeLabel: "فوکس موڈ:",
+  focusModeCycle: "سائیکل اور PCOS",
+  focusModePerimenopause: "پیری مینوپاز",
+  focusModePostpartum: "زچگی کے بعد (Postpartum)",
+  focusModeCycleDesc:
+    "PCOS یا اینڈومیٹریوسس کے طبی معائنے کے لیے سائیکل کے دن، درد، ہارمونل ایکنی، تھکن اور ماہواری کے بہاؤ کو محفوظ کرتا ہے۔",
+  focusModePeriDesc:
+    "پیری مینوپاز کے دوران بے قاعدہ سائیکل، ہلکی یا تیز بلیڈنگ، تھکن، نیند کی خرابی اور مزاج کی تبدیلیوں کو ٹریک کرتا ہے۔",
+  focusModePostDesc:
+    "زچگی کے بعد بلیڈنگ (فلو)، جسمانی درد، نیند کے گھنٹے، تھکن اور مزاج کی صورتحال ایک ہی رپورٹ میں محفوظ کرتا ہے۔",
+  pcosReportFocusMode: "فوکس موڈ:",
+  pcosFieldFlow: "ماہواری کا بہاؤ (فلو)",
+  pcosFieldFocusMode: "فوکس موڈ",
+  pcosColFlow: "بہاؤ",
+  pcosColMode: "موڈ",
+  pcosKpiFlow: "آخری فلو",
+  pcosBleedingDaysSuffix: "دن بہاؤ",
+  flowNone: "کوئی نہیں",
+  flowSpotting: "دھبے (Spotting)",
+  flowLight: "ہلکا",
+  flowMedium: "درمیانہ",
+  flowHeavy: "زیادہ (Heavy)",
+  chartFreqFlow: "ماہواری کا بہاؤ",
+  chartBleedingWord: "بہاؤ",
+  chartSeverityFlowPanel: "ماہواری کے بہاؤ کی تقسیم",
 };
 
 const HI = {
@@ -2873,6 +3029,32 @@ const HI = {
   moodLow: "उदास",
   moodIrritable: "चिड़चिड़ा",
   moodEnergized: "ऊर्जावान",
+
+  pcosFocusModeLabel: "फ़ोकस मोड:",
+  focusModeCycle: "चक्र और PCOS",
+  focusModePerimenopause: "पेरिमेनोपॉज़",
+  focusModePostpartum: "प्रसवोत्तर (Postpartum)",
+  focusModeCycleDesc:
+    "PCOS या एंडोमेट्रियोसिस परामर्श के लिए चक्र के दिन, दर्द, हार्मोनल मुँहासे, थकान और मासिक धर्म प्रवाह को ट्रैक करता है।",
+  focusModePeriDesc:
+    "पेरिमेनोपॉज़ के दौरान चक्र में बदलाव, स्पॉटिंग या अधिक रक्तस्राव, थकान, नींद में खलल और मूड पैटर्न को रिकॉर्ड करता है।",
+  focusModePostDesc:
+    "प्रसव के बाद रिकवरी रक्तस्राव (फ्लो), शारीरिक दर्द, नींद के घंटे, थकान और मूड को एक ही रिपोर्ट में सहेजता है।",
+  pcosReportFocusMode: "फ़ोकस मोड:",
+  pcosFieldFlow: "मासिक धर्म प्रवाह",
+  pcosFieldFocusMode: "फ़ोकस मोड",
+  pcosColFlow: "प्रवाह",
+  pcosColMode: "मोड",
+  pcosKpiFlow: "नवीनतम प्रवाह",
+  pcosBleedingDaysSuffix: "रक्तस्राव दिन",
+  flowNone: "कोई नहीं",
+  flowSpotting: "हल्के धब्बे (Spotting)",
+  flowLight: "हल्का",
+  flowMedium: "मध्यम",
+  flowHeavy: "तेज़ (Heavy)",
+  chartFreqFlow: "मासिक धर्म प्रवाह",
+  chartBleedingWord: "रक्तस्राव",
+  chartSeverityFlowPanel: "मासिक धर्म प्रवाह वितरण",
 };
 
 const ZH = {
@@ -3253,6 +3435,32 @@ const ZH = {
   moodLow: "低落",
   moodIrritable: "易怒",
   moodEnergized: "精力充沛",
+
+  pcosFocusModeLabel: "追踪模式：",
+  focusModeCycle: "周期与 PCOS",
+  focusModePerimenopause: "围绝经期",
+  focusModePostpartum: "产后恢复",
+  focusModeCycleDesc:
+    "记录周期变化、盆腔疼痛、激素性痤疮、疲劳与经血量，便于 PCOS 或子宫内膜异位症复诊。",
+  focusModePeriDesc:
+    "记录围绝经期周期波动、点滴出血或经量增多、疲劳、睡眠中断与情绪变化。",
+  focusModePostDesc:
+    "记录产后恶露/出血量、恢复期疼痛、睡眠时长、疲劳与情绪变化，统一整合在一份医生报告中。",
+  pcosReportFocusMode: "追踪模式：",
+  pcosFieldFlow: "经血量",
+  pcosFieldFocusMode: "追踪模式",
+  pcosColFlow: "经血量",
+  pcosColMode: "模式",
+  pcosKpiFlow: "最近经量",
+  pcosBleedingDaysSuffix: "天出血",
+  flowNone: "无",
+  flowSpotting: "点滴出血",
+  flowLight: "少量",
+  flowMedium: "中等",
+  flowHeavy: "大量",
+  chartFreqFlow: "经血量记录",
+  chartBleedingWord: "出血",
+  chartSeverityFlowPanel: "经血量分布统计",
 };
 
 export const UI_TRANSLATIONS = {

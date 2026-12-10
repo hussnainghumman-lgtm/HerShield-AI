@@ -22,6 +22,8 @@ import { useRegion } from "../context/RegionContext";
 import {
   PCOS_CLINICAL_REFERENCES,
   PCOS_EDUCATION_CARDS,
+  PCOS_FLOW_OPTIONS,
+  PCOS_FOCUS_MODES,
   PCOS_MOOD_OPTIONS,
   createPcosLog,
   deletePcosLog,
@@ -35,6 +37,20 @@ import {
   SymptomFrequencyPanel,
 } from "../components/PcosCharts";
 
+const FOCUS_MODE_STORAGE_KEY = "hershield_tracker_focus_mode";
+
+function getInitialFocusMode() {
+  try {
+    const saved = localStorage.getItem(FOCUS_MODE_STORAGE_KEY);
+    if (saved && PCOS_FOCUS_MODES.includes(saved)) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage unavailability
+  }
+  return PCOS_FOCUS_MODES[0];
+}
+
 function getTodayIso() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -42,11 +58,13 @@ function getTodayIso() {
 const EMPTY_FORM = {
   logDate: getTodayIso(),
   cycleDay: "",
+  menstrualFlow: "",
   painLevel: "",
   fatigueLevel: "",
   acneSeverity: "",
   sleepHours: "",
   mood: "",
+  focusMode: PCOS_FOCUS_MODES[0],
 };
 
 function getMoodLabel(mood, t) {
@@ -55,11 +73,44 @@ function getMoodLabel(mood, t) {
   return t?.[key] || mood;
 }
 
+function getFlowLabel(flow, t) {
+  if (!flow) return "—";
+  const key = `flow${flow}`;
+  return t?.[key] || flow;
+}
+
+function getFocusModeLabel(mode, t) {
+  if (mode === "Cycle & PCOS") return t?.focusModeCycle || mode;
+  if (mode === "Perimenopause") return t?.focusModePerimenopause || mode;
+  if (mode === "Postpartum") return t?.focusModePostpartum || mode;
+  return mode || "—";
+}
+
+function getFocusModeDesc(mode, t) {
+  if (mode === "Perimenopause") {
+    return (
+      t?.focusModePeriDesc ||
+      "Tracks cycle shifts, spotting or heavy flow changes, fatigue, sleep disruption, and mood patterns during perimenopause."
+    );
+  }
+  if (mode === "Postpartum") {
+    return (
+      t?.focusModePostDesc ||
+      "Tracks postpartum recovery bleeding (flow), pelvic or body pain, sleep hours, fatigue, and mood after birth."
+    );
+  }
+  return (
+    t?.focusModeCycleDesc ||
+    "Tracks cycle progression, pelvic pain, hormonal acne, fatigue, and menstrual flow for PCOS or endometriosis visits."
+  );
+}
+
 export default function PcosTrackerPage() {
   const { user, loading: authLoading } = useAuth();
   const { language, t, localizedContent } = useRegion() || {};
   const pcosCards = localizedContent?.pcosCards || PCOS_EDUCATION_CARDS;
 
+  const [activeFocusMode, setActiveFocusMode] = useState(getInitialFocusMode);
   const [logs, setLogs] = useState([]);
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -68,7 +119,10 @@ export default function PcosTrackerPage() {
 
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(() => ({
+    ...EMPTY_FORM,
+    focusMode: getInitialFocusMode(),
+  }));
   const [submitting, setSubmitting] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -103,6 +157,16 @@ export default function PcosTrackerPage() {
     setEndDate("");
   };
 
+  const handleSelectFocusMode = (mode) => {
+    setActiveFocusMode(mode);
+    setForm((prev) => ({ ...prev, focusMode: mode }));
+    try {
+      localStorage.setItem(FOCUS_MODE_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage unavailability
+    }
+  };
+
   const handleFieldChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
@@ -116,13 +180,19 @@ export default function PcosTrackerPage() {
       await createPcosLog({
         logDate: form.logDate,
         cycleDay: form.cycleDay === "" ? null : Number(form.cycleDay),
+        menstrualFlow: form.menstrualFlow || null,
         painLevel: form.painLevel === "" ? null : Number(form.painLevel),
         fatigueLevel: form.fatigueLevel === "" ? null : Number(form.fatigueLevel),
         acneSeverity: form.acneSeverity === "" ? null : Number(form.acneSeverity),
         sleepHours: form.sleepHours === "" ? null : Number(form.sleepHours),
         mood: form.mood || null,
+        focusMode: form.focusMode || activeFocusMode,
       });
-      setForm({ ...EMPTY_FORM, logDate: getTodayIso() });
+      setForm({
+        ...EMPTY_FORM,
+        logDate: getTodayIso(),
+        focusMode: activeFocusMode,
+      });
       setNotice(t?.pcosSavedNotice || "Symptom entry saved.");
       await loadData();
     } catch (err) {
@@ -174,6 +244,7 @@ export default function PcosTrackerPage() {
       `${t?.pcosReportTitle || "PCOS & Endometriosis Symptom Summary"} (${
         startDate || t?.pcosAllDatesLabel || "All recorded dates"
       }${endDate ? ` ${t?.pcosToLabel || "to"} ${endDate}` : ""})`,
+      `${t?.pcosReportFocusMode || "Focus Mode:"} ${getFocusModeLabel(activeFocusMode, t)}`,
       `${t?.pcosKpiLogs || "Matching Logs"}: ${kpis.count ?? logs.length}`,
       `${t?.pcosKpiPain || "Avg Pain"}: ${
         kpis.avgPain !== null && kpis.avgPain !== undefined ? `${kpis.avgPain}/10` : t?.pcosUnrecorded || "Unrecorded"
@@ -191,16 +262,30 @@ export default function PcosTrackerPage() {
           ? `${t?.pcosDayPrefix || "Day"} ${kpis.latestCycleDay}`
           : t?.pcosUnrecorded || "Unrecorded"
       }`,
+      `${t?.pcosKpiFlow || "Latest Flow"}: ${
+        kpis.latestFlow
+          ? `${getFlowLabel(kpis.latestFlow, t)} (${kpis.bleedingDays ?? 0} ${
+              t?.pcosBleedingDaysSuffix || "bleeding"
+            })`
+          : t?.pcosUnrecorded || "Unrecorded"
+      }`,
       "",
       ...logs.slice(0, 10).map(
         (row) =>
           `- ${row.logDate}: ${t?.pcosColCycle || "Cycle Day"} ${row.cycleDay ?? "—"}, ${
+            t?.pcosColFlow || "Flow"
+          } ${getFlowLabel(row.menstrualFlow, t)}, ${
             t?.pcosColPain || "Pain"
           } ${row.painLevel ?? "—"}/10, ${t?.pcosColFatigue || "Fatigue"} ${
             row.fatigueLevel ?? "—"
           }/10, ${t?.pcosColAcne || "Acne"} ${row.acneSeverity ?? "—"}/5, ${
             t?.pcosColSleep || "Sleep"
-          } ${row.sleepHours ?? "—"}h, ${t?.pcosColMood || "Mood"} ${getMoodLabel(row.mood, t)}`
+          } ${row.sleepHours ?? "—"}h, ${t?.pcosColMood || "Mood"} ${getMoodLabel(
+            row.mood,
+            t
+          )}, ${t?.pcosColMode || "Mode"} ${
+            row.focusMode ? getFocusModeLabel(row.focusMode, t) : "—"
+          }`
       ),
     ];
 
@@ -225,6 +310,8 @@ export default function PcosTrackerPage() {
     avgFatigue: null,
     avgSleep: null,
     latestCycleDay: null,
+    latestFlow: null,
+    bleedingDays: 0,
   };
 
   const recordUnit =
@@ -270,6 +357,10 @@ export default function PcosTrackerPage() {
               <p>
                 <strong>{t?.pcosReportPatient || "Account:"}</strong>{" "}
                 {user.displayName || user.email}
+              </p>
+              <p>
+                <strong>{t?.pcosReportFocusMode || "Focus Mode:"}</strong>{" "}
+                {getFocusModeLabel(activeFocusMode, t)}
               </p>
               <p>
                 <strong>{t?.pcosReportRange || "Date Range:"}</strong> {activeRangeLabel}
@@ -406,6 +497,37 @@ export default function PcosTrackerPage() {
             </div>
           )}
 
+          {/* Focus Mode Selector (Cycle & PCOS / Perimenopause / Postpartum) */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 print:hidden">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <span className="text-sm font-bold text-navy-900">
+                {t?.pcosFocusModeLabel || "Focus Mode:"}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {PCOS_FOCUS_MODES.map((mode) => {
+                  const selected = activeFocusMode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => handleSelectFocusMode(mode)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                        selected
+                          ? "bg-brand-700 text-white border-brand-700"
+                          : "bg-white text-navy-800 border-slate-200 hover:border-brand-400"
+                      }`}
+                    >
+                      {getFocusModeLabel(mode, t)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {getFocusModeDesc(activeFocusMode, t)}
+            </p>
+          </div>
+
           {/* Date Range Filter */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 print:hidden">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -466,8 +588,8 @@ export default function PcosTrackerPage() {
             </div>
           </div>
 
-          {/* 5 KPI Summary Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          {/* 6 KPI Summary Cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
               <p className="text-xs font-medium text-slate-500">{t?.pcosKpiLogs || "Matching Logs"}</p>
               <p className="text-2xl font-bold text-navy-900 mt-1 tabular-nums">
@@ -508,7 +630,7 @@ export default function PcosTrackerPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 col-span-2 sm:col-span-1">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4">
               <p className="text-xs font-medium text-slate-500">{t?.pcosKpiCycle || "Latest Cycle Day"}</p>
               <p className="text-2xl font-bold text-navy-900 mt-1 tabular-nums">
                 {loading
@@ -517,6 +639,22 @@ export default function PcosTrackerPage() {
                   ? `${t?.pcosDayPrefix || "Day"} ${kpis.latestCycleDay}`
                   : "—"}
               </p>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200 p-4">
+              <p className="text-xs font-medium text-slate-500">{t?.pcosKpiFlow || "Latest Flow"}</p>
+              <p className="text-xl sm:text-2xl font-bold text-navy-900 mt-1 truncate">
+                {loading
+                  ? "…"
+                  : kpis.latestFlow
+                  ? getFlowLabel(kpis.latestFlow, t)
+                  : "—"}
+              </p>
+              {!loading && kpis.latestFlow && (
+                <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                  {kpis.bleedingDays ?? 0} {t?.pcosBleedingDaysSuffix || "bleeding"}
+                </p>
+              )}
             </div>
           </div>
 
@@ -602,8 +740,8 @@ export default function PcosTrackerPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-              <div className="col-span-2 sm:col-span-2 lg:col-span-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div>
                 <label
                   htmlFor="entry-date"
                   className="block text-xs font-semibold text-navy-800 mb-1"
@@ -638,6 +776,28 @@ export default function PcosTrackerPage() {
                   onChange={(e) => handleFieldChange("cycleDay", e.target.value)}
                   className="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm text-navy-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="entry-flow"
+                  className="block text-xs font-semibold text-navy-800 mb-1"
+                >
+                  {t?.pcosFieldFlow || "Menstrual Flow"}
+                </label>
+                <select
+                  id="entry-flow"
+                  value={form.menstrualFlow}
+                  onChange={(e) => handleFieldChange("menstrualFlow", e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm text-navy-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                >
+                  <option value="">{t?.pcosUnrecorded || "Unrecorded"}</option>
+                  {PCOS_FLOW_OPTIONS.map((f) => (
+                    <option key={f} value={f}>
+                      {getFlowLabel(f, t)}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -741,6 +901,27 @@ export default function PcosTrackerPage() {
                   ))}
                 </select>
               </div>
+
+              <div className="col-span-2 sm:col-span-1">
+                <label
+                  htmlFor="entry-focus-mode"
+                  className="block text-xs font-semibold text-navy-800 mb-1"
+                >
+                  {t?.pcosFieldFocusMode || "Focus Mode"}
+                </label>
+                <select
+                  id="entry-focus-mode"
+                  value={form.focusMode}
+                  onChange={(e) => handleFieldChange("focusMode", e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm text-navy-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                >
+                  {PCOS_FOCUS_MODES.map((mode) => (
+                    <option key={mode} value={mode}>
+                      {getFocusModeLabel(mode, t)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -772,11 +953,13 @@ export default function PcosTrackerPage() {
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
                       <th className="py-3 px-4 text-start">{t?.pcosColDate || "Date"}</th>
                       <th className="py-3 px-4 text-end">{t?.pcosColCycle || "Cycle Day"}</th>
+                      <th className="py-3 px-4 text-start">{t?.pcosColFlow || "Flow"}</th>
                       <th className="py-3 px-4 text-end">{t?.pcosColPain || "Pain"}</th>
                       <th className="py-3 px-4 text-end">{t?.pcosColFatigue || "Fatigue"}</th>
                       <th className="py-3 px-4 text-end">{t?.pcosColAcne || "Acne"}</th>
                       <th className="py-3 px-4 text-end">{t?.pcosColSleep || "Sleep"}</th>
                       <th className="py-3 px-4 text-start">{t?.pcosColMood || "Mood"}</th>
+                      <th className="py-3 px-4 text-start">{t?.pcosColMode || "Mode"}</th>
                       <th className="py-3 px-4 text-end print:hidden">{t?.pcosColAction || "Action"}</th>
                     </tr>
                   </thead>
@@ -790,6 +973,9 @@ export default function PcosTrackerPage() {
                           {row.cycleDay !== null && row.cycleDay !== undefined
                             ? row.cycleDay
                             : "—"}
+                        </td>
+                        <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+                          {getFlowLabel(row.menstrualFlow, t)}
                         </td>
                         <td className="py-3 px-4 text-end text-slate-700 tabular-nums">
                           {row.painLevel !== null && row.painLevel !== undefined
@@ -811,8 +997,11 @@ export default function PcosTrackerPage() {
                             ? `${Number(row.sleepHours).toFixed(1)}h`
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-slate-700">
+                        <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
                           {getMoodLabel(row.mood, t)}
+                        </td>
+                        <td className="py-3 px-4 text-slate-600 text-xs whitespace-nowrap">
+                          {row.focusMode ? getFocusModeLabel(row.focusMode, t) : "—"}
                         </td>
                         <td className="py-3 px-4 text-end print:hidden">
                           <button

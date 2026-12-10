@@ -32,6 +32,8 @@ export const pcosLogs = pgTable(
     acneSeverity: integer("acne_severity"),
     sleepHours: real("sleep_hours"),
     mood: text("mood"),
+    menstrualFlow: text("menstrual_flow"),
+    focusMode: text("focus_mode"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
@@ -55,6 +57,14 @@ export const pcosLogs = pgTable(
     check(
       "pcos_logs_sleep_hours_check",
       sql`${table.sleepHours} IS NULL OR (${table.sleepHours} >= 0 AND ${table.sleepHours} <= 24)`
+    ),
+    check(
+      "pcos_logs_menstrual_flow_check",
+      sql`${table.menstrualFlow} IS NULL OR ${table.menstrualFlow} IN ('None', 'Spotting', 'Light', 'Medium', 'Heavy')`
+    ),
+    check(
+      "pcos_logs_focus_mode_check",
+      sql`${table.focusMode} IS NULL OR ${table.focusMode} IN ('Cycle & PCOS', 'Perimenopause', 'Postpartum')`
     ),
   ]
 );

@@ -30,6 +30,7 @@ function getFrequencyLabel(item, t) {
     pain: t?.chartFreqPain,
     fatigue: t?.chartFreqFatigue,
     acne: t?.chartFreqAcne,
+    menstrualFlow: t?.chartFreqFlow,
     cycleDay: t?.chartFreqCycle,
     sleepHours: t?.chartFreqSleep,
     mood: t?.chartFreqMood,
@@ -41,6 +42,11 @@ function getFrequencySubtitle(item, language, t) {
   if (!language || language === "en") return item.subtitle;
   if (!item.loggedCount) {
     return t?.chartNoEntriesWord || item.subtitle;
+  }
+  if (item.key === "menstrualFlow") {
+    return `${item.entries} ${t?.chartBleedingWord || "bleeding"} · ${item.loggedCount} ${
+      t?.chartLoggedWord || "logged"
+    }`;
   }
   if (item.key === "mood") {
     return `${item.loggedCount} ${t?.chartEntriesWord || "entries logged"}`;
@@ -63,6 +69,11 @@ function getBandLabel(label, t) {
   if (label === "Mild") return t?.bandMild || label;
   if (label === "Moderate") return t?.bandModerate || label;
   if (label === "Severe") return t?.bandSevere || label;
+  if (label === "None") return t?.flowNone || label;
+  if (label === "Spotting") return t?.flowSpotting || label;
+  if (label === "Light") return t?.flowLight || label;
+  if (label === "Medium") return t?.flowMedium || label;
+  if (label === "Heavy") return t?.flowHeavy || label;
   return label;
 }
 
@@ -521,6 +532,12 @@ export function CycleDayHistoryChart({ chronological = [] }) {
                 ? `${inspected.painLevel}/10`
                 : unrecordedLabel}
             </strong>
+            {inspected.menstrualFlow ? (
+              <>
+                {" "}· {t?.pcosColFlow || "Flow"}:{" "}
+                <strong>{getBandLabel(inspected.menstrualFlow, t)}</strong>
+              </>
+            ) : null}
           </span>
         ) : (
           <span>
@@ -548,6 +565,10 @@ export function SeverityDistributionPanel({ severityDistribution }) {
       title: t?.chartSeverityAcnePanel || "Acne Severity (0–5)",
       data: severityDistribution?.acne || { total: 0, bands: [] },
     },
+    {
+      title: t?.chartSeverityFlowPanel || "Menstrual Flow Breakdown",
+      data: severityDistribution?.flow || { total: 0, bands: [] },
+    },
   ];
 
   return (
@@ -562,7 +583,7 @@ export function SeverityDistributionPanel({ severityDistribution }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 print:grid-cols-2 gap-4">
         {panels.map((panel) => (
           <div
             key={panel.title}

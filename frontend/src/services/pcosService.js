@@ -10,6 +10,20 @@ export const PCOS_MOOD_OPTIONS = [
   "Energized",
 ];
 
+export const PCOS_FLOW_OPTIONS = [
+  "None",
+  "Spotting",
+  "Light",
+  "Medium",
+  "Heavy",
+];
+
+export const PCOS_FOCUS_MODES = [
+  "Cycle & PCOS",
+  "Perimenopause",
+  "Postpartum",
+];
+
 export const PCOS_EDUCATION_CARDS = [
   {
     title: "Common Signs",

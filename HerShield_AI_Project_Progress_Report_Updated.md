@@ -2,7 +2,7 @@
 
 **Project Title:** HerShield AI – Women's Safety, Health & Empowerment Platform  
 **Module:** MSc *Fundamentals of Database Technologies*  
-**Date Updated:** 10 December 2026  
+**Date Updated:** 11 December 2026  
 **GitHub Repository:** `https://github.com/hussnainghumman-lgtm/HerShield-AI`  
 **Live Deployment URL:** `https://hershieldai-315726698357.europe-west2.run.app/`
 
@@ -101,7 +101,7 @@ HerShield AI addresses this gap through a unified React 18 Progressive Web App b
 
 ## 6. Testing, Verification & QA Matrix (`23/23` Passing)
 
-All checks ran cleanly on **10 December 2026** via `npm test && npm run lint && npm run build`, complemented by live HTTP endpoint verification:
+All checks ran cleanly on **11 December 2026** via `npm test && npm run lint && npm run build`, complemented by live HTTP endpoint verification:
 
 | Verification Check | Scope & Method | Observed Result |
 |---|---|---|
@@ -130,12 +130,13 @@ All checks ran cleanly on **10 December 2026** via `npm test && npm run lint && 
 
 ## 8. Evolution Log & Future Enhancements
 
-### Phase 2 Final Milestone Summary (9–10 December 2026)
+### Phase 2 Final Milestone Summary (9–11 December 2026)
 - Extended `public.pcos_logs` with `menstrual_flow` and `focus_mode` (`Cycle & PCOS`, `Perimenopause`, `Postpartum`), updated Drizzle schema and `CHECK` constraints, and integrated both fields into KPIs, charts, and printable doctor reports.
 - Added `PATCH` / `PUT /api/pcos-logs/:id`, inline entry editing in the UI, and formula-safe CSV export.
 - Added **Women-Only Stays** (`women_accommodation`) OSM/Nominatim discovery on Nearby Help maps plus a direct Google Maps search fallback.
 - Added **Offline Trusted Contacts Caching** (for SOS & Contacts when offline) and **Saved Safe Places (Offline Ready)** bookmarks.
-- Highlighted the **Immediate Danger (`112` / `110`)** callout with `tel:` dial links, added persistent **Light / Dark Night Mode**, and compacted the mobile navigation header.
+- Highlighted the **Immediate Danger (`112` / `110`)** callout with `tel:` dial links, added persistent **Light / Dark Night Mode**, compacted the mobile header, and adjusted desktop `lg`–`2xl` navigation spacing so **Sign Out** never clips.
+- Optimized `/api/ai/chat/stream` (`gemini-3.5-flash-lite` primary → `gemini-4-hydrogen` with `ThinkingLevel.LOW` fallback, cached Gemini client, and concise formatting), cutting first-token latency from ~4.62s to ~1.84s and total response time from ~17.48s to ~4.23s.
 
 ### Mobile & Store Deployment Roadmap (PWA → Capacitor)
 - **Stage 1 — Installable PWA (Delivered):** HerShield AI ships as a standalone Progressive Web App (`vite-plugin-pwa`, Workbox offline caching, custom manifest icons, and `localStorage` fallback for trusted contacts and Saved Safe Places). This enables immediate home-screen installation on Android and iOS, instant propagation of emergency helpline updates without store-review delays, and discreet access without leaving Play Store/App Store download history.
@@ -144,3 +145,12 @@ All checks ran cleanly on **10 December 2026** via `npm test && npm run lint && 
 ### Planned Future Work
 - End-to-end Playwright browser tests covering Dark Mode contrast, offline Service Worker simulation, and authenticated CRUD flows.
 - Optional clinician-shared encrypted PDF/FHIR export and automated push reminders for medication or check-in windows.
+
+---
+
+## 9. AI-Powered App Development & Methodology Transparency
+
+HerShield AI combines **AI-powered product features** with a transparent **AI-assisted software engineering methodology**, documented in dedicated repository logs (`Specifications.md`, `Development_Logs.md`, and `AI_Evaluation.md`):
+
+1. **Embedded Runtime AI (`/assistant`):** Uses the official `@google/genai` SDK strictly server-side (`server.js`) to power a unified multilingual SSE streaming assistant (`gemini-3.5-flash-lite` → `gemini-4-hydrogen` failover) with Web Speech dictation, rate limiting, and explicit clinical/emergency boundaries (`112`, `999`, `911`).
+2. **AI-Assisted Development with Human Verification:** Iterative natural-language prompts guided rapid full-stack prototyping, refactoring, and latency tuning, while core engineering guarantees—PostgreSQL 3NF normalization, `CHECK` constraints, Firebase UID isolation, ESLint static checks, and `23/23` automated unit/security tests—validated every change before release. Keep UI interfaces strictly mission-focused, documenting AI engineering workflows solely within academic and repository reports.

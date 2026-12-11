@@ -11,7 +11,7 @@
 > **Updated:** 11 December 2026
 
 ### Quick Navigation
-[1. Introduction](#1-introduction) · [2. Tech Stack & Reasoning](#2-tech-stack--reasoning) · [3. Features & Routes](#3-components-modules--features) · [4. Polyglot Database & API](#4-database-design-er-schema--api-reference) · [5. Diagrams](#5-diagrams-phase-1-baseline--phase-2-suite) · [6. Testing & QA](#6-testing-linting--ci-pipeline) · [7. Security & Privacy](#7-security--privacy-architecture) · [8. Local Setup](#8-running-locally) · [9. Mobile Roadmap](#9-mobile--app-store-roadmap-pwa--capacitor)
+[1. Introduction](#1-introduction) · [2. Tech Stack & Reasoning](#2-tech-stack--reasoning) · [3. Features & Routes](#3-components-modules--features) · [4. Polyglot Database & API](#4-database-design-er-schema--api-reference) · [5. Diagrams](#5-diagrams-phase-1-baseline--phase-2-suite) · [6. Testing & QA](#6-testing-linting--ci-pipeline) · [7. Security & Privacy](#7-security--privacy-architecture) · [8. Local Setup](#8-running-locally) · [9. Mobile Roadmap](#9-mobile--app-store-roadmap-pwa--capacitor) · [10. AI-Powered Development](#10-ai-powered-app-development--academic-transparency)
 
 **Technical Docs:** [`Specifications.md`](Specifications.md) · [`AI_Evaluation.md`](AI_Evaluation.md) · [`Development_Logs.md`](Development_Logs.md) · [`Database_Design.md`](Database_Design.md) · [`Data_Pipeline.md`](Data_Pipeline.md) · [`Progress Report`](HerShield_AI_Project_Progress_Report_Updated.md)
 
@@ -233,5 +233,14 @@ HerShield AI adopts a **two-stage mobile delivery strategy** designed for safety
 
 - **Stage 1 — Installable Progressive Web App (Current):** Built with `vite-plugin-pwa` (Workbox precaching, standalone Web App Manifest, adaptive/maskable icons, and an in-app **Install App** prompt) plus `localStorage` offline fallbacks for trusted contacts and Saved Safe Places. Users can install directly on Android (Chrome/Edge) and iOS (Safari *Add to Home Screen*) with instant zero-review emergency updates and no public app-store download history.
 - **Stage 2 — Native App Store Packaging via Capacitor (Phase 3):** Rather than duplicating the codebase in React Native or Kotlin, future Play Store (`.aab`) and App Store (`.ipa`) builds will wrap `frontend/dist` with **Capacitor**, preserving the React UI and Express/Firebase/Cloud SQL backend while progressively adding native plugins (biometric app lock, haptic SOS feedback, native Share Sheet, and push check-in reminders).
+
+---
+
+## 10. AI-Powered App Development & Academic Transparency
+
+HerShield AI applies **AI-powered app development** across two distinct dimensions while keeping all architecture, security, and verification decisions under human engineering control:
+
+- **AI Inside the Product:** Server-side `@google/genai` endpoints (`/api/ai/chat`, `/api/ai/chat/stream`) deliver a multilingual SSE Safety & Wellness Assistant (`gemini-3.5-flash-lite` primary → `gemini-4-hydrogen` `ThinkingLevel.LOW` fallback) with strict non-diagnostic and emergency boundaries.
+- **AI-Assisted Engineering Workflow:** Iterative prompt-driven development was used to build, debug, refactor, and benchmark the platform, with every change verified against PostgreSQL 3NF `CHECK` constraints, Firebase UID isolation, ESLint (`npm run lint`), and `23/23` automated tests (`npm test`). Full prompt records, development chronology, and latency/quality evaluations are documented in [`Specifications.md`](Specifications.md), [`Development_Logs.md`](Development_Logs.md), and [`AI_Evaluation.md`](AI_Evaluation.md).
 
 > **Disclaimer:** Educational, self-defence, AI assistant, and Women's Health content (including the Women's Symptom Tracker) is informational only and does not replace professional medical, legal, or emergency services. Emergency SOS prepares location-aware alerts for you to send manually via Share, WhatsApp, SMS, or Email and does not place automatic emergency calls.

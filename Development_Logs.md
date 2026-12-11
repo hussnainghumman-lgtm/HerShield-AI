@@ -63,7 +63,8 @@
 **Goal:** Synchronize GitHub documentation, architecture/ERD diagrams, CI hygiene, and handover reports for final submission and push.
 
 - Updated `phase 2 diagrams/` source diagrams (`HerShield_AI_Phase2_Diagrams.md`, `HerShield_AI_Phase2_Polyglot_ERD.svg`, `HerShield_AI_Phase2_Architecture.svg`, `HerShield_AI_Phase2_System_Architecture.drawio`) and validated XML well-formedness.
-- Updated `README.md` (removed `(Compulsory)` heading tags, fixed anchors, added **Mobile & App Store Roadmap: PWA → Capacitor**) and `HerShield_AI_Project_Progress_Report_Updated.md`.
+- Updated `README.md` (removed `(Compulsory)` heading tags, fixed anchors, added **Mobile & App Store Roadmap: PWA → Capacitor** and **AI-Powered App Development & Academic Transparency**) and `HerShield_AI_Project_Progress_Report_Updated.md` (synced to 11 Dec with Methodology Transparency section).
+- Created dedicated engineering documentation suite at the repository root (`Specifications.md`, `AI_Evaluation.md`, `Development_Logs.md`, `Database_Design.md`, `Data_Pipeline.md`).
 - Excluded `dev-dist/` in `.gitignore` alongside `.env*`, `node_modules/`, `dist/`, and `firebase-applet-config.json`.
 - Fixed `Navbar.jsx` responsive spacing across `lg`–`2xl` widths so **Sign Out** stays cleanly inside the header, and optimized `/api/ai/chat/stream` (`gemini-3.5-flash-lite` primary, `ThinkingLevel.LOW` fallback, cached client, and concise formatting), cutting total response time from ~17.5s to ~4.2s.
 - **Final Verification Status:**

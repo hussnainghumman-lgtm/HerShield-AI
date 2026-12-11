@@ -73,3 +73,7 @@
 18. *"If you'd like, I can add a brief Mobile & Store Deployment Roadmap (PWA → Capacitor) section to your README.md and progress report — do this part"*
 19. *"i think i save the old readme file can you update in in this push and re move the compulsory word from readme headings"*
 20. *"Looking at the progress we have made so far on this app, I want you to create the following md files. Specifications (here include all prompts that I have issued to you to develop the app), AI evaluation (here include how long the prompt run, the strengths and areas of improvement), Development logs (how we started from day 1 until fully achieveing a running app), database design, and data pipeline."*
+21. *"why my ai assistant response is too slow?"* → *"yes"* *(Benchmarked live latency and optimized `/api/ai/chat/stream` with `gemini-3.5-flash-lite` primary, `ThinkingLevel.LOW` on `gemini-4-hydrogen` fallback, cached Gemini client, concise default system prompt, and instant hiding of the `"Thinking..."` bubble on stream start, cutting total time from ~17.5s to ~4.2s.)*
+22. *"AI-powered App Development — what is this and how it is related to my project?"*
+23. *"do we need to mentation it on our reports or files in github? what do you think"*
+24. *"yes and see where can we have to update on other files or reports"* *(Added AI-Powered App Development & Academic Transparency sections and synchronized dates/milestones across `README.md`, `HerShield_AI_Project_Progress_Report_Updated.md`, `Specifications.md`, and `Development_Logs.md`.)*

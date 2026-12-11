@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: [
-        "icon.svg",
+        "hershield-logo.png",
         "apple-touch-icon.png",
         "pwa-192x192.png",
         "pwa-512x512.png",
@@ -25,15 +25,9 @@ export default defineConfig({
         display: "standalone",
         orientation: "portrait-primary",
         theme_color: "#6D28D9",
-        background_color: "#0F172A",
+        background_color: "#DDD6FE",
         categories: ["lifestyle", "utilities", "education"],
         icons: [
-          {
-            src: "icon.svg",
-            sizes: "any",
-            type: "image/svg+xml",
-            purpose: "any",
-          },
           {
             src: "pwa-192x192.png",
             sizes: "192x192",

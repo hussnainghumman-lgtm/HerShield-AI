@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Shield, Menu, X, LogOut, LayoutDashboard, EyeOff, Sun, Moon } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, EyeOff, Sun, Moon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
 import PWAInstallButton from "./PWAInstallButton";
@@ -39,9 +39,11 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 print:hidden transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-8 h-8 xl:w-9 xl:h-9 rounded-xl bg-gradient-to-br from-brand-700 to-navy-900 flex items-center justify-center text-white shadow-sm">
-            <Shield className="w-4 h-4 xl:w-5 xl:h-5" />
-          </div>
+          <img
+            src="/hershield-logo.png"
+            alt="HerShield AI"
+            className="w-8 h-8 xl:w-9 xl:h-9 rounded-xl object-cover border border-brand-200 dark:border-brand-700/60 shadow-sm"
+          />
           <span className="font-bold text-base xl:text-lg text-navy-900 dark:text-slate-100 tracking-tight whitespace-nowrap">
             HerShield <span className="text-brand-700 dark:text-brand-400">AI</span>
           </span>

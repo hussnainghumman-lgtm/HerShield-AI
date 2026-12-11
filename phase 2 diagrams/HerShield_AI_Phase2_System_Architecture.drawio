@@ -55,7 +55,7 @@
         <mxCell id="extOsm" value="OpenStreetMap &amp; OSRM APIs&#xa;• Overpass &amp; Nominatim (Services + Women Stays)&#xa;• OSRM Foot Router (Walking Polylines)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#E0F2FE;strokeColor=#0284C7;" vertex="1" parent="1">
           <mxGeometry x="980" y="435" width="340" height="95" as="geometry" />
         </mxCell>
-        <mxCell id="extGemini" value="Google Gemini API (@google/genai)&#xa;• Primary: gemini-4-hydrogen / gemini-2.5-flash&#xa;• Automatic fallback chain on transient 503/429" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#EDE9FE;strokeColor=#6D28D9;" vertex="1" parent="1">
+        <mxCell id="extGemini" value="Google Gemini API (@google/genai)&#xa;• Primary: gemini-3.5-flash-lite (low-latency)&#xa;• 503/429 failover: gemini-4-hydrogen (Thinking LOW)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#EDE9FE;strokeColor=#6D28D9;" vertex="1" parent="1">
           <mxGeometry x="980" y="565" width="340" height="90" as="geometry" />
         </mxCell>
 

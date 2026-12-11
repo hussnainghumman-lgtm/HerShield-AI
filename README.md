@@ -13,6 +13,8 @@
 ### Quick Navigation
 [1. Introduction](#1-introduction) · [2. Tech Stack & Reasoning](#2-tech-stack--reasoning) · [3. Features & Routes](#3-components-modules--features) · [4. Polyglot Database & API](#4-database-design-er-schema--api-reference) · [5. Diagrams](#5-diagrams-phase-1-baseline--phase-2-suite) · [6. Testing & QA](#6-testing-linting--ci-pipeline) · [7. Security & Privacy](#7-security--privacy-architecture) · [8. Local Setup](#8-running-locally) · [9. Mobile Roadmap](#9-mobile--app-store-roadmap-pwa--capacitor)
 
+**Technical Docs:** [`Specifications.md`](Specifications.md) · [`AI_Evaluation.md`](AI_Evaluation.md) · [`Development_Logs.md`](Development_Logs.md) · [`Database_Design.md`](Database_Design.md) · [`Data_Pipeline.md`](Data_Pipeline.md) · [`Progress Report`](HerShield_AI_Project_Progress_Report_Updated.md)
+
 ---
 
 ## 1. Introduction

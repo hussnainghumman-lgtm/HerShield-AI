@@ -1,0 +1,72 @@
+# HerShield AI — Development Logs (Day 1 to Running Production App)
+
+**Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
+**Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
+**Live App:** [https://hershieldai-315726698357.europe-west2.run.app/](https://hershieldai-315726698357.europe-west2.run.app/)  
+**Timeline Covered:** Phase 1 Baseline through Phase 2 Final (`11 December 2026`)
+
+---
+
+## Log Entry 1 — Phase 1: Foundation, Unified Server & Core Safety MVP
+**Goal:** Establish a running full-stack web application with authentication, owner-isolated emergency contacts, curated safety education, AI guidance, and privacy exit controls.
+
+- **Application Shell & Server (`server.js`, `frontend/`):**
+  - Scaffolded a single-origin Node.js + Express 5 + React 18 + Vite 5 + Tailwind CSS application listening on port `3000`.
+  - Set `metadata.json` permissions (`geolocation`, `microphone`) and server-side Gemini capability flags.
+- **Firebase Auth & Cloud Firestore (`frontend/src/firebase/config.js`, `AuthContext.jsx`, `contactsService.js`):**
+  - Connected Firebase Authentication (Register, Login, Password Reset) and Cloud Firestore (`hershield-ai-80fbc`).
+  - Modeled `users/{uid}` safety profile status (`Safe` / `Needs Check-In`) and `users/{uid}/contacts/{contactId}` with atomic `writeBatch` updates for primary-contact selection.
+- **Core Pages & Safety Features:**
+  - Built **Home + One-Tap Emergency SOS** (`/`, `SOSButton.jsx`), **Safety Resources** (10 guides, `/resources`), **Education** (8 modules incl. self-defence & women's rights, `/education`), **Women's Health Hub** (8 guides, `/health`), **Member Dashboard** (`/dashboard`), **Trusted Contacts** (`/contacts`), and **Double-`Esc` Quick Exit** (`/focus-notes`).
+  - Built `/api/ai/chat` backed by `@google/genai` keeping `GEMINI_API_KEY` server-side only.
+- **Demo Dataset & Baseline Diagrams:**
+  - Created `scripts/seedFictionalUsers.js` (`--dry-run`, batch `auth.importUsers()`, `--cleanup`) generating 100 unique schema-valid users and 200 contacts.
+  - Exported Phase 1 baseline architecture, DFD, C4, Use Case, and Sequence diagrams into `phase 1 diagrams/`.
+
+---
+
+## Log Entry 2 — Phase 2 Core: Polyglot Cloud SQL, Geolocation Maps, 8-Language i18n & PWA
+**Goal:** Introduce relational clinical tracking (3NF), real-time GPS sharing without storing travel history on disk, open mapping/routing, multi-language accessibility, and offline PWA resilience.
+
+- **Google Cloud SQL PostgreSQL + Drizzle ORM (`src/db/`):**
+  - Provisioned PostgreSQL in `europe-west2` and configured Drizzle ORM (`src/db/index.ts`, `src/db/schema.ts`, `src/db/drizzle.config.ts`).
+  - Created 3NF tables `public.users` (`id`, `uid` unique, `email`, `created_at`) and `public.pcos_logs` (`user_id` FK `ON DELETE CASCADE`, `(user_id, log_date)` index, domain `CHECK` constraints).
+  - Implemented `src/middleware/auth.ts` (`requireAuth`) verifying Firebase ID tokens via `firebase-admin` before every SQL operation in `src/db/pcosLogs.ts`.
+  - Built `lib/pcosValidation.js` ensuring explicit numeric `0` values remain distinct from skipped `null` values across KPIs and 4 custom SVG charts (`PcosCharts.jsx`), plus `@media print` doctor report formatting.
+- **Ephemeral Live Location Sharing & OSM Mapping (`lib/liveLocationStore.js`, `lib/nearbyPlacesUtils.js`, `lib/routeUtils.js`):**
+  - Implemented RAM-only live location rooms (`POST /api/live-share`, SSE `GET /api/live-share/:id/stream`, `X-Host-Token` updates/stop, 5–60 min TTL cleanup).
+  - Added Leaflet interactive maps (`NearbyHelpExplorer.jsx`, `LocationSharingPage.jsx`, `TrackLocationPage.jsx`) backed by Overpass API mirror failover, Nominatim geocoding fallback, and OSRM walking routes with geodesic fallback.
+- **Unified AI Streaming, 8 Languages & PWA:**
+  - Added SSE AI streaming (`POST /api/ai/chat/stream`), model failover (`gemini-4-hydrogen` → `gemini-3.5-flash-lite`), and 8-language Web Speech API Voice-to-Text (`voiceUtils.js`).
+  - Implemented 8-language translation tables (`en`, `de`, `fr`, `es`, `ar` RTL, `ur` RTL, `hi`, `zh`) and Workbox offline PWA (`vite-plugin-pwa`).
+
+---
+
+## Log Entry 3 — Phase 2 Final Upgrades (9–10 December 2026)
+**Goal:** Expand clinical versatility, strengthen urgent emergency clarity, add offline safety continuity, and improve daily usability.
+
+1. **Multi-Stage Women's Symptom Tracker (`PcosTrackerPage.jsx`, `schema.ts`, `pcosValidation.js`):**
+   - Renamed surface labels to **Women's Symptom Tracker**, added `menstrual_flow` (`None`, `Spotting`, `Light`, `Medium`, `Heavy`) and `focus_mode` (`Cycle & PCOS`, `Perimenopause`, `Postpartum`) to PostgreSQL + Drizzle + printable doctor reports.
+2. **Immediate Danger Callout (`ImmediateDangerCallout.jsx`, `SafetyBanner.jsx`):**
+   - Highlighted `112 (Emergency) / 110 (Police)` (and regional equivalents) in a high-contrast red callout with direct `tel:` dial links on Home/SOS and Live Tracking pages.
+3. **Women-Only Stays & Google Maps Fallback (`nearbyPlacesUtils.js`, `NearbyHelpExplorer.jsx`):**
+   - Added `women_accommodation` discovery using strict Overpass/Nominatim rules (`female=only`/`women=only`/`frauenhotel`/verified tags) that exclude generic mixed hotels, paired with a quick **Search Google Maps** fallback button.
+4. **Inline Editing, Formula-Safe CSV & Offline Safety Storage (`offlineSafetyStorage.js`, `contactsService.js`):**
+   - Added `PATCH` / `PUT /api/pcos-logs/:id` for inline editing of logged entries and `formatPcosLogsCsv` with CRLF formatting and formula-injection neutralization (`^[=+\-@\t\r]`).
+   - Added automatic `localStorage` caching for trusted contacts (`hershield_cached_contacts_{uid}`) and offline **Saved Safe Places** bookmarks (`hershield_saved_places_{scope}`).
+5. **Dark Mode, Compact Mobile Header & Responsive Navbar Fix (`RegionContext.jsx`, `Navbar.jsx`):**
+   - Added persistent Light / Dark Night Mode (`darkMode: "class"`), compacted the mobile top header, and resolved a desktop `lg`–`xl` layout overflow where the **Sign Out** button clipped at the right edge on split-screen/laptop widths.
+
+---
+
+## Log Entry 4 — Documentation Sync, Hygiene & Verification (10–11 December 2026)
+**Goal:** Synchronize GitHub documentation, architecture/ERD diagrams, CI hygiene, and handover reports for final submission and push.
+
+- Updated `phase 2 diagrams/` source diagrams (`HerShield_AI_Phase2_Diagrams.md`, `HerShield_AI_Phase2_Polyglot_ERD.svg`, `HerShield_AI_Phase2_Architecture.svg`, `HerShield_AI_Phase2_System_Architecture.drawio`) and validated XML well-formedness.
+- Updated `README.md` (removed `(Compulsory)` heading tags, fixed anchors, added **Mobile & App Store Roadmap: PWA → Capacitor**) and `HerShield_AI_Project_Progress_Report_Updated.md`.
+- Excluded `dev-dist/` in `.gitignore` alongside `.env*`, `node_modules/`, `dist/`, and `firebase-applet-config.json`.
+- **Final Verification Status:**
+  - `npm test`: **23 / 23 passing** (`tests/app.test.js`)
+  - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
+  - `npm run build` / `compile_applet`: **Build succeeded**
+  - Live HTTP smoke check: `/`, `/api/health`, core modules return `200`; unauthenticated `PATCH /api/pcos-logs/1` returns `401 Unauthorized`.

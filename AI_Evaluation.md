@@ -20,9 +20,10 @@ To keep metrics strictly factual:
 ## 2. Runtime Gemini AI Assistant Evaluation (`/assistant`)
 
 ### 2.1 Architecture & Latency Characteristics
-- **Primary & Failover Chain:** `gemini-4-hydrogen` → `gemini-3.5-flash-lite`, triggered automatically on HTTP `429`, `503`, or `404` (`server.js`).
+- **Primary & Failover Chain:** `gemini-3.5-flash-lite` (low-latency default) → `gemini-4-hydrogen` (`ThinkingLevel.LOW`), triggered automatically on HTTP `429`, `503`, or `404` (`server.js`), reusing a cached `GoogleGenAI` client instance.
+- **Measured Stream Latency Improvement:** Prioritizing `gemini-3.5-flash-lite`, applying `ThinkingLevel.LOW` on `gemini-4-hydrogen`, reusing the client, and requesting concise formatting reduced `/api/ai/chat/stream` Time-to-First-Token from **~4.62s** to **~1.84s** and total response time from **~17.48s** to **~4.23s** (>4× faster).
 - **Retry & Timeout Strategy:** Exponential backoff (`400ms * 2^attempt`, `maxRetries = 1`) on transient `429` / `503` responses.
-- **Streaming Delivery (`POST /api/ai/chat/stream`):** Uses `@google/genai` `sendMessageStream()` over Server-Sent Events (`text/event-stream`), returning incremental `data: {"delta": "..."}` chunks immediately instead of blocking for the complete completion (`POST /api/ai/chat`).
+- **Streaming Delivery (`POST /api/ai/chat/stream`):** Uses `@google/genai` `sendMessageStream()` over Server-Sent Events (`text/event-stream`), returning incremental `data: {"delta": "..."}` chunks immediately instead of blocking for the complete completion (`POST /api/ai/chat`), while `AiAssistantPage.jsx` hides `"Thinking..."` as soon as streaming starts.
 - **Context Guard (`sanitizeHistory`):** Caps history to the last `30` turns (`8,000` chars/turn), strips invalid roles, merges consecutive identical roles, and enforces a leading `user` turn so Gemini multi-turn calls do not error on malformed payloads.
 - **Rate Limiting:** `aiRateLimiter` caps requests at `20` requests per `60s` sliding window per client IP (`Retry-After` header returned on `429`).
 

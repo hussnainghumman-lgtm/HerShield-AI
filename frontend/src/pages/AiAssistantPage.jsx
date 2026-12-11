@@ -66,6 +66,7 @@ export default function AiAssistantPage() {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState("");
   const [copiedIdx, setCopiedIdx] = useState(null);
   const messagesEndRef = useRef(null);
@@ -174,6 +175,7 @@ export default function AiAssistantPage() {
     if (!promptText) setInput("");
     setError("");
     setLoading(true);
+    setStreaming(false);
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -187,6 +189,7 @@ export default function AiAssistantPage() {
         (partialText) => {
           const isFirstChunk = !streamStarted;
           streamStarted = true;
+          if (isFirstChunk) setStreaming(true);
           setMessages((prev) => {
             if (isFirstChunk) {
               return [
@@ -217,6 +220,7 @@ export default function AiAssistantPage() {
       }
     } finally {
       abortControllerRef.current = null;
+      setStreaming(false);
       setLoading(false);
     }
   };
@@ -323,7 +327,7 @@ export default function AiAssistantPage() {
               </div>
             </div>
           ))}
-          {loading && (
+          {loading && !streaming && (
             <div className="flex justify-start">
               <div className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 rounded-2xl px-4 py-2.5 text-sm">
                 {t?.aiThinking || "Thinking..."}

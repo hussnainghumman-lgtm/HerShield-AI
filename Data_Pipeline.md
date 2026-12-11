@@ -79,7 +79,7 @@ flowchart TD
 2. **Prompt Localization & History Normalization (`lib/aiChatUtils.js`):**
    - `buildLocalizedSystemInstruction` attaches language-matching rules to `UNIFIED_ASSISTANT_INSTRUCTION` (or role-specific instructions).
    - `sanitizeHistory` retains the last `30` non-empty turns, coerces roles (`user` / `model`), merges consecutive same-role messages, and ensures the sequence starts with `user`.
-3. **Resilient Dispatch (`server.js`):** Iterates through `["gemini-4-hydrogen", "gemini-3.5-flash-lite"]` using `callWithRetry` (`400ms * 2^attempt` on `429`/`503`) and streams `data: {"delta": ...}` chunks until `data: {"done": true}`.
+3. **Resilient Dispatch (`server.js`):** Reuses a cached `GoogleGenAI` client, iterates through `["gemini-3.5-flash-lite", "gemini-4-hydrogen"]` (using `ThinkingLevel.LOW` on `gemini-4-hydrogen`) via `callWithRetry` (`400ms * 2^attempt` on `429`/`503`), and streams `data: {"delta": ...}` chunks until `data: {"done": true}`.
 
 ---
 

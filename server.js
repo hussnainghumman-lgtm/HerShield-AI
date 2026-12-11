@@ -2,7 +2,7 @@ import express from "express";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
   ROLE_INSTRUCTIONS,
   UNIFIED_ASSISTANT_INSTRUCTION,
@@ -102,8 +102,15 @@ function mapGeminiError(error) {
   };
 }
 
+let cachedGeminiClient = null;
+let cachedGeminiApiKey = "";
+
 function createGeminiClient(apiKey) {
-  return new GoogleGenAI({
+  if (cachedGeminiClient && cachedGeminiApiKey === apiKey) {
+    return cachedGeminiClient;
+  }
+  cachedGeminiApiKey = apiKey;
+  cachedGeminiClient = new GoogleGenAI({
     apiKey,
     httpOptions: {
       headers: {
@@ -111,6 +118,17 @@ function createGeminiClient(apiKey) {
       },
     },
   });
+  return cachedGeminiClient;
+}
+
+function buildModelConfig(model, systemInstruction) {
+  if (model === "gemini-4-hydrogen") {
+    return {
+      systemInstruction,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+    };
+  }
+  return { systemInstruction };
 }
 
 async function startServer() {
@@ -523,14 +541,14 @@ async function startServer() {
     const sanitizedHistory = sanitizeHistory(history);
 
     const runChatWithModelFailover = async (useStream) => {
-      const models = ["gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+      const models = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"];
       let lastError = null;
       for (const model of models) {
         try {
           const ai = createGeminiClient(apiKey);
           const chat = ai.chats.create({
             model,
-            config: { systemInstruction },
+            config: buildModelConfig(model, systemInstruction),
             history: sanitizedHistory,
           });
           return await callWithRetry(async () => {
@@ -605,14 +623,14 @@ async function startServer() {
     const sanitizedHistory = sanitizeHistory(history);
 
     const streamWithFailover = async () => {
-      const models = ["gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+      const models = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"];
       let lastError = null;
       for (const model of models) {
         try {
           const ai = createGeminiClient(apiKey);
           const chat = ai.chats.create({
             model,
-            config: { systemInstruction },
+            config: buildModelConfig(model, systemInstruction),
             history: sanitizedHistory,
           });
           return await callWithRetry(async () => {

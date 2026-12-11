@@ -137,6 +137,10 @@ All checks ran cleanly on **10 December 2026** via `npm test && npm run lint && 
 - Added **Offline Trusted Contacts Caching** (for SOS & Contacts when offline) and **Saved Safe Places (Offline Ready)** bookmarks.
 - Highlighted the **Immediate Danger (`112` / `110`)** callout with `tel:` dial links, added persistent **Light / Dark Night Mode**, and compacted the mobile navigation header.
 
+### Mobile & Store Deployment Roadmap (PWA → Capacitor)
+- **Stage 1 — Installable PWA (Delivered):** HerShield AI ships as a standalone Progressive Web App (`vite-plugin-pwa`, Workbox offline caching, custom manifest icons, and `localStorage` fallback for trusted contacts and Saved Safe Places). This enables immediate home-screen installation on Android and iOS, instant propagation of emergency helpline updates without store-review delays, and discreet access without leaving Play Store/App Store download history.
+- **Stage 2 — Hybrid Store Packaging via Capacitor (Next Phase):** To distribute through Google Play and the Apple App Store without rewriting the tested React + Express + Firebase + PostgreSQL architecture, `frontend/dist` can be wrapped with **Capacitor** (`@capacitor/android`, `@capacitor/ios`), allowing progressive native upgrades such as biometric app lock, haptic SOS triggers, and scheduled push check-in reminders.
+
 ### Planned Future Work
 - End-to-end Playwright browser tests covering Dark Mode contrast, offline Service Worker simulation, and authenticated CRUD flows.
 - Optional clinician-shared encrypted PDF/FHIR export and automated push reminders for medication or check-in windows.

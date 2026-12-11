@@ -25,11 +25,15 @@ import TrackLocationPage from "./pages/TrackLocationPage";
 import FocusNotesPage from "./pages/FocusNotesPage";
 
 function AppShell() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const { t } = useRegion();
   const lastEscTimeRef = useRef(0);
   const isDecoyMode = pathname === "/focus-notes";
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname, search]);
 
   useEffect(() => {
     if (isDecoyMode) return undefined;

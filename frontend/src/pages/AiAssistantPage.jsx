@@ -69,7 +69,7 @@ export default function AiAssistantPage() {
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState("");
   const [copiedIdx, setCopiedIdx] = useState(null);
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const abortControllerRef = useRef(null);
 
   const {
@@ -116,7 +116,11 @@ export default function AiAssistantPage() {
   }, [greetingText]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length <= 1 && !loading) return;
+    const el = messagesContainerRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
   }, [messages, loading]);
 
   useEffect(() => {
@@ -289,7 +293,7 @@ export default function AiAssistantPage() {
 
       {/* Unified Chat Container */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-[540px]">
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.map((msg, idx) => (
             <div
               key={msg.id || idx}
@@ -334,7 +338,6 @@ export default function AiAssistantPage() {
               </div>
             </div>
           )}
-          <div ref={messagesEndRef} />
         </div>
 
         {/* Suggested Prompts Bar (switching topics keeps your active chat intact) */}

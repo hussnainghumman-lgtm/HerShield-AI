@@ -20,7 +20,7 @@ To solve both unstructured personal-network workflows and strict clinical-analyt
 
 ---
 
-## 1. Introduction *(Compulsory)*
+## 1. Introduction
 
 Women navigating personal safety, solo travel, or chronic hormonal conditions frequently rely on separate messaging apps, mapping tools, paper symptom diaries, and unverified web searches. In urgent or low-connectivity moments, switching across tools increases friction and risks exposing sensitive personal history.
 
@@ -28,7 +28,7 @@ HerShield AI addresses this gap through a unified React 18 Progressive Web App b
 
 ---
 
-## 2. Tech Stack & Architectural Reasoning *(Compulsory)*
+## 2. Tech Stack & Architectural Reasoning
 
 | Layer | Selected Technology | Engineering & Academic Rationale |
 |---|---|---|
@@ -44,7 +44,7 @@ HerShield AI addresses this gap through a unified React 18 Progressive Web App b
 
 ---
 
-## 3. Components, Modules & Features *(Compulsory)*
+## 3. Components, Modules & Features
 
 ### 3.1 Public Safety, SOS & Location Modules
 1. **Home Page & Immediate Danger Callout (`/`, `HomePage.jsx`, `SOSButton.jsx`, `ImmediateDangerCallout.jsx`):**

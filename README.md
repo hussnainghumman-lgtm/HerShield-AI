@@ -15,7 +15,7 @@
 
 ---
 
-## 1. Introduction *(Compulsory)*
+## 1. Introduction 
 
 **HerShield AI** is a privacy-first digital safety, health literacy, and personal support web platform built for an MSc *Fundamentals of Database Technologies* project. Women frequently have to switch across disconnected tools when planning safe commutes, alerting trusted contacts in an urgent moment, locating nearby public support services or women-only stays, tracking hormonal symptoms across life stages, and preparing questions for medical visits.
 
@@ -27,7 +27,7 @@ HerShield AI brings these workflows together in one calm workspace powered by a 
 
 ---
 
-## 2. Tech Stack & Reasoning *(Compulsory)*
+## 2. Tech Stack & Reasoning 
 
 ### Technology Stack Overview
 

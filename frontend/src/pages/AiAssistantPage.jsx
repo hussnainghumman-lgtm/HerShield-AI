@@ -1,8 +1,7 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   Bot,
   Send,
-  Info,
   RotateCcw,
   Shield,
   Lock,
@@ -14,19 +13,61 @@ import {
   Download,
   Mic,
   MicOff,
+  Square,
+  PhoneCall,
+  ShieldAlert,
+  Sparkles,
+  CornerDownRight,
+  X,
 } from "lucide-react";
 import { sendSafetyPromptStream } from "../services/aiService";
 import { useRegion } from "../context/RegionContext";
 import { useVoiceDictation } from "../hooks/useVoiceDictation";
 import { appendTranscript } from "../utils/voiceUtils";
-import { aiPillarImg } from "../assets/pillarImages";
-import ModuleArtworkCard from "../components/ModuleArtworkCard";
+import {
+  splitReplyAndFollowUps,
+  detectUrgentMessage,
+  getRegionNumbers,
+  toChatHistory,
+} from "../utils/chatUtils";
+import ChatMarkdown from "../components/ChatMarkdown";
+import { requestOpenSos } from "../components/GlobalSosLauncher";
+
+const MAX_INPUT_HEIGHT = 160;
+
+function makeId(prefix) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function TypingDots() {
+  return (
+    <span className="inline-flex items-center gap-1 py-1" aria-hidden="true">
+      {[0, 150, 300].map((delay) => (
+        <span
+          key={delay}
+          className="w-1.5 h-1.5 rounded-full bg-brand-500 dark:bg-brand-300 animate-bounce"
+          style={{ animationDelay: `${delay}ms` }}
+        />
+      ))}
+    </span>
+  );
+}
+
+function AssistantAvatar({ small = false }) {
+  return (
+    <div
+      className={`${
+        small ? "w-8 h-8" : "w-10 h-10"
+      } rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-brand-700/30`}
+      aria-hidden="true"
+    >
+      <Bot className={small ? "w-4 h-4" : "w-5 h-5"} />
+    </div>
+  );
+}
 
 export default function AiAssistantPage() {
-  const { language, t, localizedContent } = useRegion() || {};
-  const greetingText =
-    t?.aiGreeting ||
-    "Hello! I'm your HerShield AI Assistant. How can I help with safety, privacy, wellness prep, or support today?";
+  const { language, t, localizedContent, currentRegion } = useRegion() || {};
 
   const topicPrompts = [
     {
@@ -59,20 +100,24 @@ export default function AiAssistantPage() {
   const currentTopic =
     topicPrompts.find((topic) => topic.id === selectedTopic) || topicPrompts[0];
 
-  const [messages, setMessages] = useState([
-    {
-      id: "greeting-initial",
-      role: "assistant",
-      text: greetingText,
-    },
-  ]);
+  // Message shapes: { id, role: "user" | "assistant", text, followUps? } and { id, role: "alert" }
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [streaming, setStreaming] = useState(false);
+  const [pendingAssistantId, setPendingAssistantId] = useState(null);
   const [error, setError] = useState("");
-  const [copiedIdx, setCopiedIdx] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
   const messagesContainerRef = useRef(null);
+  const inputRef = useRef(null);
   const abortControllerRef = useRef(null);
+
+  const hasConversation = messages.length > 0;
+  const regionNumbers = useMemo(() => getRegionNumbers(currentRegion), [currentRegion]);
+  const callableNumbers = useMemo(() => {
+    const list = regionNumbers.filter((n) => n.length >= 3);
+    if (currentRegion?.id === "eu-de") list.push("116 016");
+    return list;
+  }, [regionNumbers, currentRegion]);
 
   const {
     listening,
@@ -108,22 +153,20 @@ export default function AiAssistantPage() {
         "Voice recognition could not start. Please try again or type your message."
       : "";
 
+  // Keep the newest message in view
   useEffect(() => {
-    setMessages((prev) => {
-      if (prev.length === 1 && prev[0]?.id?.startsWith("greeting-")) {
-        return [{ ...prev[0], text: greetingText }];
-      }
-      return prev;
-    });
-  }, [greetingText]);
-
-  useEffect(() => {
-    if (messages.length <= 1 && !loading) return;
+    if (!hasConversation) return;
     const el = messagesContainerRef.current;
-    if (el) {
-      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-    }
-  }, [messages, loading]);
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages, loading, hasConversation]);
+
+  // Grow the input with its content (up to a few lines)
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, MAX_INPUT_HEIGHT)}px`;
+  }, [input]);
 
   useEffect(() => {
     return () => {
@@ -131,31 +174,32 @@ export default function AiAssistantPage() {
     };
   }, []);
 
-  const handleResetChat = () => {
-    if (loading) return;
-    setError("");
-    setMessages([
-      {
-        id: `greeting-general-${Date.now()}`,
-        role: "assistant",
-        text: greetingText,
-      },
-    ]);
+  const handleStop = () => {
+    abortControllerRef.current?.abort();
   };
 
-  const handleCopyReply = async (text, idx) => {
+  const handleResetChat = () => {
+    abortControllerRef.current?.abort();
+    setError("");
+    setMessages([]);
+    setInput("");
+    inputRef.current?.focus();
+  };
+
+  const handleCopyReply = async (text, id) => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopiedIdx(idx);
-      setTimeout(() => setCopiedIdx(null), 1800);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1800);
     } catch {
       // Ignore clipboard failure
     }
   };
 
   const handleExportTranscript = () => {
-    const lines = messages.map(
-      (m) => `[${m.role === "user" ? "You" : t?.aiTitle || "HerShield AI Assistant"}]\n${m.text}\n`
+    const lines = toChatHistory(messages).map(
+      (m) =>
+        `[${m.role === "user" ? "You" : t?.aiTitle || "HerShield AI Assistant"}]\n${m.text}\n`
     );
     const blob = new Blob([lines.join("\n")], {
       type: "text/plain;charset=utf-8;",
@@ -173,326 +217,456 @@ export default function AiAssistantPage() {
     if (!text || loading) return;
     if (listening) stopListening();
 
-    const historyBeforeTurn = messages;
-    const userMsgId = `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const assistantMsgId = `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const history = toChatHistory(messages);
+    const userMsgId = makeId("user");
+    const assistantMsgId = makeId("assistant");
+    const urgent = detectUrgentMessage(text);
 
-    setMessages((prev) => [...prev, { id: userMsgId, role: "user", text }]);
+    setMessages((prev) => [
+      ...prev,
+      { id: userMsgId, role: "user", text },
+      ...(urgent ? [{ id: makeId("alert"), role: "alert" }] : []),
+    ]);
     if (!promptText) setInput("");
     setError("");
     setLoading(true);
-    setStreaming(false);
+    setPendingAssistantId(assistantMsgId);
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
-    let streamStarted = false;
+    let bubbleCreated = false;
+
+    const upsertAssistant = (body, followUps = []) => {
+      if (!bubbleCreated) {
+        if (!body) return;
+        bubbleCreated = true;
+        setMessages((prev) => [
+          ...prev,
+          { id: assistantMsgId, role: "assistant", text: body, followUps },
+        ]);
+        return;
+      }
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === assistantMsgId ? { ...msg, text: body, followUps } : msg
+        )
+      );
+    };
 
     try {
       const reply = await sendSafetyPromptStream(
         text,
-        historyBeforeTurn,
+        history,
         "general",
         (partialText) => {
-          const isFirstChunk = !streamStarted;
-          streamStarted = true;
-          if (isFirstChunk) setStreaming(true);
-          setMessages((prev) => {
-            if (isFirstChunk) {
-              return [
-                ...prev,
-                { id: assistantMsgId, role: "assistant", text: partialText },
-              ];
-            }
-            return prev.map((msg) =>
-              msg.id === assistantMsgId ? { ...msg, text: partialText } : msg
-            );
-          });
+          const { body } = splitReplyAndFollowUps(partialText, { final: false });
+          upsertAssistant(body);
         },
         controller.signal,
-        language || "en"
+        language || "en",
+        currentRegion?.id || ""
       );
-
-      if (!streamStarted) {
-        setMessages((prev) => [
-          ...prev,
-          { id: assistantMsgId, role: "assistant", text: reply },
-        ]);
-      }
+      const { body, followUps } = splitReplyAndFollowUps(reply);
+      upsertAssistant(body, followUps);
     } catch (err) {
       if (err?.name !== "AbortError") {
-        setError(
-          err?.message || "Could not get a response from the AI assistant."
-        );
+        setError(err?.message || "Could not get a response from the AI assistant.");
       }
     } finally {
-      abortControllerRef.current = null;
-      setStreaming(false);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
+      setPendingAssistantId(null);
       setLoading(false);
     }
   };
 
-  return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-5">
-      <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-200/20 dark:border-slate-800 shadow-sm">
-        <img
-          src={aiPillarImg}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
-        />
+  const handleInputKeyDown = (e) => {
+    // Enter sends, Shift+Enter adds a line; never send while an IME is composing (Chinese, Hindi...)
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  const lastAssistantId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
+  const assistantBubbleShown = messages.some((m) => m.id === pendingAssistantId);
+
+  const renderMessage = (msg) => {
+    if (msg.role === "user") {
+      return (
+        <div key={msg.id} className="flex justify-end">
+          <div
+            dir="auto"
+            className="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-ee-md bg-brand-600 text-white px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words shadow-sm"
+          >
+            {msg.text}
+          </div>
+        </div>
+      );
+    }
+
+    if (msg.role === "alert") {
+      return (
         <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
-        />
-        <div className="relative z-10 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-brand-600/90 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0">
-            <Bot className="w-6 h-6" />
+          key={msg.id}
+          role="alert"
+          className="mx-auto w-full max-w-lg rounded-2xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-950/40 p-4"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-semibold text-red-800 dark:text-red-200">
+                {t?.aiUrgentTitle || "Are you in danger right now?"}
+              </p>
+              <p className="text-xs text-red-700 dark:text-red-300 mt-0.5">
+                {t?.aiUrgentText ||
+                  "Call emergency services first. HerShield can't call for you."}
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-bold">{t?.aiTitle || "HerShield AI Assistant"}</h1>
-            <p className="text-xs text-slate-200 mt-0.5">
-              {t?.aiSubtitle ||
-                "One unified conversation for personal safety planning, digital privacy, wellness visit prep, and bystander support"}
-            </p>
-          </div>
-        </div>
-        <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleExportTranscript}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-white transition"
-            title={t?.aiExport || "Export"}
-          >
-            <Download className="w-3.5 h-3.5" />
-            {t?.aiExport || "Export"}
-          </button>
-          <button
-            type="button"
-            onClick={handleResetChat}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 disabled:opacity-50 text-white transition"
-            title={t?.aiNewChat || "New Chat"}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            {t?.aiNewChat || "New Chat"}
-          </button>
-        </div>
-      </div>
-
-      <div className="bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 rounded-xl px-4 py-3 text-xs text-navy-800 dark:text-slate-200 flex items-center gap-2">
-        <Info className="w-4 h-4 text-brand-700 dark:text-brand-300 shrink-0" />
-        <span>
-          {t?.aiBanner ||
-            "Provides general safety, privacy, and wellness preparation information only—not medical diagnosis or emergency dispatch (call 112, 999, or 911 in danger)."}
-        </span>
-      </div>
-
-      {error && (
-        <div className="bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 rounded-xl p-3.5 text-xs text-red-700 dark:text-red-200 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setError("")}
-            className="font-semibold underline hover:text-red-900 dark:hover:text-red-100 shrink-0"
-          >
-            {t?.aiDismiss || "Dismiss"}
-          </button>
-        </div>
-      )}
-
-      {/* Unified Chat Container */}
-      <ModuleArtworkCard
-        image={aiPillarImg}
-        scrimVariant="deep"
-        className="h-[540px]"
-      >
-        <div className="flex flex-col h-full">
-          <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-6 space-y-4">
-            {messages.map((msg, idx) => (
-              <div
-                key={msg.id || idx}
-                className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+          <div className="mt-3 flex flex-wrap gap-2 ps-12">
+            {regionNumbers.map((number, i) => (
+              <a
+                key={number}
+                href={`tel:${number}`}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition ${
+                  i === 0
+                    ? "bg-red-600 hover:bg-red-500 text-white shadow-sm"
+                    : "bg-white dark:bg-transparent border border-red-300 dark:border-red-500/50 text-red-700 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-500/10"
+                }`}
               >
-                <div
-                  className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line leading-relaxed ${
-                    msg.role === "user"
-                      ? "bg-brand-600 text-white rounded-br-sm shadow-sm"
-                      : "bg-white/[0.11] backdrop-blur-md border border-white/15 text-slate-100 rounded-bl-sm"
-                  }`}
-                >
-                  <div>{msg.text}</div>
-                  {msg.role === "assistant" && (
-                    <div className="mt-2 flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => handleCopyReply(msg.text, idx)}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-brand-200 transition"
-                      >
-                        {copiedIdx === idx ? (
-                          <>
-                            <Check className="w-3 h-3 text-emerald-300" />
-                            {t?.copied || "Copied"}
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" />
-                            {t?.aiCopy || "Copy"}
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
+                <PhoneCall className="w-4 h-4" />
+                {t?.aiCall || "Call"} {number}
+              </a>
             ))}
-            {loading && !streaming && (
-              <div className="flex justify-start">
-                <div className="bg-white/[0.11] backdrop-blur-md border border-white/15 text-slate-200 rounded-2xl px-4 py-2.5 text-sm">
-                  {t?.aiThinking || "Thinking..."}
-                </div>
+            <button
+              type="button"
+              onClick={requestOpenSos}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold bg-white dark:bg-transparent border border-red-300 dark:border-red-500/50 text-red-700 dark:text-red-200 hover:bg-red-100 dark:hover:bg-red-500/10 transition"
+            >
+              <ShieldAlert className="w-4 h-4" />
+              {t?.aiOpenSos || "Open SOS"}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const isPending = msg.id === pendingAssistantId;
+    const showFollowUps =
+      msg.id === lastAssistantId && !loading && msg.followUps?.length > 0;
+
+    return (
+      <div key={msg.id} className="space-y-2.5">
+        <div className="flex items-start gap-2.5 group">
+          <AssistantAvatar small />
+          <div className="min-w-0 max-w-[88%] sm:max-w-[80%]">
+            <div className="rounded-2xl rounded-ss-md bg-white dark:bg-navy-800/80 border border-slate-200 dark:border-white/10 px-4 py-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 shadow-sm">
+              <ChatMarkdown text={msg.text} callableNumbers={callableNumbers} />
+            </div>
+            {!isPending && (
+              <div className="mt-1 flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                <button
+                  type="button"
+                  onClick={() => handleCopyReply(msg.text, msg.id)}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-brand-700 dark:hover:text-brand-300 hover:bg-slate-100 dark:hover:bg-white/5 transition"
+                >
+                  {copiedId === msg.id ? (
+                    <>
+                      <Check className="w-3 h-3 text-emerald-600" />
+                      {t?.copied || "Copied"}
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3" />
+                      {t?.aiCopy || "Copy"}
+                    </>
+                  )}
+                </button>
               </div>
             )}
           </div>
+        </div>
 
-          {/* Suggested Prompts Bar (switching topics keeps your active chat intact) */}
-          <div className="px-4 py-3 border-t border-white/15 bg-navy-950/60 backdrop-blur-md space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold text-brand-200 me-1">
-                {t?.aiStarterTopics || "Starter Topics:"}
-              </span>
-              {topicPrompts.map(({ id, label, icon: Icon }) => {
-                const active = selectedTopic === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setSelectedTopic(id)}
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border whitespace-nowrap transition ${
-                      active
-                        ? "bg-brand-600 text-white border-brand-400 shadow-sm"
-                        : "bg-white/[0.08] text-slate-100 border-white/15 hover:bg-white/15 hover:border-brand-300/50"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-
+        {showFollowUps && (
+          <div className="ps-10 sm:ps-[2.625rem]">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">
+              {t?.aiAskNext || "Ask next"}
+            </p>
             <div className="flex flex-wrap gap-2">
-              {currentTopic.prompts.map((q) => (
+              {msg.followUps.map((question) => (
                 <button
-                  key={q}
+                  key={question}
                   type="button"
-                  disabled={loading}
-                  onClick={() => handleSend(q)}
-                  className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.08] border border-white/15 text-slate-100 hover:border-brand-300/60 hover:bg-white/15 disabled:opacity-50 transition text-start"
+                  onClick={() => handleSend(question)}
+                  className="inline-flex items-center gap-1.5 text-start text-xs sm:text-[13px] px-3 py-1.5 rounded-full border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 text-brand-800 dark:text-brand-200 hover:bg-brand-100 dark:hover:bg-brand-500/20 hover:border-brand-300 transition"
                 >
-                  {q}
+                  <CornerDownRight className="w-3 h-3 shrink-0 rtl:-scale-x-100" />
+                  <span dir="auto">{question}</span>
                 </button>
               ))}
             </div>
           </div>
+        )}
+      </div>
+    );
+  };
 
-          {/* Voice Status / Error Feedback */}
-          {(listening || voiceErrorMessage) && (
-            <div
-              className={`px-4 py-2 border-t text-xs flex items-center justify-between gap-2 ${
-                voiceErrorMessage
-                  ? "border-amber-400/30 bg-amber-950/70 text-amber-200"
-                  : "border-rose-400/30 bg-rose-950/70 text-rose-200"
-              }`}
-            >
-              <span className="min-w-0">
-                {voiceErrorMessage ||
-                  `${t?.voiceListening || "Listening..."}${
-                    interimText ? ` ${interimText}` : ""
-                  }`}
-              </span>
-              <div className="flex items-center gap-3 shrink-0">
-                {voiceError === "iframeBlocked" && typeof window !== "undefined" && (
-                  <a
-                    href={window.location.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold underline text-brand-200 hover:text-white"
-                  >
-                    {t?.openInNewTab || "Open in New Tab"}
-                  </a>
-                )}
-                {voiceErrorMessage && (
-                  <button
-                    type="button"
-                    onClick={clearVoiceError}
-                    className="font-semibold underline"
-                  >
-                    {t?.aiDismiss || "Dismiss"}
-                  </button>
-                )}
-              </div>
+  return (
+    <div className="max-w-4xl mx-auto px-2 sm:px-6 py-3 sm:py-6">
+      <section
+        aria-label={t?.aiTitle || "HerShield AI Assistant"}
+        className="flex flex-col h-[calc(100dvh-9rem)] sm:h-[calc(100dvh-10rem)] min-h-[480px] max-h-[900px] rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/10 bg-white/95 dark:bg-navy-900/95 shadow-xl shadow-brand-900/5 overflow-hidden"
+      >
+        {/* Header */}
+        <header className="flex items-center gap-3 px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-white/10">
+          <div className="relative">
+            <AssistantAvatar />
+            <span
+              className="absolute bottom-0 end-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-navy-900"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-base font-bold text-navy-950 dark:text-white truncate">
+              {t?.aiTitle || "HerShield AI Assistant"}
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+              {t?.aiHeaderSubtitle || "Safety, privacy & wellness guide"}
+            </p>
+          </div>
+          {hasConversation && (
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={handleExportTranscript}
+                title={t?.aiExport || "Export"}
+                aria-label={t?.aiExport || "Export"}
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition"
+              >
+                <Download className="w-4 h-4" />
+                <span className="hidden sm:inline">{t?.aiExport || "Export"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleResetChat}
+                title={t?.aiNewChat || "New Chat"}
+                aria-label={t?.aiNewChat || "New Chat"}
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span className="hidden sm:inline">{t?.aiNewChat || "New Chat"}</span>
+              </button>
             </div>
           )}
+        </header>
 
-          {/* Input Form */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
-            className="p-4 border-t border-white/15 bg-navy-950/70 backdrop-blur-md flex gap-2"
+        {/* Conversation */}
+        <div
+          ref={messagesContainerRef}
+          className="flex-1 overflow-y-auto px-3 sm:px-6 pt-5 pb-16 xl:pb-5 bg-gradient-to-b from-slate-50/80 to-white dark:from-navy-950/40 dark:to-navy-900/20"
+          aria-live="polite"
+        >
+          {!hasConversation ? (
+            <div className="min-h-full flex flex-col items-center justify-center text-center px-1 py-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-lg shadow-brand-700/25">
+                <Sparkles className="w-7 h-7" />
+              </div>
+              <h2 className="mt-4 text-xl sm:text-2xl font-bold text-navy-950 dark:text-white">
+                {t?.aiWelcomeTitle || "How can I help today?"}
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 max-w-md">
+                {t?.aiWelcomeText ||
+                  "Ask about staying safe, digital privacy, preparing for a doctor's visit, or helping someone else."}
+              </p>
+
+              <div role="tablist" className="mt-6 flex flex-wrap justify-center gap-2">
+                {topicPrompts.map(({ id, label, icon: Icon }) => {
+                  const active = selectedTopic === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setSelectedTopic(id)}
+                      className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3 py-2 rounded-full border transition ${
+                        active
+                          ? "bg-brand-600 text-white border-brand-600 shadow-sm"
+                          : "bg-white dark:bg-white/5 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10 hover:border-brand-300 hover:text-brand-700 dark:hover:text-brand-200"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 w-full max-w-xl grid gap-2" role="tabpanel">
+                {currentTopic.prompts.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    onClick={() => handleSend(question)}
+                    className="group flex items-center justify-between gap-3 text-start text-sm px-4 py-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-slate-700 dark:text-slate-200 hover:border-brand-300 dark:hover:border-brand-500/40 hover:bg-brand-50/60 dark:hover:bg-brand-500/10 transition"
+                  >
+                    <span>{question}</span>
+                    <Send className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-brand-600 rtl:-scale-x-100" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {messages.map(renderMessage)}
+              {loading && !assistantBubbleShown && (
+                <div className="flex items-start gap-2.5">
+                  <AssistantAvatar small />
+                  <div
+                    className="rounded-2xl rounded-ss-md bg-white dark:bg-navy-800/80 border border-slate-200 dark:border-white/10 px-4 py-3 shadow-sm"
+                    aria-label={t?.aiThinking || "Thinking..."}
+                  >
+                    <TypingDots />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="mx-3 sm:mx-5 mb-2 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/60 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-200 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setError("")}
+              aria-label={t?.aiDismiss || "Dismiss"}
+              className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/50 shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Voice status */}
+        {(listening || voiceErrorMessage) && (
+          <div
+            className={`mx-3 sm:mx-5 mb-2 rounded-xl px-3.5 py-2 text-xs flex items-center justify-between gap-2 ${
+              voiceErrorMessage
+                ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-700/40"
+                : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 border border-rose-200 dark:border-rose-700/40"
+            }`}
           >
-            <input
-              type="text"
+            <span className="min-w-0">
+              {voiceErrorMessage ||
+                `${t?.voiceListening || "Listening..."}${interimText ? ` ${interimText}` : ""}`}
+            </span>
+            <div className="flex items-center gap-3 shrink-0">
+              {voiceError === "iframeBlocked" && typeof window !== "undefined" && (
+                <a
+                  href={window.location.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline"
+                >
+                  {t?.openInNewTab || "Open in New Tab"}
+                </a>
+              )}
+              {voiceErrorMessage && (
+                <button type="button" onClick={clearVoiceError} className="font-semibold underline">
+                  {t?.aiDismiss || "Dismiss"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Composer */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSend();
+          }}
+          className="px-3 sm:px-5 pt-2 pb-3 border-t border-slate-200 dark:border-white/10"
+        >
+          <div className="flex items-end gap-1.5 rounded-2xl border border-slate-300 dark:border-white/15 bg-white dark:bg-navy-950/60 ps-2 pe-1.5 py-1.5 focus-within:ring-2 focus-within:ring-brand-400 focus-within:border-transparent transition">
+            <textarea
+              ref={inputRef}
+              rows={1}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={
-                t?.aiInputPlaceholder ||
-                "Ask about safety planning, digital privacy, wellness prep, or reporting..."
-              }
-              className="flex-1 px-4 py-2.5 rounded-xl border border-white/20 bg-navy-900/80 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
+              onKeyDown={handleInputKeyDown}
+              placeholder={t?.aiInputShort || "Message HerShield AI…"}
+              aria-label={t?.aiInputPlaceholder || "Message HerShield AI"}
+              className="flex-1 resize-none bg-transparent px-2 py-2 text-sm leading-6 text-navy-950 dark:text-white placeholder:text-slate-400 focus:outline-none"
+              style={{ maxHeight: MAX_INPUT_HEIGHT }}
             />
             <button
               type="button"
               onClick={toggleListening}
               disabled={loading}
-              aria-label={
+              aria-label={listening ? t?.voiceStop || "Stop voice" : t?.voiceStart || "Voice input"}
+              title={listening ? t?.voiceStop || "Stop voice" : t?.voiceStart || "Voice input"}
+              className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 transition disabled:opacity-40 ${
                 listening
-                  ? t?.voiceStop || "Stop voice"
-                  : t?.voiceStart || "Voice input"
-              }
-              title={
-                listening
-                  ? t?.voiceStop || "Stop voice"
-                  : t?.voiceStart || "Voice input"
-              }
-              className={`px-3 py-2.5 rounded-xl border font-semibold inline-flex items-center justify-center transition disabled:opacity-50 ${
-                listening
-                  ? "border-rose-400/60 bg-rose-500/25 text-rose-200 animate-pulse"
-                  : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+                  ? "bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 animate-pulse"
+                  : "text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
               }`}
             >
-              {listening ? (
-                <MicOff className="w-4 h-4" />
-              ) : (
-                <Mic className="w-4 h-4" />
-              )}
+              {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </button>
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white font-semibold inline-flex items-center gap-1.5 shadow-sm transition"
-            >
-              <Send className="w-4 h-4" />
-              <span className="hidden sm:inline">{t?.aiSend || "Send"}</span>
-            </button>
-          </form>
-        </div>
-      </ModuleArtworkCard>
+            {loading ? (
+              <button
+                type="button"
+                onClick={handleStop}
+                aria-label={t?.aiStop || "Stop"}
+                title={t?.aiStop || "Stop"}
+                className="w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 bg-navy-900 dark:bg-white text-white dark:text-navy-950 hover:opacity-90 transition"
+              >
+                <Square className="w-3.5 h-3.5 fill-current" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!input.trim()}
+                aria-label={t?.aiSend || "Send"}
+                title={t?.aiSend || "Send"}
+                className="w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 bg-brand-600 hover:bg-brand-500 text-white disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-white/10 dark:disabled:text-slate-500 transition"
+              >
+                <Send className="w-4 h-4 rtl:-scale-x-100" />
+              </button>
+            )}
+          </div>
+          <p className="mt-2 text-[11px] text-center text-slate-500 dark:text-slate-400">
+            {t?.aiDisclaimerShort ||
+              "General information only, not medical advice or emergency dispatch."}{" "}
+            {regionNumbers.length > 0 && (
+              <>
+                <span className="font-medium">{t?.aiInDanger || "In danger? Call"}</span>{" "}
+                {regionNumbers.map((number, i) => (
+                  <React.Fragment key={number}>
+                    {i > 0 && " / "}
+                    <a
+                      href={`tel:${number}`}
+                      className="font-semibold text-red-600 dark:text-red-400 hover:underline"
+                    >
+                      {number}
+                    </a>
+                  </React.Fragment>
+                ))}
+              </>
+            )}
+          </p>
+        </form>
+      </section>
     </div>
   );
 }

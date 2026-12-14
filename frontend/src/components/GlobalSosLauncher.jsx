@@ -4,6 +4,14 @@ import { ShieldAlert, X } from "lucide-react";
 import { useRegion } from "../context/RegionContext";
 import SOSButton from "./SOSButton";
 
+export const OPEN_SOS_EVENT = "hershield:open-sos";
+
+export function requestOpenSos() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new window.Event(OPEN_SOS_EVENT));
+  }
+}
+
 export default function GlobalSosLauncher() {
   const { pathname } = useLocation();
   const { t } = useRegion() || {};
@@ -29,6 +37,13 @@ export default function GlobalSosLauncher() {
     return () => window.removeEventListener("scroll", checkScroll);
   }, [isHome]);
 
+  // Other screens (e.g. the AI assistant's urgent card) can open SOS without prop drilling.
+  useEffect(() => {
+    const handleOpenRequest = () => setOpen(true);
+    window.addEventListener(OPEN_SOS_EVENT, handleOpenRequest);
+    return () => window.removeEventListener(OPEN_SOS_EVENT, handleOpenRequest);
+  }, []);
+
   useEffect(() => {
     if (!open) return undefined;
     const handleEsc = (e) => {
@@ -47,7 +62,10 @@ export default function GlobalSosLauncher() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t?.sosQuickLabel || "Open Quick Emergency SOS"}
-          className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold shadow-xl shadow-red-900/35 border border-red-300/40 whitespace-nowrap transition print:hidden focus:outline-none focus:ring-2 focus:ring-red-400"
+          className={`fixed ${
+            // On the chat page, sit above the message composer so it never covers the send button
+            pathname === "/assistant" ? "bottom-36 xl:bottom-4" : "bottom-4"
+          } right-4 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold shadow-xl shadow-red-900/35 border border-red-300/40 whitespace-nowrap transition print:hidden focus:outline-none focus:ring-2 focus:ring-red-400`}
         >
           <ShieldAlert className="w-4 h-4 shrink-0" />
           <span>{t?.sosQuickShort || "SOS"}</span>

@@ -2,7 +2,8 @@ export async function sendSafetyPrompt(
   message,
   history = [],
   role = "general",
-  language = "en"
+  language = "en",
+  region = ""
 ) {
   const response = await fetch("/api/ai/chat", {
     method: "POST",
@@ -14,6 +15,7 @@ export async function sendSafetyPrompt(
       history,
       role,
       language,
+      region,
     }),
   });
 
@@ -34,7 +36,8 @@ export async function sendSafetyPromptStream(
   role = "general",
   onChunk,
   signal,
-  language = "en"
+  language = "en",
+  region = ""
 ) {
   const response = await fetch("/api/ai/chat/stream", {
     method: "POST",
@@ -46,6 +49,7 @@ export async function sendSafetyPromptStream(
       history,
       role,
       language,
+      region,
     }),
     signal,
   });

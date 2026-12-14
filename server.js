@@ -6,7 +6,8 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
   ROLE_INSTRUCTIONS,
   UNIFIED_ASSISTANT_INSTRUCTION,
-  buildLocalizedSystemInstruction,
+  buildAssistantSystemInstruction,
+  splitFollowUps,
   sanitizeHistory,
 } from "./lib/aiChatUtils.js";
 import { createRateLimiter } from "./lib/rateLimiter.js";
@@ -526,7 +527,7 @@ async function startServer() {
       });
     }
 
-    const { message, history, role, language } = req.body ?? {};
+    const { message, history, role, language, region } = req.body ?? {};
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({ error: "Please enter a valid message." });
     }
@@ -537,7 +538,10 @@ async function startServer() {
     const baseInstruction = hasSpecificRole
       ? ROLE_INSTRUCTIONS[selectedRole].systemInstruction
       : UNIFIED_ASSISTANT_INSTRUCTION;
-    const systemInstruction = buildLocalizedSystemInstruction(baseInstruction, language);
+    const systemInstruction = buildAssistantSystemInstruction(baseInstruction, {
+      language,
+      region,
+    });
     const sanitizedHistory = sanitizeHistory(history);
 
     const runChatWithModelFailover = async (useStream) => {
@@ -576,14 +580,14 @@ async function startServer() {
     try {
       const response = await runChatWithModelFailover(false);
 
-      const reply = response.text?.trim();
+      const { body: reply, followUps } = splitFollowUps(response.text?.trim() || "");
       if (!reply) {
         return res.status(502).json({
           error: "The AI assistant returned an empty response. Please try again.",
         });
       }
 
-      return res.json({ reply, role: selectedRole });
+      return res.json({ reply, followUps, role: selectedRole });
     } catch (error) {
       const mapped = mapGeminiError(error);
       return res.status(mapped.status).json({ error: mapped.message });
@@ -608,7 +612,7 @@ async function startServer() {
       });
     }
 
-    const { message, history, role, language } = req.body ?? {};
+    const { message, history, role, language, region } = req.body ?? {};
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({ error: "Please enter a valid message." });
     }
@@ -619,7 +623,10 @@ async function startServer() {
     const baseInstruction = hasSpecificRole
       ? ROLE_INSTRUCTIONS[selectedRole].systemInstruction
       : UNIFIED_ASSISTANT_INSTRUCTION;
-    const systemInstruction = buildLocalizedSystemInstruction(baseInstruction, language);
+    const systemInstruction = buildAssistantSystemInstruction(baseInstruction, {
+      language,
+      region,
+    });
     const sanitizedHistory = sanitizeHistory(history);
 
     const streamWithFailover = async () => {

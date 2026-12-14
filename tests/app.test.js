@@ -19,10 +19,16 @@ import {
   createNearbyCache,
   createGeocodeCache,
   geocodePlaceQuery,
+  classifyOsmPlace,
+  mapOverpassElements,
+  isMatchingWomenAccommodationNominatimRow,
 } from "../lib/nearbyPlacesUtils.js";
 import {
+  PCOS_FLOW_OPTIONS,
+  PCOS_FOCUS_MODES,
   validatePcosLogInput,
   computePcosAnalytics,
+  formatPcosLogsCsv,
 } from "../lib/pcosValidation.js";
 import { createRouteCache, fetchWalkingRoute } from "../lib/routeUtils.js";
 import { createLiveLocationStore } from "../lib/liveLocationStore.js";
@@ -284,19 +290,45 @@ test("validatePcosLogInput distinguishes explicit 0 from null and enforces bound
   const valid = validatePcosLogInput({
     logDate: "2026-12-08",
     cycleDay: 15,
+    menstrualFlow: "Light",
     painLevel: 0,
     fatigueLevel: "",
     acneSeverity: null,
     sleepHours: 7.5,
     mood: "Steady",
+    focusMode: "Perimenopause",
   });
   assert.equal(valid.ok, true);
   assert.equal(valid.data.painLevel, 0);
   assert.equal(valid.data.fatigueLevel, null);
   assert.equal(valid.data.acneSeverity, null);
   assert.equal(valid.data.sleepHours, 7.5);
+  assert.equal(valid.data.menstrualFlow, "Light");
+  assert.equal(valid.data.focusMode, "Perimenopause");
 
-  const emptyMetrics = validatePcosLogInput({ logDate: "2026-12-08" });
+  const flowOnly = validatePcosLogInput({
+    logDate: "2026-12-08",
+    menstrualFlow: "Spotting",
+    focusMode: "Postpartum",
+  });
+  assert.equal(flowOnly.ok, true);
+  assert.equal(flowOnly.data.menstrualFlow, "Spotting");
+  assert.equal(flowOnly.data.focusMode, "Postpartum");
+
+  const badFlow = validatePcosLogInput({
+    logDate: "2026-12-08",
+    menstrualFlow: "Extreme",
+  });
+  assert.equal(badFlow.ok, false);
+
+  const badMode = validatePcosLogInput({
+    logDate: "2026-12-08",
+    painLevel: 2,
+    focusMode: "Unknown",
+  });
+  assert.equal(badMode.ok, false);
+
+  const emptyMetrics = validatePcosLogInput({ logDate: "2026-12-08", focusMode: "Cycle & PCOS" });
   assert.equal(emptyMetrics.ok, false);
 
   const outOfRange = validatePcosLogInput({
@@ -304,6 +336,9 @@ test("validatePcosLogInput distinguishes explicit 0 from null and enforces bound
     painLevel: 11,
   });
   assert.equal(outOfRange.ok, false);
+
+  assert.deepEqual(PCOS_FLOW_OPTIONS, ["None", "Spotting", "Light", "Medium", "Heavy"]);
+  assert.deepEqual(PCOS_FOCUS_MODES, ["Cycle & PCOS", "Perimenopause", "Postpartum"]);
 });
 
 test("computePcosAnalytics preserves null gaps and counts zero distinctly in severity bands", () => {
@@ -312,31 +347,37 @@ test("computePcosAnalytics preserves null gaps and counts zero distinctly in sev
       id: 2,
       logDate: "2026-12-07",
       cycleDay: 15,
+      menstrualFlow: "Heavy",
       painLevel: 7,
       fatigueLevel: 7,
       acneSeverity: 0,
       sleepHours: 8,
       mood: "Steady",
+      focusMode: "Cycle & PCOS",
     },
     {
       id: 1,
       logDate: "2026-11-26",
       cycleDay: 12,
+      menstrualFlow: "None",
       painLevel: 0,
       fatigueLevel: 4,
       acneSeverity: 1,
       sleepHours: 7.5,
       mood: "Steady",
+      focusMode: "Cycle & PCOS",
     },
     {
       id: 3,
       logDate: "2026-11-28",
       cycleDay: 14,
+      menstrualFlow: null,
       painLevel: 3,
       fatigueLevel: null,
       acneSeverity: null,
       sleepHours: 6.5,
       mood: "Tired",
+      focusMode: "Perimenopause",
     },
   ]);
 
@@ -345,6 +386,8 @@ test("computePcosAnalytics preserves null gaps and counts zero distinctly in sev
   assert.equal(analytics.kpis.avgFatigue, 5.5);
   assert.equal(analytics.kpis.avgSleep, 7.3);
   assert.equal(analytics.kpis.latestCycleDay, 15);
+  assert.equal(analytics.kpis.latestFlow, "Heavy");
+  assert.equal(analytics.kpis.bleedingDays, 1);
   assert.deepEqual(
     analytics.chronological.map((r) => r.logDate),
     ["2026-11-26", "2026-11-28", "2026-12-07"]
@@ -352,6 +395,8 @@ test("computePcosAnalytics preserves null gaps and counts zero distinctly in sev
   assert.equal(analytics.severityDistribution.pain.total, 3);
   assert.equal(analytics.severityDistribution.pain.bands[0].count, 1); // None (0)
   assert.equal(analytics.severityDistribution.fatigue.total, 2); // excludes null
+  assert.equal(analytics.severityDistribution.flow.total, 2); // excludes null
+  assert.equal(analytics.severityDistribution.flow.bands[4].count, 1); // Heavy
 });
 
 test("createRouteCache caches walking routes and fetchWalkingRoute falls back cleanly", async () => {
@@ -525,6 +570,33 @@ test("Complete 8-language UI & content localization covers voice, print report, 
     assert.ok(t.pcosPrintReport && t.pcosReportTitle && t.chartFreqTitle);
     assert.ok(t.chartPainFatigueTitle && t.chartCycleTitle && t.chartSeverityTitle);
     assert.ok(t.bandNone && t.moodSteady);
+    assert.ok(t.focusModeCycle && t.focusModePerimenopause && t.focusModePostpartum);
+    assert.ok(t.flowNone && t.flowSpotting && t.flowLight && t.flowMedium && t.flowHeavy);
+    assert.ok(t.pcosFieldFlow && t.pcosKpiFlow && t.chartSeverityFlowPanel);
+    assert.ok(
+      t.catWomenAccommodation &&
+        t.typeWomenAccommodation &&
+        t.stayNoteWomenOnly &&
+        t.stayNoteFemaleRooms &&
+        t.noWomenAccommodationNote
+    );
+    assert.ok(
+      t.pcosUpdatedNotice &&
+        t.pcosExportCsv &&
+        t.pcosEdit &&
+        t.pcosEditEntryTitle &&
+        t.pcosSaveChanges &&
+        t.pcosCancelEdit &&
+        t.contactsOfflineNotice &&
+        t.savePlaceBtn &&
+        t.savedPlaceBtn &&
+        t.savedPlacesTitle &&
+        t.savedPlacesEmpty &&
+        t.removeSavedPlace &&
+        t.searchGoogleMapsStays &&
+        t.themeDarkLabel &&
+        t.themeLightLabel
+    );
 
     const content = getLocalizedContent(item.code);
     assert.equal(content.safetyResources.length, enContent.safetyResources.length);
@@ -575,6 +647,128 @@ test("Complete 8-language UI & content localization covers voice, print report, 
     });
   }
 });
+
+test("classifyOsmPlace and mapOverpassElements detect women-only accommodation and shelters without mixing regular hotels", () => {
+  assert.deepEqual(
+    classifyOsmPlace({ tourism: "hotel", female: "only", name: "Safe Haven Stay" }),
+    { type: "women_accommodation", stayScope: "women_only" }
+  );
+  assert.deepEqual(
+    classifyOsmPlace({ tourism: "hotel", name: "Frauenhotel Artemisia" }),
+    { type: "women_accommodation", stayScope: "women_only" }
+  );
+  assert.deepEqual(
+    classifyOsmPlace({ tourism: "hostel", female: "yes", name: "City Hostel" }),
+    { type: "women_accommodation", stayScope: "female_rooms" }
+  );
+  assert.deepEqual(
+    classifyOsmPlace({ social_facility: "shelter", women: "yes", name: "Frauenhaus" }),
+    { type: "women_support", stayScope: null }
+  );
+  assert.equal(
+    classifyOsmPlace({ tourism: "hotel", name: "Grand Plaza Hotel" }),
+    null
+  );
+
+  const mapped = mapOverpassElements([
+    {
+      type: "node",
+      id: 101,
+      lat: 52.495,
+      lon: 13.314,
+      tags: { tourism: "hotel", name: "Frauenhotel Artemisia", female: "only" },
+    },
+    {
+      type: "node",
+      id: 101,
+      lat: 52.495,
+      lon: 13.314,
+      tags: { tourism: "hotel", name: "Frauenhotel Artemisia", female: "only" },
+    },
+    {
+      type: "way",
+      id: 202,
+      center: { lat: 52.52, lon: 13.4 },
+      tags: { tourism: "hotel", name: "Regular Mixed Hotel" },
+    },
+  ]);
+
+  assert.equal(mapped.length, 1);
+  assert.equal(mapped[0].type, "women_accommodation");
+  assert.equal(mapped[0].stayScope, "women_only");
+
+  assert.equal(
+    isMatchingWomenAccommodationNominatimRow({
+      name: "Church Army Hostel for Women",
+      category: "tourism",
+      type: "hostel",
+    }),
+    true
+  );
+  assert.equal(
+    isMatchingWomenAccommodationNominatimRow({
+      name: "Frauenhotel Hanseatin",
+      category: "tourism",
+      type: "hotel",
+      extratags: { description: "Frauenhotel" },
+    }),
+    true
+  );
+  assert.equal(
+    isMatchingWomenAccommodationNominatimRow({
+      name: "The Bloomsbury",
+      category: "tourism",
+      type: "hotel",
+      extratags: {},
+    }),
+    false
+  );
+});
+
+test("formatPcosLogsCsv outputs CSV headers, keeps zero values, escapes quotes, and neutralizes formula prefixes", () => {
+  const csv = formatPcosLogsCsv([
+    {
+      id: 101,
+      logDate: "2026-05-01",
+      focusMode: "Cycle & PCOS",
+      cycleDay: 1,
+      menstrualFlow: "Heavy",
+      painLevel: 0,
+      fatigueLevel: 6,
+      acneSeverity: null,
+      sleepHours: 7.5,
+      mood: "=CMD('calc')",
+    },
+    {
+      id: 102,
+      logDate: "2026-05-02",
+      focusMode: 'Perimenopause, "Note"',
+      cycleDay: null,
+      menstrualFlow: null,
+      painLevel: 4,
+      fatigueLevel: null,
+      acneSeverity: 2,
+      sleepHours: null,
+      mood: "Steady",
+    },
+  ]);
+
+  const lines = csv.split("\r\n");
+  assert.equal(lines.length, 3);
+  assert.equal(
+    lines[0],
+    "ID,Date,Focus Mode,Cycle Day,Menstrual Flow,Pain (0-10),Fatigue (0-10),Acne (0-5),Sleep (hrs),Mood"
+  );
+  assert.equal(
+    lines[1],
+    "101,2026-05-01,Cycle & PCOS,1,Heavy,0,6,,7.5,'=CMD('calc')"
+  );
+  assert.equal(
+    lines[2],
+    '102,2026-05-02,"Perimenopause, ""Note""",,,4,,2,,Steady'
+  );
+});
+
 
 
 

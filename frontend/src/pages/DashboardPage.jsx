@@ -128,24 +128,24 @@ export default function DashboardPage() {
         {/* Trusted Contacts */}
         <Link
           to="/contacts"
-          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-500 transition flex items-start justify-between"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 hover:border-brand-500 transition flex items-start justify-between"
         >
           <div>
-            <p className="text-sm text-slate-500 font-medium">
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
               {t?.pillarContactsTitle || "Trusted Contacts"}
             </p>
 
-            <p className="text-3xl font-bold text-navy-900 mt-1">
+            <p className="text-3xl font-bold text-navy-900 dark:text-slate-100 mt-1">
               {contacts.length}
             </p>
 
-            <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
+            <p className="text-xs text-brand-700 dark:text-brand-300 font-semibold mt-2 inline-flex items-center gap-1">
               {t?.dashManageContacts || "Manage contacts"}{" "}
               <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
-          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center">
             <Users className="w-5 h-5" />
           </div>
         </Link>
@@ -153,24 +153,24 @@ export default function DashboardPage() {
         {/* AI Safety Assistant */}
         <Link
           to="/assistant"
-          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-500 transition flex items-start justify-between"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 hover:border-brand-500 transition flex items-start justify-between"
         >
           <div>
-            <p className="text-sm text-slate-500 font-medium">
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
               {t?.dashAssistant || "AI Safety Assistant"}
             </p>
 
-            <p className="text-lg font-bold text-navy-900 mt-1">
+            <p className="text-lg font-bold text-navy-900 dark:text-slate-100 mt-1">
               {t?.dashGuidance247 || "24/7 Safety Guidance"}
             </p>
 
-            <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
+            <p className="text-xs text-brand-700 dark:text-brand-300 font-semibold mt-2 inline-flex items-center gap-1">
               {t?.dashOpenAssistant || "Open assistant"}{" "}
               <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
-          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center">
             <Bot className="w-5 h-5" />
           </div>
         </Link>
@@ -178,28 +178,28 @@ export default function DashboardPage() {
         {/* Education */}
         <Link
           to="/education"
-          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-500 transition flex items-start justify-between"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 hover:border-brand-500 transition flex items-start justify-between"
         >
           <div>
-            <p className="text-sm text-slate-500 font-medium">
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
               {t?.dashEducation || "Education & Awareness"}
             </p>
 
-            <p className="text-lg font-bold text-navy-900 mt-1">
+            <p className="text-lg font-bold text-navy-900 dark:text-slate-100 mt-1">
               {EDUCATION_MODULES.length}
             </p>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {completedModulesCount} / {EDUCATION_MODULES.length}{" "}
               {t?.eduCompletedBtn || "Completed"}
             </p>
 
-            <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
+            <p className="text-xs text-brand-700 dark:text-brand-300 font-semibold mt-2 inline-flex items-center gap-1">
               {t?.dashContinueLearning || "Continue learning"}{" "}
               <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
-          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center">
             <BookOpen className="w-5 h-5" />
           </div>
         </Link>
@@ -207,24 +207,24 @@ export default function DashboardPage() {
         {/* Women's Health */}
         <Link
           to="/health"
-          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-500 transition flex items-start justify-between"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 hover:border-brand-500 transition flex items-start justify-between"
         >
           <div>
-            <p className="text-sm text-slate-500 font-medium">
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
               {t?.pillarHealthTitle || "Women's Health Hub"}
             </p>
 
-            <p className="text-lg font-bold text-navy-900 mt-1">
+            <p className="text-lg font-bold text-navy-900 dark:text-slate-100 mt-1">
               {WOMENS_HEALTH_TOPICS.length}
             </p>
 
-            <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
+            <p className="text-xs text-brand-700 dark:text-brand-300 font-semibold mt-2 inline-flex items-center gap-1">
               {t?.dashViewGuides || "View guides"}{" "}
               <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
-          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center">
             <HeartPulse className="w-5 h-5" />
           </div>
         </Link>
@@ -232,24 +232,24 @@ export default function DashboardPage() {
         {/* Location Sharing */}
         <Link
           to="/location"
-          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-500 transition flex items-start justify-between"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 hover:border-rose-500 transition flex items-start justify-between"
         >
           <div>
-            <p className="text-sm text-slate-500 font-medium">
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
               {t?.locCardTitle || "Location & Nearby Help"}
             </p>
 
-            <p className="text-lg font-bold text-navy-900 mt-1">
+            <p className="text-lg font-bold text-navy-900 dark:text-slate-100 mt-1">
               {t?.dashLocation || "Location & Nearby Help"}
             </p>
 
-            <p className="text-xs text-rose-700 font-semibold mt-2 inline-flex items-center gap-1">
+            <p className="text-xs text-rose-700 dark:text-rose-300 font-semibold mt-2 inline-flex items-center gap-1">
               {t?.dashOpenLocationMap || "Open location map"}{" "}
               <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 flex items-center justify-center">
             <MapPin className="w-5 h-5" />
           </div>
         </Link>
@@ -257,24 +257,24 @@ export default function DashboardPage() {
         {/* PCOS & Endometriosis Symptom Tracker */}
         <Link
           to="/health/pcos-tracker"
-          className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-brand-500 transition flex items-start justify-between"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 hover:border-brand-500 transition flex items-start justify-between"
         >
           <div>
-            <p className="text-sm text-slate-500 font-medium">
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
               {t?.dashPcosAnalytics || "Cycle & Symptom Analytics"}
             </p>
 
-            <p className="text-lg font-bold text-navy-900 mt-1">
-              {t?.dashPcosTracker || "PCOS Symptom Tracker"}
+            <p className="text-lg font-bold text-navy-900 dark:text-slate-100 mt-1">
+              {t?.dashPcosTracker || "Women's Symptom Tracker"}
             </p>
 
-            <p className="text-xs text-brand-700 font-semibold mt-2 inline-flex items-center gap-1">
+            <p className="text-xs text-brand-700 dark:text-brand-300 font-semibold mt-2 inline-flex items-center gap-1">
               {t?.dashLogViewTrends || "Log & view trends"}{" "}
               <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </p>
           </div>
 
-          <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center">
             <Activity className="w-5 h-5" />
           </div>
         </Link>

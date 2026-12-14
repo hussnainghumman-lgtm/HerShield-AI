@@ -7,7 +7,7 @@ export default function Footer() {
   const { t } = useRegion();
 
   return (
-    <footer className="bg-navy-900 text-slate-300 border-t border-navy-800 mt-auto print:hidden">
+    <footer className="bg-navy-900 dark:bg-slate-950 text-slate-300 border-t border-navy-800 dark:border-slate-800 mt-auto print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="flex items-center gap-2.5">

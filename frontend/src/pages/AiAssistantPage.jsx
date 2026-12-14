@@ -66,9 +66,10 @@ export default function AiAssistantPage() {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState("");
   const [copiedIdx, setCopiedIdx] = useState(null);
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const abortControllerRef = useRef(null);
 
   const {
@@ -115,7 +116,11 @@ export default function AiAssistantPage() {
   }, [greetingText]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length <= 1 && !loading) return;
+    const el = messagesContainerRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
   }, [messages, loading]);
 
   useEffect(() => {
@@ -174,6 +179,7 @@ export default function AiAssistantPage() {
     if (!promptText) setInput("");
     setError("");
     setLoading(true);
+    setStreaming(false);
 
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -187,6 +193,7 @@ export default function AiAssistantPage() {
         (partialText) => {
           const isFirstChunk = !streamStarted;
           streamStarted = true;
+          if (isFirstChunk) setStreaming(true);
           setMessages((prev) => {
             if (isFirstChunk) {
               return [
@@ -217,6 +224,7 @@ export default function AiAssistantPage() {
       }
     } finally {
       abortControllerRef.current = null;
+      setStreaming(false);
       setLoading(false);
     }
   };
@@ -259,8 +267,8 @@ export default function AiAssistantPage() {
         </div>
       </div>
 
-      <div className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-3 text-xs text-navy-800 flex items-center gap-2">
-        <Info className="w-4 h-4 text-brand-700 shrink-0" />
+      <div className="bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 rounded-xl px-4 py-3 text-xs text-navy-800 dark:text-slate-200 flex items-center gap-2">
+        <Info className="w-4 h-4 text-brand-700 dark:text-brand-300 shrink-0" />
         <span>
           {t?.aiBanner ||
             "Provides general safety, privacy, and wellness preparation information only—not medical diagnosis or emergency dispatch (call 112, 999, or 911 in danger)."}
@@ -268,7 +276,7 @@ export default function AiAssistantPage() {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-3.5 text-xs text-red-700 flex items-center justify-between gap-3">
+        <div className="bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 rounded-xl p-3.5 text-xs text-red-700 dark:text-red-200 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
@@ -276,7 +284,7 @@ export default function AiAssistantPage() {
           <button
             type="button"
             onClick={() => setError("")}
-            className="font-semibold underline hover:text-red-900 shrink-0"
+            className="font-semibold underline hover:text-red-900 dark:hover:text-red-100 shrink-0"
           >
             {t?.aiDismiss || "Dismiss"}
           </button>
@@ -284,8 +292,8 @@ export default function AiAssistantPage() {
       )}
 
       {/* Unified Chat Container */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[540px]">
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-[540px]">
+        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.map((msg, idx) => (
             <div
               key={msg.id || idx}
@@ -295,7 +303,7 @@ export default function AiAssistantPage() {
                 className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line leading-relaxed ${
                   msg.role === "user"
                     ? "bg-brand-700 text-white rounded-br-sm"
-                    : "bg-slate-100 text-navy-900 rounded-bl-sm"
+                    : "bg-slate-100 dark:bg-slate-800 text-navy-900 dark:text-slate-100 rounded-bl-sm"
                 }`}
               >
                 <div>{msg.text}</div>
@@ -304,11 +312,11 @@ export default function AiAssistantPage() {
                     <button
                       type="button"
                       onClick={() => handleCopyReply(msg.text, idx)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-brand-700 transition"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-brand-700 dark:hover:text-brand-300 transition"
                     >
                       {copiedIdx === idx ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-600" />
+                          <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                           {t?.copied || "Copied"}
                         </>
                       ) : (
@@ -323,20 +331,19 @@ export default function AiAssistantPage() {
               </div>
             </div>
           ))}
-          {loading && (
+          {loading && !streaming && (
             <div className="flex justify-start">
-              <div className="bg-slate-100 text-slate-500 rounded-2xl px-4 py-2.5 text-sm">
+              <div className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 rounded-2xl px-4 py-2.5 text-sm">
                 {t?.aiThinking || "Thinking..."}
               </div>
             </div>
           )}
-          <div ref={messagesEndRef} />
         </div>
 
         {/* Suggested Prompts Bar (switching topics keeps your active chat intact) */}
-        <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/80 space-y-2.5">
+        <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 me-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 me-1">
               {t?.aiStarterTopics || "Starter Topics:"}
             </span>
             {topicPrompts.map(({ id, label, icon: Icon }) => {
@@ -349,7 +356,7 @@ export default function AiAssistantPage() {
                   className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition ${
                     active
                       ? "bg-brand-700 text-white border-brand-700"
-                      : "bg-white text-navy-800 border-slate-200 hover:border-brand-400"
+                      : "bg-white dark:bg-slate-900 text-navy-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-brand-400"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -366,7 +373,7 @@ export default function AiAssistantPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => handleSend(q)}
-                className="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-navy-800 hover:border-brand-500 hover:text-brand-700 disabled:opacity-50 transition text-start"
+                className="text-xs px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-500 hover:text-brand-700 dark:hover:text-brand-300 disabled:opacity-50 transition text-start"
               >
                 {q}
               </button>
@@ -379,8 +386,8 @@ export default function AiAssistantPage() {
           <div
             className={`px-4 py-2 border-t text-xs flex items-center justify-between gap-2 ${
               voiceErrorMessage
-                ? "border-amber-200 bg-amber-50 text-amber-900"
-                : "border-rose-200 bg-rose-50 text-rose-800"
+                ? "border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200"
+                : "border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200"
             }`}
           >
             <span className="min-w-0">
@@ -395,7 +402,7 @@ export default function AiAssistantPage() {
                   href={window.location.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold underline text-brand-700 hover:text-brand-800"
+                  className="font-semibold underline text-brand-700 dark:text-brand-300 hover:text-brand-800"
                 >
                   {t?.openInNewTab || "Open in New Tab"}
                 </a>
@@ -419,7 +426,7 @@ export default function AiAssistantPage() {
             e.preventDefault();
             handleSend();
           }}
-          className="p-4 border-t border-slate-200 flex gap-2"
+          className="p-4 border-t border-slate-200 dark:border-slate-800 flex gap-2"
         >
           <input
             type="text"
@@ -429,7 +436,7 @@ export default function AiAssistantPage() {
               t?.aiInputPlaceholder ||
               "Ask about safety planning, digital privacy, wellness prep, or reporting..."
             }
-            className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-navy-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <button
             type="button"
@@ -447,8 +454,8 @@ export default function AiAssistantPage() {
             }
             className={`px-3 py-2.5 rounded-xl border font-semibold inline-flex items-center justify-center transition disabled:opacity-50 ${
               listening
-                ? "border-rose-300 bg-rose-50 text-rose-700 animate-pulse"
-                : "border-slate-300 bg-white text-navy-800 hover:bg-slate-50"
+                ? "border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-200 animate-pulse"
+                : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-navy-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
             }`}
           >
             {listening ? (

@@ -10,6 +10,20 @@ export const PCOS_MOOD_OPTIONS = [
   "Energized",
 ];
 
+export const PCOS_FLOW_OPTIONS = [
+  "None",
+  "Spotting",
+  "Light",
+  "Medium",
+  "Heavy",
+];
+
+export const PCOS_FOCUS_MODES = [
+  "Cycle & PCOS",
+  "Perimenopause",
+  "Postpartum",
+];
+
 export const PCOS_EDUCATION_CARDS = [
   {
     title: "Common Signs",
@@ -111,6 +125,20 @@ export async function seedSamplePcosLogs() {
     throw new Error(data?.error || "Unable to load sample symptom entries right now.");
   }
   return data.seeded || [];
+}
+
+export async function updatePcosLog(id, entry) {
+  const headers = await getAuthHeaders();
+  const response = await fetch(`/api/pcos-logs/${id}`, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify(entry),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data?.error || "Unable to update symptom entry right now.");
+  }
+  return data.log;
 }
 
 export async function deletePcosLog(id) {

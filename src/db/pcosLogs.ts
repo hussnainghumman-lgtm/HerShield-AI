@@ -54,6 +54,8 @@ export async function listPcosLogsForUser(
         acneSeverity: pcosLogs.acneSeverity,
         sleepHours: pcosLogs.sleepHours,
         mood: pcosLogs.mood,
+        menstrualFlow: pcosLogs.menstrualFlow,
+        focusMode: pcosLogs.focusMode,
         createdAt: pcosLogs.createdAt,
       })
       .from(pcosLogs)
@@ -96,6 +98,8 @@ export async function createPcosLogForUser(
         acneSeverity: pcosLogs.acneSeverity,
         sleepHours: pcosLogs.sleepHours,
         mood: pcosLogs.mood,
+        menstrualFlow: pcosLogs.menstrualFlow,
+        focusMode: pcosLogs.focusMode,
         createdAt: pcosLogs.createdAt,
       });
 
@@ -103,6 +107,56 @@ export async function createPcosLogForUser(
   } catch (error) {
     console.error("Failed to insert PCOS symptom log:", error);
     throw new Error("Unable to save PCOS symptom entry right now.", {
+      cause: error,
+    });
+  }
+}
+
+export async function updatePcosLogForUser(
+  uid: string,
+  email: string,
+  logId: number,
+  rawInput: Record<string, unknown>
+) {
+  if (!Number.isInteger(logId) || logId <= 0) {
+    const err = new Error("Invalid symptom log ID.");
+    (err as Error & { status?: number }).status = 400;
+    throw err;
+  }
+
+  const validated = validatePcosLogInput(rawInput);
+  if (!validated.ok) {
+    const err = new Error(validated.error);
+    (err as Error & { status?: number }).status = 400;
+    throw err;
+  }
+
+  try {
+    const userRow = await getOrCreateUser(uid, email);
+    const updated = await db
+      .update(pcosLogs)
+      .set({
+        ...validated.data,
+      })
+      .where(and(eq(pcosLogs.id, logId), eq(pcosLogs.userId, userRow.id)))
+      .returning({
+        id: pcosLogs.id,
+        logDate: pcosLogs.logDate,
+        cycleDay: pcosLogs.cycleDay,
+        painLevel: pcosLogs.painLevel,
+        fatigueLevel: pcosLogs.fatigueLevel,
+        acneSeverity: pcosLogs.acneSeverity,
+        sleepHours: pcosLogs.sleepHours,
+        mood: pcosLogs.mood,
+        menstrualFlow: pcosLogs.menstrualFlow,
+        focusMode: pcosLogs.focusMode,
+        createdAt: pcosLogs.createdAt,
+      });
+
+    return updated[0] || null;
+  } catch (error) {
+    console.error("Failed to update symptom log:", error);
+    throw new Error("Unable to update symptom entry right now.", {
       cause: error,
     });
   }
@@ -165,6 +219,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         acneSeverity: 1,
         sleepHours: 7.5,
         mood: "Steady",
+        menstrualFlow: "None",
+        focusMode: "Cycle & PCOS",
       },
       {
         userId: userRow.id,
@@ -175,6 +231,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         acneSeverity: null,
         sleepHours: 6.5,
         mood: "Tired",
+        menstrualFlow: "Spotting",
+        focusMode: "Cycle & PCOS",
       },
       {
         userId: userRow.id,
@@ -185,6 +243,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         acneSeverity: 0,
         sleepHours: 8.0,
         mood: "Steady",
+        menstrualFlow: "Medium",
+        focusMode: "Cycle & PCOS",
       },
       {
         userId: userRow.id,
@@ -195,6 +255,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         acneSeverity: 1,
         sleepHours: 7.5,
         mood: "Steady",
+        menstrualFlow: "Light",
+        focusMode: "Cycle & PCOS",
       },
     ];
 
@@ -207,6 +269,8 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
       acneSeverity: pcosLogs.acneSeverity,
       sleepHours: pcosLogs.sleepHours,
       mood: pcosLogs.mood,
+      menstrualFlow: pcosLogs.menstrualFlow,
+      focusMode: pcosLogs.focusMode,
       createdAt: pcosLogs.createdAt,
     });
   } catch (error) {

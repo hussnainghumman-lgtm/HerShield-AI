@@ -9,10 +9,13 @@ import {
   useMap,
 } from "react-leaflet";
 import {
+  Bookmark,
+  BookmarkCheck,
   Check,
   ChevronDown,
   ChevronUp,
   Copy,
+  ExternalLink,
   Footprints,
   MapPin,
   MessageSquare,
@@ -21,12 +24,20 @@ import {
   Search,
   Share2,
   Square,
+  Trash2,
   X,
 } from "lucide-react";
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
+import ImmediateDangerCallout from "./ImmediateDangerCallout";
+import {
+  loadSavedPlaces,
+  removeSavedPlace,
+  toggleSavedPlace,
+} from "../utils/offlineSafetyStorage";
 
 delete L.Icon.Default.prototype._getIconUrl;
 
@@ -39,6 +50,46 @@ L.Icon.Default.mergeOptions({
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
 });
 
+const PIN_COLORS = {
+  user: "#0F172A",
+  police: "#1D4ED8",
+  hospital: "#DC2626",
+  pharmacy: "#059669",
+  women_support: "#6D28D9",
+  women_accommodation: "#BE185D",
+  other: "#475569",
+};
+
+function createPinIcon(fillHex, glyph = "") {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="38" viewBox="0 0 28 38"><path d="M14 1C6.8 1 1 6.8 1 14c0 9.6 13 23 13 23s13-13.4 13-23C27 6.8 21.2 1 14 1z" fill="${fillHex}" stroke="#ffffff" stroke-width="2"/><circle cx="14" cy="14" r="5.5" fill="#ffffff"/>${glyph}</svg>`;
+  return L.icon({
+    iconUrl: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
+    iconSize: [28, 38],
+    iconAnchor: [14, 38],
+    popupAnchor: [0, -34],
+  });
+}
+
+const MARKER_ICONS = {
+  user: createPinIcon(
+    PIN_COLORS.user,
+    '<circle cx="14" cy="14" r="2.6" fill="#0F172A"/>'
+  ),
+  police: createPinIcon(PIN_COLORS.police),
+  hospital: createPinIcon(PIN_COLORS.hospital),
+  pharmacy: createPinIcon(PIN_COLORS.pharmacy),
+  women_support: createPinIcon(PIN_COLORS.women_support),
+  women_accommodation: createPinIcon(
+    PIN_COLORS.women_accommodation,
+    '<rect x="11.5" y="11.5" width="5" height="5" rx="1" fill="#BE185D"/>'
+  ),
+  other: createPinIcon(PIN_COLORS.other),
+};
+
+function getMarkerIcon(type) {
+  return MARKER_ICONS[type] || MARKER_ICONS.other;
+}
+
 function getPlaceLabel(type, t) {
   switch (type) {
     case "police":
@@ -49,9 +100,25 @@ function getPlaceLabel(type, t) {
       return t?.typePharmacy || "Pharmacy";
     case "women_support":
       return t?.typeWomenSupport || "Women's Support Centre";
+    case "women_accommodation":
+      return t?.typeWomenAccommodation || "Women-Only Hotel / Stay";
     default:
       return t?.typeOther || "Nearby Service";
   }
+}
+
+function getStayScopeNote(place, t) {
+  if (place?.type !== "women_accommodation") return "";
+  if (place.stayScope === "female_rooms") {
+    return (
+      t?.stayNoteFemaleRooms ||
+      "Tagged with female rooms/access in OpenStreetMap — verify women-only policy before booking."
+    );
+  }
+  return (
+    t?.stayNoteWomenOnly ||
+    "Tagged women-only in OpenStreetMap — confirm availability before arrival."
+  );
 }
 
 function getSafeWebsiteUrl(rawUrl) {
@@ -104,13 +171,19 @@ function RecenterMap({ anchor }) {
 }
 
 export default function NearbyHelpExplorer({ compact = false }) {
-  const { currentRegion, t } = useRegion() || {};
+  const { user } = useAuth() || {};
+  const { t } = useRegion() || {};
+  const savedScopeKey = user?.uid || "guest";
   const categoryList = [
     { id: "all", label: t?.catAllServices || "All Services" },
     { id: "police", label: t?.catPolice || "Police Stations" },
     { id: "hospital", label: t?.catHospital || "Hospitals" },
     { id: "pharmacy", label: t?.catPharmacy || "Pharmacies" },
     { id: "women_support", label: t?.catWomenSupport || "Women's Support" },
+    {
+      id: "women_accommodation",
+      label: t?.catWomenAccommodation || "Women-Only Stays",
+    },
   ];
   const [expanded, setExpanded] = useState(!compact);
   const [location, setLocation] = useState(null);
@@ -118,6 +191,9 @@ export default function NearbyHelpExplorer({ compact = false }) {
   const [areaLabel, setAreaLabel] = useState("");
   const [placesAnchor, setPlacesAnchor] = useState(null);
   const [places, setPlaces] = useState([]);
+  const [savedPlaces, setSavedPlaces] = useState(() =>
+    loadSavedPlaces(savedScopeKey)
+  );
   const [selectedCategory, setSelectedCategory] = useState("all");
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -136,6 +212,22 @@ export default function NearbyHelpExplorer({ compact = false }) {
   const [liveShareBusy, setLiveShareBusy] = useState(false);
   const [liveShareError, setLiveShareError] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    setSavedPlaces(loadSavedPlaces(savedScopeKey));
+  }, [savedScopeKey]);
+
+  const isPlaceSaved = (placeId) =>
+    savedPlaces.some((item) => item.id === String(placeId));
+
+  const handleToggleSavePlace = (place) => {
+    const result = toggleSavedPlace(savedScopeKey, place);
+    setSavedPlaces(result.places);
+  };
+
+  const handleRemoveSavedPlace = (placeId) => {
+    setSavedPlaces(removeSavedPlace(savedScopeKey, placeId));
+  };
 
   const watchIdRef = useRef(null);
   const liveSessionRef = useRef(null);
@@ -552,6 +644,18 @@ export default function NearbyHelpExplorer({ compact = false }) {
       ? places
       : places.filter((place) => place.type === selectedCategory);
 
+  const staysQueryArea = areaLabel
+    ? areaLabel.split(",")[0].trim()
+    : searchQuery.trim();
+  const googleMapsStaysQuery = staysQueryArea
+    ? `women only hotel hostel ${staysQueryArea}`
+    : location
+    ? `women only hotel hostel near ${location.lat.toFixed(4)},${location.lng.toFixed(4)}`
+    : "women only hotel hostel";
+  const googleMapsStaysUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    googleMapsStaysQuery
+  )}`;
+
   const explorerBody = (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -598,7 +702,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
           <button
             type="button"
             onClick={handleStopLocation}
-            className="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-navy-800 text-xs font-semibold px-4 py-2.5 rounded-xl transition"
+            className="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-navy-800 dark:text-slate-100 text-xs font-semibold px-4 py-2.5 rounded-xl transition"
           >
             {t?.stopLocation || "Stop Location"}
           </button>
@@ -614,14 +718,14 @@ export default function NearbyHelpExplorer({ compact = false }) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t?.searchAreaPlaceholder || "Or search city / postcode (e.g. London)"}
             aria-label="Search city, street, or postcode"
-            className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-navy-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-navy-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <button
             type="submit"
             disabled={searchingArea}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 text-xs font-semibold text-navy-900 whitespace-nowrap transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-60 text-xs font-semibold text-navy-900 dark:text-slate-100 whitespace-nowrap transition"
           >
-            <Search className="w-3.5 h-3.5 text-brand-700" />
+            <Search className="w-3.5 h-3.5 text-brand-700 dark:text-brand-400" />
             {searchingArea
               ? t?.searchingAreaBtn || "Searching..."
               : t?.searchAreaBtn || "Search Area"}
@@ -630,21 +734,21 @@ export default function NearbyHelpExplorer({ compact = false }) {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900">
+        <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
           {error}
         </div>
       )}
-      {liveShareError && <p className="text-red-600 text-sm">{liveShareError}</p>}
+      {liveShareError && <p className="text-red-600 dark:text-red-400 text-sm">{liveShareError}</p>}
 
       {liveSession && (
-        <div className="rounded-2xl border border-brand-200 bg-brand-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-2xl border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-950/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-bold text-brand-800 flex items-center gap-1.5">
+            <p className="text-xs font-bold text-brand-800 dark:text-brand-200 flex items-center gap-1.5">
               <Radio className="w-3.5 h-3.5 animate-pulse" />
               {t?.liveWalkActive || "Live Walk Link Active"} (
               {new Date(liveSession.expiresAt).toLocaleTimeString()})
             </p>
-            <p className="text-xs text-navy-900 font-mono truncate mt-1">
+            <p className="text-xs text-navy-900 dark:text-slate-100 font-mono truncate mt-1">
               {liveSession.shareUrl}
             </p>
           </div>
@@ -652,7 +756,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
             <button
               type="button"
               onClick={handleCopyShareUrl}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-brand-200 text-xs font-semibold text-brand-800 hover:bg-brand-100 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-brand-200 dark:border-brand-700 text-xs font-semibold text-brand-800 dark:text-brand-200 hover:bg-brand-100 dark:hover:bg-slate-700 transition"
             >
               {copiedLink ? (
                 <>
@@ -704,13 +808,13 @@ export default function NearbyHelpExplorer({ compact = false }) {
       {location && (
         <div className="space-y-4">
           {locationMode === "manual" ? (
-            <p className="text-brand-800 text-sm font-semibold tabular-nums">
+            <p className="text-brand-800 dark:text-brand-300 text-sm font-semibold tabular-nums">
               {t?.showingAreaPrefix || "Showing area:"}{" "}
               {areaLabel || `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}`}{" "}
               {t?.showingAreaSuffix || "— click \"Refresh Location\" to switch to live GPS."}
             </p>
           ) : (
-            <p className="text-emerald-700 text-sm font-semibold tabular-nums">
+            <p className="text-emerald-700 dark:text-emerald-400 text-sm font-semibold tabular-nums">
               {t?.liveGpsActivePrefix || "Live GPS active"} ({location.lat.toFixed(4)},{" "}
               {location.lng.toFixed(4)}){" "}
               {t?.liveGpsActiveSuffix || "— marker updates automatically as you move."}
@@ -718,17 +822,17 @@ export default function NearbyHelpExplorer({ compact = false }) {
           )}
 
           {loadingPlaces && (
-            <p className="text-brand-700 text-sm">
+            <p className="text-brand-700 dark:text-brand-300 text-sm">
               {t?.searchingServices || "Searching for nearby services..."}
             </p>
           )}
-          {placesError && <p className="text-red-600 text-sm">{placesError}</p>}
-          {routeError && <p className="text-red-600 text-sm">{routeError}</p>}
+          {placesError && <p className="text-red-600 dark:text-red-400 text-sm">{placesError}</p>}
+          {routeError && <p className="text-red-600 dark:text-red-400 text-sm">{routeError}</p>}
 
           {activeRoute && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-              <div className="flex items-center gap-2 text-emerald-900">
-                <Footprints className="w-4 h-4 text-emerald-700 shrink-0" />
+            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200">
+                <Footprints className="w-4 h-4 text-emerald-700 dark:text-emerald-300 shrink-0" />
                 <span>
                   {activeRoute.distanceKm <= 0.03 ? (
                     <>
@@ -749,7 +853,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
                   setActiveRoute(null);
                   routeOriginRef.current = null;
                 }}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 dark:text-emerald-200 hover:underline"
               >
                 <X className="w-3.5 h-3.5" />
                 {t?.clearRoute || "Clear Route"}
@@ -758,23 +862,29 @@ export default function NearbyHelpExplorer({ compact = false }) {
           )}
 
           <div className="flex flex-wrap gap-2">
-            {categoryList.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => setSelectedCategory(category.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
-                  selectedCategory === category.id
-                    ? "bg-rose-600 text-white border-rose-600"
-                    : "bg-white text-navy-800 border-slate-300 hover:border-rose-500"
-                }`}
-              >
-                {category.label}
-              </button>
-            ))}
+            {categoryList.map((category) => {
+              const count =
+                category.id === "all"
+                  ? places.length
+                  : places.filter((p) => p.type === category.id).length;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 transition tabular-nums ${
+                    selectedCategory === category.id
+                      ? "bg-rose-600 text-white border-rose-600"
+                      : "bg-white dark:bg-slate-800 text-navy-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-rose-500"
+                  }`}
+                >
+                  {category.label} ({count})
+                </button>
+              );
+            })}
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-2">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2">
             <MapContainer
               center={[location.lat, location.lng]}
               zoom={14}
@@ -803,7 +913,10 @@ export default function NearbyHelpExplorer({ compact = false }) {
                 </>
               )}
 
-              <Marker position={[location.lat, location.lng]}>
+              <Marker
+                position={[location.lat, location.lng]}
+                icon={MARKER_ICONS.user}
+              >
                 <Popup>
                   {locationMode === "manual"
                     ? areaLabel || "Selected search area"
@@ -813,8 +926,13 @@ export default function NearbyHelpExplorer({ compact = false }) {
 
               {filteredPlaces.map((place) => {
                 const safeWebsite = getSafeWebsiteUrl(place.website);
+                const stayNote = getStayScopeNote(place, t);
                 return (
-                  <Marker key={place.id} position={[place.lat, place.lng]}>
+                  <Marker
+                    key={place.id}
+                    position={[place.lat, place.lng]}
+                    icon={getMarkerIcon(place.type)}
+                  >
                     <Popup>
                       <strong>{getPlaceLabel(place.type, t)}</strong>
                       <br />
@@ -824,8 +942,17 @@ export default function NearbyHelpExplorer({ compact = false }) {
                           {place.distanceKm} {t?.kmAway || "km away"}
                         </p>
                       )}
+                      {stayNote && (
+                        <p className="text-xs text-slate-600 mt-1">{stayNote}</p>
+                      )}
                       {place.address && <p>{place.address}</p>}
-                      {place.phone && <p>{place.phone}</p>}
+                      {place.phone && (
+                        <p>
+                          <a href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}>
+                            {place.phone}
+                          </a>
+                        </p>
+                      )}
                       {safeWebsite && (
                         <p>
                           <a
@@ -845,79 +972,150 @@ export default function NearbyHelpExplorer({ compact = false }) {
           </div>
 
           <div>
-            <h3 className="text-lg font-bold text-navy-900 mb-3">
-              {t?.nearbyServicesTitle || "Nearby Services"}
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 className="text-lg font-bold text-navy-900 dark:text-slate-100">
+                {t?.nearbyServicesTitle || "Nearby Services"}
+              </h3>
+              {selectedCategory === "women_accommodation" && (
+                <a
+                  href={googleMapsStaysUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:underline"
+                >
+                  {t?.searchGoogleMapsStays || "Search Women-Only Stays on Google Maps"}
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
 
             {!loadingPlaces &&
               !placesError &&
               filteredPlaces.length === 0 && (
-                <p className="text-slate-600 text-sm">
-                  {t?.noServicesCategory ||
-                    "No services found in this category in the available OpenStreetMap data."}
-                </p>
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3.5 text-slate-600 dark:text-slate-300 text-sm space-y-2.5">
+                  <p>
+                    {selectedCategory === "women_accommodation"
+                      ? t?.noWomenAccommodationNote ||
+                        "No women-only hotels or hostels are tagged in OpenStreetMap within 10 km of this area. Try checking Women's Support for shelters or searching a nearby major city."
+                      : t?.noServicesCategory ||
+                        "No services found in this category in the available OpenStreetMap data."}
+                  </p>
+                  {selectedCategory === "women_accommodation" && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCategory("women_support")}
+                        className="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-navy-900 dark:text-slate-100 transition"
+                      >
+                        {t?.catWomenSupport || "Women's Support"}
+                      </button>
+                      <a
+                        href={googleMapsStaysUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition"
+                      >
+                        {t?.searchGoogleMapsStays || "Search Women-Only Stays on Google Maps"}
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  )}
+                </div>
               )}
 
             <div className="grid gap-3">
               {filteredPlaces.map((place) => {
                 const safeWebsite = getSafeWebsiteUrl(place.website);
+                const stayNote = getStayScopeNote(place, t);
                 const isSelectedRoute = activeRoute?.place?.id === place.id;
+                const isSaved = isPlaceSaved(place.id);
                 return (
                   <div
                     key={place.id}
-                    className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="font-semibold text-navy-900 text-sm">
+                        <h4 className="font-semibold text-navy-900 dark:text-slate-100 text-sm">
                           {getPlaceLabel(place.type, t)}
                         </h4>
                         {typeof place.distanceKm === "number" && (
-                          <span className="text-xs font-semibold text-brand-700 tabular-nums">
+                          <span className="text-xs font-semibold text-brand-700 dark:text-brand-300 tabular-nums">
                             · {place.distanceKm} {t?.kmAway || "km away"}
                           </span>
                         )}
                       </div>
 
-                      <p className="text-sm font-medium text-navy-800 mt-0.5">
+                      <p className="text-sm font-medium text-navy-800 dark:text-slate-200 mt-0.5">
                         {place.name}
                       </p>
 
+                      {stayNote && (
+                        <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5">{stayNote}</p>
+                      )}
                       {place.address && (
-                        <p className="text-xs text-slate-600 mt-0.5">{place.address}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{place.address}</p>
                       )}
                       {place.phone && (
-                        <p className="text-xs text-slate-600">{place.phone}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                          <a
+                            href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}
+                            className="hover:underline"
+                          >
+                            {place.phone}
+                          </a>
+                        </p>
                       )}
                       {safeWebsite && (
                         <a
                           href={safeWebsite}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-brand-700 underline text-xs inline-block mt-1"
+                          className="text-brand-700 dark:text-brand-300 underline text-xs inline-block mt-1"
                         >
                           {t?.visitWebsite || "Visit website"}
                         </a>
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleLoadWalkingRoute(place)}
-                      disabled={routeLoadingId === place.id}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 border transition ${
-                        isSelectedRoute
-                          ? "bg-brand-700 text-white border-brand-700"
-                          : "bg-white text-navy-800 border-slate-300 hover:border-brand-500 hover:bg-brand-50"
-                      }`}
-                    >
-                      <Footprints className="w-3.5 h-3.5" />
-                      {routeLoadingId === place.id
-                        ? t?.routing || "Routing..."
-                        : isSelectedRoute
-                        ? t?.routeShown || "Route Shown"
-                        : t?.walkingRoute || "Walking Route"}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSavePlace(place)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
+                          isSaved
+                            ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800"
+                            : "bg-white dark:bg-slate-800 text-navy-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-brand-500"
+                        }`}
+                      >
+                        {isSaved ? (
+                          <BookmarkCheck className="w-3.5 h-3.5" />
+                        ) : (
+                          <Bookmark className="w-3.5 h-3.5" />
+                        )}
+                        {isSaved
+                          ? t?.savedPlaceBtn || "Saved"
+                          : t?.savePlaceBtn || "Save"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleLoadWalkingRoute(place)}
+                        disabled={routeLoadingId === place.id}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
+                          isSelectedRoute
+                            ? "bg-brand-700 text-white border-brand-700"
+                            : "bg-white dark:bg-slate-800 text-navy-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-brand-500 hover:bg-brand-50 dark:hover:bg-slate-700"
+                        }`}
+                      >
+                        <Footprints className="w-3.5 h-3.5" />
+                        {routeLoadingId === place.id
+                          ? t?.routing || "Routing..."
+                          : isSelectedRoute
+                          ? t?.routeShown || "Route Shown"
+                          : t?.walkingRoute || "Walking Route"}
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -926,18 +1124,130 @@ export default function NearbyHelpExplorer({ compact = false }) {
         </div>
       )}
 
-      <p className="text-xs text-slate-500">
+      {/* Saved Safe Places (Offline Ready) */}
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <BookmarkCheck className="w-4 h-4 text-brand-700 dark:text-brand-400" />
+            <h3 className="text-sm font-bold text-navy-900 dark:text-slate-100">
+              {t?.savedPlacesTitle || "Saved Safe Places (Offline Ready)"} ({savedPlaces.length})
+            </h3>
+          </div>
+          {!location && (
+            <a
+              href={googleMapsStaysUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:underline"
+            >
+              {t?.searchGoogleMapsStays || "Search Women-Only Stays on Google Maps"}
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
+        </div>
+
+        {savedPlaces.length === 0 ? (
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            {t?.savedPlacesEmpty ||
+              "Bookmark shelters, police stations, clinics, or women-only stays from search results to keep them available offline."}
+          </p>
+        ) : (
+          <div className="grid gap-2.5">
+            {savedPlaces.map((place) => {
+              const safeWebsite = getSafeWebsiteUrl(place.website);
+              const stayNote = getStayScopeNote(place, t);
+              const mapPinUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                `${place.lat},${place.lng}`
+              )}`;
+              return (
+                <div
+                  key={place.id}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-bold text-navy-900 dark:text-slate-100">
+                        {getPlaceLabel(place.type, t)}
+                      </span>
+                      <span className="text-xs text-slate-400">·</span>
+                      <span className="text-xs font-semibold text-navy-800 dark:text-slate-200 truncate">
+                        {place.name}
+                      </span>
+                    </div>
+                    {stayNote && (
+                      <p className="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">{stayNote}</p>
+                    )}
+                    {place.address && (
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">{place.address}</p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-3 mt-1 text-xs">
+                      {place.phone && (
+                        <a
+                          href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}
+                          className="font-semibold text-brand-700 dark:text-brand-300 hover:underline"
+                        >
+                          {place.phone}
+                        </a>
+                      )}
+                      <a
+                        href={mapPinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-brand-700 dark:text-brand-300 hover:underline"
+                      >
+                        {t?.sosOpenMapPin || "Open Map Pin"}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      {safeWebsite && (
+                        <a
+                          href={safeWebsite}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-brand-700 dark:text-brand-300 underline"
+                        >
+                          {t?.visitWebsite || "Visit website"}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {location && (
+                      <button
+                        type="button"
+                        onClick={() => handleLoadWalkingRoute(place)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-navy-800 dark:text-slate-200 hover:border-brand-500 transition"
+                      >
+                        <Footprints className="w-3 h-3" />
+                        {t?.walkingRoute || "Walking Route"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSavedPlace(place.id)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-rose-300 hover:text-rose-700 transition"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      {t?.removeSavedPlace || "Remove"}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <p className="text-xs text-slate-500 dark:text-slate-400">
         {t?.locPrivacyNote ||
           "Your live coordinates stay temporary and are never saved permanently to your account. Nearby service and walking route data comes from OpenStreetMap / OSRM and may be incomplete."}
       </p>
 
-      <p className="text-xs sm:text-sm text-red-700 font-medium">
-        {t?.sosDangerPrefix || "If you are in immediate danger"}
-        {currentRegion ? ` (${currentRegion.label})` : ""},{" "}
-        {t?.sosCallDirectly || "call"}{" "}
-        {currentRegion ? currentRegion.summary : "112 (Emergency) / 110 (Police)"}.{" "}
-        {t?.locDangerSuffix || "Do not rely on this map for emergency response."}
-      </p>
+      <ImmediateDangerCallout
+        suffixText={`${t?.sosDirectlyWord || "directly."} ${
+          t?.locDangerSuffix || "Do not rely on this map for emergency response."
+        }`}
+      />
     </div>
   );
 
@@ -946,19 +1256,19 @@ export default function NearbyHelpExplorer({ compact = false }) {
   }
 
   return (
-    <div className="my-4 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <div className="px-5 py-4 bg-gradient-to-r from-rose-50/70 via-white to-slate-50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="my-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div className="px-5 py-4 bg-gradient-to-r from-rose-50/70 via-white to-slate-50 dark:from-rose-950/30 dark:via-slate-900 dark:to-slate-900 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center shrink-0">
             <MapPin className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-navy-900">
+            <h2 className="text-base font-bold text-navy-900 dark:text-slate-100">
               {t?.locCardTitle || "Location & Nearby Help"}
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
               {t?.locCardDesc ||
-                "Find nearby police stations, hospitals, pharmacies, and shelters with live walking routes and 30-minute Live Share links."}
+                "Find nearby police stations, hospitals, pharmacies, shelters, and women-only stays with live walking routes and 30-minute Live Share links."}
             </p>
           </div>
         </div>
@@ -981,7 +1291,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-navy-800 whitespace-nowrap transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-navy-800 dark:text-slate-100 whitespace-nowrap transition"
           >
             {expanded ? (
               <>
@@ -998,7 +1308,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
 
           <Link
             to="/location"
-            className="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-brand-700 hover:bg-brand-50 whitespace-nowrap transition"
+            className="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950/60 whitespace-nowrap transition"
           >
             {t?.fullView || "Full View"}
           </Link>
@@ -1006,7 +1316,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
       </div>
 
       {expanded && (
-        <div className="px-5 py-5 border-t border-slate-200 bg-slate-50/40">
+        <div className="px-5 py-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/40">
           {explorerBody}
         </div>
       )}

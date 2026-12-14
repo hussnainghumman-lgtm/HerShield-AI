@@ -2,7 +2,7 @@ import express from "express";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
   ROLE_INSTRUCTIONS,
   UNIFIED_ASSISTANT_INSTRUCTION,
@@ -24,6 +24,7 @@ import { requireAuth } from "./src/middleware/auth.ts";
 import {
   listPcosLogsForUser,
   createPcosLogForUser,
+  updatePcosLogForUser,
   deletePcosLogForUser,
   seedSamplePcosLogsForUser,
 } from "./src/db/pcosLogs.ts";
@@ -46,7 +47,7 @@ const liveLocationStore = createLiveLocationStore({
   maxRooms: 500,
 });
 
-async function callWithRetry(fn, maxRetries = 2) {
+async function callWithRetry(fn, maxRetries = 1) {
   let attempt = 0;
   while (true) {
     try {
@@ -57,7 +58,7 @@ async function callWithRetry(fn, maxRetries = 2) {
       if (!isRetryable || attempt >= maxRetries) {
         throw error;
       }
-      const delayMs = 600 * Math.pow(2, attempt);
+      const delayMs = 400 * Math.pow(2, attempt);
       attempt += 1;
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
@@ -101,8 +102,15 @@ function mapGeminiError(error) {
   };
 }
 
+let cachedGeminiClient = null;
+let cachedGeminiApiKey = "";
+
 function createGeminiClient(apiKey) {
-  return new GoogleGenAI({
+  if (cachedGeminiClient && cachedGeminiApiKey === apiKey) {
+    return cachedGeminiClient;
+  }
+  cachedGeminiApiKey = apiKey;
+  cachedGeminiClient = new GoogleGenAI({
     apiKey,
     httpOptions: {
       headers: {
@@ -110,6 +118,17 @@ function createGeminiClient(apiKey) {
       },
     },
   });
+  return cachedGeminiClient;
+}
+
+function buildModelConfig(model, systemInstruction) {
+  if (model === "gemini-4-hydrogen") {
+    return {
+      systemInstruction,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+    };
+  }
+  return { systemInstruction };
 }
 
 async function startServer() {
@@ -117,6 +136,10 @@ async function startServer() {
   app.use(express.json({ limit: "1mb" }));
 
   // Health & Nearby Places Proxy (Overpass + Nominatim fallback, cached & sorted by distance)
+  app.get("/api/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+
   app.get("/api/nearby-places", async (req, res) => {
     const limit = placesRateLimiter(getClientIp(req));
     if (!limit.allowed) {
@@ -427,6 +450,37 @@ async function startServer() {
     }
   });
 
+  const handleUpdatePcosLog = async (req, res) => {
+    const limit = pcosRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "Too many requests. Please wait a moment and try again.",
+      });
+    }
+
+    const logId = Number(req.params.id);
+    try {
+      const updated = await updatePcosLogForUser(
+        req.user.uid,
+        req.user.email || "",
+        logId,
+        req.body ?? {}
+      );
+      if (!updated) {
+        return res.status(404).json({ error: "Symptom entry not found." });
+      }
+      return res.json({ log: updated });
+    } catch (error) {
+      return res.status(error?.status || 500).json({
+        error: error?.message || "Unable to update symptom entry right now.",
+      });
+    }
+  };
+
+  app.patch("/api/pcos-logs/:id", requireAuth, handleUpdatePcosLog);
+  app.put("/api/pcos-logs/:id", requireAuth, handleUpdatePcosLog);
+
   app.delete("/api/pcos-logs/:id", requireAuth, async (req, res) => {
     const limit = pcosRateLimiter(getClientIp(req));
     if (!limit.allowed) {
@@ -487,25 +541,31 @@ async function startServer() {
     const sanitizedHistory = sanitizeHistory(history);
 
     const runChatWithModelFailover = async (useStream) => {
-      const models = ["gemini-4-hydrogen", "gemini-3.1-flash-lite"];
+      const models = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"];
       let lastError = null;
       for (const model of models) {
         try {
           const ai = createGeminiClient(apiKey);
           const chat = ai.chats.create({
             model,
-            config: { systemInstruction },
+            config: buildModelConfig(model, systemInstruction),
             history: sanitizedHistory,
           });
-          return await callWithRetry(() =>
-            useStream
-              ? chat.sendMessageStream({ message: trimmedMessage })
-              : chat.sendMessage({ message: trimmedMessage })
-          );
+          return await callWithRetry(async () => {
+            if (!useStream) {
+              return await chat.sendMessage({ message: trimmedMessage });
+            }
+            const stream = await chat.sendMessageStream({
+              message: trimmedMessage,
+            });
+            const iterator = stream[Symbol.asyncIterator]();
+            const first = await iterator.next();
+            return { first, iterator };
+          });
         } catch (err) {
           lastError = err;
           const status = Number(err?.status ?? err?.code);
-          if (status !== 503 && status !== 429) {
+          if (status !== 503 && status !== 429 && status !== 404) {
             throw err;
           }
         }
@@ -563,23 +623,28 @@ async function startServer() {
     const sanitizedHistory = sanitizeHistory(history);
 
     const streamWithFailover = async () => {
-      const models = ["gemini-4-hydrogen", "gemini-3.1-flash-lite"];
+      const models = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"];
       let lastError = null;
       for (const model of models) {
         try {
           const ai = createGeminiClient(apiKey);
           const chat = ai.chats.create({
             model,
-            config: { systemInstruction },
+            config: buildModelConfig(model, systemInstruction),
             history: sanitizedHistory,
           });
-          return await callWithRetry(() =>
-            chat.sendMessageStream({ message: trimmedMessage })
-          );
+          return await callWithRetry(async () => {
+            const stream = await chat.sendMessageStream({
+              message: trimmedMessage,
+            });
+            const iterator = stream[Symbol.asyncIterator]();
+            const first = await iterator.next();
+            return { first, iterator };
+          });
         } catch (err) {
           lastError = err;
           const status = Number(err?.status ?? err?.code);
-          if (status !== 503 && status !== 429) {
+          if (status !== 503 && status !== 429 && status !== 404) {
             throw err;
           }
         }
@@ -588,7 +653,7 @@ async function startServer() {
     };
 
     try {
-      const streamResponse = await streamWithFailover();
+      const { first, iterator } = await streamWithFailover();
 
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -596,11 +661,20 @@ async function startServer() {
       res.flushHeaders?.();
 
       let accumulated = "";
-      for await (const chunk of streamResponse) {
-        const delta = chunk.text || "";
+      const emitChunk = (chunk) => {
+        const delta = chunk?.text || "";
         if (delta) {
           accumulated += delta;
           res.write(`data: ${JSON.stringify({ delta })}\n\n`);
+        }
+      };
+
+      if (!first.done) {
+        emitChunk(first.value);
+        while (true) {
+          const { value, done } = await iterator.next();
+          if (done) break;
+          emitChunk(value);
         }
       }
 

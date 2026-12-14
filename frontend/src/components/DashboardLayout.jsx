@@ -31,7 +31,7 @@ export default function DashboardLayout({ title, subtitle, children }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Sidebar */}
         <aside className="lg:col-span-3">
-          <div className="bg-navy-900 text-white rounded-2xl p-5 shadow-sm sticky top-24">
+          <div className="bg-navy-900 dark:bg-slate-900 dark:border dark:border-slate-800 text-white rounded-2xl p-5 shadow-sm sticky top-24">
             <div className="pb-4 mb-4 border-b border-navy-700">
               <p className="text-xs uppercase tracking-wider text-brand-200 font-semibold">
                 {t.dashWorkspace}
@@ -65,10 +65,10 @@ export default function DashboardLayout({ title, subtitle, children }) {
 
         {/* Main Panel */}
         <section className="lg:col-span-9 space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h1 className="text-2xl font-bold text-navy-900">{title}</h1>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <h1 className="text-2xl font-bold text-navy-900 dark:text-slate-100">{title}</h1>
             {subtitle && (
-              <p className="text-sm text-slate-600 mt-1">{subtitle}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{subtitle}</p>
             )}
           </div>
           {children}

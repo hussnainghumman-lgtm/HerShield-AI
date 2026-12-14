@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useRegion } from "../context/RegionContext";
+import { healthPillarImg } from "../assets/pillarImages";
+import ModuleArtworkCard from "./ModuleArtworkCard";
 
 function formatShortDate(isoDate) {
   if (!isoDate || typeof isoDate !== "string") return "";
@@ -90,55 +92,63 @@ export function SymptomFrequencyPanel({ frequency = [], totalLogs = 0 }) {
       : t?.chartEntryPlural || "entries";
 
   return (
-    <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-5 flex flex-col justify-between break-inside-avoid">
-      <div className="flex items-start justify-between gap-3 mb-4">
-        <div>
-          <h2 className="text-base font-bold text-navy-900 dark:text-slate-100 print:text-navy-900">
-            {t?.chartFreqTitle || "Symptom Frequency"}
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 print:text-slate-600 mt-1">
-            {t?.chartFreqDesc ||
-              "Counts recorded non-zero symptom occurrences (pain, fatigue, acne) and logged cycle, sleep, and mood metrics."}
-          </p>
+    <ModuleArtworkCard
+      image={healthPillarImg}
+      imagePosition="object-center"
+      scrimVariant="deep"
+      printable
+      className="p-5 break-inside-avoid"
+    >
+      <div className="h-full flex flex-col justify-between">
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-base font-bold text-white print:text-navy-900">
+              {t?.chartFreqTitle || "Symptom Frequency"}
+            </h2>
+            <p className="text-xs text-slate-300 print:text-slate-600 mt-1">
+              {t?.chartFreqDesc ||
+                "Counts recorded non-zero symptom occurrences (pain, fatigue, acne) and logged cycle, sleep, and mood metrics."}
+            </p>
+          </div>
+          <span className="text-xs font-medium text-brand-200 print:text-slate-600 tabular-nums shrink-0">
+            {t?.chartBaselinePrefix || "Baseline: 0 –"} {maxEntries} {entryUnit}
+          </span>
         </div>
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 print:text-slate-600 tabular-nums shrink-0">
-          {t?.chartBaselinePrefix || "Baseline: 0 –"} {maxEntries} {entryUnit}
-        </span>
-      </div>
 
-      <div className="space-y-4">
-        {frequency.map((item) => {
-          const widthPct = Math.round(((item.entries || 0) / maxEntries) * 100);
-          const itemUnit =
-            item.entries === 1
-              ? t?.chartEntrySingular || "entry"
-              : t?.chartEntryPlural || "entries";
-          return (
-            <div key={item.key}>
-              <div className="flex items-baseline justify-between gap-2 text-xs mb-1.5">
-                <div>
-                  <span className="font-semibold text-navy-900 dark:text-slate-100 print:text-navy-900">
-                    {getFrequencyLabel(item, t)}
-                  </span>{" "}
-                  <span className="text-slate-500 dark:text-slate-400 print:text-slate-600">
-                    {getFrequencySubtitle(item, language, t)}
+        <div className="space-y-4">
+          {frequency.map((item) => {
+            const widthPct = Math.round(((item.entries || 0) / maxEntries) * 100);
+            const itemUnit =
+              item.entries === 1
+                ? t?.chartEntrySingular || "entry"
+                : t?.chartEntryPlural || "entries";
+            return (
+              <div key={item.key}>
+                <div className="flex items-baseline justify-between gap-2 text-xs mb-1.5">
+                  <div>
+                    <span className="font-semibold text-white print:text-navy-900">
+                      {getFrequencyLabel(item, t)}
+                    </span>{" "}
+                    <span className="text-slate-300 print:text-slate-600">
+                      {getFrequencySubtitle(item, language, t)}
+                    </span>
+                  </div>
+                  <span className="font-semibold text-brand-200 print:text-navy-900 tabular-nums shrink-0">
+                    {item.entries} {itemUnit}
                   </span>
                 </div>
-                <span className="font-semibold text-navy-900 dark:text-slate-100 print:text-navy-900 tabular-nums shrink-0">
-                  {item.entries} {itemUnit}
-                </span>
+                <div className="h-2 rounded-full bg-white/15 print:bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-300 print:bg-brand-700 transition-all duration-300"
+                    style={{ width: `${widthPct}%` }}
+                  />
+                </div>
               </div>
-              <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 print:bg-slate-100 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-brand-700 dark:bg-brand-500 print:bg-brand-700 transition-all duration-300"
-                  style={{ width: `${widthPct}%` }}
-                />
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </ModuleArtworkCard>
   );
 }
 
@@ -185,186 +195,194 @@ export function PainFatigueTrendChart({ chronological = [] }) {
   const unrecordedLabel = t?.pcosUnrecorded || "Unrecorded";
 
   return (
-    <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-5 flex flex-col justify-between break-inside-avoid">
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <h2 className="text-base font-bold text-navy-900 dark:text-slate-100 print:text-navy-900">
-            {t?.chartPainFatigueTitle || "Pain & Fatigue Intensity Trend"}
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 print:text-slate-600 mt-1">
-            {t?.chartPainFatigueDesc ||
-              "Chronological 0–10 intensity series. Unlogged metrics remain blank rather than zero."}
-          </p>
+    <ModuleArtworkCard
+      image={healthPillarImg}
+      imagePosition="object-right"
+      scrimVariant="deep"
+      printable
+      className="p-5 break-inside-avoid"
+    >
+      <div className="h-full flex flex-col justify-between">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <h2 className="text-base font-bold text-white print:text-navy-900">
+              {t?.chartPainFatigueTitle || "Pain & Fatigue Intensity Trend"}
+            </h2>
+            <p className="text-xs text-slate-300 print:text-slate-600 mt-1">
+              {t?.chartPainFatigueDesc ||
+                "Chronological 0–10 intensity series. Unlogged metrics remain blank rather than zero."}
+            </p>
+          </div>
+          <span className="text-xs font-medium text-brand-200 print:text-slate-600 tabular-nums shrink-0">
+            {t?.chartYAxisSeverity || "Y-axis: 0 – 10 Severity"}
+          </span>
         </div>
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 print:text-slate-600 tabular-nums shrink-0">
-          {t?.chartYAxisSeverity || "Y-axis: 0 – 10 Severity"}
-        </span>
-      </div>
 
-      <div className="overflow-x-auto pb-1">
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className="w-full min-w-[380px] h-56 select-none"
-          role="img"
-          aria-label={t?.chartPainFatigueTitle || "Pain and fatigue intensity trend over time"}
-        >
-          {yTicks.map((tick) => {
-            const y = getY(tick);
-            return (
-              <g key={tick}>
-                <line
-                  x1={padLeft}
-                  y1={y}
-                  x2={width - padRight}
-                  y2={y}
-                  className="stroke-slate-200 dark:stroke-slate-700 print:stroke-slate-200"
-                  strokeDasharray="3 3"
-                />
-                <text
-                  x={padLeft - 8}
-                  y={y + 4}
-                  textAnchor="end"
-                  className="fill-slate-400 text-[10px] tabular-nums"
-                >
-                  {tick}
-                </text>
-              </g>
-            );
-          })}
-
-          {painSegments.map((seg, sIdx) =>
-            seg.length > 1 ? (
-              <polyline
-                key={`pain-seg-${sIdx}`}
-                fill="none"
-                stroke="#6D28D9"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={seg.map((p) => `${p.x},${p.y}`).join(" ")}
-              />
-            ) : null
-          )}
-
-          {fatigueSegments.map((seg, sIdx) =>
-            seg.length > 1 ? (
-              <polyline
-                key={`fatigue-seg-${sIdx}`}
-                fill="none"
-                stroke="#0D9488"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={seg.map((p) => `${p.x},${p.y}`).join(" ")}
-              />
-            ) : null
-          )}
-
-          {chronological.map((row, idx) => {
-            const x = getX(idx);
-            const painY = painPoints[idx].y;
-            const fatigueY = fatiguePoints[idx].y;
-            const active = hoveredIdx === idx;
-            return (
-              <g
-                key={row.id ?? `${row.logDate}-${idx}`}
-                className="cursor-pointer"
-                onMouseEnter={() => setHoveredIdx(idx)}
-                onMouseLeave={() => setHoveredIdx(null)}
-                onFocus={() => setHoveredIdx(idx)}
-                onBlur={() => setHoveredIdx(null)}
-                tabIndex={0}
-                aria-label={`${row.logDate}: ${t?.pcosColPain || "Pain"} ${
-                  row.painLevel ?? unrecordedLabel
-                }, ${t?.pcosColFatigue || "Fatigue"} ${row.fatigueLevel ?? unrecordedLabel}`}
-              >
-                <rect
-                  x={x - 18}
-                  y={padTop}
-                  width={36}
-                  height={plotH}
-                  fill="transparent"
-                />
-                {active && (
+        <div className="overflow-x-auto pb-1">
+          <svg
+            viewBox={`0 0 ${width} ${height}`}
+            className="w-full min-w-[380px] h-56 select-none"
+            role="img"
+            aria-label={t?.chartPainFatigueTitle || "Pain and fatigue intensity trend over time"}
+          >
+            {yTicks.map((tick) => {
+              const y = getY(tick);
+              return (
+                <g key={tick}>
                   <line
-                    x1={x}
-                    y1={padTop}
-                    x2={x}
-                    y2={padTop + plotH}
-                    stroke="#CBD5E1"
-                    strokeDasharray="2 2"
+                    x1={padLeft}
+                    y1={y}
+                    x2={width - padRight}
+                    y2={y}
+                    className="stroke-white/15 print:stroke-slate-200"
+                    strokeDasharray="3 3"
                   />
-                )}
-                {fatigueY !== null && (
-                  <circle
-                    cx={x}
-                    cy={fatigueY}
-                    r={active ? 5.5 : 4}
-                    fill="#0D9488"
-                    stroke="#FFFFFF"
-                    strokeWidth="1.5"
-                  />
-                )}
-                {painY !== null && (
-                  <circle
-                    cx={x}
-                    cy={painY}
-                    r={active ? 5.5 : 4}
-                    fill="#6D28D9"
-                    stroke="#FFFFFF"
-                    strokeWidth="1.5"
-                  />
-                )}
-                <text
-                  x={x}
-                  y={height - 10}
-                  textAnchor="middle"
-                  className="fill-slate-500 text-[10px] tabular-nums"
+                  <text
+                    x={padLeft - 8}
+                    y={y + 4}
+                    textAnchor="end"
+                    className="fill-slate-300 print:fill-slate-500 text-[10px] tabular-nums"
+                  >
+                    {tick}
+                  </text>
+                </g>
+              );
+            })}
+
+            {painSegments.map((seg, sIdx) =>
+              seg.length > 1 ? (
+                <polyline
+                  key={`pain-seg-${sIdx}`}
+                  fill="none"
+                  stroke="#C4B5FD"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  points={seg.map((p) => `${p.x},${p.y}`).join(" ")}
+                />
+              ) : null
+            )}
+
+            {fatigueSegments.map((seg, sIdx) =>
+              seg.length > 1 ? (
+                <polyline
+                  key={`fatigue-seg-${sIdx}`}
+                  fill="none"
+                  stroke="#2DD4BF"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  points={seg.map((p) => `${p.x},${p.y}`).join(" ")}
+                />
+              ) : null
+            )}
+
+            {chronological.map((row, idx) => {
+              const x = getX(idx);
+              const painY = painPoints[idx].y;
+              const fatigueY = fatiguePoints[idx].y;
+              const active = hoveredIdx === idx;
+              return (
+                <g
+                  key={row.id ?? `${row.logDate}-${idx}`}
+                  className="cursor-pointer"
+                  onMouseEnter={() => setHoveredIdx(idx)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                  onFocus={() => setHoveredIdx(idx)}
+                  onBlur={() => setHoveredIdx(null)}
+                  tabIndex={0}
+                  aria-label={`${row.logDate}: ${t?.pcosColPain || "Pain"} ${
+                    row.painLevel ?? unrecordedLabel
+                  }, ${t?.pcosColFatigue || "Fatigue"} ${row.fatigueLevel ?? unrecordedLabel}`}
                 >
-                  {formatShortDate(row.logDate)}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+                  <rect
+                    x={x - 18}
+                    y={padTop}
+                    width={36}
+                    height={plotH}
+                    fill="transparent"
+                  />
+                  {active && (
+                    <line
+                      x1={x}
+                      y1={padTop}
+                      x2={x}
+                      y2={padTop + plotH}
+                      stroke="#94A3B8"
+                      strokeDasharray="2 2"
+                    />
+                  )}
+                  {fatigueY !== null && (
+                    <circle
+                      cx={x}
+                      cy={fatigueY}
+                      r={active ? 5.5 : 4}
+                      fill="#14B8A6"
+                      stroke="#FFFFFF"
+                      strokeWidth="1.5"
+                    />
+                  )}
+                  {painY !== null && (
+                    <circle
+                      cx={x}
+                      cy={painY}
+                      r={active ? 5.5 : 4}
+                      fill="#A78BFA"
+                      stroke="#FFFFFF"
+                      strokeWidth="1.5"
+                    />
+                  )}
+                  <text
+                    x={x}
+                    y={height - 10}
+                    textAnchor="middle"
+                    className="fill-slate-300 print:fill-slate-500 text-[10px] tabular-nums"
+                  >
+                    {formatShortDate(row.logDate)}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
 
-      <div className="mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 min-h-[42px] flex items-center justify-between gap-2 print:hidden">
-        {inspected ? (
-          <span className="tabular-nums">
-            <strong className="text-navy-900 dark:text-slate-100">{inspected.logDate}</strong> ·{" "}
-            {t?.pcosColPain || "Pain"}:{" "}
-            <strong>
-              {inspected.painLevel !== null && inspected.painLevel !== undefined
-                ? `${inspected.painLevel}/10`
-                : unrecordedLabel}
-            </strong>{" "}
-            · {t?.pcosColFatigue || "Fatigue"}:{" "}
-            <strong>
-              {inspected.fatigueLevel !== null && inspected.fatigueLevel !== undefined
-                ? `${inspected.fatigueLevel}/10`
-                : unrecordedLabel}
-            </strong>
-          </span>
-        ) : (
-          <span>
-            {t?.chartHoverPrompt ||
-              "Hover or tab across data points to inspect values. Gaps indicate unrecorded observations, never plotted as zero."}
-          </span>
-        )}
-      </div>
+        <div className="mt-3 rounded-xl border border-white/15 bg-white/[0.08] backdrop-blur-md px-3.5 py-2.5 text-xs text-slate-200 min-h-[42px] flex items-center justify-between gap-2 print:hidden">
+          {inspected ? (
+            <span className="tabular-nums">
+              <strong className="text-white">{inspected.logDate}</strong> ·{" "}
+              {t?.pcosColPain || "Pain"}:{" "}
+              <strong className="text-brand-200">
+                {inspected.painLevel !== null && inspected.painLevel !== undefined
+                  ? `${inspected.painLevel}/10`
+                  : unrecordedLabel}
+              </strong>{" "}
+              · {t?.pcosColFatigue || "Fatigue"}:{" "}
+              <strong className="text-teal-300">
+                {inspected.fatigueLevel !== null && inspected.fatigueLevel !== undefined
+                  ? `${inspected.fatigueLevel}/10`
+                  : unrecordedLabel}
+              </strong>
+            </span>
+          ) : (
+            <span>
+              {t?.chartHoverPrompt ||
+                "Hover or tab across data points to inspect values. Gaps indicate unrecorded observations, never plotted as zero."}
+            </span>
+          )}
+        </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300 print:text-slate-600">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-0.5 bg-brand-700 inline-block" />
-          {t?.chartPainLegend || "Pain Level (0–10)"}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-0.5 bg-teal-600 inline-block" />
-          {t?.chartFatigueLegend || "Fatigue Level (0–10)"}
-        </span>
+        <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-200 print:text-slate-600">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-0.5 bg-brand-300 print:bg-brand-700 inline-block" />
+            {t?.chartPainLegend || "Pain Level (0–10)"}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-0.5 bg-teal-400 print:bg-teal-600 inline-block" />
+            {t?.chartFatigueLegend || "Fatigue Level (0–10)"}
+          </span>
+        </div>
       </div>
-    </div>
+    </ModuleArtworkCard>
   );
 }
 
@@ -407,18 +425,24 @@ export function CycleDayHistoryChart({ chronological = [] }) {
   const unrecordedLabel = t?.pcosUnrecorded || "Unrecorded";
 
   return (
-    <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-5 break-inside-avoid">
+    <ModuleArtworkCard
+      image={healthPillarImg}
+      imagePosition="object-bottom"
+      scrimVariant="deep"
+      printable
+      className="p-5 break-inside-avoid"
+    >
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
         <div>
-          <h2 className="text-base font-bold text-navy-900 dark:text-slate-100 print:text-navy-900">
+          <h2 className="text-base font-bold text-white print:text-navy-900">
             {t?.chartCycleTitle || "Menstrual Cycle Day History"}
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 print:text-slate-600 mt-1">
+          <p className="text-xs text-slate-300 print:text-slate-600 mt-1">
             {t?.chartCycleDesc ||
               "Tracks recorded cycle day progressions over time. Unlogged cycle days remain blank rather than zero."}
           </p>
         </div>
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 print:text-slate-600 tabular-nums shrink-0">
+        <span className="text-xs font-medium text-brand-200 print:text-slate-600 tabular-nums shrink-0">
           {t?.chartCycleScalePrefix || "Scale: Day 1 –"} {maxScale}
         </span>
       </div>
@@ -439,14 +463,14 @@ export function CycleDayHistoryChart({ chronological = [] }) {
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  className="stroke-slate-200 dark:stroke-slate-700 print:stroke-slate-200"
+                  className="stroke-white/15 print:stroke-slate-200"
                   strokeDasharray={tick === 0 ? undefined : "3 3"}
                 />
                 <text
                   x={padLeft - 8}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-slate-400 text-[10px] tabular-nums"
+                  className="fill-slate-300 print:fill-slate-500 text-[10px] tabular-nums"
                 >
                   {tick}
                 </text>
@@ -489,8 +513,8 @@ export function CycleDayHistoryChart({ chronological = [] }) {
                       x2={x}
                       y2={y}
                       stroke={color}
-                      strokeOpacity="0.45"
-                      strokeWidth="2"
+                      strokeOpacity="0.65"
+                      strokeWidth="2.2"
                     />
                     <circle
                       cx={x}
@@ -506,7 +530,7 @@ export function CycleDayHistoryChart({ chronological = [] }) {
                   x={x}
                   y={height - 10}
                   textAnchor="middle"
-                  className="fill-slate-500 text-[10px] tabular-nums"
+                  className="fill-slate-300 print:fill-slate-500 text-[10px] tabular-nums"
                 >
                   {formatShortDate(row.logDate)}
                 </text>
@@ -516,18 +540,18 @@ export function CycleDayHistoryChart({ chronological = [] }) {
         </svg>
       </div>
 
-      <div className="mt-3 rounded-xl border border-slate-200 dark:border-slate-700 print:border-slate-200 bg-slate-50 dark:bg-slate-800/70 print:bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 print:text-slate-600 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-3 rounded-xl border border-white/15 print:border-slate-200 bg-white/[0.08] backdrop-blur-md print:bg-slate-50 px-3.5 py-2.5 text-xs text-slate-200 print:text-slate-600 flex flex-wrap items-center justify-between gap-2">
         {inspected ? (
           <span className="tabular-nums">
-            <strong className="text-navy-900 dark:text-slate-100 print:text-navy-900">{inspected.logDate}</strong> ·{" "}
+            <strong className="text-white print:text-navy-900">{inspected.logDate}</strong> ·{" "}
             {t?.pcosColCycle || "Cycle Day"}:{" "}
-            <strong>
+            <strong className="text-brand-200 print:text-navy-900">
               {inspected.cycleDay !== null && inspected.cycleDay !== undefined
                 ? `${t?.pcosDayPrefix || "Day"} ${inspected.cycleDay}`
                 : unrecordedLabel}
             </strong>{" "}
             · {t?.pcosColPain || "Pain"}:{" "}
-            <strong>
+            <strong className="text-white print:text-navy-900">
               {inspected.painLevel !== null && inspected.painLevel !== undefined
                 ? `${inspected.painLevel}/10`
                 : unrecordedLabel}
@@ -535,7 +559,9 @@ export function CycleDayHistoryChart({ chronological = [] }) {
             {inspected.menstrualFlow ? (
               <>
                 {" "}· {t?.pcosColFlow || "Flow"}:{" "}
-                <strong>{getBandLabel(inspected.menstrualFlow, t)}</strong>
+                <strong className="text-white print:text-navy-900">
+                  {getBandLabel(inspected.menstrualFlow, t)}
+                </strong>
               </>
             ) : null}
           </span>
@@ -546,7 +572,7 @@ export function CycleDayHistoryChart({ chronological = [] }) {
           </span>
         )}
       </div>
-    </div>
+    </ModuleArtworkCard>
   );
 }
 
@@ -572,12 +598,18 @@ export function SeverityDistributionPanel({ severityDistribution }) {
   ];
 
   return (
-    <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-5 break-inside-avoid">
+    <ModuleArtworkCard
+      image={healthPillarImg}
+      imagePosition="object-left"
+      scrimVariant="deep"
+      printable
+      className="p-5 break-inside-avoid"
+    >
       <div className="mb-4">
-        <h2 className="text-base font-bold text-navy-900 dark:text-slate-100 print:text-navy-900">
+        <h2 className="text-base font-bold text-white print:text-navy-900">
           {t?.chartSeverityTitle || "Symptom Severity Distribution"}
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 print:text-slate-600 mt-1">
+        <p className="text-xs text-slate-300 print:text-slate-600 mt-1">
           {t?.chartSeverityDesc ||
             "Distribution across None (0), Mild, Moderate, and Severe bands over recorded non-null entries (zero is counted distinctly from unlogged metrics)."}
         </p>
@@ -587,11 +619,11 @@ export function SeverityDistributionPanel({ severityDistribution }) {
         {panels.map((panel) => (
           <div
             key={panel.title}
-            className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-200 p-4 space-y-3"
+            className="rounded-xl border border-white/15 bg-white/[0.07] backdrop-blur-md print:bg-white print:border-slate-200 p-4 space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-bold text-navy-900 dark:text-slate-100 print:text-navy-900">{panel.title}</h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400 print:text-slate-600 tabular-nums">
+              <h3 className="text-xs font-bold text-white print:text-navy-900">{panel.title}</h3>
+              <span className="text-xs text-brand-200 print:text-slate-600 tabular-nums">
                 n = {panel.data.total}
               </span>
             </div>
@@ -600,14 +632,14 @@ export function SeverityDistributionPanel({ severityDistribution }) {
               {panel.data.bands.map((band) => (
                 <div key={band.label}>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-slate-600 dark:text-slate-300 print:text-slate-600">{getBandLabel(band.label, t)}</span>
-                    <span className="font-semibold text-navy-900 dark:text-slate-100 print:text-navy-900 tabular-nums">
+                    <span className="text-slate-200 print:text-slate-600">{getBandLabel(band.label, t)}</span>
+                    <span className="font-semibold text-white print:text-navy-900 tabular-nums">
                       {band.count} ({band.pct}%)
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 print:bg-slate-100 overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-white/15 print:bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-brand-700 dark:bg-brand-500 print:bg-brand-700 transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-300 print:bg-brand-700 transition-all duration-300"
                       style={{ width: `${band.pct}%` }}
                     />
                   </div>
@@ -617,6 +649,6 @@ export function SeverityDistributionPanel({ severityDistribution }) {
           </div>
         ))}
       </div>
-    </div>
+    </ModuleArtworkCard>
   );
 }

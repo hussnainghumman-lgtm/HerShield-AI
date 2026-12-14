@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
+import { healthPillarImg, CARD_POSITIONS } from "../assets/pillarImages";
+import ModuleArtworkCard from "../components/ModuleArtworkCard";
 import {
   PCOS_CLINICAL_REFERENCES,
   PCOS_EDUCATION_CARDS,
@@ -433,43 +435,54 @@ export default function PcosTrackerPage() {
       )}
 
       {/* Top Breadcrumb & Page Header */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-brand-700 dark:text-brand-300 mb-2">
+      <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white rounded-2xl border border-slate-200/20 dark:border-slate-800 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm print:hidden">
+        <img
+          src={healthPillarImg}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+        />
+        <div className="relative z-10">
+          <div className="flex items-center gap-2 text-xs font-semibold text-brand-200 mb-2">
             <Link
               to="/health"
-              className="inline-flex items-center gap-1 hover:text-brand-800 dark:hover:text-brand-200 transition"
+              className="inline-flex items-center gap-1 hover:text-white transition"
             >
               <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
               {t?.dashHealth || "Women's Health Hub"}
             </Link>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-slate-400">/</span>
+            <span className="text-slate-200">
               {t?.dashPcosTracker || "Women's Symptom Tracker"}
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-navy-900 dark:text-slate-100 flex items-center gap-2.5">
-            <Activity className="w-6 h-6 text-brand-700 dark:text-brand-300 shrink-0" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+            <Activity className="w-6 h-6 text-brand-200 shrink-0" />
             {t?.pcosTitle || "Women's Symptom Tracker & Analytics"}
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5 max-w-3xl">
+          <p className="text-sm text-slate-200 mt-1.5 max-w-3xl">
             {t?.pcosSubtitle ||
               "Track menstrual flow, cycle days, pain, fatigue, acne, sleep, and mood across Cycle & PCOS, Perimenopause, or Postpartum modes for medical visits."}
           </p>
         </div>
 
         {user && (
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleCopyDoctorSummary}
               disabled={logs.length === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 text-xs font-semibold text-navy-800 dark:text-slate-100 whitespace-nowrap transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/15 backdrop-blur-md hover:bg-white/25 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap transition"
             >
               {copiedSummary ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-emerald-300" />
                   {t?.pcosSummaryCopied || "Summary Copied"}
                 </>
               ) : (
@@ -484,7 +497,7 @@ export default function PcosTrackerPage() {
               type="button"
               onClick={handleExportCsv}
               disabled={logs.length === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 text-xs font-semibold text-navy-800 dark:text-slate-100 whitespace-nowrap transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/15 backdrop-blur-md hover:bg-white/25 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap transition"
             >
               <Download className="w-3.5 h-3.5" />
               {t?.pcosExportCsv || "Export CSV"}
@@ -494,7 +507,7 @@ export default function PcosTrackerPage() {
               type="button"
               onClick={handlePrintReport}
               disabled={logs.length === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap shadow-md transition"
             >
               <Printer className="w-3.5 h-3.5" />
               {t?.pcosPrintReport || "Print / PDF Report"}
@@ -504,7 +517,7 @@ export default function PcosTrackerPage() {
               type="button"
               onClick={loadData}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 text-xs font-semibold text-navy-800 dark:text-slate-100 whitespace-nowrap transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/15 backdrop-blur-md hover:bg-white/25 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap transition"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               {t?.pcosRefreshLogs || "Refresh Logs"}
@@ -525,32 +538,38 @@ export default function PcosTrackerPage() {
 
       {/* Auth Gate for Unauthenticated Visitors */}
       {!authLoading && !user ? (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center mx-auto">
-            <Lock className="w-6 h-6" />
+        <ModuleArtworkCard
+          image={healthPillarImg}
+          scrimVariant="deep"
+          className="p-8 text-center"
+        >
+          <div className="space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 text-brand-200 flex items-center justify-center mx-auto">
+              <Lock className="w-6 h-6" />
+            </div>
+            <h2 className="text-xl font-bold text-white">
+              {t?.pcosAuthTitle || "Sign in to record and analyze your symptom history"}
+            </h2>
+            <p className="text-sm text-slate-200 max-w-xl mx-auto">
+              {t?.pcosAuthBody ||
+                "Your symptom records are strictly isolated to your personal account so only you can view, add, filter, or delete entries across sessions."}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link
+                to="/login"
+                className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-sm transition"
+              >
+                {t?.pcosLoginBtn || "Log In to Track Symptoms"}
+              </Link>
+              <Link
+                to="/register"
+                className="px-5 py-2.5 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md hover:bg-white/20 text-white text-sm font-semibold transition"
+              >
+                {t?.createFreeAccount || "Create Free Account"}
+              </Link>
+            </div>
           </div>
-          <h2 className="text-xl font-bold text-navy-900 dark:text-slate-100">
-            {t?.pcosAuthTitle || "Sign in to record and analyze your symptom history"}
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto">
-            {t?.pcosAuthBody ||
-              "Your symptom records are strictly isolated to your personal account so only you can view, add, filter, or delete entries across sessions."}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link
-              to="/login"
-              className="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition"
-            >
-              {t?.pcosLoginBtn || "Log In to Track Symptoms"}
-            </Link>
-            <Link
-              to="/register"
-              className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-navy-900 dark:text-slate-100 text-sm font-semibold transition"
-            >
-              {t?.createFreeAccount || "Create Free Account"}
-            </Link>
-          </div>
-        </div>
+        </ModuleArtworkCard>
       ) : null}
 
       {/* Interactive Tracker Workspace for Signed-in Members */}
@@ -569,152 +588,202 @@ export default function PcosTrackerPage() {
           )}
 
           {/* Focus Mode Selector (Cycle & PCOS / Perimenopause / Postpartum) */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 print:hidden">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <span className="text-sm font-bold text-navy-900 dark:text-slate-100">
-                {t?.pcosFocusModeLabel || "Focus Mode:"}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {PCOS_FOCUS_MODES.map((mode) => {
-                  const selected = activeFocusMode === mode;
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => handleSelectFocusMode(mode)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
-                        selected
-                          ? "bg-brand-700 text-white border-brand-700"
-                          : "bg-white dark:bg-slate-800 text-navy-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-brand-400"
-                      }`}
-                    >
-                      {getFocusModeLabel(mode, t)}
-                    </button>
-                  );
-                })}
+          <ModuleArtworkCard
+            image={healthPillarImg}
+            imagePosition="object-top"
+            scrimVariant="deep"
+            className="p-5 print:hidden"
+          >
+            <div className="space-y-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <span className="text-sm font-bold text-white">
+                  {t?.pcosFocusModeLabel || "Focus Mode:"}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {PCOS_FOCUS_MODES.map((mode) => {
+                    const selected = activeFocusMode === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => handleSelectFocusMode(mode)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap transition ${
+                          selected
+                            ? "bg-brand-600 text-white border-brand-400 shadow-sm"
+                            : "bg-white/10 backdrop-blur-md text-slate-100 border-white/20 hover:bg-white/20"
+                        }`}
+                      >
+                        {getFocusModeLabel(mode, t)}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+              <p className="text-xs text-slate-200 leading-relaxed">
+                {getFocusModeDesc(activeFocusMode, t)}
+              </p>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              {getFocusModeDesc(activeFocusMode, t)}
-            </p>
-          </div>
+          </ModuleArtworkCard>
 
           {/* Date Range Filter */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 print:hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-navy-900 dark:text-slate-100">
-                <Filter className="w-4 h-4 text-brand-700 dark:text-brand-400" />
-                {t?.pcosFilterTitle || "Filter Symptom Records by Date Range"}
-              </div>
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                disabled={!startDate && !endDate}
-                className="px-3.5 py-2 rounded-xl bg-navy-900 dark:bg-brand-700 hover:bg-navy-800 dark:hover:bg-brand-600 disabled:opacity-40 text-white text-xs font-semibold whitespace-nowrap transition"
-              >
-                {t?.pcosResetFilter || "Reset Date Filter"}
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-              <div>
-                <label
-                  htmlFor="pcos-start-date"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1.5"
+          <ModuleArtworkCard
+            image={healthPillarImg}
+            imagePosition="object-right"
+            scrimVariant="deep"
+            className="p-5 print:hidden"
+          >
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-sm font-bold text-white">
+                  <Filter className="w-4 h-4 text-brand-200" />
+                  {t?.pcosFilterTitle || "Filter Symptom Records by Date Range"}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  disabled={!startDate && !endDate}
+                  className="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-40 text-white text-xs font-semibold whitespace-nowrap transition"
                 >
-                  {t?.pcosStartDate || "Start Date (From)"}
-                </label>
-                <div className="relative">
-                  <input
-                    id="pcos-start-date"
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-navy-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  />
+                  {t?.pcosResetFilter || "Reset Date Filter"}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                  <label
+                    htmlFor="pcos-start-date"
+                    className="block text-xs font-semibold text-slate-200 mb-1.5"
+                  >
+                    {t?.pcosStartDate || "Start Date (From)"}
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="pcos-start-date"
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-3 py-2 text-sm text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="pcos-end-date"
+                    className="block text-xs font-semibold text-slate-200 mb-1.5"
+                  >
+                    {t?.pcosEndDate || "End Date (To)"}
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="pcos-end-date"
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-3 py-2 text-sm text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-white/15 bg-white/[0.08] backdrop-blur-md px-3.5 py-2.5 text-xs text-slate-200 leading-relaxed">
+                  {filterDescription}
                 </div>
               </div>
-
-              <div>
-                <label
-                  htmlFor="pcos-end-date"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1.5"
-                >
-                  {t?.pcosEndDate || "End Date (To)"}
-                </label>
-                <div className="relative">
-                  <input
-                    id="pcos-end-date"
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-navy-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  />
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                {filterDescription}
-              </div>
             </div>
-          </div>
+          </ModuleArtworkCard>
 
           {/* 6 KPI Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-4">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 print:text-slate-600">{t?.pcosKpiLogs || "Matching Logs"}</p>
-              <p className="text-2xl font-bold text-navy-900 dark:text-slate-100 print:text-navy-900 mt-1 tabular-nums">
+            <ModuleArtworkCard
+              image={healthPillarImg}
+              imagePosition={CARD_POSITIONS[0]}
+              scrimVariant="standard"
+              printable
+              className="p-4"
+            >
+              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiLogs || "Matching Logs"}</p>
+              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
                 {loading ? "…" : kpis.count}
               </p>
-            </div>
+            </ModuleArtworkCard>
 
-            <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-4">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 print:text-slate-600">{t?.pcosKpiPain || "Avg Pain"}</p>
-              <p className="text-2xl font-bold text-navy-900 dark:text-slate-100 print:text-navy-900 mt-1 tabular-nums">
+            <ModuleArtworkCard
+              image={healthPillarImg}
+              imagePosition={CARD_POSITIONS[1]}
+              scrimVariant="standard"
+              printable
+              className="p-4"
+            >
+              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiPain || "Avg Pain"}</p>
+              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
                 {loading
                   ? "…"
                   : kpis.avgPain !== null && kpis.avgPain !== undefined
                   ? `${kpis.avgPain}/10`
                   : "—"}
               </p>
-            </div>
+            </ModuleArtworkCard>
 
-            <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-4">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 print:text-slate-600">{t?.pcosKpiFatigue || "Avg Fatigue"}</p>
-              <p className="text-2xl font-bold text-navy-900 dark:text-slate-100 print:text-navy-900 mt-1 tabular-nums">
+            <ModuleArtworkCard
+              image={healthPillarImg}
+              imagePosition={CARD_POSITIONS[2]}
+              scrimVariant="standard"
+              printable
+              className="p-4"
+            >
+              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiFatigue || "Avg Fatigue"}</p>
+              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
                 {loading
                   ? "…"
                   : kpis.avgFatigue !== null && kpis.avgFatigue !== undefined
                   ? `${kpis.avgFatigue}/10`
                   : "—"}
               </p>
-            </div>
+            </ModuleArtworkCard>
 
-            <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-4">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 print:text-slate-600">{t?.pcosKpiSleep || "Avg Sleep"}</p>
-              <p className="text-2xl font-bold text-navy-900 dark:text-slate-100 print:text-navy-900 mt-1 tabular-nums">
+            <ModuleArtworkCard
+              image={healthPillarImg}
+              imagePosition={CARD_POSITIONS[3]}
+              scrimVariant="standard"
+              printable
+              className="p-4"
+            >
+              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiSleep || "Avg Sleep"}</p>
+              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
                 {loading
                   ? "…"
                   : kpis.avgSleep !== null && kpis.avgSleep !== undefined
                   ? `${kpis.avgSleep}h`
                   : "—"}
               </p>
-            </div>
+            </ModuleArtworkCard>
 
-            <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-4">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 print:text-slate-600">{t?.pcosKpiCycle || "Latest Cycle Day"}</p>
-              <p className="text-2xl font-bold text-navy-900 dark:text-slate-100 print:text-navy-900 mt-1 tabular-nums">
+            <ModuleArtworkCard
+              image={healthPillarImg}
+              imagePosition={CARD_POSITIONS[4]}
+              scrimVariant="standard"
+              printable
+              className="p-4"
+            >
+              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiCycle || "Latest Cycle Day"}</p>
+              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
                 {loading
                   ? "…"
                   : kpis.latestCycleDay !== null && kpis.latestCycleDay !== undefined
                   ? `${t?.pcosDayPrefix || "Day"} ${kpis.latestCycleDay}`
                   : "—"}
               </p>
-            </div>
+            </ModuleArtworkCard>
 
-            <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-4">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 print:text-slate-600">{t?.pcosKpiFlow || "Latest Flow"}</p>
-              <p className="text-xl sm:text-2xl font-bold text-navy-900 dark:text-slate-100 print:text-navy-900 mt-1 truncate">
+            <ModuleArtworkCard
+              image={healthPillarImg}
+              imagePosition={CARD_POSITIONS[1]}
+              scrimVariant="standard"
+              printable
+              className="p-4"
+            >
+              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiFlow || "Latest Flow"}</p>
+              <p className="text-xl sm:text-2xl font-bold text-white print:text-navy-900 mt-1 truncate">
                 {loading
                   ? "…"
                   : kpis.latestFlow
@@ -722,58 +791,64 @@ export default function PcosTrackerPage() {
                   : "—"}
               </p>
               {!loading && kpis.latestFlow && (
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 print:text-slate-600 mt-0.5 tabular-nums">
+                <p className="text-[11px] text-slate-300 print:text-slate-600 mt-0.5 tabular-nums">
                   {kpis.bleedingDays ?? 0} {t?.pcosBleedingDaysSuffix || "bleeding"}
                 </p>
               )}
-            </div>
+            </ModuleArtworkCard>
           </div>
 
           {/* Empty / Loading / Analytics Charts */}
           {loading ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="h-72 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 animate-pulse p-5" />
-              <div className="h-72 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 animate-pulse p-5" />
+              <div className="h-72 bg-navy-900/80 rounded-2xl border border-brand-300/20 animate-pulse p-5" />
+              <div className="h-72 bg-navy-900/80 rounded-2xl border border-brand-300/20 animate-pulse p-5" />
             </div>
           ) : logs.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-3">
-              <HeartPulse className="w-8 h-8 text-brand-700 dark:text-brand-400 mx-auto" />
-              <h2 className="text-lg font-bold text-navy-900 dark:text-slate-100">
-                {startDate || endDate
-                  ? t?.pcosEmptyFilteredTitle ||
-                    "No symptom entries match your selected date range"
-                  : t?.pcosEmptyNoRecordsTitle || "No symptom entries recorded yet"}
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 max-w-lg mx-auto">
-                {startDate || endDate
-                  ? t?.pcosEmptyFilteredDesc ||
-                    "Try clearing your date filter or adding a new entry below."
-                  : t?.pcosEmptyNoRecordsDesc ||
-                    "Add your first entry in the form below, or load 4 realistic sample records to preview all interactive charts immediately."}
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                {!startDate && !endDate && (
-                  <button
-                    type="button"
-                    onClick={handleLoadSamples}
-                    disabled={seeding}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-50 text-white text-xs font-semibold transition"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    {seeding ? "..." : t?.pcosLoadSamplesBtn || "Load 4 Sample Entries"}
-                  </button>
-                )}
-                {(startDate || endDate) && (
-                  <button
-                    type="button"
-                    onClick={handleResetFilters}
-                    className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-navy-900 dark:text-slate-100 text-xs font-semibold transition"
-                  >
-                    {t?.pcosShowAllDates || "Show All Dates"}
-                  </button>
-                )}
+            <ModuleArtworkCard
+              image={healthPillarImg}
+              scrimVariant="deep"
+              className="p-8 text-center"
+            >
+              <div className="space-y-3">
+                <HeartPulse className="w-8 h-8 text-brand-200 mx-auto" />
+                <h2 className="text-lg font-bold text-white">
+                  {startDate || endDate
+                    ? t?.pcosEmptyFilteredTitle ||
+                      "No symptom entries match your selected date range"
+                    : t?.pcosEmptyNoRecordsTitle || "No symptom entries recorded yet"}
+                </h2>
+                <p className="text-sm text-slate-200 max-w-lg mx-auto">
+                  {startDate || endDate
+                    ? t?.pcosEmptyFilteredDesc ||
+                      "Try clearing your date filter or adding a new entry below."
+                    : t?.pcosEmptyNoRecordsDesc ||
+                      "Add your first entry in the form below, or load 4 realistic sample records to preview all interactive charts immediately."}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  {!startDate && !endDate && (
+                    <button
+                      type="button"
+                      onClick={handleLoadSamples}
+                      disabled={seeding}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white text-xs font-semibold shadow-sm transition"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      {seeding ? "..." : t?.pcosLoadSamplesBtn || "Load 4 Sample Entries"}
+                    </button>
+                  )}
+                  {(startDate || endDate) && (
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="px-4 py-2.5 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md hover:bg-white/20 text-white text-xs font-semibold transition"
+                    >
+                      {t?.pcosShowAllDates || "Show All Dates"}
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
+            </ModuleArtworkCard>
           ) : (
             <>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -797,259 +872,272 @@ export default function PcosTrackerPage() {
           )}
 
           {/* Add / Edit Entry Form */}
-          <form
-            ref={formRef}
-            onSubmit={handleSubmitEntry}
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 print:hidden"
+          <ModuleArtworkCard
+            image={healthPillarImg}
+            imagePosition="object-left"
+            scrimVariant="deep"
+            className="p-5 print:hidden"
           >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h2 className="text-base font-bold text-navy-900 dark:text-slate-100">
-                  {editingId
-                    ? t?.pcosEditEntryTitle || "Edit Symptom Entry"
-                    : t?.pcosAddEntryTitle || "Add Symptom Log Entry"}
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  {t?.pcosAddEntryHint ||
-                    "Leave any optional metric blank to record unrecorded (null), distinct from an explicit 0 symptom rating."}
-                </p>
-              </div>
-              {editingId && (
-                <button
-                  type="button"
-                  onClick={handleCancelEdit}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  {t?.pcosCancelEdit || "Cancel Edit"}
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              <div>
-                <label
-                  htmlFor="entry-date"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1"
-                >
-                  {t?.pcosFieldDate || "Log Date"}
-                </label>
-                <input
-                  id="entry-date"
-                  type="date"
-                  required
-                  value={form.logDate}
-                  onChange={(e) => handleFieldChange("logDate", e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm text-navy-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="entry-cycle"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1"
-                >
-                  {t?.pcosFieldCycle || "Cycle Day (1–180)"}
-                </label>
-                <input
-                  id="entry-cycle"
-                  type="number"
-                  min={1}
-                  max={180}
-                  step={1}
-                  placeholder="15"
-                  value={form.cycleDay}
-                  onChange={(e) => handleFieldChange("cycleDay", e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-navy-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="entry-flow"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1"
-                >
-                  {t?.pcosFieldFlow || "Menstrual Flow"}
-                </label>
-                <select
-                  id="entry-flow"
-                  value={form.menstrualFlow}
-                  onChange={(e) => handleFieldChange("menstrualFlow", e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-sm text-navy-900 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                >
-                  <option value="">{t?.pcosUnrecorded || "Unrecorded"}</option>
-                  {PCOS_FLOW_OPTIONS.map((f) => (
-                    <option key={f} value={f}>
-                      {getFlowLabel(f, t)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="entry-pain"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1"
-                >
-                  {t?.pcosFieldPain || "Pain (0–10)"}
-                </label>
-                <input
-                  id="entry-pain"
-                  type="number"
-                  min={0}
-                  max={10}
-                  step={1}
-                  placeholder="0–10"
-                  value={form.painLevel}
-                  onChange={(e) => handleFieldChange("painLevel", e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-navy-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="entry-fatigue"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1"
-                >
-                  {t?.pcosFieldFatigue || "Fatigue (0–10)"}
-                </label>
-                <input
-                  id="entry-fatigue"
-                  type="number"
-                  min={0}
-                  max={10}
-                  step={1}
-                  placeholder="0–10"
-                  value={form.fatigueLevel}
-                  onChange={(e) => handleFieldChange("fatigueLevel", e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-navy-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="entry-acne"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1"
-                >
-                  {t?.pcosFieldAcne || "Acne (0–5)"}
-                </label>
-                <input
-                  id="entry-acne"
-                  type="number"
-                  min={0}
-                  max={5}
-                  step={1}
-                  placeholder="0–5"
-                  value={form.acneSeverity}
-                  onChange={(e) => handleFieldChange("acneSeverity", e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-navy-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="entry-sleep"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1"
-                >
-                  {t?.pcosFieldSleep || "Sleep (hrs)"}
-                </label>
-                <input
-                  id="entry-sleep"
-                  type="number"
-                  min={0}
-                  max={24}
-                  step={0.5}
-                  placeholder="7.5"
-                  value={form.sleepHours}
-                  onChange={(e) => handleFieldChange("sleepHours", e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-navy-900 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="entry-mood"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1"
-                >
-                  {t?.pcosFieldMood || "Mood"}
-                </label>
-                <select
-                  id="entry-mood"
-                  value={form.mood}
-                  onChange={(e) => handleFieldChange("mood", e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-sm text-navy-900 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                >
-                  <option value="">{t?.pcosUnrecorded || "Unrecorded"}</option>
-                  {PCOS_MOOD_OPTIONS.map((m) => (
-                    <option key={m} value={m}>
-                      {getMoodLabel(m, t)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-span-2 sm:col-span-1">
-                <label
-                  htmlFor="entry-focus-mode"
-                  className="block text-xs font-semibold text-navy-800 dark:text-slate-200 mb-1"
-                >
-                  {t?.pcosFieldFocusMode || "Focus Mode"}
-                </label>
-                <select
-                  id="entry-focus-mode"
-                  value={form.focusMode}
-                  onChange={(e) => handleFieldChange("focusMode", e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-sm text-navy-900 dark:text-slate-100 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                >
-                  {PCOS_FOCUS_MODES.map((mode) => (
-                    <option key={mode} value={mode}>
-                      {getFocusModeLabel(mode, t)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <Calendar className="w-3.5 h-3.5" />
-                {t?.pcosSubtitle ||
-                  "Structured numeric fields keep your log easy to review in clinical visits."}
-              </span>
-
-              <div className="flex items-center gap-2">
+            <form
+              ref={formRef}
+              onSubmit={handleSubmitEntry}
+              className="space-y-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-white">
+                    {editingId
+                      ? t?.pcosEditEntryTitle || "Edit Symptom Entry"
+                      : t?.pcosAddEntryTitle || "Add Symptom Log Entry"}
+                  </h2>
+                  <p className="text-xs text-slate-300 mt-1">
+                    {t?.pcosAddEntryHint ||
+                      "Leave any optional metric blank to record unrecorded (null), distinct from an explicit 0 symptom rating."}
+                  </p>
+                </div>
                 {editingId && (
                   <button
                     type="button"
                     onClick={handleCancelEdit}
-                    className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold whitespace-nowrap transition"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/20 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 transition"
                   >
+                    <X className="w-3.5 h-3.5" />
                     {t?.pcosCancelEdit || "Cancel Edit"}
                   </button>
                 )}
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-900 dark:bg-brand-700 hover:bg-navy-800 dark:hover:bg-brand-600 disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap transition"
-                >
-                  {editingId ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                  {submitting
-                    ? t?.pcosSaving || "Saving..."
-                    : editingId
-                    ? t?.pcosSaveChanges || "Save Changes"
-                    : t?.pcosAddEntryBtn || "Add Symptom Entry"}
-                </button>
               </div>
-            </div>
-          </form>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div>
+                  <label
+                    htmlFor="entry-date"
+                    className="block text-xs font-semibold text-slate-200 mb-1"
+                  >
+                    {t?.pcosFieldDate || "Log Date"}
+                  </label>
+                  <input
+                    id="entry-date"
+                    type="date"
+                    required
+                    value={form.logDate}
+                    onChange={(e) => handleFieldChange("logDate", e.target.value)}
+                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-xs sm:text-sm text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="entry-cycle"
+                    className="block text-xs font-semibold text-slate-200 mb-1"
+                  >
+                    {t?.pcosFieldCycle || "Cycle Day (1–180)"}
+                  </label>
+                  <input
+                    id="entry-cycle"
+                    type="number"
+                    min={1}
+                    max={180}
+                    step={1}
+                    placeholder="15"
+                    value={form.cycleDay}
+                    onChange={(e) => handleFieldChange("cycleDay", e.target.value)}
+                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="entry-flow"
+                    className="block text-xs font-semibold text-slate-200 mb-1"
+                  >
+                    {t?.pcosFieldFlow || "Menstrual Flow"}
+                  </label>
+                  <select
+                    id="entry-flow"
+                    value={form.menstrualFlow}
+                    onChange={(e) => handleFieldChange("menstrualFlow", e.target.value)}
+                    className="w-full rounded-xl border border-white/20 px-2.5 py-2 text-sm text-white bg-navy-950/85 focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  >
+                    <option value="">{t?.pcosUnrecorded || "Unrecorded"}</option>
+                    {PCOS_FLOW_OPTIONS.map((f) => (
+                      <option key={f} value={f}>
+                        {getFlowLabel(f, t)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="entry-pain"
+                    className="block text-xs font-semibold text-slate-200 mb-1"
+                  >
+                    {t?.pcosFieldPain || "Pain (0–10)"}
+                  </label>
+                  <input
+                    id="entry-pain"
+                    type="number"
+                    min={0}
+                    max={10}
+                    step={1}
+                    placeholder="0–10"
+                    value={form.painLevel}
+                    onChange={(e) => handleFieldChange("painLevel", e.target.value)}
+                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="entry-fatigue"
+                    className="block text-xs font-semibold text-slate-200 mb-1"
+                  >
+                    {t?.pcosFieldFatigue || "Fatigue (0–10)"}
+                  </label>
+                  <input
+                    id="entry-fatigue"
+                    type="number"
+                    min={0}
+                    max={10}
+                    step={1}
+                    placeholder="0–10"
+                    value={form.fatigueLevel}
+                    onChange={(e) => handleFieldChange("fatigueLevel", e.target.value)}
+                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="entry-acne"
+                    className="block text-xs font-semibold text-slate-200 mb-1"
+                  >
+                    {t?.pcosFieldAcne || "Acne (0–5)"}
+                  </label>
+                  <input
+                    id="entry-acne"
+                    type="number"
+                    min={0}
+                    max={5}
+                    step={1}
+                    placeholder="0–5"
+                    value={form.acneSeverity}
+                    onChange={(e) => handleFieldChange("acneSeverity", e.target.value)}
+                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="entry-sleep"
+                    className="block text-xs font-semibold text-slate-200 mb-1"
+                  >
+                    {t?.pcosFieldSleep || "Sleep (hrs)"}
+                  </label>
+                  <input
+                    id="entry-sleep"
+                    type="number"
+                    min={0}
+                    max={24}
+                    step={0.5}
+                    placeholder="7.5"
+                    value={form.sleepHours}
+                    onChange={(e) => handleFieldChange("sleepHours", e.target.value)}
+                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="entry-mood"
+                    className="block text-xs font-semibold text-slate-200 mb-1"
+                  >
+                    {t?.pcosFieldMood || "Mood"}
+                  </label>
+                  <select
+                    id="entry-mood"
+                    value={form.mood}
+                    onChange={(e) => handleFieldChange("mood", e.target.value)}
+                    className="w-full rounded-xl border border-white/20 px-2.5 py-2 text-sm text-white bg-navy-950/85 focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  >
+                    <option value="">{t?.pcosUnrecorded || "Unrecorded"}</option>
+                    {PCOS_MOOD_OPTIONS.map((m) => (
+                      <option key={m} value={m}>
+                        {getMoodLabel(m, t)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-span-2 sm:col-span-1">
+                  <label
+                    htmlFor="entry-focus-mode"
+                    className="block text-xs font-semibold text-slate-200 mb-1"
+                  >
+                    {t?.pcosFieldFocusMode || "Focus Mode"}
+                  </label>
+                  <select
+                    id="entry-focus-mode"
+                    value={form.focusMode}
+                    onChange={(e) => handleFieldChange("focusMode", e.target.value)}
+                    className="w-full rounded-xl border border-white/20 px-2.5 py-2 text-sm text-white bg-navy-950/85 focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  >
+                    {PCOS_FOCUS_MODES.map((mode) => (
+                      <option key={mode} value={mode}>
+                        {getFocusModeLabel(mode, t)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <span className="inline-flex items-center gap-1.5 text-xs text-slate-300">
+                  <Calendar className="w-3.5 h-3.5 text-brand-200" />
+                  {t?.pcosSubtitle ||
+                    "Structured numeric fields keep your log easy to review in clinical visits."}
+                </span>
+
+                <div className="flex items-center gap-2">
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={handleCancelEdit}
+                      className="px-4 py-2.5 rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 text-xs font-semibold whitespace-nowrap transition"
+                    >
+                      {t?.pcosCancelEdit || "Cancel Edit"}
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap shadow-sm transition"
+                  >
+                    {editingId ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    {submitting
+                      ? t?.pcosSaving || "Saving..."
+                      : editingId
+                      ? t?.pcosSaveChanges || "Save Changes"
+                      : t?.pcosAddEntryBtn || "Add Symptom Entry"}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </ModuleArtworkCard>
 
           {/* Structured Log History Table */}
           {logs.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 overflow-hidden break-inside-avoid">
+            <ModuleArtworkCard
+              image={healthPillarImg}
+              imagePosition="object-center"
+              scrimVariant="deep"
+              printable
+              className="break-inside-avoid"
+            >
               <div className="overflow-x-auto">
                 <table className="w-full text-start border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 print:border-slate-200 bg-slate-50 dark:bg-slate-800/70 print:bg-slate-50 text-xs font-semibold text-slate-500 dark:text-slate-400 print:text-slate-600">
+                    <tr className="border-b border-white/15 print:border-slate-200 bg-white/[0.06] print:bg-slate-50 text-xs font-semibold text-brand-200 print:text-slate-600">
                       <th className="py-3 px-4 text-start">{t?.pcosColDate || "Date"}</th>
                       <th className="py-3 px-4 text-end">{t?.pcosColCycle || "Cycle Day"}</th>
                       <th className="py-3 px-4 text-start">{t?.pcosColFlow || "Flow"}</th>
@@ -1062,44 +1150,44 @@ export default function PcosTrackerPage() {
                       <th className="py-3 px-4 text-end print:hidden">{t?.pcosColAction || "Action"}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-slate-100 text-xs sm:text-sm">
+                  <tbody className="divide-y divide-white/10 print:divide-slate-100 text-xs sm:text-sm">
                     {logs.map((row) => (
-                      <tr key={row.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
-                        <td className="py-3 px-4 font-medium text-navy-900 dark:text-slate-100 print:text-navy-900 tabular-nums whitespace-nowrap">
+                      <tr key={row.id} className="hover:bg-white/[0.05] print:hover:bg-transparent transition">
+                        <td className="py-3 px-4 font-medium text-white print:text-navy-900 tabular-nums whitespace-nowrap">
                           {row.logDate}
                         </td>
-                        <td className="py-3 px-4 text-end text-slate-700 dark:text-slate-300 print:text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
                           {row.cycleDay !== null && row.cycleDay !== undefined
                             ? row.cycleDay
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-slate-700 dark:text-slate-300 print:text-slate-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-slate-200 print:text-slate-700 whitespace-nowrap">
                           {getFlowLabel(row.menstrualFlow, t)}
                         </td>
-                        <td className="py-3 px-4 text-end text-slate-700 dark:text-slate-300 print:text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
                           {row.painLevel !== null && row.painLevel !== undefined
                             ? `${row.painLevel}/10`
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-end text-slate-700 dark:text-slate-300 print:text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
                           {row.fatigueLevel !== null && row.fatigueLevel !== undefined
                             ? `${row.fatigueLevel}/10`
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-end text-slate-700 dark:text-slate-300 print:text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
                           {row.acneSeverity !== null && row.acneSeverity !== undefined
                             ? `${row.acneSeverity}/5`
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-end text-slate-700 dark:text-slate-300 print:text-slate-700 tabular-nums">
+                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
                           {row.sleepHours !== null && row.sleepHours !== undefined
                             ? `${Number(row.sleepHours).toFixed(1)}h`
                             : "—"}
                         </td>
-                        <td className="py-3 px-4 text-slate-700 dark:text-slate-300 print:text-slate-700 whitespace-nowrap">
+                        <td className="py-3 px-4 text-slate-200 print:text-slate-700 whitespace-nowrap">
                           {getMoodLabel(row.mood, t)}
                         </td>
-                        <td className="py-3 px-4 text-slate-600 dark:text-slate-400 print:text-slate-600 text-xs whitespace-nowrap">
+                        <td className="py-3 px-4 text-slate-300 print:text-slate-600 text-xs whitespace-nowrap">
                           {row.focusMode ? getFocusModeLabel(row.focusMode, t) : "—"}
                         </td>
                         <td className="py-3 px-4 text-end print:hidden">
@@ -1107,7 +1195,7 @@ export default function PcosTrackerPage() {
                             <button
                               type="button"
                               onClick={() => handleEditEntry(row)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/60 hover:text-brand-700 dark:hover:text-brand-300 text-xs font-medium text-slate-700 dark:text-slate-200 transition"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                               {t?.pcosEdit || "Edit"}
@@ -1116,7 +1204,7 @@ export default function PcosTrackerPage() {
                               type="button"
                               onClick={() => handleDeleteEntry(row.id)}
                               disabled={deletingId === row.id}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:text-rose-700 dark:hover:text-rose-300 text-xs font-medium text-slate-700 dark:text-slate-200 disabled:opacity-50 transition"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200 text-xs font-medium text-white disabled:opacity-50 transition"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               {deletingId === row.id
@@ -1130,53 +1218,63 @@ export default function PcosTrackerPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </ModuleArtworkCard>
           )}
         </>
       )}
 
       {/* Educational Overview Cards */}
       <div className="space-y-3 break-inside-avoid">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
           {t?.pcosOverviewHeading || "PCOS & Endometriosis Clinical Literacy Overview"}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {pcosCards.map((card) => (
-            <div
+          {pcosCards.map((card, index) => (
+            <ModuleArtworkCard
               key={card.title}
-              className="bg-white dark:bg-slate-900 print:bg-white rounded-2xl border border-slate-200 dark:border-slate-800 print:border-slate-300 p-5"
+              image={healthPillarImg}
+              imagePosition={CARD_POSITIONS[index % CARD_POSITIONS.length]}
+              scrimVariant="standard"
+              interactive
+              printable
+              className="p-5"
             >
-              <h3 className="text-sm font-bold text-navy-900 dark:text-slate-100 print:text-navy-900">{card.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 print:text-slate-600 mt-2 leading-relaxed">
+              <h3 className="text-sm font-bold text-white print:text-navy-900">{card.title}</h3>
+              <p className="text-xs sm:text-sm text-slate-200 print:text-slate-600 mt-2 leading-relaxed">
                 {card.description}
               </p>
-            </div>
+            </ModuleArtworkCard>
           ))}
         </div>
       </div>
 
       {/* Verified Clinical Reference Sources */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 print:hidden">
-        <h2 className="text-sm font-bold text-navy-900 dark:text-slate-100 mb-3">
+      <ModuleArtworkCard
+        image={healthPillarImg}
+        imagePosition="object-bottom"
+        scrimVariant="deep"
+        className="p-5 print:hidden"
+      >
+        <h2 className="text-sm font-bold text-white mb-3">
           {t?.pcosSourcesHeading ||
             "Verified Clinical Reference Sources (PCOS & Endometriosis)"}
         </h2>
-        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="divide-y divide-white/15">
           {PCOS_CLINICAL_REFERENCES.map((ref) => (
             <div
               key={ref.url}
               className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm"
             >
               <div>
-                <span className="font-semibold text-navy-900 dark:text-slate-100">{ref.org}</span>
-                <span className="text-slate-400 mx-1.5">·</span>
-                <span className="text-slate-600 dark:text-slate-300">{ref.title}</span>
+                <span className="font-semibold text-white">{ref.org}</span>
+                <span className="text-white/40 mx-1.5">·</span>
+                <span className="text-slate-200">{ref.title}</span>
               </div>
               <a
                 href={ref.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-400 hover:text-brand-800 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-200 hover:text-white whitespace-nowrap shrink-0 transition-colors"
               >
                 {t?.pcosSourceLink || "Source"}
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -1184,7 +1282,7 @@ export default function PcosTrackerPage() {
             </div>
           ))}
         </div>
-      </div>
+      </ModuleArtworkCard>
     </div>
   );
 }

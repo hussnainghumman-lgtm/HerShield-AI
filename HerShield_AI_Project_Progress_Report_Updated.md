@@ -2,7 +2,7 @@
 
 **Project Title:** HerShield AI – Women's Safety, Health & Empowerment Platform  
 **Module:** MSc *Fundamentals of Database Technologies*  
-**Date Updated:** 11 December 2026  
+**Date Updated:** 14 December 2026  
 **GitHub Repository:** `https://github.com/hussnainghumman-lgtm/HerShield-AI`  
 **Live Deployment URL:** `https://hershieldai-315726698357.europe-west2.run.app/`
 
@@ -32,24 +32,25 @@ HerShield AI addresses this gap through a unified React 18 Progressive Web App b
 
 | Layer | Selected Technology | Engineering & Academic Rationale |
 |---|---|---|
-| **Frontend & Design System** | React 18, Vite 5, Tailwind CSS 3 (`darkMode: "class"`), Lucide React | Modularizes SOS drawers, Leaflet maps, symptom forms, and custom SVG analytics; supports Light/Dark Night mode, a compact mobile safety header, and `@media print` doctor reports without heavy UI library bloat. |
-| **Client Routing & Privacy UX** | React Router v6 (`ProtectedRoute`) | Separates public safety/map routes from member-only dashboard/contacts/tracker pages; enables instant Double-`Esc` Quick Exit (`/focus-notes`) replacing browser history. |
+| **Frontend & Design System** | React 18, Vite 5, Tailwind CSS 3 (`darkMode: "class"`), Lucide React | Modularizes SOS drawers, Leaflet maps, symptom forms, and custom SVG analytics; applies bespoke full-card module artwork (`ModuleArtworkCard`), bold primary navigation, Light/Dark Night mode, and `@media print` doctor reports without heavy UI library bloat. |
+| **Client Routing & Privacy UX** | React Router v6 (`ProtectedRoute`) | Separates public safety/map routes from member-only dashboard/contacts/tracker pages; enforces scroll-to-top route restoration and instant Double-`Esc` Quick Exit (`/focus-notes`) replacing browser history. |
 | **Geospatial & Routing Stack** | Leaflet, React-Leaflet, OSM Overpass + Nominatim, OSRM Foot Router | Avoids proprietary map lock-in while delivering continuous `watchPosition` tracking, walking route polylines, city/postcode geocoding, and filtered Women-Only Stays discovery with a Google Maps search fallback. |
 | **Unified Backend API** | Node.js 22 (native TypeScript), Express 5 (`server.js`, Port `3000`) | Hosts the built SPA and 16 REST/SSE endpoints under one origin; isolates `GEMINI_API_KEY` and PostgreSQL credentials server-side; applies sliding-window rate limits and server-side TTL caches. |
 | **NoSQL & Auth Tier** | Firebase Auth + Cloud Firestore (`europe-west2` / `hershield-ai-80fbc`) | Matches hierarchical `users/{uid}/contacts/{contactId}` ownership rules and atomic `writeBatch` primary-contact updates, plus client password-reset support. |
 | **Relational Tier (3NF)** | Google Cloud SQL (PostgreSQL), Drizzle ORM, `pg` | Enforces strict domain rules (`CHECK` constraints on `cycle_day`, `pain_level`, `fatigue_level`, `acne_severity`, `sleep_hours`, `menstrual_flow`, and `focus_mode`), indexed `(user_id, log_date)` range queries, and nullable ratings distinct from explicit `0`. |
 | **AI & Voice Interface** | `@google/genai` (`sendMessageStream`), Web Speech API | Streams responses via SSE with automatic failover (`gemini-3.5-flash-lite` primary → `gemini-4-hydrogen` with `ThinkingLevel.LOW` fallback) and 8-language browser Voice-to-Text dictation. |
 | **Internationalization** | Custom 8-Language & RTL Engine | Full UI, content, chart, report, and AI prompt localization for `en`, `de`, `fr`, `es`, `ar` (RTL), `ur` (RTL), `hi`, and `zh`. |
-| **Offline & QA Automation** | Workbox PWA (`vite-plugin-pwa`), `localStorage`, Node Test Runner (`23/23`), ESLint v10 | Caches guides, contacts, and Saved Safe Places offline; CI pipeline validates 23 automated assertions, linting, and production compilation. |
+| **Offline & QA Automation** | Workbox PWA (`vite-plugin-pwa`), `localStorage`, Node Test Runner (`24/24`), ESLint v10 | Custom purple-themed PWA (`#6D28D9`); caches guides, contacts, and Saved Safe Places offline; CI pipeline validates 24 automated assertions, linting, and production compilation. |
 
 ---
 
 ## 3. Components, Modules & Features
 
 ### 3.1 Public Safety, SOS & Location Modules
-1. **Home Page & Immediate Danger Callout (`/`, `HomePage.jsx`, `SOSButton.jsx`, `ImmediateDangerCallout.jsx`):**
+1. **Home Page, Emergency SOS 2.0, Call Contact, Fake Call & Global Quick SOS (`/`, `HomePage.jsx`, `SOSButton.jsx`, `GlobalSosLauncher.jsx`, `FakeCallModal.jsx`, `ImmediateDangerCallout.jsx`):**
    - Displays a high-visibility red **Immediate Danger Callout** with region-aware numbers (`112 (Emergency) / 110 (Police)` for Germany & EU) and one-tap `tel:` quick-dial buttons across SOS and Live Tracking screens.
-   - **One-Tap SOS (`SOS — I Need Help`):** Captures GPS coordinates, opens a 30-minute Live Track Link (`/track/:sessionId`), reads trusted contacts from Firestore—or falls back automatically to the local offline cache—supports 8-language Voice-to-Text dictation, and dispatches alerts via Share, WhatsApp, SMS, Email, or Copy.
+   - **Upgraded SOS (`SOS — I Need Help`):** Captures GPS coordinates, opens a 30-minute Live Track Link (`/track/:sessionId`), adds one-tap **`tel:` Call** buttons for primary/selected contacts (plus **Single vs. All Contacts** alerting and quick preset situation messages: *Walking Home*, *Check-In*, *Urgent Help*), falls back automatically to cached offline contacts, supports 8-language Voice-to-Text dictation, and dispatches alerts via Share, WhatsApp, SMS, Email, or Copy.
+   - **Global Quick SOS & Discreet Fake Call:** Floating `SOS` launcher accessible on every module (`GlobalSosLauncher.jsx`) and one-tap **Fake Call** simulated incoming/active call overlay (`FakeCallModal.jsx`) with caller presets, 5s delay, and synthesized ringtone.
 2. **Nearby Help, Women-Only Stays & Saved Safe Places (`/location`, `LocationSharingPage.jsx`, `NearbyHelpExplorer.jsx`):**
    - Renders continuous `watchPosition` location and manual city/postcode geocoding (`GET /api/geocode`).
    - Queries OSM Overpass + Nominatim (`GET /api/nearby-places`) across **Police Stations**, **Hospitals**, **Pharmacies**, **Women's Support Centres**, and **Women-Only Stays** (`women_accommodation` — strictly matched on `female=only`/`female=yes`/verified women-hostel tags so generic hotels are excluded).
@@ -57,13 +58,13 @@ HerShield AI addresses this gap through a unified React 18 Progressive Web App b
 3. **Ephemeral Live Location Viewer (`/track/:sessionId`, `TrackLocationPage.jsx`):**
    - Subscribes to server-sent events (`/api/live-share/:sessionId/stream`) so a trusted contact can watch live coordinate updates until the sender stops sharing or the 30-minute TTL expires.
 4. **Unified AI Safety Assistant (`/assistant`, `AiAssistantPage.jsx`):**
-   - Single continuous SSE chat workspace (`POST /api/ai/chat/stream`) with 4 topic starter packs, 8-language Voice-to-Text microphone input, automatic model failover, copy reply, and `.txt` transcript export.
-5. **Knowledge, Privacy & Theme Controls (`/resources`, `/education`, `/health`, `/focus-notes`):**
-   - **10 Safety Resources** (with checklist progress & bookmarks), **8 Education Modules** (incl. Self-Defence Basics & Women's Rights), **8 Women's Health Guides** (with copyable appointment questions), Double-`Esc` **Quick Exit** decoy screen (`/focus-notes`), persistent **Light / Dark Night Mode**, and a compact mobile navigation header.
+   - Single continuous SSE chat workspace (`POST /api/ai/chat/stream`) tuned for short greetings and direct replies without unsolicited `*Reminder:*` footers (reserving `112`/`911`/`999` advisories for urgent danger), with 4 topic starter packs, 8-language Voice-to-Text microphone input, automatic model failover, copy reply, and `.txt` transcript export.
+5. **Knowledge, Visual Artwork Cards, Privacy & Theme Controls (`/resources`, `/education`, `/health`, `/focus-notes`):**
+   - **10 Safety Resources**, **8 Education Modules** (incl. Self-Defence Basics & Women's Rights), and **8 Women's Health Guides** styled with topic-matched dark-glass artwork cards (`ModuleArtworkCard.jsx`), alongside bold top-bar navigation (`Navbar.jsx`), ambient `.hershield-canvas` backdrop, Double-`Esc` **Quick Exit** decoy screen (`/focus-notes`), persistent **Light / Dark Night Mode**, and scroll-to-top route restoration.
 
 ### 3.2 Authenticated Member Modules
 6. **Member Dashboard (`/dashboard`) & Trusted Contacts (`/contacts`):**
-   - Tracks Firestore-backed check-in status (`Safe` / `Needs Check-In`) and manages trusted contacts (`Add`, `Edit`, `Delete`, `Set Primary`) via atomic `writeBatch` operations, paired with automatic offline snapshot caching and offline read-only protection.
+   - Tracks Firestore-backed check-in status (`Safe` / `Needs Check-In`) and manages trusted contacts (`Add`, `Edit`, `Delete`, `Set Primary`) via atomic `writeBatch` operations, adding one-tap **`tel:` Call** buttons directly on contact cards, automatic offline snapshot caching, and offline read-only protection.
 7. **Women's Symptom Tracker & Analytics (`/health/pcos-tracker`, `PcosTrackerPage.jsx`, `PcosCharts.jsx`):**
    - Supports three selectable focus modes (**`Cycle & PCOS`**, **`Perimenopause`**, **`Postpartum`**) and **Menstrual Flow** (`None`, `Spotting`, `Light`, `Medium`, `Heavy`).
    - Supports creating (`POST`), **inline editing (`PATCH`/`PUT /api/pcos-logs/:id`)**, and deleting (`DELETE`) logs while keeping explicit `0` ratings distinct from skipped `null` entries.
@@ -99,9 +100,9 @@ HerShield AI addresses this gap through a unified React 18 Progressive Web App b
 
 ---
 
-## 6. Testing, Verification & QA Matrix (`23/23` Passing)
+## 6. Testing, Verification & QA Matrix (`24/24` Passing)
 
-All checks ran cleanly on **11 December 2026** via `npm test && npm run lint && npm run build`, complemented by live HTTP endpoint verification:
+All checks ran cleanly on **14 December 2026** via `npm test && npm run lint && npm run build`, complemented by live HTTP endpoint verification:
 
 | Verification Check | Scope & Method | Observed Result |
 |---|---|---|
@@ -112,10 +113,11 @@ All checks ran cleanly on **11 December 2026** via `npm test && npm run lint && 
 | **Geospatial & Rate Guards (`npm test` #9–13)** | Sliding-window rate limiter, coordinate bounds, Haversine sort, 3m cache | **PASS** |
 | **Symptom Validation & Analytics (`npm test` #14–15)** | Explicit `0` vs `null`, `menstrualFlow`/`focusMode` checks, null-gap series | **PASS** |
 | **Walking Routes, SSE Rooms & Geocoder (`npm test` #16–18)** | OSRM caching/fallback, `hostToken` timing-safe auth, SSE broadcast & TTL | **PASS** |
-| **8-Language & Voice Parity (`npm test` #19–21)** | Full UI/content/chart/CSV/offline/theme parity across `en, de, fr, es, ar, ur, hi, zh` | **PASS** |
+| **8-Language & Voice Parity (`npm test` #19–21)** | Full UI/content/chart/CSV/SOS-call/fake-call/offline/theme parity across `en, de, fr, es, ar, ur, hi, zh` | **PASS** |
 | **Women-Only Stays Filter (`npm test` #22)** | OSM Overpass & Nominatim classification without regular hotel false positives | **PASS** |
 | **CSV Export Security (`npm test` #23)** | Numeric `0` retention, RFC-style quote escaping & formula prefix neutralization | **PASS** |
-| **Build, Lint & Live HTTP Smoke Check** | `eslint server.js lib frontend/src`, Vite PWA `dist/`, live routes + `401` on unauth `PATCH /api/pcos-logs/1` | **PASS** |
+| **SOS Phone Dialer & URI Builders (`npm test` #24)** | `extractDialablePhone`, multi-recipient `buildSmsHref` & `buildMailtoHref` validation | **PASS** |
+| **Build, Lint & Live HTTP Smoke Check** | `eslint server.js lib frontend/src`, Vite PWA `dist/`, live route `200` checks | **PASS** |
 
 ---
 
@@ -130,6 +132,12 @@ All checks ran cleanly on **11 December 2026** via `npm test && npm run lint && 
 
 ## 8. Evolution Log & Future Enhancements
 
+### Phase 2 Polish & SOS Upgrade Summary (11–14 December 2026)
+- **Visual Identity, Brand Logo & Module Artwork System:** Integrated the custom HerShield-AI shield icon across navigation and PWA manifests (`#6D28D9` theme color), refined `.hershield-canvas` ambient gradients, added bold primary navigation styling, and introduced `ModuleArtworkCard.jsx` (`getArtworkForTopic`) to render cohesive dark-glass background photography across Home pillars, module banners, and inner cards while keeping `/focus-notes` Quick Exit neutral.
+- **Route Scroll & Print Clarity:** Added scroll-to-top restoration on route navigation (`App.jsx`) and print-safe `PcosCharts` SVG styling so exported doctor reports stay clean on paper/PDF.
+- **Concise AI Assistant Boundaries:** Refined `UNIFIED_ASSISTANT_INSTRUCTION` and 8-language `aiGreeting` messages to deliver concise, direct support without unsolicited boilerplate reminders while retaining immediate `112`/`911`/`999` emergency escalation whenever acute danger is expressed.
+- **SOS 2.0, One-Tap Calling & Fake Call Escape:** Added `phoneUtils.js` (`extractDialablePhone`, `buildSmsHref`, `buildMailtoHref`), one-tap `tel:` Call buttons inside both the SOS modal and Trusted Contacts cards, Single vs. All Contacts dispatch, preset urgency messages, floating `GlobalSosLauncher` across non-decoy pages, and a discreet Web Audio `FakeCallModal` (5-second delay + mute toggle). Expanded `tests/app.test.js` to **24/24 passing tests**.
+
 ### Phase 2 Final Milestone Summary (9–11 December 2026)
 - Extended `public.pcos_logs` with `menstrual_flow` and `focus_mode` (`Cycle & PCOS`, `Perimenopause`, `Postpartum`), updated Drizzle schema and `CHECK` constraints, and integrated both fields into KPIs, charts, and printable doctor reports.
 - Added `PATCH` / `PUT /api/pcos-logs/:id`, inline entry editing in the UI, and formula-safe CSV export.
@@ -139,7 +147,7 @@ All checks ran cleanly on **11 December 2026** via `npm test && npm run lint && 
 - Optimized `/api/ai/chat/stream` (`gemini-3.5-flash-lite` primary → `gemini-4-hydrogen` with `ThinkingLevel.LOW` fallback, cached Gemini client, and concise formatting), cutting first-token latency from ~4.62s to ~1.84s and total response time from ~17.48s to ~4.23s.
 
 ### Mobile & Store Deployment Roadmap (PWA → Capacitor)
-- **Stage 1 — Installable PWA (Delivered):** HerShield AI ships as a standalone Progressive Web App (`vite-plugin-pwa`, Workbox offline caching, custom manifest icons, and `localStorage` fallback for trusted contacts and Saved Safe Places). This enables immediate home-screen installation on Android and iOS, instant propagation of emergency helpline updates without store-review delays, and discreet access without leaving Play Store/App Store download history.
+- **Stage 1 — Installable PWA (Delivered):** HerShield AI ships as a standalone Progressive Web App (`vite-plugin-pwa`, `#6D28D9` royal-violet theme color, Workbox offline caching, custom shield manifest icons, and `localStorage` fallback for trusted contacts and Saved Safe Places). This enables immediate home-screen installation on Android and iOS, instant propagation of emergency helpline updates without store-review delays, and discreet access without leaving Play Store/App Store download history.
 - **Stage 2 — Hybrid Store Packaging via Capacitor (Next Phase):** To distribute through Google Play and the Apple App Store without rewriting the tested React + Express + Firebase + PostgreSQL architecture, `frontend/dist` can be wrapped with **Capacitor** (`@capacitor/android`, `@capacitor/ios`), allowing progressive native upgrades such as biometric app lock, haptic SOS triggers, and scheduled push check-in reminders.
 
 ### Planned Future Work
@@ -154,4 +162,4 @@ HerShield AI demonstrates **AI-powered web and mobile app development** grounded
 
 1. **Downstream Web & Mobile Applications over Governed Data:** In an enterprise context, user-facing portals sit downstream of governed databases and APIs. HerShield AI's React Web App, installable Mobile PWA, planned Capacitor store builds, and printable CSV/PDF doctor exports act as downstream applications consuming governed upstream stores (Cloud SQL PostgreSQL 3NF, Cloud Firestore, ephemeral RAM rooms, and OSM/OSRM) behind `server.js` validation and `requireAuth` checks.
 2. **Embedded Runtime AI (`/assistant`):** Uses the official `@google/genai` SDK strictly server-side (`server.js`) to power a unified multilingual SSE streaming assistant (`gemini-3.5-flash-lite` → `gemini-4-hydrogen` `ThinkingLevel.LOW` failover) with Web Speech dictation, rate limiting, and explicit clinical/emergency boundaries (`112`, `999`, `911`).
-3. **AI-Assisted Development with Human Verification:** Iterative natural-language prompts guided rapid full-stack prototyping, refactoring, and latency tuning, while core engineering guarantees—PostgreSQL 3NF normalization, `CHECK` constraints, Firebase UID isolation, ESLint static checks, and `23/23` automated unit/security tests—validated every change before release. Keep UI interfaces strictly mission-focused, documenting AI engineering workflows solely within academic and repository reports.
+3. **AI-Assisted Development with Human Verification:** Iterative natural-language prompts guided rapid full-stack prototyping, refactoring, and latency tuning, while core engineering guarantees—PostgreSQL 3NF normalization, `CHECK` constraints, Firebase UID isolation, ESLint static checks, and `24/24` automated unit/security tests—validated every change before release. Keep UI interfaces strictly mission-focused, documenting AI engineering workflows solely within academic and repository reports.

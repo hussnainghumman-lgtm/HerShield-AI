@@ -1,0 +1,82 @@
+import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { ShieldAlert, X } from "lucide-react";
+import { useRegion } from "../context/RegionContext";
+import SOSButton from "./SOSButton";
+
+export default function GlobalSosLauncher() {
+  const { pathname } = useLocation();
+  const { t } = useRegion() || {};
+  const [open, setOpen] = useState(false);
+  const [scrolledHome, setScrolledHome] = useState(false);
+
+  const isHome = pathname === "/";
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isHome) {
+      setScrolledHome(true);
+      return undefined;
+    }
+    const checkScroll = () => {
+      setScrolledHome(window.scrollY > 360);
+    };
+    checkScroll();
+    window.addEventListener("scroll", checkScroll, { passive: true });
+    return () => window.removeEventListener("scroll", checkScroll);
+  }, [isHome]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [open]);
+
+  const showFloatingTrigger = !open && (!isHome || scrolledHome);
+
+  return (
+    <>
+      {showFloatingTrigger && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={t?.sosQuickLabel || "Open Quick Emergency SOS"}
+          className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold shadow-xl shadow-red-900/35 border border-red-300/40 whitespace-nowrap transition print:hidden focus:outline-none focus:ring-2 focus:ring-red-400"
+        >
+          <ShieldAlert className="w-4 h-4 shrink-0" />
+          <span>{t?.sosQuickShort || "SOS"}</span>
+        </button>
+      )}
+
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t?.sosTitle || "Emergency SOS"}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto flex items-start sm:items-center justify-center print:hidden"
+        >
+          <div className="w-full max-w-4xl relative my-auto">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close Quick SOS"
+              className="sr-only"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <SOSButton defaultActive inModal onCloseModal={() => setOpen(false)} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -9,6 +9,7 @@ import SafetyBanner from "./components/SafetyBanner";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
+import GlobalSosLauncher from "./components/GlobalSosLauncher";
 
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -52,7 +53,13 @@ function AppShell() {
   }, [isDecoyMode, navigate]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+    <div
+      className={`min-h-screen flex flex-col transition-colors ${
+        isDecoyMode
+          ? "bg-slate-50 text-slate-900"
+          : "hershield-canvas text-navy-900 dark:text-slate-100"
+      }`}
+    >
       {!isDecoyMode && <OfflineIndicator />}
       {!isDecoyMode && <SafetyBanner />}
       {!isDecoyMode && <Navbar />}
@@ -113,6 +120,7 @@ function AppShell() {
         </Routes>
       </main>
 
+      {!isDecoyMode && <GlobalSosLauncher />}
       {!isDecoyMode && <Footer />}
     </div>
   );

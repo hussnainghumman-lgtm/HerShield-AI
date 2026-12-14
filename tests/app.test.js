@@ -51,6 +51,11 @@ import {
   getSpeechLocale,
   appendTranscript,
 } from "../frontend/src/utils/voiceUtils.js";
+import {
+  extractDialablePhone,
+  buildSmsHref,
+  buildMailtoHref,
+} from "../frontend/src/utils/phoneUtils.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -595,7 +600,10 @@ test("Complete 8-language UI & content localization covers voice, print report, 
         t.removeSavedPlace &&
         t.searchGoogleMapsStays &&
         t.themeDarkLabel &&
-        t.themeLightLabel
+        t.themeLightLabel &&
+        t.sosCallLabel &&
+        t.sosFakeCallBtn &&
+        t.sosPresetWalkingLabel
     );
 
     const content = getLocalizedContent(item.code);
@@ -767,6 +775,25 @@ test("formatPcosLogsCsv outputs CSV headers, keeps zero values, escapes quotes, 
     lines[2],
     '102,2026-05-02,"Perimenopause, ""Note""",,,4,,2,,Steady'
   );
+});
+
+test("phoneUtils extracts dialable phone numbers and builds multi-recipient SMS & Mailto URIs", () => {
+  assert.equal(extractDialablePhone("+1 (555) 234-5678"), "+15552345678");
+  assert.equal(extractDialablePhone("Call Mom: 0176 12345678"), "017612345678");
+  assert.equal(extractDialablePhone("no phone"), "");
+  assert.equal(extractDialablePhone("123"), "");
+
+  assert.equal(
+    buildSmsHref(["+1 (555) 111-2222", "invalid", "+44 7700 900123"], "SOS help"),
+    "sms:+15551112222,+447700900123?body=SOS%20help"
+  );
+  assert.equal(buildSmsHref([], "SOS help"), "sms:?body=SOS%20help");
+
+  assert.equal(
+    buildMailtoHref(["a@example.com", "bad", "b@example.com"], "SOS!", "Check location"),
+    "mailto:a%40example.com,b%40example.com?subject=SOS!&body=Check%20location"
+  );
+  assert.equal(buildMailtoHref(["not-an-email"], "SOS!", "Hi"), "");
 });
 
 

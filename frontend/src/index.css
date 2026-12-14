@@ -2,13 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+.hershield-canvas {
+  background-color: #f6f3ff;
+  background-image:
+    radial-gradient(900px circle at 8% -5%, rgba(139, 92, 246, 0.16), transparent 60%),
+    radial-gradient(820px circle at 92% 10%, rgba(99, 102, 241, 0.14), transparent 58%),
+    radial-gradient(760px circle at 50% 62%, rgba(167, 139, 250, 0.12), transparent 62%),
+    linear-gradient(180deg, #f8f6ff 0%, #f3efff 48%, #f5f7ff 100%);
+  background-attachment: fixed;
+}
+
+.dark .hershield-canvas {
+  background-color: #070b17;
+  background-image:
+    radial-gradient(920px circle at 10% -4%, rgba(124, 58, 237, 0.22), transparent 60%),
+    radial-gradient(840px circle at 90% 12%, rgba(79, 70, 229, 0.18), transparent 58%),
+    radial-gradient(760px circle at 50% 68%, rgba(109, 40, 217, 0.14), transparent 62%),
+    linear-gradient(180deg, #070b17 0%, #0b1022 50%, #090d1c 100%);
+  background-attachment: fixed;
+}
+
 @media print {
   @page {
     margin: 12mm;
   }
 
-  body {
+  body,
+  .hershield-canvas,
+  .dark .hershield-canvas {
     background: #ffffff !important;
+    background-image: none !important;
     color: #0f172a !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

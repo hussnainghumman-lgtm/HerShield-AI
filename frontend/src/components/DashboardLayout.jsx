@@ -11,8 +11,10 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
+import ModuleArtworkCard from "./ModuleArtworkCard";
+import { aiPillarImg } from "../assets/pillarImages";
 
-export default function DashboardLayout({ title, subtitle, children }) {
+export default function DashboardLayout({ title, subtitle, headerImage, children }) {
   const { user } = useAuth();
   const { t } = useRegion();
 
@@ -31,15 +33,20 @@ export default function DashboardLayout({ title, subtitle, children }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Sidebar */}
         <aside className="lg:col-span-3">
-          <div className="bg-navy-900 dark:bg-slate-900 dark:border dark:border-slate-800 text-white rounded-2xl p-5 shadow-sm sticky top-24">
-            <div className="pb-4 mb-4 border-b border-navy-700">
+          <ModuleArtworkCard
+            image={aiPillarImg}
+            imagePosition="object-bottom"
+            scrimVariant="deep"
+            className="p-5 sticky top-24"
+          >
+            <div className="pb-4 mb-4 border-b border-white/15">
               <p className="text-xs uppercase tracking-wider text-brand-200 font-semibold">
                 {t.dashWorkspace}
               </p>
-              <p className="text-lg font-bold mt-1 truncate">
+              <p className="text-lg font-bold text-white mt-1 truncate">
                 {user?.name || "Member"}
               </p>
-              <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+              <p className="text-xs text-slate-300 truncate">{user?.email}</p>
             </div>
 
             <nav className="space-y-1">
@@ -50,8 +57,8 @@ export default function DashboardLayout({ title, subtitle, children }) {
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                       isActive
-                        ? "bg-brand-700 text-white shadow-sm"
-                        : "text-slate-300 hover:bg-navy-800 hover:text-white"
+                        ? "bg-brand-600/95 text-white shadow-sm border border-brand-300/30"
+                        : "text-slate-200 hover:bg-white/10 hover:text-white border border-transparent"
                     }`
                   }
                 >
@@ -60,17 +67,39 @@ export default function DashboardLayout({ title, subtitle, children }) {
                 </NavLink>
               ))}
             </nav>
-          </div>
+          </ModuleArtworkCard>
         </aside>
 
         {/* Main Panel */}
         <section className="lg:col-span-9 space-y-6">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-            <h1 className="text-2xl font-bold text-navy-900 dark:text-slate-100">{title}</h1>
-            {subtitle && (
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{subtitle}</p>
-            )}
-          </div>
+          {headerImage ? (
+            <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white rounded-2xl border border-slate-200/20 dark:border-slate-800 p-6 shadow-sm">
+              <img
+                src={headerImage}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+              />
+              <div className="relative z-10">
+                <h1 className="text-2xl font-bold text-white">{title}</h1>
+                {subtitle && (
+                  <p className="text-sm text-slate-200 mt-1">{subtitle}</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+              <h1 className="text-2xl font-bold text-navy-900 dark:text-slate-100">{title}</h1>
+              {subtitle && (
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{subtitle}</p>
+              )}
+            </div>
+          )}
           {children}
         </section>
       </div>

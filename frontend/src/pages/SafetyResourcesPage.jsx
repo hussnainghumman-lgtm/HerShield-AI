@@ -14,6 +14,12 @@ import {
   EMERGENCY_REFERENCE_NUMBERS,
 } from "../data/mockData";
 import { useRegion } from "../context/RegionContext";
+import {
+  aiPillarImg,
+  contactsPillarImg,
+  getArtworkForTopic,
+} from "../assets/pillarImages";
+import ModuleArtworkCard from "../components/ModuleArtworkCard";
 
 const SAVED_KEY = "hershield_saved_resources";
 const ALL_FILTER = "__ALL__";
@@ -72,8 +78,19 @@ export default function SafetyResourcesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="bg-navy-900 text-white rounded-2xl p-8 flex flex-col md:flex-row justify-between gap-6 items-start md:items-center">
-        <div>
+      <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white rounded-2xl p-8 flex flex-col md:flex-row justify-between gap-6 items-start md:items-center shadow-sm">
+        <img
+          src={aiPillarImg}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+        />
+        <div className="relative z-10">
           <div className="flex items-center gap-2 text-brand-200 text-sm font-semibold mb-2">
             <LifeBuoy className="w-4 h-4" />
             {t?.resBadge || "Support & Planning Directory"}
@@ -81,7 +98,7 @@ export default function SafetyResourcesPage() {
           <h1 className="text-3xl font-bold">
             {t?.resTitle || "Safety Resources"}
           </h1>
-          <p className="text-slate-300 mt-2 max-w-2xl text-sm sm:text-base">
+          <p className="text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
             {t?.resSubtitle ||
               "Personal safety guides, digital privacy checklists, self-defence fundamentals, transit habits, and support pathways."}{" "}
             ({resources.length})
@@ -91,10 +108,10 @@ export default function SafetyResourcesPage() {
         <button
           type="button"
           onClick={() => setShowSavedOnly((prev) => !prev)}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition shrink-0 ${
+          className={`relative z-10 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition shrink-0 whitespace-nowrap ${
             showSavedOnly
               ? "bg-brand-600 text-white border-brand-500"
-              : "bg-white/10 text-white border-white/20 hover:bg-white/20"
+              : "bg-white/15 backdrop-blur-md text-white border-white/20 hover:bg-white/25"
           }`}
         >
           <Bookmark className="w-4 h-4" />
@@ -121,10 +138,10 @@ export default function SafetyResourcesPage() {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition ${
                 selectedCategory === cat
-                  ? "bg-brand-700 text-white"
-                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  ? "bg-brand-700 text-white shadow-sm"
+                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               }`}
             >
               {cat === ALL_FILTER ? t?.resAll || "All" : cat}
@@ -135,37 +152,58 @@ export default function SafetyResourcesPage() {
 
       {/* Resource Cards */}
       {filtered.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-slate-500 dark:text-slate-400 text-sm">
-          {t?.resNoneMatch ||
-            "No matching safety resources found. Try clearing your search or saved filter."}
-        </div>
+        <ModuleArtworkCard
+          image={aiPillarImg}
+          scrimVariant="deep"
+          className="p-8 text-center"
+        >
+          <p className="text-slate-200 text-sm">
+            {t?.resNoneMatch ||
+              "No matching safety resources found. Try clearing your search or saved filter."}
+          </p>
+        </ModuleArtworkCard>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filtered.map((res) => {
+          {filtered.map((res, index) => {
             const isSaved = savedIds.includes(res.id);
             const isExpanded = expandedId === res.id;
+            const artwork = getArtworkForTopic(
+              `${res.category} ${res.title} ${(res.tags || []).join(" ")}`,
+              aiPillarImg,
+              index
+            );
 
             return (
-              <div
+              <ModuleArtworkCard
                 key={res.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between shadow-sm"
+                image={artwork.image}
+                imagePosition={artwork.position}
+                scrimVariant="standard"
+                interactive
+                className="p-6"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300">
-                      {res.category}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {res.availability}
-                      </span>
+                <div className="h-full flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-semibold text-brand-200">
+                          {res.category}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-400">
+                          ·
+                        </span>
+                        <span className="text-slate-300">
+                          {res.availability}
+                        </span>
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => toggleSave(res.id)}
-                        className={`p-1.5 rounded-lg border transition ${
+                        className={`p-2 rounded-xl border backdrop-blur-md transition shrink-0 ${
                           isSaved
-                            ? "bg-brand-50 dark:bg-brand-950/60 border-brand-200 dark:border-brand-700 text-brand-700 dark:text-brand-300"
-                            : "border-slate-200 dark:border-slate-700 text-slate-400 hover:text-brand-700 dark:hover:text-brand-300"
+                            ? "bg-brand-600/80 border-brand-400/60 text-white shadow-sm"
+                            : "bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 hover:text-white"
                         }`}
                         title={isSaved ? "Remove bookmark" : "Save guide"}
                       >
@@ -175,88 +213,102 @@ export default function SafetyResourcesPage() {
                         />
                       </button>
                     </div>
-                  </div>
-                  <h2 className="text-lg font-bold text-navy-900 dark:text-slate-100">
-                    {res.title}
-                  </h2>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                    {res.summary}
-                  </p>
 
-                  {res.checklist?.length > 0 && (
-                    <div className="mt-4">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedId(isExpanded ? null : res.id)
-                        }
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-800 dark:hover:text-brand-200"
-                      >
-                        <CheckSquare className="w-3.5 h-3.5" />
-                        {isExpanded
-                          ? t?.resHideChecklist || "Hide Action Checklist"
-                          : `${t?.resViewChecklist || "View Action Checklist"} (${res.checklist.length} ${t?.resStepsWord || "steps"})`}
-                        {isExpanded ? (
-                          <ChevronUp className="w-3.5 h-3.5" />
-                        ) : (
-                          <ChevronDown className="w-3.5 h-3.5" />
+                    <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                      {res.title}
+                    </h2>
+                    <p className="text-sm text-slate-200 mt-2 leading-relaxed">
+                      {res.summary}
+                    </p>
+
+                    {res.checklist?.length > 0 && (
+                      <div className="mt-4">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedId(isExpanded ? null : res.id)
+                          }
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-200 hover:text-white transition-colors"
+                        >
+                          <CheckSquare className="w-3.5 h-3.5" />
+                          {isExpanded
+                            ? t?.resHideChecklist || "Hide Action Checklist"
+                            : `${t?.resViewChecklist || "View Action Checklist"} (${res.checklist.length} ${t?.resStepsWord || "steps"})`}
+                          {isExpanded ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+
+                        {isExpanded && (
+                          <ul className="mt-3 p-4 rounded-xl bg-white/[0.08] backdrop-blur-md border border-white/15 space-y-2 text-xs text-slate-100 list-disc ps-6">
+                            {res.checklist.map((step, i) => (
+                              <li key={i} className="leading-relaxed">
+                                {step}
+                              </li>
+                            ))}
+                          </ul>
                         )}
-                      </button>
+                      </div>
+                    )}
+                  </div>
 
-                      {isExpanded && (
-                        <ul className="mt-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2 text-xs text-navy-800 dark:text-slate-200 list-disc ps-6">
-                          {res.checklist.map((step, i) => (
-                            <li key={i}>{step}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  )}
+                  <div className="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    {res.tags.map((tag, tagIdx) => (
+                      <React.Fragment key={tag}>
+                        {tagIdx > 0 && (
+                          <span aria-hidden="true" className="text-white/30 text-xs">
+                            ·
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-200">
+                          <Tag className="w-3 h-3 text-brand-300" />
+                          {tag}
+                        </span>
+                      </React.Fragment>
+                    ))}
+                  </div>
                 </div>
-
-                <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
-                  {res.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center gap-1 text-xs text-navy-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg"
-                    >
-                      <Tag className="w-3 h-3 text-brand-600 dark:text-brand-400" />
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              </ModuleArtworkCard>
             );
           })}
         </div>
       )}
 
       {/* Emergency Number Reference */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
-        <div className="flex items-center gap-2">
-          <PhoneCall className="w-5 h-5 text-brand-700 dark:text-brand-300" />
-          <h2 className="text-lg font-bold text-navy-900 dark:text-slate-100">
-            {t?.resEmergencyRefTitle ||
-              "Quick Emergency & Helpline Reference (Informational)"}
-          </h2>
+      <ModuleArtworkCard
+        image={contactsPillarImg}
+        scrimVariant="deep"
+        className="p-6"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <PhoneCall className="w-5 h-5 text-brand-200" />
+            <h2 className="text-lg font-bold text-white">
+              {t?.resEmergencyRefTitle ||
+                "Quick Emergency & Helpline Reference (Informational)"}
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {refNumbers.map((item) => (
+              <div
+                key={item.region}
+                className="rounded-xl bg-white/[0.08] backdrop-blur-md border border-white/15 p-4"
+              >
+                <p className="text-xs font-semibold text-brand-200">
+                  {item.region}
+                </p>
+                <p className="text-sm font-bold text-white mt-1 tabular-nums">
+                  {item.emergency}
+                </p>
+                <p className="text-xs text-slate-300 mt-1">{item.note}</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {refNumbers.map((item) => (
-            <div
-              key={item.region}
-              className="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-4"
-            >
-              <p className="text-xs font-semibold text-brand-700 dark:text-brand-300 uppercase">
-                {item.region}
-              </p>
-              <p className="text-sm font-bold text-navy-900 dark:text-slate-100 mt-1">
-                {item.emergency}
-              </p>
-              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{item.note}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      </ModuleArtworkCard>
     </div>
   );
 }
+

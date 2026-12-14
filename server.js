@@ -712,14 +712,39 @@ async function startServer() {
     const viteEntry = pathToFileURL(
       path.join(vitePkgDir, "dist/node/index.js")
     ).href;
-    const { createServer: createViteServer } = await import(viteEntry);
-    const vite = await createViteServer({
-      configFile: path.resolve(__dirname, "frontend/vite.config.js"),
-      root: path.resolve(__dirname, "frontend"),
-      server: { middlewareMode: true, hmr: false },
-      appType: "spa",
+
+    let viteInstance = null;
+    let viteInitError = null;
+    const viteReady = import(viteEntry)
+      .then(({ createServer: createViteServer }) =>
+        createViteServer({
+          configFile: path.resolve(__dirname, "frontend/vite.config.js"),
+          root: path.resolve(__dirname, "frontend"),
+          server: { middlewareMode: true, hmr: false, ws: false },
+          appType: "spa",
+        })
+      )
+      .then((vite) => {
+        viteInstance = vite;
+        return vite;
+      })
+      .catch((err) => {
+        viteInitError = err;
+        console.error("Failed to initialize Vite dev middleware:", err);
+      });
+
+    app.use(async (req, res, next) => {
+      if (req.path.startsWith("/api/")) {
+        return res.status(404).json({ error: "API route not found." });
+      }
+      if (!viteInstance && !viteInitError) {
+        await viteReady;
+      }
+      if (viteInitError || !viteInstance) {
+        return res.status(503).send("Frontend dev server failed to initialize.");
+      }
+      return viteInstance.middlewares(req, res, next);
     });
-    app.use(vite.middlewares);
   }
 
   app.listen(PORT, HOST, () => {

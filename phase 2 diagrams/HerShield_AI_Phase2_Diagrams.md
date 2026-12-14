@@ -1,11 +1,11 @@
 # HerShield AI — Phase 2 Architecture & Database Diagrams
 
-Phase 1 baseline diagrams remain preserved in `phase 1 diagrams/`. This `phase 2 diagrams/` folder documents the full Phase 2 polyglot persistence, real-time geolocation, Women's Symptom Tracker, offline resilience, and AI safety assistant architecture (updated **10 December 2026**):
+Phase 1 baseline diagrams remain preserved in `phase 1 diagrams/`. This `phase 2 diagrams/` folder documents the full Phase 2 polyglot persistence, real-time geolocation, Women's Symptom Tracker, offline resilience, SOS 2.0 calling/Fake Call, and AI safety assistant architecture (Mermaid suite updated **14 December 2026**):
 
 1. `HerShield_AI_Phase2_System_Architecture.drawio` — Editable Draw.io Phase 2 system architecture diagram *(updated 10 Dec)*
 2. `HerShield_AI_Phase2_Architecture.svg` — High-resolution vector system architecture diagram *(updated 10 Dec)*
 3. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Vector polyglot Entity-Relationship model *(updated 10 Dec)*
-4. `HerShield_AI_Phase2_Diagrams.md` — GitHub-native Mermaid suite (ERD, C4 Component, Use Case, Data Flow & Runtime Sequences) *(updated 10 Dec)*
+4. `HerShield_AI_Phase2_Diagrams.md` — GitHub-native Mermaid suite (ERD, C4 Component, Use Case, Data Flow & Runtime Sequences) *(updated 14 Dec)*
 5. `HerShield_AI_Phase2_System_Architecture.png`, `HerShield_AI_Phase2_Use_Case_Diagram.png`, `HerShield_AI_Phase2_UML_Sequence_Diagram.png`, `HerShield_AI_Phase2_Data_Flow_Diagram.png`, `HerShield_AI_Phase2_C4_Component_Diagram.png` — Static Phase 2 PNG exports
 
 ---
@@ -86,11 +86,11 @@ erDiagram
 
 ```mermaid
 flowchart LR
-    subgraph Client["1. Client SPA & Offline PWA (React 18 + Tailwind Dark/Light)"]
-        UI_SOS["SOS & Immediate Danger 112/110<br/>Voice Dictation + Offline Contacts"]
+    subgraph Client["1. Client SPA & Offline PWA (React 18 + Tailwind Dark/Light · #6D28D9)"]
+        UI_SOS["SOS 2.0, Global Quick SOS & 112/110<br/>One-Tap tel: Call, Fake Call & Voice"]
         UI_MAP["Nearby Help, Women-Only Stays &<br/>Saved Safe Places (Leaflet)"]
-        UI_PCOS["Women's Symptom Tracker<br/>3 Modes, Flow, Edit, CSV & PDF"]
-        UI_AI["Unified Gemini AI Assistant<br/>SSE Stream + 8-Lang RTL"]
+        UI_PCOS["Women's Symptom Tracker<br/>3 Modes, Flow, Edit, CSV & Print PDF"]
+        UI_AI["Concise Gemini AI Assistant<br/>SSE Stream + 8-Lang RTL"]
         CACHE["Browser localStorage &<br/>Workbox Offline PWA"]
     end
 
@@ -129,7 +129,7 @@ flowchart LR
     Member(["Signed-In Member"])
     Contact(["Trusted Contact (Share Link)"])
 
-    UC1["Trigger Emergency SOS & Call 112/110"]
+    UC1["Trigger SOS 2.0, Call Contact, Fake Call & 112/110"]
     UC2["Find Nearby Help & Women-Only Stays"]
     UC3["Bookmark Saved Safe Places (Offline)"]
     UC4["Start / View 30-Min Live Share (/track/:id)"]

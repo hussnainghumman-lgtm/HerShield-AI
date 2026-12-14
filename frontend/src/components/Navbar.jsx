@@ -36,7 +36,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 print:hidden transition-colors">
+    <header className="sticky top-0 z-40 bg-gradient-to-r from-white/95 via-brand-50/95 to-indigo-50/95 dark:from-navy-950/95 dark:via-brand-950/85 dark:to-navy-950/95 backdrop-blur-md border-b border-brand-200/80 dark:border-brand-500/25 shadow-sm shadow-brand-900/5 print:hidden transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <img
@@ -50,17 +50,17 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
+        <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 min-w-0">
           {publicLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === "/"}
               className={({ isActive }) =>
-                `px-1.5 py-1.5 xl:px-2.5 xl:py-2 rounded-lg text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                `relative px-2 py-1.5 xl:px-3 xl:py-2 rounded-lg text-[13px] xl:text-[14px] tracking-[0.005em] whitespace-nowrap shrink-0 transition-all duration-200 ${
                   isActive
-                    ? "bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300"
-                    : "text-navy-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-navy-900 dark:hover:text-white"
+                    ? "font-bold bg-brand-100/85 dark:bg-brand-500/20 text-brand-800 dark:text-brand-200 shadow-sm shadow-brand-700/10 after:content-[''] after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-0.5 after:rounded-full after:bg-brand-600 dark:after:bg-brand-400"
+                    : "font-semibold text-navy-900 dark:text-slate-100 hover:bg-brand-100/55 dark:hover:bg-white/10 hover:text-brand-700 dark:hover:text-brand-200"
                 }`
               }
             >
@@ -177,7 +177,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {open && (
-        <div className="lg:hidden bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 py-3 space-y-2">
+        <div className="lg:hidden bg-gradient-to-b from-white via-brand-50/60 to-indigo-50/50 dark:from-navy-950 dark:via-brand-950/40 dark:to-navy-950 border-t border-brand-200/70 dark:border-brand-500/20 px-4 py-3 space-y-1.5">
           {publicLinks.map((item) => (
             <NavLink
               key={item.to}
@@ -185,10 +185,10 @@ export default function Navbar() {
               end={item.to === "/"}
               onClick={() => setOpen(false)}
               className={({ isActive }) =>
-                `block px-3 py-2 rounded-lg text-sm font-medium ${
+                `block px-3.5 py-2.5 rounded-xl text-sm transition-colors ${
                   isActive
-                    ? "bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300"
-                    : "text-navy-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "font-bold bg-brand-100/85 dark:bg-brand-500/20 text-brand-800 dark:text-brand-200 border border-brand-300/60 dark:border-brand-500/30"
+                    : "font-semibold text-navy-900 dark:text-slate-100 hover:bg-brand-100/50 dark:hover:bg-white/10"
                 }`
               }
             >

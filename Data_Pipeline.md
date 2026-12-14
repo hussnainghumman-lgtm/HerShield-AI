@@ -2,7 +2,7 @@
 
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Execution Model:** Unified Node.js 22 / Express 5 Pipeline Server (`server.js`) + Offline-Capable React 18 PWA Client  
-**Date Updated:** 11 December 2026
+**Date Updated:** 14 December 2026
 
 ---
 
@@ -67,7 +67,7 @@ flowchart TD
 ## 4. Pipeline 3 — Ephemeral SOS & Real-Time Location Streaming
 
 1. **Session Creation (`POST /api/live-share`):** `liveShareRateLimiter` (`120 req/min`) validates coordinates, allocates a `9`-byte random `sessionId` and `18`-byte `hostToken` in RAM (`maxRooms = 500`, `5–60 min` TTL), and returns `/track/:sessionId`.
-2. **Offline-Resilient Contact Retrieval (`contactsService.js`):** Reads `users/{uid}/contacts` from Firestore and mirrors every successful fetch into `localStorage` (`hershield_cached_contacts_{uid}`); if offline or unreachable, SOS automatically loads the cached contacts snapshot.
+2. **Offline-Resilient Contact Retrieval & Phone Parsing (`contactsService.js`, `phoneUtils.js`):** Reads `users/{uid}/contacts` from Firestore and mirrors every successful fetch into `localStorage` (`hershield_cached_contacts_{uid}`); if offline or unreachable, SOS automatically loads the cached contacts snapshot, extracts dialable numbers via `extractDialablePhone`, and constructs single or multi-recipient `tel:`, `sms:`, and `mailto:` dispatch URIs.
 3. **Optional Speech-to-Text (`voiceUtils.js`):** Maps the active UI language (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`) to a BCP-47 speech locale (`en-GB`, `de-DE`, `ur-PK`, etc.) and appends dictated SOS notes cleanly.
 4. **SSE Broadcast Loop (`/api/live-share/:id/stream`):** Sends initial snapshot, emits `25s` keep-alive heartbeats, pushes live updates verified via `crypto.timingSafeEqual(hostToken)`, and broadcasts `type: "ended"` upon manual `/stop` or TTL expiry before purging the room from RAM.
 
@@ -87,6 +87,6 @@ flowchart TD
 
 - **Seed & Cleanup Pipeline (`scripts/seedFictionalUsers.js`):** Deterministically constructs `100` users and `200` contacts (`buildFictionalUsers`), previews via `--dry-run`, bulk-imports via Firebase Admin `auth.importUsers()` + Firestore `batch.set()`, and removes demo records cleanly via `--cleanup`.
 - **Automated Verification Pipeline (`.github/workflows/ci.yml`):** On every push/PR to `main`, GitHub Actions runs Node 22:
-  1. `npm test` — `23` automated unit, validation, OSM classification, CSV safety, i18n, and client security assertions.
+  1. `npm test` — `24` automated unit, validation, OSM classification, CSV safety, phone URI, i18n, and client security assertions.
   2. `npm run lint` — ESLint v10 across `server.js`, `lib/`, and `frontend/src/`.
   3. `npm run build` — Production Vite + Workbox PWA bundle into `frontend/dist/`.

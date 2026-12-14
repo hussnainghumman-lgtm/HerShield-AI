@@ -38,6 +38,8 @@ import {
   removeSavedPlace,
   toggleSavedPlace,
 } from "../utils/offlineSafetyStorage";
+import { locationPillarImg, CARD_POSITIONS } from "../assets/pillarImages";
+import ModuleArtworkCard from "./ModuleArtworkCard";
 
 delete L.Icon.Default.prototype._getIconUrl;
 
@@ -992,131 +994,143 @@ export default function NearbyHelpExplorer({ compact = false }) {
             {!loadingPlaces &&
               !placesError &&
               filteredPlaces.length === 0 && (
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3.5 text-slate-600 dark:text-slate-300 text-sm space-y-2.5">
-                  <p>
-                    {selectedCategory === "women_accommodation"
-                      ? t?.noWomenAccommodationNote ||
-                        "No women-only hotels or hostels are tagged in OpenStreetMap within 10 km of this area. Try checking Women's Support for shelters or searching a nearby major city."
-                      : t?.noServicesCategory ||
-                        "No services found in this category in the available OpenStreetMap data."}
-                  </p>
-                  {selectedCategory === "women_accommodation" && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedCategory("women_support")}
-                        className="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-navy-900 dark:text-slate-100 transition"
-                      >
-                        {t?.catWomenSupport || "Women's Support"}
-                      </button>
-                      <a
-                        href={googleMapsStaysUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition"
-                      >
-                        {t?.searchGoogleMapsStays || "Search Women-Only Stays on Google Maps"}
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  )}
-                </div>
+                <ModuleArtworkCard
+                  image={locationPillarImg}
+                  scrimVariant="deep"
+                  className="p-4"
+                >
+                  <div className="text-slate-200 text-sm space-y-2.5">
+                    <p>
+                      {selectedCategory === "women_accommodation"
+                        ? t?.noWomenAccommodationNote ||
+                          "No women-only hotels or hostels are tagged in OpenStreetMap within 10 km of this area. Try checking Women's Support for shelters or searching a nearby major city."
+                        : t?.noServicesCategory ||
+                          "No services found in this category in the available OpenStreetMap data."}
+                    </p>
+                    {selectedCategory === "women_accommodation" && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCategory("women_support")}
+                          className="inline-flex items-center px-3 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition"
+                        >
+                          {t?.catWomenSupport || "Women's Support"}
+                        </button>
+                        <a
+                          href={googleMapsStaysUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition"
+                        >
+                          {t?.searchGoogleMapsStays || "Search Women-Only Stays on Google Maps"}
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </ModuleArtworkCard>
               )}
 
             <div className="grid gap-3">
-              {filteredPlaces.map((place) => {
+              {filteredPlaces.map((place, index) => {
                 const safeWebsite = getSafeWebsiteUrl(place.website);
                 const stayNote = getStayScopeNote(place, t);
                 const isSelectedRoute = activeRoute?.place?.id === place.id;
                 const isSaved = isPlaceSaved(place.id);
                 return (
-                  <div
+                  <ModuleArtworkCard
                     key={place.id}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    image={locationPillarImg}
+                    imagePosition={CARD_POSITIONS[index % CARD_POSITIONS.length]}
+                    scrimVariant="standard"
+                    interactive
+                    className="p-4"
                   >
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="font-semibold text-navy-900 dark:text-slate-100 text-sm">
-                          {getPlaceLabel(place.type, t)}
-                        </h4>
-                        {typeof place.distanceKm === "number" && (
-                          <span className="text-xs font-semibold text-brand-700 dark:text-brand-300 tabular-nums">
-                            · {place.distanceKm} {t?.kmAway || "km away"}
-                          </span>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="font-semibold text-white text-sm">
+                            {getPlaceLabel(place.type, t)}
+                          </h4>
+                          {typeof place.distanceKm === "number" && (
+                            <span className="text-xs font-semibold text-brand-200 tabular-nums">
+                              · {place.distanceKm} {t?.kmAway || "km away"}
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-sm font-medium text-slate-100 mt-0.5">
+                          {place.name}
+                        </p>
+
+                        {stayNote && (
+                          <p className="text-xs text-rose-300 mt-0.5">{stayNote}</p>
+                        )}
+                        {place.address && (
+                          <p className="text-xs text-slate-300 mt-0.5">{place.address}</p>
+                        )}
+                        {place.phone && (
+                          <p className="text-xs text-slate-300">
+                            <a
+                              href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}
+                              className="hover:text-white hover:underline"
+                            >
+                              {place.phone}
+                            </a>
+                          </p>
+                        )}
+                        {safeWebsite && (
+                          <a
+                            href={safeWebsite}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-brand-200 hover:text-white underline text-xs inline-block mt-1 transition-colors"
+                          >
+                            {t?.visitWebsite || "Visit website"}
+                          </a>
                         )}
                       </div>
 
-                      <p className="text-sm font-medium text-navy-800 dark:text-slate-200 mt-0.5">
-                        {place.name}
-                      </p>
-
-                      {stayNote && (
-                        <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5">{stayNote}</p>
-                      )}
-                      {place.address && (
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{place.address}</p>
-                      )}
-                      {place.phone && (
-                        <p className="text-xs text-slate-600 dark:text-slate-400">
-                          <a
-                            href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}
-                            className="hover:underline"
-                          >
-                            {place.phone}
-                          </a>
-                        </p>
-                      )}
-                      {safeWebsite && (
-                        <a
-                          href={safeWebsite}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-brand-700 dark:text-brand-300 underline text-xs inline-block mt-1"
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSavePlace(place)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border backdrop-blur-md transition ${
+                            isSaved
+                              ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/50"
+                              : "bg-white/10 text-white border-white/20 hover:bg-white/20"
+                          }`}
                         >
-                          {t?.visitWebsite || "Visit website"}
-                        </a>
-                      )}
-                    </div>
+                          {isSaved ? (
+                            <BookmarkCheck className="w-3.5 h-3.5" />
+                          ) : (
+                            <Bookmark className="w-3.5 h-3.5" />
+                          )}
+                          {isSaved
+                            ? t?.savedPlaceBtn || "Saved"
+                            : t?.savePlaceBtn || "Save"}
+                        </button>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleSavePlace(place)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
-                          isSaved
-                            ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800"
-                            : "bg-white dark:bg-slate-800 text-navy-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-brand-500"
-                        }`}
-                      >
-                        {isSaved ? (
-                          <BookmarkCheck className="w-3.5 h-3.5" />
-                        ) : (
-                          <Bookmark className="w-3.5 h-3.5" />
-                        )}
-                        {isSaved
-                          ? t?.savedPlaceBtn || "Saved"
-                          : t?.savePlaceBtn || "Save"}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleLoadWalkingRoute(place)}
-                        disabled={routeLoadingId === place.id}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
-                          isSelectedRoute
-                            ? "bg-brand-700 text-white border-brand-700"
-                            : "bg-white dark:bg-slate-800 text-navy-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-brand-500 hover:bg-brand-50 dark:hover:bg-slate-700"
-                        }`}
-                      >
-                        <Footprints className="w-3.5 h-3.5" />
-                        {routeLoadingId === place.id
-                          ? t?.routing || "Routing..."
-                          : isSelectedRoute
-                          ? t?.routeShown || "Route Shown"
-                          : t?.walkingRoute || "Walking Route"}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleLoadWalkingRoute(place)}
+                          disabled={routeLoadingId === place.id}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border backdrop-blur-md transition ${
+                            isSelectedRoute
+                              ? "bg-brand-600 text-white border-brand-400 shadow-sm"
+                              : "bg-white/10 text-white border-white/20 hover:bg-brand-600/80 hover:border-brand-400"
+                          }`}
+                        >
+                          <Footprints className="w-3.5 h-3.5" />
+                          {routeLoadingId === place.id
+                            ? t?.routing || "Routing..."
+                            : isSelectedRoute
+                            ? t?.routeShown || "Route Shown"
+                            : t?.walkingRoute || "Walking Route"}
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  </ModuleArtworkCard>
                 );
               })}
             </div>
@@ -1125,118 +1139,125 @@ export default function NearbyHelpExplorer({ compact = false }) {
       )}
 
       {/* Saved Safe Places (Offline Ready) */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <BookmarkCheck className="w-4 h-4 text-brand-700 dark:text-brand-400" />
-            <h3 className="text-sm font-bold text-navy-900 dark:text-slate-100">
-              {t?.savedPlacesTitle || "Saved Safe Places (Offline Ready)"} ({savedPlaces.length})
-            </h3>
+      <ModuleArtworkCard
+        image={locationPillarImg}
+        imagePosition="object-bottom"
+        scrimVariant="deep"
+        className="p-5"
+      >
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <BookmarkCheck className="w-4 h-4 text-brand-200" />
+              <h3 className="text-sm font-bold text-white tabular-nums">
+                {t?.savedPlacesTitle || "Saved Safe Places (Offline Ready)"} ({savedPlaces.length})
+              </h3>
+            </div>
+            {!location && (
+              <a
+                href={googleMapsStaysUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-200 hover:text-white hover:underline transition-colors"
+              >
+                {t?.searchGoogleMapsStays || "Search Women-Only Stays on Google Maps"}
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
           </div>
-          {!location && (
-            <a
-              href={googleMapsStaysUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:underline"
-            >
-              {t?.searchGoogleMapsStays || "Search Women-Only Stays on Google Maps"}
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          )}
-        </div>
 
-        {savedPlaces.length === 0 ? (
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            {t?.savedPlacesEmpty ||
-              "Bookmark shelters, police stations, clinics, or women-only stays from search results to keep them available offline."}
-          </p>
-        ) : (
-          <div className="grid gap-2.5">
-            {savedPlaces.map((place) => {
-              const safeWebsite = getSafeWebsiteUrl(place.website);
-              const stayNote = getStayScopeNote(place, t);
-              const mapPinUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                `${place.lat},${place.lng}`
-              )}`;
-              return (
-                <div
-                  key={place.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-navy-900 dark:text-slate-100">
-                        {getPlaceLabel(place.type, t)}
-                      </span>
-                      <span className="text-xs text-slate-400">·</span>
-                      <span className="text-xs font-semibold text-navy-800 dark:text-slate-200 truncate">
-                        {place.name}
-                      </span>
-                    </div>
-                    {stayNote && (
-                      <p className="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5">{stayNote}</p>
-                    )}
-                    {place.address && (
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">{place.address}</p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-3 mt-1 text-xs">
-                      {place.phone && (
-                        <a
-                          href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}
-                          className="font-semibold text-brand-700 dark:text-brand-300 hover:underline"
-                        >
-                          {place.phone}
-                        </a>
+          {savedPlaces.length === 0 ? (
+            <p className="text-xs text-slate-300">
+              {t?.savedPlacesEmpty ||
+                "Bookmark shelters, police stations, clinics, or women-only stays from search results to keep them available offline."}
+            </p>
+          ) : (
+            <div className="grid gap-2.5">
+              {savedPlaces.map((place) => {
+                const safeWebsite = getSafeWebsiteUrl(place.website);
+                const stayNote = getStayScopeNote(place, t);
+                const mapPinUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  `${place.lat},${place.lng}`
+                )}`;
+                return (
+                  <div
+                    key={place.id}
+                    className="rounded-xl border border-white/15 bg-white/[0.08] backdrop-blur-md p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-bold text-brand-200">
+                          {getPlaceLabel(place.type, t)}
+                        </span>
+                        <span className="text-xs text-white/30">·</span>
+                        <span className="text-xs font-semibold text-white truncate">
+                          {place.name}
+                        </span>
+                      </div>
+                      {stayNote && (
+                        <p className="text-[11px] text-rose-300 mt-0.5">{stayNote}</p>
                       )}
-                      <a
-                        href={mapPinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-brand-700 dark:text-brand-300 hover:underline"
-                      >
-                        {t?.sosOpenMapPin || "Open Map Pin"}
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                      {safeWebsite && (
+                      {place.address && (
+                        <p className="text-[11px] text-slate-300 mt-0.5">{place.address}</p>
+                      )}
+                      <div className="flex flex-wrap items-center gap-3 mt-1 text-xs">
+                        {place.phone && (
+                          <a
+                            href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}
+                            className="font-semibold text-brand-200 hover:text-white hover:underline"
+                          >
+                            {place.phone}
+                          </a>
+                        )}
                         <a
-                          href={safeWebsite}
+                          href={mapPinUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-brand-700 dark:text-brand-300 underline"
+                          className="inline-flex items-center gap-1 text-brand-200 hover:text-white hover:underline"
                         >
-                          {t?.visitWebsite || "Visit website"}
+                          {t?.sosOpenMapPin || "Open Map Pin"}
+                          <ExternalLink className="w-3 h-3" />
                         </a>
-                      )}
+                        {safeWebsite && (
+                          <a
+                            href={safeWebsite}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-brand-200 hover:text-white underline"
+                          >
+                            {t?.visitWebsite || "Visit website"}
+                          </a>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    {location && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      {location && (
+                        <button
+                          type="button"
+                          onClick={() => handleLoadWalkingRoute(place)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/20 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 transition"
+                        >
+                          <Footprints className="w-3 h-3" />
+                          {t?.walkingRoute || "Walking Route"}
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => handleLoadWalkingRoute(place)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-navy-800 dark:text-slate-200 hover:border-brand-500 transition"
+                        onClick={() => handleRemoveSavedPlace(place.id)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/20 bg-white/10 text-xs font-medium text-slate-100 hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200 transition"
                       >
-                        <Footprints className="w-3 h-3" />
-                        {t?.walkingRoute || "Walking Route"}
+                        <Trash2 className="w-3 h-3" />
+                        {t?.removeSavedPlace || "Remove"}
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSavedPlace(place.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-rose-300 hover:text-rose-700 transition"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                      {t?.removeSavedPlace || "Remove"}
-                    </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </ModuleArtworkCard>
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
         {t?.locPrivacyNote ||
@@ -1257,29 +1278,41 @@ export default function NearbyHelpExplorer({ compact = false }) {
 
   return (
     <div className="my-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-      <div className="px-5 py-4 bg-gradient-to-r from-rose-50/70 via-white to-slate-50 dark:from-rose-950/30 dark:via-slate-900 dark:to-slate-900 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center shrink-0">
+      <div className="relative overflow-hidden px-5 py-5 bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <img
+          src={locationPillarImg}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+        />
+        <div className="relative z-10 flex items-start sm:items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-brand-200 flex items-center justify-center shrink-0">
             <MapPin className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-navy-900 dark:text-slate-100">
+            <h2 className="text-base font-bold text-white">
               {t?.locCardTitle || "Location & Nearby Help"}
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-200 mt-0.5">
               {t?.locCardDesc ||
                 "Find nearby police stations, hospitals, pharmacies, shelters, and women-only stays with live walking routes and 30-minute Live Share links."}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
           {!location && (
             <button
               type="button"
               onClick={getMyLocation}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold whitespace-nowrap transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white text-xs font-bold whitespace-nowrap shadow-sm transition"
             >
               <Navigation className="w-3.5 h-3.5" />
               {loading
@@ -1291,7 +1324,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-navy-800 dark:text-slate-100 whitespace-nowrap transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/15 backdrop-blur-md hover:bg-white/25 text-xs font-semibold text-white whitespace-nowrap transition"
           >
             {expanded ? (
               <>
@@ -1308,7 +1341,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
 
           <Link
             to="/location"
-            className="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950/60 whitespace-nowrap transition"
+            className="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-brand-200 hover:bg-white/15 hover:text-white whitespace-nowrap transition"
           >
             {t?.fullView || "Full View"}
           </Link>

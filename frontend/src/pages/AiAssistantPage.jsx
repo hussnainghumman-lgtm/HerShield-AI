@@ -19,12 +19,14 @@ import { sendSafetyPromptStream } from "../services/aiService";
 import { useRegion } from "../context/RegionContext";
 import { useVoiceDictation } from "../hooks/useVoiceDictation";
 import { appendTranscript } from "../utils/voiceUtils";
+import { aiPillarImg } from "../assets/pillarImages";
+import ModuleArtworkCard from "../components/ModuleArtworkCard";
 
 export default function AiAssistantPage() {
   const { language, t, localizedContent } = useRegion() || {};
   const greetingText =
     t?.aiGreeting ||
-    "Hello! I am your HerShield AI Assistant. Ask me anything in one conversation—commute safety planning, digital privacy hygiene, preparing questions for a wellness visit, or safe bystander and reporting steps.";
+    "Hello! I'm your HerShield AI Assistant. How can I help with safety, privacy, wellness prep, or support today?";
 
   const topicPrompts = [
     {
@@ -231,24 +233,35 @@ export default function AiAssistantPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-5">
-      <div className="bg-navy-900 text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-brand-600 flex items-center justify-center shrink-0">
+      <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-200/20 dark:border-slate-800 shadow-sm">
+        <img
+          src={aiPillarImg}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+        />
+        <div className="relative z-10 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-brand-600/90 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0">
             <Bot className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-xl font-bold">{t?.aiTitle || "HerShield AI Assistant"}</h1>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-200 mt-0.5">
               {t?.aiSubtitle ||
                 "One unified conversation for personal safety planning, digital privacy, wellness visit prep, and bystander support"}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleExportTranscript}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-white transition"
             title={t?.aiExport || "Export"}
           >
             <Download className="w-3.5 h-3.5" />
@@ -258,7 +271,7 @@ export default function AiAssistantPage() {
             type="button"
             onClick={handleResetChat}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-50 text-white transition"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 disabled:opacity-50 text-white transition"
             title={t?.aiNewChat || "New Chat"}
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -292,188 +305,194 @@ export default function AiAssistantPage() {
       )}
 
       {/* Unified Chat Container */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-[540px]">
-        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-6 space-y-4">
-          {messages.map((msg, idx) => (
-            <div
-              key={msg.id || idx}
-              className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-            >
+      <ModuleArtworkCard
+        image={aiPillarImg}
+        scrimVariant="deep"
+        className="h-[540px]"
+      >
+        <div className="flex flex-col h-full">
+          <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-6 space-y-4">
+            {messages.map((msg, idx) => (
               <div
-                className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line leading-relaxed ${
-                  msg.role === "user"
-                    ? "bg-brand-700 text-white rounded-br-sm"
-                    : "bg-slate-100 dark:bg-slate-800 text-navy-900 dark:text-slate-100 rounded-bl-sm"
-                }`}
+                key={msg.id || idx}
+                className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
               >
-                <div>{msg.text}</div>
-                {msg.role === "assistant" && (
-                  <div className="mt-2 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => handleCopyReply(msg.text, idx)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-brand-700 dark:hover:text-brand-300 transition"
-                    >
-                      {copiedIdx === idx ? (
-                        <>
-                          <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                          {t?.copied || "Copied"}
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3 h-3" />
-                          {t?.aiCopy || "Copy"}
-                        </>
-                      )}
-                    </button>
-                  </div>
+                <div
+                  className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line leading-relaxed ${
+                    msg.role === "user"
+                      ? "bg-brand-600 text-white rounded-br-sm shadow-sm"
+                      : "bg-white/[0.11] backdrop-blur-md border border-white/15 text-slate-100 rounded-bl-sm"
+                  }`}
+                >
+                  <div>{msg.text}</div>
+                  {msg.role === "assistant" && (
+                    <div className="mt-2 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyReply(msg.text, idx)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-brand-200 transition"
+                      >
+                        {copiedIdx === idx ? (
+                          <>
+                            <Check className="w-3 h-3 text-emerald-300" />
+                            {t?.copied || "Copied"}
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            {t?.aiCopy || "Copy"}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+            {loading && !streaming && (
+              <div className="flex justify-start">
+                <div className="bg-white/[0.11] backdrop-blur-md border border-white/15 text-slate-200 rounded-2xl px-4 py-2.5 text-sm">
+                  {t?.aiThinking || "Thinking..."}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Suggested Prompts Bar (switching topics keeps your active chat intact) */}
+          <div className="px-4 py-3 border-t border-white/15 bg-navy-950/60 backdrop-blur-md space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-semibold text-brand-200 me-1">
+                {t?.aiStarterTopics || "Starter Topics:"}
+              </span>
+              {topicPrompts.map(({ id, label, icon: Icon }) => {
+                const active = selectedTopic === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setSelectedTopic(id)}
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border whitespace-nowrap transition ${
+                      active
+                        ? "bg-brand-600 text-white border-brand-400 shadow-sm"
+                        : "bg-white/[0.08] text-slate-100 border-white/15 hover:bg-white/15 hover:border-brand-300/50"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {currentTopic.prompts.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleSend(q)}
+                  className="text-xs px-3 py-1.5 rounded-lg bg-white/[0.08] border border-white/15 text-slate-100 hover:border-brand-300/60 hover:bg-white/15 disabled:opacity-50 transition text-start"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Voice Status / Error Feedback */}
+          {(listening || voiceErrorMessage) && (
+            <div
+              className={`px-4 py-2 border-t text-xs flex items-center justify-between gap-2 ${
+                voiceErrorMessage
+                  ? "border-amber-400/30 bg-amber-950/70 text-amber-200"
+                  : "border-rose-400/30 bg-rose-950/70 text-rose-200"
+              }`}
+            >
+              <span className="min-w-0">
+                {voiceErrorMessage ||
+                  `${t?.voiceListening || "Listening..."}${
+                    interimText ? ` ${interimText}` : ""
+                  }`}
+              </span>
+              <div className="flex items-center gap-3 shrink-0">
+                {voiceError === "iframeBlocked" && typeof window !== "undefined" && (
+                  <a
+                    href={window.location.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline text-brand-200 hover:text-white"
+                  >
+                    {t?.openInNewTab || "Open in New Tab"}
+                  </a>
+                )}
+                {voiceErrorMessage && (
+                  <button
+                    type="button"
+                    onClick={clearVoiceError}
+                    className="font-semibold underline"
+                  >
+                    {t?.aiDismiss || "Dismiss"}
+                  </button>
                 )}
               </div>
             </div>
-          ))}
-          {loading && !streaming && (
-            <div className="flex justify-start">
-              <div className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 rounded-2xl px-4 py-2.5 text-sm">
-                {t?.aiThinking || "Thinking..."}
-              </div>
-            </div>
           )}
-        </div>
 
-        {/* Suggested Prompts Bar (switching topics keeps your active chat intact) */}
-        <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 space-y-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 me-1">
-              {t?.aiStarterTopics || "Starter Topics:"}
-            </span>
-            {topicPrompts.map(({ id, label, icon: Icon }) => {
-              const active = selectedTopic === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setSelectedTopic(id)}
-                  className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition ${
-                    active
-                      ? "bg-brand-700 text-white border-brand-700"
-                      : "bg-white dark:bg-slate-900 text-navy-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-brand-400"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {currentTopic.prompts.map((q) => (
-              <button
-                key={q}
-                type="button"
-                disabled={loading}
-                onClick={() => handleSend(q)}
-                className="text-xs px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-500 hover:text-brand-700 dark:hover:text-brand-300 disabled:opacity-50 transition text-start"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Voice Status / Error Feedback */}
-        {(listening || voiceErrorMessage) && (
-          <div
-            className={`px-4 py-2 border-t text-xs flex items-center justify-between gap-2 ${
-              voiceErrorMessage
-                ? "border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200"
-                : "border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200"
-            }`}
+          {/* Input Form */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend();
+            }}
+            className="p-4 border-t border-white/15 bg-navy-950/70 backdrop-blur-md flex gap-2"
           >
-            <span className="min-w-0">
-              {voiceErrorMessage ||
-                `${t?.voiceListening || "Listening..."}${
-                  interimText ? ` ${interimText}` : ""
-                }`}
-            </span>
-            <div className="flex items-center gap-3 shrink-0">
-              {voiceError === "iframeBlocked" && typeof window !== "undefined" && (
-                <a
-                  href={window.location.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold underline text-brand-700 dark:text-brand-300 hover:text-brand-800"
-                >
-                  {t?.openInNewTab || "Open in New Tab"}
-                </a>
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={
+                t?.aiInputPlaceholder ||
+                "Ask about safety planning, digital privacy, wellness prep, or reporting..."
+              }
+              className="flex-1 px-4 py-2.5 rounded-xl border border-white/20 bg-navy-900/80 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
+            />
+            <button
+              type="button"
+              onClick={toggleListening}
+              disabled={loading}
+              aria-label={
+                listening
+                  ? t?.voiceStop || "Stop voice"
+                  : t?.voiceStart || "Voice input"
+              }
+              title={
+                listening
+                  ? t?.voiceStop || "Stop voice"
+                  : t?.voiceStart || "Voice input"
+              }
+              className={`px-3 py-2.5 rounded-xl border font-semibold inline-flex items-center justify-center transition disabled:opacity-50 ${
+                listening
+                  ? "border-rose-400/60 bg-rose-500/25 text-rose-200 animate-pulse"
+                  : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+              }`}
+            >
+              {listening ? (
+                <MicOff className="w-4 h-4" />
+              ) : (
+                <Mic className="w-4 h-4" />
               )}
-              {voiceErrorMessage && (
-                <button
-                  type="button"
-                  onClick={clearVoiceError}
-                  className="font-semibold underline"
-                >
-                  {t?.aiDismiss || "Dismiss"}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Input Form */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
-          className="p-4 border-t border-slate-200 dark:border-slate-800 flex gap-2"
-        >
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={
-              t?.aiInputPlaceholder ||
-              "Ask about safety planning, digital privacy, wellness prep, or reporting..."
-            }
-            className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-navy-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-          />
-          <button
-            type="button"
-            onClick={toggleListening}
-            disabled={loading}
-            aria-label={
-              listening
-                ? t?.voiceStop || "Stop voice"
-                : t?.voiceStart || "Voice input"
-            }
-            title={
-              listening
-                ? t?.voiceStop || "Stop voice"
-                : t?.voiceStart || "Voice input"
-            }
-            className={`px-3 py-2.5 rounded-xl border font-semibold inline-flex items-center justify-center transition disabled:opacity-50 ${
-              listening
-                ? "border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-200 animate-pulse"
-                : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-navy-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            }`}
-          >
-            {listening ? (
-              <MicOff className="w-4 h-4" />
-            ) : (
-              <Mic className="w-4 h-4" />
-            )}
-          </button>
-          <button
-            type="submit"
-            disabled={loading || !input.trim()}
-            className="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-50 text-white font-semibold inline-flex items-center gap-1.5 transition"
-          >
-            <Send className="w-4 h-4" />
-            <span className="hidden sm:inline">{t?.aiSend || "Send"}</span>
-          </button>
-        </form>
-      </div>
+            </button>
+            <button
+              type="submit"
+              disabled={loading || !input.trim()}
+              className="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white font-semibold inline-flex items-center gap-1.5 shadow-sm transition"
+            >
+              <Send className="w-4 h-4" />
+              <span className="hidden sm:inline">{t?.aiSend || "Send"}</span>
+            </button>
+          </form>
+        </div>
+      </ModuleArtworkCard>
     </div>
   );
 }

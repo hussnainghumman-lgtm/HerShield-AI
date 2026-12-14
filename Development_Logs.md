@@ -3,7 +3,7 @@
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
 **Live App:** [https://hershieldai-315726698357.europe-west2.run.app/](https://hershieldai-315726698357.europe-west2.run.app/)  
-**Timeline Covered:** Phase 1 Baseline through Phase 2 Final (`11 December 2026`)
+**Timeline Covered:** Phase 1 Baseline through Phase 2 Final & UI/SOS Polish (`14 December 2026`)
 
 ---
 
@@ -67,8 +67,31 @@
 - Created dedicated engineering documentation suite at the repository root (`Specifications.md`, `AI_Evaluation.md`, `Development_Logs.md`, `Database_Design.md`, `Data_Pipeline.md`).
 - Excluded `dev-dist/` in `.gitignore` alongside `.env*`, `node_modules/`, `dist/`, and `firebase-applet-config.json`.
 - Fixed `Navbar.jsx` responsive spacing across `lg`–`2xl` widths so **Sign Out** stays cleanly inside the header, and optimized `/api/ai/chat/stream` (`gemini-3.5-flash-lite` primary, `ThinkingLevel.LOW` fallback, cached client, and concise formatting), cutting total response time from ~17.5s to ~4.2s.
-- **Final Verification Status:**
+- **Final Verification Status (as of 11 December):**
   - `npm test`: **23 / 23 passing** (`tests/app.test.js`)
   - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
   - `npm run build` / `compile_applet`: **Build succeeded**
   - Live HTTP smoke check: `/`, `/api/health`, core modules return `200`; unauthenticated `PATCH /api/pcos-logs/1` returns `401 Unauthorized`.
+
+---
+
+## Log Entry 5 — Brand Identity, Module Artwork System, AI Conciseness & SOS Upgrade (11–14 December 2026)
+**Goal:** Unify brand visuals across PWA/web, apply topic-matched dark-glass artwork cards across all modules, tighten AI Assistant responses, and expand Emergency SOS with one-tap contact calling, global reach, and Fake Call protection.
+
+1. **Brand Logo, Purple PWA Theme & Route Scroll Reset (`App.jsx`, `vite.config.js`, `index.html`, `public/`):**
+   - Integrated the custom HerShield-AI shield icon with a matching lavender/purple palette across navbar branding and PWA manifest icons (`#6D28D9` theme color).
+   - Fixed route navigation scroll position by resetting scroll to top (`window.scrollTo(0, 0)`) on pathname/search transitions.
+2. **Full-Card Module Artwork & Navigation Backdrop (`ModuleArtworkCard.jsx`, `pillarImages.js`, `Navbar.jsx`, `index.css`):**
+   - Built a reusable `ModuleArtworkCard` component and `getArtworkForTopic()` matcher pairing 5 bespoke 4:3 illustrations with soft dark-navy contrast scrims and print-safe resets (`print:hidden` overlays for clean doctor PDF printing).
+   - Upgraded inner content cards, forms, checklists, chat panels, KPIs, and SVG charts across Safety Resources, Education, Women's Health, Symptom Tracker, AI Assistant, Trusted Contacts, Nearby Help, Live Tracking, and Dashboard workspace—keeping `/focus-notes` Quick Exit intentionally plain.
+   - Strengthened primary top-bar navigation (`Home`, `Safety Resources`, `Education`, `Women's Health`, `AI Assistant`) with bold typography and an active underline indicator over a lavender-indigo frosted glass header and subtle light/dark `.hershield-canvas` background.
+3. **Concise AI Assistant Prompts & Greetings (`lib/aiChatUtils.js`, `AiAssistantPage.jsx`, `translations.js`):**
+   - Updated `UNIFIED_ASSISTANT_INSTRUCTION` and 8-language `aiGreeting` strings so greetings and routine messages remain direct and brief without appending `*Reminder:*` footers, while keeping `112`/`911`/`999` emergency guidance active whenever urgent danger is reported.
+4. **Emergency SOS 2.0, Call Contact & Fake Call (`SOSButton.jsx`, `GlobalSosLauncher.jsx`, `FakeCallModal.jsx`, `EmergencyContactsPage.jsx`, `phoneUtils.js`):**
+   - Added `phoneUtils.js` (`extractDialablePhone`, `buildSmsHref`, `buildMailtoHref`) enabling one-tap `tel:` dialing to primary/selected trusted contacts from both the SOS bar/drawer and Trusted Contacts cards, plus Single vs. All Contacts SMS/Email/Copy dispatch.
+   - Added one-tap situation presets (*Walking Home*, *Check-In*, *Urgent Help*), a floating `GlobalSosLauncher` modal accessible across every non-decoy module, and a discreet `FakeCallModal` simulated incoming/active call screen with 5-second delay and optional Web Audio ringtone.
+- **Updated Verification Status (14 December 2026):**
+  - `npm test`: **24 / 24 passing** (`tests/app.test.js`, including `phoneUtils` & new SOS translation checks)
+  - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
+  - `npm run build` / `compile_applet`: **Build succeeded**
+  - Dev server HTTP check: `/`, updated components, and routes return `200`.

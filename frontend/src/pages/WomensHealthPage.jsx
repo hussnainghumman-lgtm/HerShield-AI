@@ -11,6 +11,12 @@ import {
 } from "lucide-react";
 import { WOMENS_HEALTH_TOPICS } from "../data/mockData";
 import { useRegion } from "../context/RegionContext";
+import {
+  healthPillarImg,
+  CARD_POSITIONS,
+  getArtworkForTopic,
+} from "../assets/pillarImages";
+import ModuleArtworkCard from "../components/ModuleArtworkCard";
 
 const ALL_FILTER = "__ALL__";
 
@@ -49,8 +55,19 @@ export default function WomensHealthPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="bg-navy-900 text-white rounded-2xl p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div>
+      <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white rounded-2xl p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
+        <img
+          src={healthPillarImg}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+        />
+        <div className="relative z-10">
           <div className="flex items-center gap-2 text-brand-200 text-sm font-semibold mb-2">
             <HeartPulse className="w-4 h-4" />
             {t?.healthBadge || "Wellness & Care Literacy"}
@@ -58,7 +75,7 @@ export default function WomensHealthPage() {
           <h1 className="text-3xl font-bold">
             {t?.healthTitle || "Women's Health Information"}
           </h1>
-          <p className="text-slate-300 mt-2 max-w-2xl text-sm sm:text-base">
+          <p className="text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
             {t?.healthSubtitle ||
               "Accessible wellness guides with ready-to-copy questions for upcoming healthcare visits."}{" "}
             ({topics.length})
@@ -67,7 +84,7 @@ export default function WomensHealthPage() {
 
         <Link
           to="/health/pcos-tracker"
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold whitespace-nowrap shrink-0 transition"
+          className="relative z-10 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold whitespace-nowrap shrink-0 shadow-md transition"
         >
           <Activity className="w-4 h-4" />
           {t?.healthOpenTracker || "Open Women's Symptom Tracker"}
@@ -91,10 +108,10 @@ export default function WomensHealthPage() {
             key={cat}
             type="button"
             onClick={() => setSelectedCategory(cat)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition ${
               selectedCategory === cat
-                ? "bg-brand-700 text-white"
-                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "bg-brand-700 text-white shadow-sm"
+                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800"
             }`}
           >
             {cat === ALL_FILTER ? t?.resAll || "All" : cat}
@@ -103,80 +120,103 @@ export default function WomensHealthPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {visibleTopics.map((topic) => (
-          <div
-            key={topic.id}
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between"
-          >
-            <div>
-              <span className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 mb-3">
-                {topic.category}
-              </span>
-              <h2 className="text-xl font-bold text-navy-900 dark:text-slate-100">{topic.title}</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                {topic.summary}
-              </p>
+        {visibleTopics.map((topic, index) => {
+          const matched = getArtworkForTopic(
+            `${topic.category} ${topic.title}`,
+            healthPillarImg,
+            index
+          );
+          const image = index % 3 === 1 ? matched.image : healthPillarImg;
+          const position = CARD_POSITIONS[index % CARD_POSITIONS.length];
 
-              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <p className="text-xs font-semibold uppercase tracking-wider text-navy-700 dark:text-slate-300 mb-2">
-                  {t?.healthHighlights || "Helpful Highlights"}
-                </p>
-                <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-300 list-disc ps-5">
-                  {topic.highlights.map((h, i) => (
-                    <li key={i}>{h}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {topic.id === "health-7" && (
-                <div className="mt-4">
-                  <Link
-                    to="/health/pcos-tracker"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition"
-                  >
-                    <Activity className="w-3.5 h-3.5" />
-                    {t?.healthOpenAnalytics || "Open Symptom Tracker & Analytics"}
-                    <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            {topic.questionsForDoctor?.length > 0 && (
-              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 rounded-xl p-4">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-800 dark:text-brand-300 inline-flex items-center gap-1.5">
-                    <ClipboardCheck className="w-3.5 h-3.5" />
-                    {t?.healthQuestionsTitle || "Questions for Your Appointment"}
+          return (
+            <ModuleArtworkCard
+              key={topic.id}
+              image={image}
+              imagePosition={position}
+              scrimVariant="standard"
+              interactive
+              className="p-6"
+            >
+              <div className="h-full flex flex-col justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-brand-200 mb-2">
+                    {topic.category}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyQuestions(topic)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:text-brand-800 dark:hover:text-brand-200"
-                  >
-                    {copiedId === topic.id ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        {t?.copied || "Copied"}
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        {t?.aiCopy || "Copy"}
-                      </>
-                    )}
-                  </button>
+                  <h2 className="text-xl font-bold text-white tracking-tight">
+                    {topic.title}
+                  </h2>
+                  <p className="text-sm text-slate-200 mt-2 leading-relaxed">
+                    {topic.summary}
+                  </p>
+
+                  <div className="mt-4 pt-4 border-t border-white/15">
+                    <p className="text-xs font-semibold text-brand-200 mb-2">
+                      {t?.healthHighlights || "Helpful Highlights"}
+                    </p>
+                    <ul className="space-y-1.5 text-sm text-slate-100 list-disc ps-5">
+                      {topic.highlights.map((h, i) => (
+                        <li key={i} className="leading-relaxed">
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {topic.id === "health-7" && (
+                    <div className="mt-4">
+                      <Link
+                        to="/health/pcos-tracker"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-sm whitespace-nowrap transition"
+                      >
+                        <Activity className="w-3.5 h-3.5" />
+                        {t?.healthOpenAnalytics || "Open Symptom Tracker & Analytics"}
+                        <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 list-disc ps-4">
-                  {topic.questionsForDoctor.map((q, idx) => (
-                    <li key={idx}>{q}</li>
-                  ))}
-                </ul>
+
+                {topic.questionsForDoctor?.length > 0 && (
+                  <div className="mt-5 bg-white/[0.08] backdrop-blur-md border border-white/15 rounded-xl p-4">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <p className="text-xs font-semibold text-brand-200 inline-flex items-center gap-1.5">
+                        <ClipboardCheck className="w-3.5 h-3.5" />
+                        {t?.healthQuestionsTitle || "Questions for Your Appointment"}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyQuestions(topic)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand-200 hover:text-white whitespace-nowrap transition"
+                      >
+                        {copiedId === topic.id ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-300" />
+                            {t?.copied || "Copied"}
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            {t?.aiCopy || "Copy"}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <ul className="space-y-1.5 text-xs text-slate-100 list-disc ps-4">
+                      {topic.questionsForDoctor.map((q, idx) => (
+                        <li key={idx} className="leading-relaxed">
+                          {q}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        ))}
+            </ModuleArtworkCard>
+          );
+        })}
       </div>
     </div>
   );
 }
+

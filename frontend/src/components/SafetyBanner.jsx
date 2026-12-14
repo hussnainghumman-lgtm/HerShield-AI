@@ -15,7 +15,7 @@ export default function SafetyBanner() {
   } = useRegion();
 
   return (
-    <div className="bg-navy-900 dark:bg-slate-950 text-slate-100 text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 border-b border-brand-700/40 dark:border-slate-800 print:hidden">
+    <div className="bg-gradient-to-r from-navy-950 via-brand-950 to-navy-950 text-slate-100 text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4 border-b border-brand-500/30 print:hidden">
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-1.5 sm:gap-2">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-200 shrink-0" />

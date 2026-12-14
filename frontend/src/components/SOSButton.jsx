@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { Link } from "react-router-dom";
 import {
   ShieldAlert,
   CheckCircle2,
@@ -14,30 +15,39 @@ import {
   Radio,
   Mic,
   MicOff,
+  PhoneCall,
+  PhoneIncoming,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
 import { contactsService } from "../services/contactsService";
 import { useVoiceDictation } from "../hooks/useVoiceDictation";
 import { appendTranscript } from "../utils/voiceUtils";
+import {
+  extractDialablePhone,
+  buildSmsHref,
+  buildMailtoHref,
+} from "../utils/phoneUtils";
+import { contactsPillarImg } from "../assets/pillarImages";
+import ModuleArtworkCard from "./ModuleArtworkCard";
 import ImmediateDangerCallout from "./ImmediateDangerCallout";
+import FakeCallModal from "./FakeCallModal";
 
 const DEFAULT_SOS_TEXT =
   "SOS! I need help right now. Please check my location and contact me immediately.";
 
-function extractDialablePhone(phoneNote) {
-  if (typeof phoneNote !== "string") return "";
-  const cleaned = phoneNote.replace(/[^\d+]/g, "");
-  const digitsOnly = cleaned.replace(/\D/g, "");
-  return digitsOnly.length >= 5 ? cleaned : "";
-}
-
-export default function SOSButton() {
+export default function SOSButton({
+  defaultActive = false,
+  inModal = false,
+  onCloseModal,
+}) {
   const { user } = useAuth();
   const { language, t } = useRegion() || {};
 
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(Boolean(defaultActive));
   const [sosText, setSosText] = useState("");
+  const [selectedPreset, setSelectedPreset] = useState("urgent");
+  const [recipientMode, setRecipientMode] = useState("single"); // "single" | "all"
   const [localCoords, setLocalCoords] = useState(null);
   const [locStatus, setLocStatus] = useState("");
   const [capturingLoc, setCapturingLoc] = useState(false);
@@ -46,15 +56,18 @@ export default function SOSButton() {
   const [selectedContactId, setSelectedContactId] = useState("");
   const [copied, setCopied] = useState(false);
   const [shareFeedback, setShareFeedback] = useState("");
-  const [activatedAt, setActivatedAt] = useState("");
+  const [activatedAt, setActivatedAt] = useState(() =>
+    defaultActive ? new Date().toLocaleTimeString() : ""
+  );
 
   const [liveSession, setLiveSession] = useState(null);
   const [creatingLiveShare, setCreatingLiveShare] = useState(false);
+  const [fakeCallOpen, setFakeCallOpen] = useState(false);
 
   const watchIdRef = useRef(null);
   const liveSessionRef = useRef(null);
   const creatingLiveRef = useRef(false);
-  const activeRef = useRef(false);
+  const activeRef = useRef(Boolean(defaultActive));
 
   useEffect(() => {
     liveSessionRef.current = liveSession;
@@ -64,10 +77,33 @@ export default function SOSButton() {
     activeRef.current = active;
   }, [active]);
 
+  const primaryContact = contacts[0] || null;
   const selectedContact =
-    contacts.find((c) => c.id === selectedContactId) || contacts[0] || null;
+    contacts.find((c) => c.id === selectedContactId) || primaryContact || null;
 
   const defaultSosPrompt = t?.sosDefaultText || DEFAULT_SOS_TEXT;
+  const presets = [
+    {
+      id: "walking",
+      label: t?.sosPresetWalkingLabel || "Walking Home",
+      text:
+        t?.sosPresetWalkingText ||
+        "I'm walking home now—sharing my live location so you can keep an eye on my route.",
+    },
+    {
+      id: "checkin",
+      label: t?.sosPresetCheckInLabel || "Check-In",
+      text:
+        t?.sosPresetCheckInText ||
+        "Please call or check in with me when you see this. Here is my current location.",
+    },
+    {
+      id: "urgent",
+      label: t?.sosPresetUrgentLabel || "Urgent Help",
+      text: defaultSosPrompt,
+    },
+  ];
+
   const {
     listening: voiceListening,
     interimText: voiceInterim,
@@ -78,6 +114,7 @@ export default function SOSButton() {
   } = useVoiceDictation({
     language: language || "en",
     onTranscript: (spoken) => {
+      setSelectedPreset("custom");
       setSosText((prev) =>
         appendTranscript(prev, spoken, {
           replaceIfDefault: true,
@@ -299,6 +336,12 @@ export default function SOSButton() {
     );
   }, [createOrUpdateLiveShare]);
 
+  useEffect(() => {
+    if (defaultActive) {
+      startLocationTracking();
+    }
+  }, [defaultActive, startLocationTracking]);
+
   const handleActivateSos = () => {
     setCopied(false);
     setShareFeedback("");
@@ -318,42 +361,66 @@ export default function SOSButton() {
     stopVoiceListening();
     clearVoiceError();
     stopTracking();
+    onCloseModal?.();
   };
+
+  const isAllMode = recipientMode === "all" && contacts.length > 1;
+  const activeRecipients = isAllMode
+    ? contacts
+    : selectedContact
+    ? [selectedContact]
+    : [];
 
   const mapUrl = localCoords
     ? `https://www.google.com/maps?q=${localCoords.lat},${localCoords.lng}`
     : "";
 
-  const recipientPrefix = selectedContact
+  const recipientPrefix = isAllMode
+    ? `${contacts.map((c) => c.name).join(", ")} — `
+    : selectedContact
     ? `Hi ${selectedContact.name}, `
     : "";
 
-  const cleanBodyText = sosText.trim() || t?.sosDefaultText || DEFAULT_SOS_TEXT;
+  const cleanBodyText = sosText.trim() || defaultSosPrompt;
   const compiledMessage = localCoords
     ? `${recipientPrefix}${cleanBodyText}\nMy location: ${localCoords.lat}, ${localCoords.lng}\nMap link: ${mapUrl}${
         liveSession?.url ? `\nLive tracking (30 min): ${liveSession.url}` : ""
       }`
     : `${recipientPrefix}${cleanBodyText}`;
 
+  const primaryPhone = extractDialablePhone(primaryContact?.phoneNote);
+  const selectedPhone = extractDialablePhone(selectedContact?.phoneNote);
+  const callTarget = selectedPhone
+    ? selectedContact
+    : primaryPhone
+    ? primaryContact
+    : null;
+  const callHref = callTarget
+    ? `tel:${extractDialablePhone(callTarget.phoneNote)}`
+    : "";
+
+  const dialableContacts = contacts
+    .map((c) => ({ ...c, dialPhone: extractDialablePhone(c.phoneNote) }))
+    .filter((c) => Boolean(c.dialPhone));
+
+  const recipientPhones = activeRecipients.map((c) => c.phoneNote);
+  const recipientEmails = activeRecipients.map((c) => c.email);
+
   const contactEmail =
     typeof selectedContact?.email === "string" &&
     selectedContact.email.includes("@")
       ? selectedContact.email.trim()
       : "";
+  const contactPhone = selectedPhone;
+  const whatsappDigits =
+    !isAllMode && contactPhone ? contactPhone.replace(/\D/g, "") : "";
 
-  const contactPhone = extractDialablePhone(selectedContact?.phoneNote);
-  const whatsappDigits = contactPhone ? contactPhone.replace(/\D/g, "") : "";
-
-  const mailtoHref = contactEmail
-    ? `mailto:${encodeURIComponent(contactEmail)}?subject=${encodeURIComponent(
-        "SOS! I Need Help"
-      )}&body=${encodeURIComponent(compiledMessage)}`
-    : "";
-
-  const smsHref = contactPhone
-    ? `sms:${contactPhone}?body=${encodeURIComponent(compiledMessage)}`
-    : `sms:?body=${encodeURIComponent(compiledMessage)}`;
-
+  const mailtoHref = buildMailtoHref(
+    recipientEmails,
+    "SOS! I Need Help",
+    compiledMessage
+  );
+  const smsHref = buildSmsHref(recipientPhones, compiledMessage);
   const whatsappHref = whatsappDigits
     ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(compiledMessage)}`
     : `https://wa.me/?text=${encodeURIComponent(compiledMessage)}`;
@@ -365,7 +432,11 @@ export default function SOSButton() {
     try {
       await navigator.clipboard.writeText(compiledMessage);
       setCopied(true);
-      setShareFeedback("SOS alert and location copied to clipboard.");
+      setShareFeedback(
+        isAllMode
+          ? `SOS alert for ${contacts.length} contacts copied to clipboard.`
+          : "SOS alert and location copied to clipboard."
+      );
       setTimeout(() => setCopied(false), 1800);
     } catch {
       setShareFeedback("Clipboard is unavailable in this browser.");
@@ -381,7 +452,9 @@ export default function SOSButton() {
         ...(mapUrl ? { url: mapUrl } : {}),
       });
       setShareFeedback(
-        selectedContact
+        isAllMode
+          ? `Share sheet opened for ${contacts.length} contacts.`
+          : selectedContact
           ? `Share sheet opened for ${selectedContact.name}.`
           : "Share sheet opened."
       );
@@ -392,316 +465,484 @@ export default function SOSButton() {
     }
   };
 
+  const firstName = (name) => (name || "").trim().split(/\s+/)[0] || "Contact";
+
   return (
-    <div className="my-4 rounded-2xl border border-red-200 dark:border-red-900/70 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-      {/* Main SOS Bar */}
-      <div className="px-5 py-4 bg-gradient-to-r from-red-50 via-white to-slate-50 dark:from-red-950/40 dark:via-slate-900 dark:to-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <ShieldAlert className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-navy-900 dark:text-slate-100">
-              {t?.sosTitle || "Emergency SOS"}
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-              {t?.sosDesc ||
-                "Press SOS to immediately capture your GPS location and prepare an \"I need help\" alert to send to a trusted contact."}
-            </p>
-          </div>
-        </div>
-
-        <div className="shrink-0">
-          {!active ? (
-            <button
-              type="button"
-              onClick={handleActivateSos}
-              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition focus:outline-none focus:ring-2 focus:ring-red-400"
-            >
-              {t?.sosBtnActivate || "SOS — I Need Help"}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleEndSos}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
-            >
-              <X className="w-3.5 h-3.5" />
-              {t?.sosBtnEnd || "End SOS"}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Always-visible highlighted emergency call bar when drawer is closed */}
-      {!active && (
-        <div className="px-5 py-3 border-t border-red-100 dark:border-red-900/50 bg-red-50/40 dark:bg-red-950/20">
-          <ImmediateDangerCallout />
-        </div>
-      )}
-
-      {/* Active SOS Drawer */}
-      {active && (
-        <div className="px-5 py-4 border-t border-red-100 dark:border-red-900/50 bg-slate-50 dark:bg-slate-950/60 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-red-700 dark:text-red-300">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              {t?.sosReadyAt || "SOS Ready at"} {activatedAt}
+    <>
+      <ModuleArtworkCard
+        image={contactsPillarImg}
+        imagePosition="object-center"
+        scrimVariant="deep"
+        className={inModal ? "border-brand-300/30 shadow-2xl" : "my-4 border-red-400/30"}
+      >
+        {/* Main SOS Bar */}
+        <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-red-600/30 border border-red-400/40">
+              <ShieldAlert className="w-5 h-5" />
             </div>
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {t?.sosDispatchHint ||
-                "Tap Share, WhatsApp, SMS, or Email below to send immediately"}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            {/* Step 1: Trusted Contact */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
-              <p className="font-semibold text-navy-900 dark:text-slate-100 inline-flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-brand-700 dark:text-brand-400" />
-                {t?.sosTrustedContact || "Trusted Contact"}
+            <div>
+              <h2 className="text-base font-bold text-white">
+                {t?.sosTitle || "Emergency SOS"}
+              </h2>
+              <p className="text-xs text-slate-200 mt-0.5 max-w-xl">
+                {t?.sosDesc ||
+                  'Press SOS to immediately capture your GPS location and prepare an "I need help" alert to send or call a trusted contact.'}
               </p>
-              {contacts.length > 0 ? (
-                <div className="space-y-1.5">
-                  <select
-                    value={selectedContact?.id || ""}
-                    onChange={(e) => setSelectedContactId(e.target.value)}
-                    aria-label="Select trusted contact to alert"
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-navy-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  >
-                    {contacts.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.relationship})
-                        {c.isPrimary ? ` ★ ${t?.contactsPrimaryBadge || "Primary"}` : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                    {contactEmail || contactPhone
-                      ? [contactPhone, contactEmail].filter(Boolean).join(" • ")
-                      : t?.sosNoContactDetails ||
-                        "No phone or email saved on this contact yet."}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-slate-600 dark:text-slate-300">
-                  {user
-                    ? t?.sosNoContactsSignedIn ||
-                      "No trusted contacts saved yet. You can still send via WhatsApp, SMS, Share, or Copy."
-                    : t?.sosNoContactsGuest ||
-                      "Sign in to pre-fill your trusted contact, or send directly via Share, WhatsApp, or SMS."}
-                </p>
-              )}
-            </div>
-
-            {/* Step 2: Live Location */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold text-navy-900 dark:text-slate-100 inline-flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-red-600" />
-                  {t?.sosYourLocation || "Your Location"}
-                </p>
-                <button
-                  type="button"
-                  onClick={startLocationTracking}
-                  disabled={capturingLoc}
-                  className="text-[11px] font-semibold text-brand-700 dark:text-brand-400 hover:underline disabled:opacity-50"
-                >
-                  {capturingLoc
-                    ? t?.sosLocating || "Locating..."
-                    : localCoords
-                    ? t?.sosRefreshGps || "Refresh GPS"
-                    : t?.sosRetryGps || "Retry GPS"}
-                </button>
-              </div>
-              {localCoords ? (
-                <div className="space-y-1.5">
-                  <p className="text-slate-700 dark:text-slate-200 font-medium tabular-nums">
-                    {localCoords.lat}, {localCoords.lng}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <a
-                      href={mapUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 dark:text-brand-400 hover:underline"
-                    >
-                      {t?.sosOpenMapPin || "Open Map Pin"}
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                    {creatingLiveShare ? (
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {t?.sosCreatingLive || "Creating live link..."}
-                      </span>
-                    ) : liveSession?.url ? (
-                      <a
-                        href={liveSession.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
-                      >
-                        <Radio className="w-3 h-3" />
-                        {t?.sosLiveTrackActive || "Live Track Active"}
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-              ) : (
-                <p className="text-slate-600 dark:text-slate-300">
-                  {locStatus || t?.sosDetectingBrowser || "Detecting your browser location..."}
-                </p>
-              )}
-            </div>
-
-            {/* Step 3: SOS Message & Send Options */}
-            <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold text-navy-900 dark:text-slate-100">
-                  {t?.sosMessageTitle || "SOS Message"}
-                </p>
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={toggleVoiceListening}
-                    aria-label={
-                      voiceListening
-                        ? t?.voiceStop || "Stop voice"
-                        : t?.voiceStart || "Voice input"
-                    }
-                    className={`inline-flex items-center gap-1 text-[11px] font-semibold transition ${
-                      voiceListening
-                        ? "text-rose-700 animate-pulse"
-                        : "text-brand-700 dark:text-brand-400 hover:underline"
-                    }`}
-                  >
-                    {voiceListening ? (
-                      <>
-                        <MicOff className="w-3 h-3" />
-                        {t?.voiceStop || "Stop voice"}
-                      </>
-                    ) : (
-                      <>
-                        <Mic className="w-3 h-3" />
-                        {t?.voiceStart || "Voice input"}
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCopyMessage}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 dark:text-brand-400 hover:underline"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="w-3 h-3 text-emerald-600" />
-                        {t?.copied || "Copied"}
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3" />
-                        {t?.copyAlert || "Copy Alert"}
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <textarea
-                rows={2}
-                value={sosText || defaultSosPrompt}
-                onChange={(e) => setSosText(e.target.value)}
-                aria-label="SOS message"
-                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-navy-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"
-              />
-
-              {(voiceListening || sosVoiceErrorText) && (
-                <div
-                  className={`text-[11px] flex flex-wrap items-center gap-2 ${
-                    sosVoiceErrorText ? "text-amber-700 dark:text-amber-300" : "text-rose-700 dark:text-rose-300"
-                  }`}
-                >
-                  <span>
-                    {sosVoiceErrorText ||
-                      `${t?.voiceListening || "Listening..."}${
-                        voiceInterim ? ` ${voiceInterim}` : ""
-                      }`}
-                  </span>
-                  {voiceError === "iframeBlocked" && typeof window !== "undefined" && (
-                    <a
-                      href={window.location.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold underline text-brand-700 dark:text-brand-300"
-                    >
-                      {t?.openInNewTab || "Open in New Tab"}
-                    </a>
-                  )}
-                </div>
-              )}
-
-              <div className="flex flex-wrap gap-1.5">
-                {canUseWebShare && (
-                  <button
-                    type="button"
-                    onClick={handleNativeShare}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold transition"
-                  >
-                    <Share2 className="w-3 h-3" />
-                    {t?.shareNow || "Share Now"}
-                  </button>
-                )}
-
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition"
-                >
-                  <MessageSquare className="w-3 h-3" />
-                  {t?.whatsapp || "WhatsApp"}
-                </a>
-
-                <a
-                  href={smsHref}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-[11px] font-semibold transition"
-                >
-                  <MessageSquare className="w-3 h-3" />
-                  {t?.sms || "SMS"}
-                </a>
-
-                {mailtoHref && (
-                  <a
-                    href={mailtoHref}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-semibold transition"
-                  >
-                    <Mail className="w-3 h-3" />
-                    {t?.emailLabel || "Email"}
-                  </a>
-                )}
-              </div>
-
-              {shareFeedback && (
-                <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                  {shareFeedback}
-                </p>
-              )}
             </div>
           </div>
 
-          <ImmediateDangerCallout
-            className="mt-1"
-            rightAction={
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {primaryPhone && primaryContact && (
+              <a
+                href={`tel:${primaryPhone}`}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/40 text-white text-xs font-bold whitespace-nowrap shadow-sm transition"
+                title={`Call ${primaryContact.name}`}
+              >
+                <PhoneCall className="w-3.5 h-3.5 shrink-0" />
+                {t?.sosCallLabel || "Call"} {firstName(primaryContact.name)}
+              </a>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setFakeCallOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-xs font-semibold whitespace-nowrap transition"
+              title="Trigger a realistic simulated incoming phone call screen"
+            >
+              <PhoneIncoming className="w-3.5 h-3.5 shrink-0 text-brand-200" />
+              {t?.sosFakeCallBtn || "Fake Call"}
+            </button>
+
+            {!active ? (
+              <button
+                type="button"
+                onClick={handleActivateSos}
+                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 border border-red-400/40 text-white text-sm font-bold shadow-lg shadow-red-600/25 whitespace-nowrap transition focus:outline-none focus:ring-2 focus:ring-red-400"
+              >
+                {t?.sosBtnActivate || "SOS — I Need Help"}
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={handleEndSos}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-semibold whitespace-nowrap transition"
               >
-                {t?.sosBtnEnd || "End SOS"}
+                <X className="w-3.5 h-3.5 shrink-0" />
+                {inModal ? t?.contactsCancel || "Close" : t?.sosBtnEnd || "End SOS"}
               </button>
-            }
-          />
+            )}
+          </div>
         </div>
-      )}
-    </div>
+
+        {/* Always-visible highlighted emergency call bar when drawer is closed */}
+        {!active && (
+          <div className="px-5 py-3 border-t border-white/15 bg-navy-950/45 backdrop-blur-md">
+            <ImmediateDangerCallout />
+          </div>
+        )}
+
+        {/* Active SOS Drawer */}
+        {active && (
+          <div className="px-5 py-4 border-t border-white/15 bg-navy-950/55 backdrop-blur-md space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+                <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                <span>
+                  {t?.sosReadyAt || "SOS Ready at"} {activatedAt}
+                </span>
+              </div>
+              <span className="text-[11px] font-medium text-slate-300">
+                {t?.sosDispatchHint ||
+                  "Tap Call, Share, WhatsApp, SMS, or Email below"}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              {/* Step 1: Trusted Contact & Calling */}
+              <div className="bg-white/[0.08] backdrop-blur-md rounded-xl border border-white/15 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-white inline-flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-brand-200 shrink-0" />
+                    {t?.sosTrustedContact || "Trusted Contact"}
+                  </p>
+
+                  {contacts.length > 1 && (
+                    <div className="inline-flex items-center rounded-lg bg-navy-950/70 p-0.5 border border-white/15">
+                      <button
+                        type="button"
+                        onClick={() => setRecipientMode("single")}
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition ${
+                          !isAllMode
+                            ? "bg-brand-600 text-white"
+                            : "text-slate-300 hover:text-white"
+                        }`}
+                      >
+                        {t?.sosSingleMode || "Single"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRecipientMode("all")}
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums transition ${
+                          isAllMode
+                            ? "bg-brand-600 text-white"
+                            : "text-slate-300 hover:text-white"
+                        }`}
+                      >
+                        {t?.sosAllMode || "All"} ({contacts.length})
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {contacts.length > 0 ? (
+                  isAllMode ? (
+                    <div className="space-y-2">
+                      <p className="text-[11px] text-slate-200">
+                        Alerting all{" "}
+                        <strong className="text-white tabular-nums">
+                          {contacts.length}
+                        </strong>{" "}
+                        saved contacts via SMS, Email, or Copy/Share.
+                      </p>
+
+                      {dialableContacts.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {dialableContacts.slice(0, 3).map((c) => (
+                            <a
+                              key={c.id}
+                              href={`tel:${c.dialPhone}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[11px] font-semibold whitespace-nowrap transition"
+                            >
+                              <PhoneCall className="w-3 h-3 shrink-0" />
+                              {t?.sosCallLabel || "Call"} {firstName(c.name)}
+                            </a>
+                          ))}
+                        </div>
+                      ) : (
+                        <Link
+                          to="/contacts"
+                          onClick={inModal ? onCloseModal : undefined}
+                          className="inline-block text-[11px] font-semibold text-brand-200 hover:text-white underline"
+                        >
+                          {t?.sosAddPhonePrompt ||
+                            "Add phone numbers in Trusted Contacts for one-tap calling"}
+                        </Link>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <select
+                        value={selectedContact?.id || ""}
+                        onChange={(e) => setSelectedContactId(e.target.value)}
+                        aria-label="Select trusted contact to alert"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-white/20 bg-navy-950/80 text-xs text-white focus:outline-none focus:ring-2 focus:ring-brand-400"
+                      >
+                        {contacts.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name} ({c.relationship})
+                            {c.isPrimary ? ` ★ ${t?.contactsPrimaryBadge || "Primary"}` : ""}
+                          </option>
+                        ))}
+                      </select>
+
+                      {contactPhone ? (
+                        <a
+                          href={`tel:${contactPhone}`}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+                        >
+                          <PhoneCall className="w-3.5 h-3.5 shrink-0" />
+                          {t?.sosCallLabel || "Call"} {selectedContact.name} ({contactPhone})
+                        </a>
+                      ) : (
+                        <p className="text-[11px] text-amber-200 leading-snug">
+                          No phone saved for {selectedContact?.name}.{" "}
+                          <Link
+                            to="/contacts"
+                            onClick={inModal ? onCloseModal : undefined}
+                            className="underline font-semibold text-white hover:text-brand-200"
+                          >
+                            Add phone number
+                          </Link>
+                        </p>
+                      )}
+
+                      {(contactEmail || contactPhone) && (
+                        <p className="text-[11px] text-slate-300 truncate">
+                          {[contactPhone, contactEmail].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
+                    </div>
+                  )
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-slate-200 leading-relaxed">
+                      {user
+                        ? t?.sosNoContactsSignedIn ||
+                          "No trusted contacts saved yet. You can still send via WhatsApp, SMS, Share, or Copy."
+                        : t?.sosNoContactsGuest ||
+                          "Sign in to call or pre-fill your trusted contacts, or send directly via Share, WhatsApp, or SMS."}
+                    </p>
+                    <Link
+                      to={user ? "/contacts" : "/login"}
+                      onClick={inModal ? onCloseModal : undefined}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-200 hover:text-white underline"
+                    >
+                      {user ? "Add Trusted Contact" : "Log in to access saved contacts"}
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* Step 2: Live Location */}
+              <div className="bg-white/[0.08] backdrop-blur-md rounded-xl border border-white/15 p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-white inline-flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-rose-300 shrink-0" />
+                    {t?.sosYourLocation || "Your Location"}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={startLocationTracking}
+                    disabled={capturingLoc}
+                    className="text-[11px] font-semibold text-brand-200 hover:text-white hover:underline disabled:opacity-50"
+                  >
+                    {capturingLoc
+                      ? t?.sosLocating || "Locating..."
+                      : localCoords
+                      ? t?.sosRefreshGps || "Refresh GPS"
+                      : t?.sosRetryGps || "Retry GPS"}
+                  </button>
+                </div>
+                {localCoords ? (
+                  <div className="space-y-1.5">
+                    <p className="text-white font-semibold tabular-nums">
+                      {localCoords.lat}, {localCoords.lng}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <a
+                        href={mapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-200 hover:text-white hover:underline"
+                      >
+                        {t?.sosOpenMapPin || "Open Map Pin"}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      {creatingLiveShare ? (
+                        <span className="text-[11px] text-slate-300">
+                          {t?.sosCreatingLive || "Creating live link..."}
+                        </span>
+                      ) : liveSession?.url ? (
+                        <a
+                          href={liveSession.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 hover:underline"
+                        >
+                          <Radio className="w-3 h-3" />
+                          {t?.sosLiveTrackActive || "Live Track Active"}
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-slate-200 leading-relaxed">
+                    {locStatus || t?.sosDetectingBrowser || "Detecting your browser location..."}
+                  </p>
+                )}
+              </div>
+
+              {/* Step 3: SOS Message Presets & Send Options */}
+              <div className="bg-white/[0.08] backdrop-blur-md rounded-xl border border-white/15 p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-white">
+                    {t?.sosMessageTitle || "SOS Message"}
+                  </p>
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={toggleVoiceListening}
+                      aria-label={
+                        voiceListening
+                          ? t?.voiceStop || "Stop voice"
+                          : t?.voiceStart || "Voice input"
+                      }
+                      className={`inline-flex items-center gap-1 text-[11px] font-semibold transition ${
+                        voiceListening
+                          ? "text-rose-300 animate-pulse"
+                          : "text-brand-200 hover:text-white hover:underline"
+                      }`}
+                    >
+                      {voiceListening ? (
+                        <>
+                          <MicOff className="w-3 h-3" />
+                          {t?.voiceStop || "Stop voice"}
+                        </>
+                      ) : (
+                        <>
+                          <Mic className="w-3 h-3" />
+                          {t?.voiceStart || "Voice input"}
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyMessage}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-200 hover:text-white hover:underline"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="w-3 h-3 text-emerald-300" />
+                          {t?.copied || "Copied"}
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3" />
+                          {t?.copyAlert || "Copy Alert"}
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Preset Quick Messages */}
+                <div className="flex flex-wrap gap-1.5">
+                  {presets.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedPreset(preset.id);
+                        setSosText(preset.text);
+                      }}
+                      className={`px-2 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap transition ${
+                        selectedPreset === preset.id
+                          ? "bg-brand-600 text-white border-brand-300/40"
+                          : "bg-white/10 text-slate-200 border-white/15 hover:bg-white/20"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                <textarea
+                  rows={2}
+                  value={sosText || defaultSosPrompt}
+                  onChange={(e) => {
+                    setSelectedPreset("custom");
+                    setSosText(e.target.value);
+                  }}
+                  aria-label="SOS message"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-white/20 bg-navy-950/80 text-xs text-white focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"
+                />
+
+                {(voiceListening || sosVoiceErrorText) && (
+                  <div
+                    className={`text-[11px] flex flex-wrap items-center gap-2 ${
+                      sosVoiceErrorText ? "text-amber-300" : "text-rose-300"
+                    }`}
+                  >
+                    <span>
+                      {sosVoiceErrorText ||
+                        `${t?.voiceListening || "Listening..."}${
+                          voiceInterim ? ` ${voiceInterim}` : ""
+                        }`}
+                    </span>
+                    {voiceError === "iframeBlocked" && typeof window !== "undefined" && (
+                      <a
+                        href={window.location.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold underline text-brand-200 hover:text-white"
+                      >
+                        {t?.openInNewTab || "Open in New Tab"}
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-1.5">
+                  {callHref && (
+                    <a
+                      href={callHref}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold whitespace-nowrap transition"
+                    >
+                      <PhoneCall className="w-3 h-3 shrink-0" />
+                      {t?.sosCallLabel || "Call"} {firstName(callTarget?.name)}
+                    </a>
+                  )}
+
+                  {canUseWebShare && (
+                    <button
+                      type="button"
+                      onClick={handleNativeShare}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold whitespace-nowrap transition"
+                    >
+                      <Share2 className="w-3 h-3 shrink-0" />
+                      {t?.shareNow || "Share Now"}
+                    </button>
+                  )}
+
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold whitespace-nowrap transition"
+                  >
+                    <MessageSquare className="w-3 h-3 shrink-0" />
+                    {t?.whatsapp || "WhatsApp"}
+                  </a>
+
+                  <a
+                    href={smsHref}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11px] font-semibold whitespace-nowrap transition"
+                  >
+                    <MessageSquare className="w-3 h-3 shrink-0" />
+                    {isAllMode ? `${t?.sms || "SMS"} (${t?.sosAllMode || "All"})` : t?.sms || "SMS"}
+                  </a>
+
+                  {mailtoHref && (
+                    <a
+                      href={mailtoHref}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-semibold whitespace-nowrap transition"
+                    >
+                      <Mail className="w-3 h-3 shrink-0" />
+                      {t?.emailLabel || "Email"}
+                    </a>
+                  )}
+                </div>
+
+                {shareFeedback && (
+                  <p className="text-[11px] font-medium text-emerald-300">
+                    {shareFeedback}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <ImmediateDangerCallout
+              className="mt-1"
+              rightAction={
+                <button
+                  type="button"
+                  onClick={handleEndSos}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
+                >
+                  {inModal ? t?.contactsCancel || "Close" : t?.sosBtnEnd || "End SOS"}
+                </button>
+              }
+            />
+          </div>
+        )}
+      </ModuleArtworkCard>
+
+      <FakeCallModal
+        open={fakeCallOpen}
+        onClose={() => setFakeCallOpen(false)}
+        defaultCallerName={primaryContact?.name || ""}
+      />
+    </>
   );
 }

@@ -2,7 +2,7 @@
 
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Database Architecture:** Four-Tier Polyglot Persistence (Cloud Firestore + Cloud SQL PostgreSQL + Ephemeral Server RAM + Browser Offline Cache)  
-**Date Updated:** 11 December 2026
+**Date Updated:** 14 December 2026
 
 ---
 
@@ -129,7 +129,7 @@ erDiagram
 ## 4. Cloud Firestore Schema & Security Isolation
 
 - **`users/{uid}`:** Stores `name`, `email`, `safetyStatus`, `createdAt`, `lastCheckIn`.
-- **`users/{uid}/contacts/{contactId}`:** Stores `name`, `relationship`, `phoneNote`, `email`, `isPrimary`, `createdAt`.
+- **`users/{uid}/contacts/{contactId}`:** Stores `name`, `relationship`, `phoneNote` (also parsed by `extractDialablePhone` for one-tap `tel:` dialing and single/all-contact SOS SMS & WhatsApp alerts), `email`, `isPrimary`, `createdAt`.
 - **Transactional Integrity (`contactsService.js`):** Promoting or creating a primary contact runs inside a Firestore `writeBatch`, unsetting `isPrimary: false` on sibling contacts in the same commit.
 - **Seed Baseline (`scripts/seedFictionalUsers.js`):** Deterministic generator for `100` fictional users (`hershield-demo-user-001`..`100`) and `200` trusted contacts (`--dry-run`, batch `auth.importUsers`, `--cleanup`).
 

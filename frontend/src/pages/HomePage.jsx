@@ -17,6 +17,13 @@ import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
 import SOSButton from "../components/SOSButton";
 import NearbyHelpExplorer from "../components/NearbyHelpExplorer";
+import {
+  aiPillarImg,
+  contactsPillarImg,
+  locationPillarImg,
+  educationPillarImg,
+  healthPillarImg,
+} from "../assets/pillarImages";
 
 export default function HomePage() {
   const { user, loading } = useAuth();
@@ -30,6 +37,8 @@ export default function HomePage() {
         "Explore guidance on personal safety planning, digital privacy, and available support options.",
       icon: Bot,
       to: "/assistant",
+      image: aiPillarImg,
+      spanClass: "lg:col-span-2",
     },
     {
       title: t?.pillarContactsTitle || "Trusted Contacts Network",
@@ -38,6 +47,8 @@ export default function HomePage() {
         "Save your trusted contacts so you can alert them in one tap via SOS, WhatsApp, SMS, or Email.",
       icon: Users,
       to: "/contacts",
+      image: contactsPillarImg,
+      spanClass: "lg:col-span-2",
     },
     {
       title: t?.pillarLocationTitle || "My Location & Nearby Help",
@@ -46,6 +57,8 @@ export default function HomePage() {
         "View your location on an interactive map and discover nearby police stations, hospitals, pharmacies and women's support services.",
       icon: MapPin,
       to: "/location",
+      image: locationPillarImg,
+      spanClass: "lg:col-span-2",
     },
     {
       title: t?.pillarEducationTitle || "Education & Awareness",
@@ -54,6 +67,8 @@ export default function HomePage() {
         "Explore learning modules on situational awareness, online safety, and bystander support.",
       icon: BookOpen,
       to: "/education",
+      image: educationPillarImg,
+      spanClass: "lg:col-span-3",
     },
     {
       title: t?.pillarHealthTitle || "Women's Health Hub",
@@ -62,6 +77,8 @@ export default function HomePage() {
         "Explore supportive wellness information, cycle literacy, and preventive care resources.",
       icon: HeartPulse,
       to: "/health",
+      image: healthPillarImg,
+      spanClass: "md:col-span-2 lg:col-span-3",
     },
   ];
 
@@ -155,29 +172,47 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {pillars.map(({ title, desc, icon: Icon, to }) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
+          {pillars.map(({ title, desc, icon: Icon, to, image, spanClass }) => (
             <Link
               key={to}
               to={to}
-              className="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 hover:border-brand-500 hover:shadow-md transition flex flex-col justify-between"
+              className={`group relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 p-6 sm:p-7 min-h-[250px] hover:border-brand-500 hover:shadow-xl transition-all duration-300 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${spanClass}`}
             >
-              <div>
-                <div className="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center mb-4 group-hover:bg-brand-700 group-hover:text-white transition">
+              <img
+                src={image}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover object-center opacity-85 group-hover:scale-105 group-hover:opacity-95 transition-all duration-500 ease-out"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/75 to-navy-950/35 group-hover:from-navy-950/90 group-hover:via-navy-950/65 group-hover:to-navy-950/25 transition-colors duration-300"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-tr from-brand-800/35 via-transparent to-brand-500/15 opacity-80 group-hover:opacity-100 transition-opacity duration-300"
+              />
+
+              <div className="relative z-10">
+                <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-brand-200 flex items-center justify-center mb-5 group-hover:bg-brand-600 group-hover:border-brand-400 group-hover:text-white group-hover:scale-105 transition-all duration-300">
                   <Icon className="w-5 h-5" />
                 </div>
 
-                <h3 className="text-lg font-bold text-navy-900 dark:text-slate-100">
+                <h3 className="text-lg font-bold text-white tracking-tight">
                   {title}
                 </h3>
 
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="mt-2 text-sm text-slate-200 leading-relaxed max-w-md">
                   {desc}
                 </p>
               </div>
 
-              <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 dark:text-brand-300">
-                {t?.exploreAction || "Explore"} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              <span className="relative z-10 mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-200 group-hover:text-white transition-colors">
+                {t?.exploreAction || "Explore"}{" "}
+                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
               </span>
             </Link>
           ))}

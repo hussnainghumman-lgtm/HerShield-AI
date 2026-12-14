@@ -25,7 +25,7 @@ export default defineConfig({
         display: "standalone",
         orientation: "portrait-primary",
         theme_color: "#6D28D9",
-        background_color: "#DDD6FE",
+        background_color: "#3B1C8A",
         categories: ["lifestyle", "utilities", "education"],
         icons: [
           {

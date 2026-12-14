@@ -4,7 +4,7 @@
 **Evaluated Components:**  
 1. **Runtime AI Feature:** Unified Gemini Safety & Wellness Assistant (`/api/ai/chat`, `/api/ai/chat/stream`)  
 2. **AI-Assisted Development Workflow:** Iterative prompt-driven engineering (`Phase 1` → `Phase 2 Final`)  
-**Date Updated:** 11 December 2026
+**Date Updated:** 14 December 2026
 
 ---
 
@@ -28,7 +28,7 @@ To keep metrics strictly factual:
 - **Rate Limiting:** `aiRateLimiter` caps requests at `20` requests per `60s` sliding window per client IP (`Retry-After` header returned on `429`).
 
 ### 2.2 Runtime Strengths
-1. **Consistent Safety & Clinical Boundaries:** `UNIFIED_ASSISTANT_INSTRUCTION` and all 4 topic presets enforce non-diagnostic framing on health topics and explicitly remind users in danger to call local emergency numbers (`112`, `911`, `999`).
+1. **Consistent & Non-Intrusive Safety Boundaries:** `UNIFIED_ASSISTANT_INSTRUCTION` and all 4 topic presets enforce non-diagnostic framing on health topics while keeping greetings/routine turns concise without repetitive `*Reminder:*` footers—reserving local emergency numbers (`112`, `911`, `999`) for messages indicating urgent danger.
 2. **8-Language Localized Responses:** `buildLocalizedSystemInstruction` injects explicit language directives (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`), backed by browser Web Speech API dictation (`voiceUtils.js`).
 3. **Graceful Degradation:** Handles missing `GEMINI_API_KEY` (`503`), rate limits (`429`), and mid-stream failures cleanly via JSON or SSE error frames without crashing the Express server.
 
@@ -47,12 +47,12 @@ To keep metrics strictly factual:
 |---|---|---|---|
 | **Tier A — Targeted UI / Config Fix** | *"the sign out is going little bit outside cant see it properly"*; *"remove compulsory word from readme"* | Lint `~2s` · Tests `0.34s–0.44s` · Vite Build `~13s–15s` | **1 tool turn** (`view_file` → `replace_file_content` → `compile_applet` + `lint_applet` + `npm test`) |
 | **Tier B — Focused Feature Addition** | *"adding Menstrual Flow and Focus Mode directly into your existing tracker"*; *"highlight 112/110"* | Lint `~2s` · Tests `~0.42s` · Vite Build `~14s` · Server restart + HTTP smoke `<3s` | **2–4 tool turns** spanning schema (`schema.ts`), validation (`pcosValidation.js`), UI, translations, and tests |
-| **Tier C — Multi-Feature Bundle** | *"implement 2 3 4 and 5"* (inline edit + CSV export, offline contacts & saved places, Maps fallback, Dark Mode + compact header) | Full compile + ESLint + `23/23` tests + server restart + curl checks (`~20s` total verification) | **Multi-turn iterative pipeline** across backend routes, utilities, 8-language i18n keys, CSS dark tokens, and unit tests |
-| **Tier D — Cross-Artefact Docs & Diagrams** | *"update diagrams + README + project report"*; *"create Specifications, AI evaluation, Dev logs, DB design, Data pipeline"* | XML parser `<1s` · `npm test` `~0.36s` · Lint + Build `~15s` | **Batch file generation** reading source code directly before writing `.md`, `.svg`, and `.drawio` XML |
+| **Tier C — Multi-Feature Bundle** | *"implement 2 3 4 and 5"* (inline edit + CSV export, offline contacts & saved places, Maps fallback, Dark Mode + compact header); SOS 2.0 + Call Contact + Fake Call + Global Launcher | Full compile + ESLint + `24/24` tests + server restart + curl checks (`~18s–20s` total verification) | **Multi-turn iterative pipeline** across backend routes, utilities, 8-language i18n keys, CSS dark tokens, and unit tests |
+| **Tier D — Cross-Artefact Docs & Diagrams** | *"update diagrams + README + project report"*; *"create Specifications, AI evaluation, Dev logs, DB design, Data pipeline"* | XML parser `<1s` · `npm test` `~0.33s` · Lint + Build `~15s` | **Batch file generation** reading source code directly before writing `.md`, `.svg`, and `.drawio` XML |
 
 ### 3.2 Key Strengths of the AI Development Process
 1. **Grounded Full-Stack Synchronization:** Schema changes in Drizzle (`src/db/schema.ts`), server validation (`lib/pcosValidation.js`), frontend services (`pcosService.js`), 8-language dictionaries (`translations.js`), and unit tests (`tests/app.test.js`) stayed aligned without drift.
-2. **Test-Driven Regression Safety:** Automated tests grew alongside features up to **23/23 passing checks**, catching subtle edge cases such as CSV formula injection, `0` vs `null` clinical severity separation, and mixed-hotel filtering in OSM Overpass queries.
+2. **Test-Driven Regression Safety:** Automated tests grew alongside features up to **24/24 passing checks**, catching subtle edge cases such as CSV formula injection, `0` vs `null` clinical severity separation, phone URI sanitization, and mixed-hotel filtering in OSM Overpass queries.
 3. **Security Hygiene Maintained Throughout:** Zero API secrets or unsafe DOM sinks (`innerHTML`, `eval`) were introduced in client code—enforced continuously by Test #6 (`Security & Data-Leakage Guard`) and ESLint.
 4. **Honest Tool-Constraint Handling:** When headless binary conversion tools (`libreoffice`, `python-docx`, `inkscape`) were absent in the container, editable vector/text artefacts (`.svg`, `.drawio`, `.md`) were updated accurately while avoiding unverified edits to binary `.docx`/`.pptx` files.
 

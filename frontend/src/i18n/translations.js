@@ -72,6 +72,21 @@ const EN = {
     "Press SOS to immediately capture your GPS location and prepare an \"I need help\" alert to send to a trusted contact.",
   sosBtnActivate: "SOS — I Need Help",
   sosBtnEnd: "End SOS",
+  sosCallLabel: "Call",
+  sosFakeCallBtn: "Fake Call",
+  sosSingleMode: "Single",
+  sosAllMode: "All",
+  sosPresetWalkingLabel: "Walking Home",
+  sosPresetWalkingText:
+    "I'm walking home now—sharing my live location so you can keep an eye on my route.",
+  sosPresetCheckInLabel: "Check-In",
+  sosPresetCheckInText:
+    "Please call or check in with me when you see this. Here is my current location.",
+  sosPresetUrgentLabel: "Urgent Help",
+  sosQuickShort: "SOS",
+  sosQuickLabel: "Open Quick Emergency SOS",
+  sosAddPhonePrompt:
+    "Add phone numbers in Trusted Contacts for one-tap calling",
   sosReadyAt: "SOS Ready at",
   sosDispatchHint: "Tap Share, WhatsApp, SMS, or Email below to send immediately",
   sosTrustedContact: "Trusted Contact",
@@ -183,7 +198,7 @@ const EN = {
   aiBanner:
     "Provides general safety, privacy, and wellness preparation information only—not medical diagnosis or emergency dispatch (call 112, 999, or 911 in danger).",
   aiGreeting:
-    "Hello! I am your HerShield AI Assistant. Ask me anything in one conversation—commute safety planning, digital privacy hygiene, preparing questions for a wellness visit, or safe bystander and reporting steps.",
+    "Hello! I'm your HerShield AI Assistant. How can I help with safety, privacy, wellness prep, or support today?",
   aiThinking: "Thinking...",
   aiStarterTopics: "Starter Topics:",
   aiTopicSafety: "Personal Safety",
@@ -543,6 +558,21 @@ const DE = {
     "Drücken Sie SOS, um sofort Ihren GPS-Standort zu erfassen und eine Hilfenachricht für vertrauenswürdige Kontakte vorzubereiten.",
   sosBtnActivate: "SOS — Ich brauche Hilfe",
   sosBtnEnd: "SOS beenden",
+  sosCallLabel: "Anrufen",
+  sosFakeCallBtn: "Täuschungsanruf",
+  sosSingleMode: "Einzeln",
+  sosAllMode: "Alle",
+  sosPresetWalkingLabel: "Heimweg",
+  sosPresetWalkingText:
+    "Ich gehe jetzt nach Hause und teile meinen Live-Standort, damit du meinen Weg im Blick behältst.",
+  sosPresetCheckInLabel: "Check-in",
+  sosPresetCheckInText:
+    "Bitte ruf mich an oder melde dich kurz, sobald du dies siehst. Hier ist mein Standort.",
+  sosPresetUrgentLabel: "Dringende Hilfe",
+  sosQuickShort: "SOS",
+  sosQuickLabel: "Schnell-SOS öffnen",
+  sosAddPhonePrompt:
+    "Telefonnummern bei Vertrauenskontakten hinzufügen für Kurzwahl",
   sosReadyAt: "SOS bereit um",
   sosDispatchHint: "Unten über Teilen, WhatsApp, SMS oder E-Mail sofort senden",
   sosTrustedContact: "Vertrauenskontakt",
@@ -650,7 +680,7 @@ const DE = {
   aiBanner:
     "Bietet nur allgemeine Informationen zu Sicherheit, Privatsphäre und Gesundheit — keine ärztliche Diagnose und kein Notruf (112/110 im Notfall).",
   aiGreeting:
-    "Hallo! Ich bin Ihr HerShield KI-Assistent. Fragen Sie mich in einem Chat alles zu sicherer Wegplanung, digitalem Datenschutz, Arztgesprächen oder Zivilcourage.",
+    "Hallo! Ich bin Ihr HerShield KI-Assistent. Wie kann ich Ihnen heute bei Sicherheit, Privatsphäre oder Gesundheit helfen?",
   aiThinking: "Denkt nach...",
   aiStarterTopics: "Themenvorschläge:",
   aiTopicSafety: "Persönliche Sicherheit",
@@ -1001,6 +1031,21 @@ const FR = {
     "Appuyez sur SOS pour capturer votre position GPS et préparer un message d'alerte à envoyer à un proche.",
   sosBtnActivate: "SOS — J'ai besoin d'aide",
   sosBtnEnd: "Arrêter le SOS",
+  sosCallLabel: "Appeler",
+  sosFakeCallBtn: "Faux appel",
+  sosSingleMode: "Unique",
+  sosAllMode: "Tous",
+  sosPresetWalkingLabel: "Trajet retour",
+  sosPresetWalkingText:
+    "Je rentre chez moi maintenant—je partage ma position en direct pour que tu suives mon trajet.",
+  sosPresetCheckInLabel: "Nouvelles",
+  sosPresetCheckInText:
+    "Appelle-moi ou envoie un message dès que possible. Voici ma position actuelle.",
+  sosPresetUrgentLabel: "Aide urgente",
+  sosQuickShort: "SOS",
+  sosQuickLabel: "Ouvrir le SOS rapide",
+  sosAddPhonePrompt:
+    "Ajoutez des numéros dans Contacts de confiance pour appeler en un geste",
   sosReadyAt: "SOS prêt à",
   sosDispatchHint: "Appuyez sur Partager, WhatsApp, SMS ou E-mail ci-dessous",
   sosTrustedContact: "Contact de confiance",
@@ -1108,7 +1153,7 @@ const FR = {
   aiBanner:
     "Informations générales uniquement — ne remplace pas un avis médical ni les secours (112, 999, 911).",
   aiGreeting:
-    "Bonjour ! Je suis votre Assistant HerShield IA. Posez-moi vos questions sur la sécurité des trajets, la confidentialité numérique, les rendez-vous médicaux ou le signalement.",
+    "Bonjour ! Je suis votre Assistant HerShield IA. Comment puis-je vous aider aujourd'hui pour votre sécurité, confidentialité ou santé ?",
   aiThinking: "Réflexion...",
   aiStarterTopics: "Thèmes suggérés :",
   aiTopicSafety: "Sécurité personnelle",
@@ -1458,6 +1503,21 @@ const ES = {
     "Pulsa SOS para capturar tu ubicación GPS y preparar un mensaje de ayuda para tu contacto de confianza.",
   sosBtnActivate: "SOS — Necesito ayuda",
   sosBtnEnd: "Finalizar SOS",
+  sosCallLabel: "Llamar",
+  sosFakeCallBtn: "Llamada falsa",
+  sosSingleMode: "Uno",
+  sosAllMode: "Todos",
+  sosPresetWalkingLabel: "Volviendo a casa",
+  sosPresetWalkingText:
+    "Voy camino a casa—comparto mi ubicación en vivo para que puedas seguir mi ruta.",
+  sosPresetCheckInLabel: "Seguimiento",
+  sosPresetCheckInText:
+    "Por favor llámame o escríbeme cuando veas esto. Aquí está mi ubicación actual.",
+  sosPresetUrgentLabel: "Ayuda urgente",
+  sosQuickShort: "SOS",
+  sosQuickLabel: "Abrir SOS rápido",
+  sosAddPhonePrompt:
+    "Agrega teléfonos en Contactos de confianza para llamar en un toque",
   sosReadyAt: "SOS listo a las",
   sosDispatchHint: "Toca Compartir, WhatsApp, SMS o Correo abajo para enviarlo",
   sosTrustedContact: "Contacto de confianza",
@@ -1565,7 +1625,7 @@ const ES = {
   aiBanner:
     "Información general únicamente — no sustituye diagnóstico médico ni emergencias (112, 911, 999).",
   aiGreeting:
-    "¡Hola! Soy tu Asistente HerShield IA. Pregúntame en un solo chat sobre rutas seguras, privacidad digital, preparación de citas médicas o intervención segura.",
+    "¡Hola! Soy tu Asistente HerShield IA. ¿Cómo puedo ayudarte hoy con seguridad, privacidad, salud o apoyo?",
   aiThinking: "Pensando...",
   aiStarterTopics: "Temas iniciales:",
   aiTopicSafety: "Seguridad personal",
@@ -1913,6 +1973,21 @@ const AR = {
     "اضغطي SOS لالتقاط موقعكِ الجغرافي فورًا وتجهيز رسالة «أحتاج إلى مساعدة» لإرسالها لمن تثقين به.",
   sosBtnActivate: "SOS — أحتاج إلى مساعدة",
   sosBtnEnd: "إنهاء SOS",
+  sosCallLabel: "اتصال",
+  sosFakeCallBtn: "مكالمة وهمية",
+  sosSingleMode: "محدد",
+  sosAllMode: "الكل",
+  sosPresetWalkingLabel: "في طريق العودة",
+  sosPresetWalkingText:
+    "أنا في طريقي إلى المنزل الآن—أشارك موقعي المباشر لتتمكني من متابعة مساري.",
+  sosPresetCheckInLabel: "تطمين",
+  sosPresetCheckInText:
+    "يرجى الاتصال بي أو مراسلتي عند رؤية هذه الرسالة. هذا هو موقعي الحالي.",
+  sosPresetUrgentLabel: "مساعدة عاجلة",
+  sosQuickShort: "SOS",
+  sosQuickLabel: "فتح SOS السريع",
+  sosAddPhonePrompt:
+    "أضيفي أرقام الهواتف في جهات الاتصال الموثوقة للاتصال بنقرة واحدة",
   sosReadyAt: "SOS جاهز الساعة",
   sosDispatchHint: "اضغطي مشاركة أو واتساب أو SMS أو بريد أدناه للإرسال فورًا",
   sosTrustedContact: "جهة الاتصال الموثوقة",
@@ -2020,7 +2095,7 @@ const AR = {
   aiBanner:
     "يقدم معلومات تثقيفية عامة فقط — لا يقدم تشخيصًا طبيًا ولا يتصل بالطوارئ (اتصلي بـ 112 أو 999 أو 911 عند الخطر).",
   aiGreeting:
-    "مرحبًا! أنا مساعد HerShield الذكي. اسأليني في محادثة واحدة عن التخطيط للتنقل الآمن، الخصوصية الرقمية، أسئلة الزيارة الطبية، أو خطوات الدعم والإبلاغ.",
+    "مرحبًا! أنا مساعد HerShield الذكي. كيف يمكنني مساعدتك اليوم في الأمان أو الخصوصية أو التحضير الصحي؟",
   aiThinking: "جاري التفكير...",
   aiStarterTopics: "مواضيع مقترحة:",
   aiTopicSafety: "الأمان الشخصي",
@@ -2368,6 +2443,21 @@ const UR = {
     "فوری GPS لوکیشن حاصل کرنے اور بااعتماد رابطے کو مدد کا پیغام بھیجنے کے لیے SOS دبائیں۔",
   sosBtnActivate: "SOS — مجھے مدد چاہیے",
   sosBtnEnd: "SOS بند کریں",
+  sosCallLabel: "کال کریں",
+  sosFakeCallBtn: "جعلی کال",
+  sosSingleMode: "ایک",
+  sosAllMode: "سب",
+  sosPresetWalkingLabel: "گھر واپسی",
+  sosPresetWalkingText:
+    "میں اب گھر واپس آ رہی ہوں—اپنی لائیو لوکیشن شیئر کر رہی ہوں تاکہ آپ میرا راستہ دیکھ سکیں۔",
+  sosPresetCheckInLabel: "خیر خیریت",
+  sosPresetCheckInText:
+    "جب یہ پیغام دیکھیں تو براہ کرم مجھے کال یا میسج کریں۔ یہ میری موجودہ لوکیشن ہے۔",
+  sosPresetUrgentLabel: "فوری مدد",
+  sosQuickShort: "SOS",
+  sosQuickLabel: "فوری SOS کھولیں",
+  sosAddPhonePrompt:
+    "ایک کلک میں کال کرنے کے لیے بااعتماد رابطوں میں فون نمبر شامل کریں",
   sosReadyAt: "SOS تیار ہوا",
   sosDispatchHint: "فوراً بھیجنے کے لیے نیچے شیئر، واٹس ایپ، SMS یا ای میل دبائیں",
   sosTrustedContact: "بااعتماد رابطہ",
@@ -2475,7 +2565,7 @@ const UR = {
   aiBanner:
     "یہ صرف عمومی رہنمائی فراہم کرتا ہے — طبی تشخیص یا ایمرجنسی کال کا متبادل نہیں (خطرے میں 112، 999، 911 یا 15 ملائیں)۔",
   aiGreeting:
-    "سلام! میں آپ کا HerShield AI اسسٹنٹ ہوں۔ ایک ہی چیٹ میں سفر کی حفاظت، ڈیجیٹل پرائیویسی، ڈاکٹر کے سوالات یا رپورٹنگ کے طریقوں کے بارے میں کچھ بھی پوچھیں۔",
+    "سلام! میں آپ کا HerShield AI اسسٹنٹ ہوں۔ آج میں حفاظت، پرائیویسی یا صحت کی تیاری میں آپ کی کیا مدد کر سکتا ہوں؟",
   aiThinking: "سوچ رہا ہے...",
   aiStarterTopics: "موضوعات:",
   aiTopicSafety: "ذاتی تحفظ",
@@ -2823,6 +2913,21 @@ const HI = {
     "तुरंत GPS लोकेशन कैप्चर करने और विश्वसनीय संपर्क को सहायता संदेश तैयार करने के लिए SOS दबाएं।",
   sosBtnActivate: "SOS — मुझे मदद चाहिए",
   sosBtnEnd: "SOS समाप्त करें",
+  sosCallLabel: "कॉल करें",
+  sosFakeCallBtn: "नकली कॉल",
+  sosSingleMode: "एक",
+  sosAllMode: "सभी",
+  sosPresetWalkingLabel: "घर वापसी",
+  sosPresetWalkingText:
+    "मैं अभी घर लौट रही हूँ—अपना लाइव लोकेशन साझा कर रही हूँ ताकि आप मेरा मार्ग देख सकें।",
+  sosPresetCheckInLabel: "हाल-चाल",
+  sosPresetCheckInText:
+    "कृपया यह संदेश देखने पर मुझे कॉल या मैसेज करें। यह मेरा वर्तमान स्थान है।",
+  sosPresetUrgentLabel: "तत्काल मदद",
+  sosQuickShort: "SOS",
+  sosQuickLabel: "त्वरित SOS खोलें",
+  sosAddPhonePrompt:
+    "एक-टैप कॉलिंग के लिए विश्वसनीय संपर्कों में फ़ोन नंबर जोड़ें",
   sosReadyAt: "SOS तैयार समय",
   sosDispatchHint: "तुरंत भेजने के लिए नीचे शेयर, WhatsApp, SMS या ईमेल दबाएं",
   sosTrustedContact: "विश्वसनीय संपर्क",
@@ -2930,7 +3035,7 @@ const HI = {
   aiBanner:
     "केवल सामान्य शैक्षिक जानकारी — चिकित्सीय निदान या आपातकालीन सेवा नहीं (खतरे में 112, 999, 911 पर कॉल करें)।",
   aiGreeting:
-    "नमस्ते! मैं आपका HerShield AI सहायक हूँ। एक ही बातचीत में सुरक्षित यात्रा, डिजिटल गोपनीयता, स्वास्थ्य प्रश्नों या रिपोर्टिंग के बारे में पूछें।",
+    "नमस्ते! मैं आपका HerShield AI सहायक हूँ। आज मैं सुरक्षा, गोपनीयता या स्वास्थ्य तैयारी में आपकी क्या मदद कर सकता हूँ?",
   aiThinking: "सोच रहा हूँ...",
   aiStarterTopics: "शुरुआती विषय:",
   aiTopicSafety: "व्यक्तिगत सुरक्षा",
@@ -3269,6 +3374,20 @@ const ZH = {
   sosDesc: "点击 SOS 立即获取 GPS 位置并生成求助消息，快速发送给可信联系人。",
   sosBtnActivate: "SOS — 我需要帮助",
   sosBtnEnd: "结束 SOS",
+  sosCallLabel: "拨打",
+  sosFakeCallBtn: "模拟来电",
+  sosSingleMode: "单人",
+  sosAllMode: "全部",
+  sosPresetWalkingLabel: "步行回家",
+  sosPresetWalkingText:
+    "我现在正在步行回家，分享实时位置给你以便留意我的路线。",
+  sosPresetCheckInLabel: "报平安",
+  sosPresetCheckInText:
+    "看到消息请尽快联系或回拨给我，这是我当前的位置。",
+  sosPresetUrgentLabel: "紧急求助",
+  sosQuickShort: "SOS",
+  sosQuickLabel: "打开快速紧急 SOS",
+  sosAddPhonePrompt: "请在可信联系人中添加电话号码以启用一键拨号",
   sosReadyAt: "SOS 已就绪",
   sosDispatchHint: "点击下方分享、WhatsApp、短信或邮件立即发送",
   sosTrustedContact: "可信联系人",
@@ -3366,7 +3485,7 @@ const ZH = {
   aiNewChat: "新对话",
   aiBanner: "仅提供一般安全、隐私与健康教育信息 — 不构成医疗诊断或紧急报警（危险时请拨 112/999/911）。",
   aiGreeting:
-    "您好！我是 HerShield AI 助手。您可以在同一对话中咨询通勤安全规划、数字隐私保护、就诊问题准备或安全干预与报告途径。",
+    "您好！我是 HerShield AI 助手。今天我在安全、隐私或就诊准备方面能帮您什么？",
   aiThinking: "思考中...",
   aiStarterTopics: "推荐话题：",
   aiTopicSafety: "个人安全",

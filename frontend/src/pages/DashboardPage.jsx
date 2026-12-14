@@ -2,19 +2,16 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  CheckCircle2,
   Users,
   Bot,
   BookOpen,
   HeartPulse,
-  ShieldAlert,
   ArrowRight,
   MapPin,
   Activity,
 } from "lucide-react";
 
 import DashboardLayout from "../components/DashboardLayout";
-import ModuleArtworkCard from "../components/ModuleArtworkCard";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
 import { contactsService } from "../services/contactsService";
@@ -28,10 +25,9 @@ import {
 } from "../assets/pillarImages";
 
 export default function DashboardPage() {
-  const { user, updateSafetyStatus } = useAuth();
+  const { user } = useAuth();
   const { t } = useRegion() || {};
 
-  const [simNotice, setSimNotice] = useState("");
   const [contacts, setContacts] = useState([]);
   const [completedModulesCount] = useState(() => {
     try {
@@ -68,16 +64,6 @@ export default function DashboardPage() {
     };
   }, [user?.uid]);
 
-  const handleUpdateCheckIn = (status) => {
-    updateSafetyStatus(status);
-
-    const displayStatus =
-      status === "Safe"
-        ? t?.dashMarkSafe || "Safe"
-        : t?.dashNeedsCheckIn || status;
-    setSimNotice(`${t?.dashCurrentStatus || "Current Status:"} ${displayStatus}`);
-  };
-
   return (
     <DashboardLayout
       title={`${t?.dashWelcome || "Welcome back,"} ${user?.name || "Member"}`}
@@ -87,58 +73,6 @@ export default function DashboardPage() {
       }
       headerImage={aiPillarImg}
     >
-      {/* Personal Check-In Status Card */}
-      <ModuleArtworkCard
-        image={aiPillarImg}
-        imagePosition="object-right"
-        scrimVariant="standard"
-        className="p-6"
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
-              <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-              <span>
-                {t?.dashCurrentStatus || "Current Status:"}{" "}
-                {user?.safetyStatus || "Safe"}
-              </span>
-            </p>
-
-            <h2 className="text-xl font-bold text-white mt-2">
-              {t?.dashCheckInTitle || "Personal Check-In Status"}
-            </h2>
-
-            <p className="text-sm text-slate-200 mt-1 max-w-2xl">
-              {t?.dashCheckInDesc ||
-                "Keep your safety status up to date or open Emergency SOS from the home page to share your live location."}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2 shrink-0">
-            <button
-              onClick={() => handleUpdateCheckIn("Safe")}
-              className="px-4 py-2 rounded-xl bg-white/95 hover:bg-white text-navy-900 text-sm font-semibold whitespace-nowrap shrink-0 shadow-sm transition"
-            >
-              {t?.dashMarkSafe || "Mark Safe"}
-            </button>
-
-            <button
-              onClick={() => handleUpdateCheckIn("Needs Check-In")}
-              className="px-4 py-2 rounded-xl bg-brand-600/90 hover:bg-brand-500 border border-brand-300/30 backdrop-blur-md text-white text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition"
-            >
-              <ShieldAlert className="w-4 h-4 shrink-0" />
-              {t?.dashNeedsCheckIn || "Needs Check-In"}
-            </button>
-          </div>
-        </div>
-
-        {simNotice && (
-          <div className="mt-4 p-3 rounded-xl bg-white/[0.10] backdrop-blur-md border border-white/20 text-xs text-brand-100">
-            {simNotice}
-          </div>
-        )}
-      </ModuleArtworkCard>
-
       {/* Dashboard Feature Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Trusted Contacts */}

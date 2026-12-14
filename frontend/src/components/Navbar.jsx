@@ -40,9 +40,9 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <img
-            src="/hershield-logo.png"
+            src="/pwa-192x192.png"
             alt="HerShield AI"
-            className="w-8 h-8 xl:w-9 xl:h-9 rounded-xl object-cover border border-brand-200 dark:border-brand-700/60 shadow-sm"
+            className="w-8 h-8 xl:w-9 xl:h-9 rounded-xl object-cover border border-brand-300/60 dark:border-brand-500/40 shadow-sm"
           />
           <span className="font-bold text-base xl:text-lg text-navy-900 dark:text-slate-100 tracking-tight whitespace-nowrap">
             HerShield <span className="text-brand-700 dark:text-brand-400">AI</span>

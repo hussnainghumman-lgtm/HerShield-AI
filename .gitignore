@@ -10,3 +10,4 @@ dev-dist/
 *service-account*.json
 firebase-debug.log*
 firebase-applet-config.json
+public/assets/aistudio/

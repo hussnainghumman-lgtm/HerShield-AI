@@ -86,9 +86,9 @@ export default function HomePage() {
     <div>
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-navy-950 via-navy-900 to-brand-800 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-14">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-brand-100 text-xs font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-brand-100 text-xs font-medium mb-4">
               <ShieldCheck className="w-4 h-4 text-brand-200" />
               {t?.homeBadge || "Women's Safety, Knowledge & Support Platform"}
             </div>
@@ -101,12 +101,12 @@ export default function HomePage() {
               {t?.homeHeroTitlePost || " & Trusted Knowledge."}
             </h1>
 
-            <p className="mt-6 text-lg text-slate-200 leading-relaxed">
+            <p className="mt-4 text-lg text-slate-200 leading-relaxed">
               {t?.homeHeroDesc ||
                 "HerShield AI brings together safety guidance, trusted contact management, location-based nearby help, awareness education, and women's health resources in one supportive workspace."}
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-4">
+            <div className="mt-6 flex flex-wrap gap-4">
               {!loading && user ? (
                 <Link
                   to="/dashboard"
@@ -143,26 +143,34 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-8 flex items-center gap-2 text-xs text-slate-300">
+            <div className="mt-6 flex items-center gap-2 text-xs text-slate-300">
               <Lock className="w-4 h-4 text-brand-200 shrink-0" />
               <span>
                 {t?.homePrivacyNote ||
                   "Your account and trusted contacts stay private. Location stays in your browser until you send an SOS or live link."}
               </span>
             </div>
+
+            <p className="mt-4 pt-3 border-t border-white/15 text-xs sm:text-sm tracking-wide text-slate-200">
+              <span className="font-bold text-brand-200">Design By HSVATA</span>{" "}
+              <span className="text-slate-400 mx-1">–</span>{" "}
+              <span className="font-medium text-white/90">
+                Six Minds. One Vision. Infinite Possibilities.
+              </span>
+            </p>
           </div>
         </div>
       </section>
 
       {/* Emergency SOS & Nearby Help */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
         <SOSButton />
         <NearbyHelpExplorer compact />
       </section>
 
       {/* Core Features */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center max-w-2xl mx-auto mb-12">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div className="text-center max-w-2xl mx-auto mb-8">
           <h2 className="text-3xl font-bold text-navy-900 dark:text-slate-100">
             {t?.homeSectionTitle || "Designed for Clarity, Privacy & Confidence"}
           </h2>

@@ -167,6 +167,8 @@ export default function AssistantChatPanel({
   onTopicChange,
   onboarding = false,
   onDismissOnboarding,
+  // Full page: suggested questions only appear once a topic has been picked
+  showSuggestions = true,
 }) {
   const isWidget = variant === "widget";
   // The widget floats over pages that already have their own <h1>
@@ -219,7 +221,7 @@ export default function AssistantChatPanel({
 
   // The full page can control the topic from its sidebar; the widget keeps its own.
   const [ownTopic, setOwnTopic] = useState(() => (isWidget ? topicForPath(pathname) : "safety"));
-  const selectedTopic = topic ?? ownTopic;
+  const selectedTopic = topic !== undefined ? topic : ownTopic;
   const setSelectedTopic = onTopicChange ?? setOwnTopic;
   const currentTopic =
     topicPrompts.find((topic) => topic.id === selectedTopic) || topicPrompts[0];
@@ -672,11 +674,11 @@ export default function AssistantChatPanel({
                   onTalk={toggleListening}
                   label={t?.aiTapToTalk || "Tap the orb to talk, or type below"}
                 />
-                {listening && (
-                  <p className="mt-2 text-xs text-brand-300" aria-live="polite">
-                    {t?.voiceListening || "Listening..."}
-                  </p>
-                )}
+                <p className="mt-2 text-xs text-brand-300" aria-live="polite">
+                  {listening
+                    ? t?.voiceListening || "Listening..."
+                    : t?.aiTapToTalk || "Tap the orb to talk, or type below"}
+                </p>
               </>
             )}
             <WelcomeTag
@@ -728,13 +730,14 @@ export default function AssistantChatPanel({
             </div>
 
             {/* On large screens the topic is picked in the sidebar; say which one these belong to */}
-            {!isWidget && (
+            {!isWidget && showSuggestions && (
               <p className="hidden lg:flex items-center gap-1.5 mt-6 text-xs font-semibold uppercase tracking-wide text-brand-300">
                 {React.createElement(currentTopic.icon, { className: "w-3.5 h-3.5" })}
                 {currentTopic.label}
               </p>
             )}
             {/* Suggestions are light "ideas", not the main thing on the screen */}
+            {showSuggestions && (
             <div
               className={`mt-3 flex flex-wrap justify-center gap-2 ${isWidget ? "" : "max-w-2xl lg:mt-2"}`}
               role="tabpanel"
@@ -753,6 +756,7 @@ export default function AssistantChatPanel({
                 </button>
               ))}
             </div>
+            )}
           </div>
         ) : (
           <div className="space-y-5">

@@ -46,7 +46,8 @@ export default function AiAssistantPage() {
     }
   };
   const tourVisible = showTour && messages.length === 0;
-  const [topic, setTopic] = useState("safety");
+  // No topic is picked at first; its suggested questions show once one is chosen.
+  const [topic, setTopic] = useState(null);
   const regionNumbers = useMemo(() => getRegionNumbers(currentRegion), [currentRegion]);
   const { checklists, update, remove } = useSavedChecklists();
   const [openChecklistId, setOpenChecklistId] = useState(null);
@@ -145,12 +146,16 @@ export default function AiAssistantPage() {
             </div>
 
             <div className="min-h-0 flex-1 flex flex-col gap-5 overflow-y-auto pe-1 -me-1">
-             {starredChats.length > 0 && (
              <div>
               <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <Star className="w-3 h-3" />
                 {t?.starredTitle || "Starred chats"}
               </p>
+              {starredChats.length === 0 ? (
+                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-400">
+                  {t?.starredEmpty || "Star a chat to keep it here."}
+                </p>
+              ) : (
                 <div className="mt-2 flex flex-col gap-1">
                   {starredChats.map((chat) => (
                     <div
@@ -181,15 +186,19 @@ export default function AiAssistantPage() {
                     </div>
                   ))}
                 </div>
+              )}
              </div>
-             )}
 
-             {checklists.length > 0 && (
              <div>
               <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <ListChecks className="w-3 h-3" />
                 {t?.checklistsTitle || "Saved checklists"}
               </p>
+              {checklists.length === 0 ? (
+                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-400">
+                  {t?.checklistsEmpty || "Checklists you save from the AI assistant appear here."}
+                </p>
+              ) : (
                 <div className="mt-2 flex flex-col gap-1">
                   {checklists.map((checklist) => {
                     const { done, total } = checklistProgress(checklist);
@@ -211,8 +220,8 @@ export default function AiAssistantPage() {
                     );
                   })}
                 </div>
+              )}
              </div>
-             )}
             </div>
 
             <div className="shrink-0 rounded-2xl border border-red-400/35 bg-red-600/15 p-3.5">
@@ -250,6 +259,7 @@ export default function AiAssistantPage() {
               variant="page"
               topic={topic}
               onTopicChange={setTopic}
+              showSuggestions={topic !== null}
               onboarding={tourVisible}
               onDismissOnboarding={dismissTour}
             />

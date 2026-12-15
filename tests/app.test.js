@@ -950,6 +950,11 @@ test("new AI chat strings exist in every UI language", () => {
     "checklistRestart",
     "checklistRename",
     "checklistRemoveItem",
+    "checklistDownload",
+    "checklistPrint",
+    "checklistAddToSection",
+    "checklistMoveUp",
+    "checklistMoveDown",
   ];
   for (const { code } of LANGUAGE_OPTIONS) {
     const t = getTranslations(code);
@@ -1005,7 +1010,11 @@ test("checklist requests are recognised and plain bullet replies become checklis
   assert.deepEqual(extractChecklistItems("Just a sentence."), []);
 
   assert.equal(makeChecklistTitle("give me checklist for traveling alone?"), "Traveling alone");
+  assert.equal(makeChecklistTitle("can u give me a checklist for travelling alone?"), "Travelling alone");
   assert.equal(makeChecklistTitle("Can you make me a plan for walking home at night"), "Walking home at night");
+  assert.equal(makeChecklistTitle("make me a travel checklist"), "Travel checklist");
+  assert.equal(makeChecklistTitle("steps to secure my phone"), "Secure my phone");
+  assert.equal(makeChecklistTitle("give me checklist"), "Checklist");
   assert.equal(makeChecklistTitle("How do I secure my phone?"), "How do I secure my phone");
   assert.ok(makeChecklistTitle("x".repeat(200)).length <= 70);
   assert.deepEqual(checklistProgress({ items: items }), { done: 1, total: 4, percent: 25 });
@@ -1023,4 +1032,34 @@ test("starred chats keep only what is worth saving", async () => {
     { id: "u1", role: "user", text: "Plan my trip" },
     { id: "a1", role: "assistant", text: "- [ ] Pack", followUps: ["Next?"], checks: { 0: true } },
   ]);
+});
+
+test("saved checklists download as text and print safely", async () => {
+  const { checklistToText, checklistFileName, checklistToPrintHtml, groupChecklistItems } = await import(
+    "../frontend/src/utils/checklistExport.js"
+  );
+  const checklist = {
+    title: "Travel checklist",
+    items: [
+      { text: "Share itinerary", done: true, section: "Preparation" },
+      { text: "Offline maps", done: false, section: "Preparation" },
+      { text: "Enable 2FA", done: false, section: "Security" },
+    ],
+  };
+  assert.equal(
+    checklistToText(checklist),
+    "Travel checklist\n\nPREPARATION\n[x] Share itinerary\n[ ] Offline maps\n\nSECURITY\n[ ] Enable 2FA\n"
+  );
+  assert.equal(groupChecklistItems(checklist).length, 2);
+  assert.equal(checklistFileName(checklist), "travel-checklist.txt");
+  assert.equal(checklistFileName({ title: "Reise: Köln & Bonn!" }), "reise-koln-bonn.txt");
+
+  // User-typed text can never become markup on the print page
+  const html = checklistToPrintHtml({
+    title: "<script>alert(1)</script>",
+    items: [{ text: "<img src=x onerror=alert(1)>", done: false, section: "" }],
+  });
+  assert.ok(!html.includes("<script>alert"));
+  assert.ok(!html.includes("<img src=x"));
+  assert.ok(html.includes("&lt;script&gt;"));
 });

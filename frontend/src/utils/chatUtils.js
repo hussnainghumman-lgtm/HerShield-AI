@@ -171,18 +171,36 @@ export function extractChecklistItems(markdown) {
   return items.slice(0, 40);
 }
 
-/** A short title for a saved checklist, from the question that produced it. */
+// Words that say *what kind of thing* was asked for, not what it is about.
+const TITLE_FILLER = new Set(
+  (
+    "please pls can could would will you u give make create write show send tell me i im i'm need want " +
+    "get a an the my some us help with do"
+  ).split(" ")
+);
+const TITLE_KIND = /\b(check\s?-?lists?|to-?do(\s+lists?)?|lists?|plans?|steps?)\b/gi;
+const TITLE_LEADING_JOINERS = new Set("for to on about when while of before during in".split(" "));
+
+/**
+ * A short title for a saved checklist, from the question that produced it:
+ * "can u give me a checklist for travelling alone?" -> "Travelling alone",
+ * "make me a travel checklist" -> "Travel". Questions without filler are kept as they are.
+ */
 export function makeChecklistTitle(question) {
-  // "give me a checklist for traveling alone" -> "Traveling alone"
-  const clean = stripInlineMarkdown(question)
-    .replace(/[?.!]+$/, "")
-    .replace(
-      /^(please\s+)?((can|could|would) you\s+)?(please\s+)?((give|make|create|write|show|send) me|i need|i want)?\s*(a|an|the|my)?\s*(check\s?-?list|list|plan|steps|to-?do list)\s+(for|to|on|about|when)\s+/i,
-      ""
-    )
-    .trim();
+  const clean = stripInlineMarkdown(question).replace(/[?.!]+$/, "").trim();
   if (!clean) return "Checklist";
-  const title = clean.charAt(0).toUpperCase() + clean.slice(1);
+  let words = clean.replace(TITLE_KIND, " ").split(/\s+/).filter(Boolean);
+  const hadKindWord = words.length !== clean.split(/\s+/).length;
+  if (hadKindWord) {
+    while (words.length && TITLE_FILLER.has(words[0].toLowerCase())) words.shift();
+    while (words.length && TITLE_LEADING_JOINERS.has(words[0].toLowerCase())) words.shift();
+    while (words.length && TITLE_FILLER.has(words[0].toLowerCase())) words.shift();
+  }
+  if (hadKindWord && !words.length) return "Checklist";
+  // "make me a travel checklist" -> "Travel checklist" (one word alone reads oddly)
+  if (hadKindWord && words.length === 1) words = [words[0], "checklist"];
+  const core = (words.length ? words : clean.split(/\s+/)).join(" ");
+  const title = core.charAt(0).toUpperCase() + core.slice(1);
   return title.length > 70 ? `${title.slice(0, 67).trimEnd()}…` : title;
 }
 

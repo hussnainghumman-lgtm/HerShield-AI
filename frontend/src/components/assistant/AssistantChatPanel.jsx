@@ -723,7 +723,14 @@ export default function AssistantChatPanel({
               })}
             </div>
 
-            <div className={`mt-3 w-full grid gap-2 ${isWidget ? "" : "max-w-xl lg:mt-6"}`} role="tabpanel">
+            {/* On large screens the topic is picked in the sidebar; say which one these belong to */}
+            {!isWidget && (
+              <p className="hidden lg:flex items-center gap-1.5 mt-6 text-xs font-semibold uppercase tracking-wide text-brand-300">
+                {React.createElement(currentTopic.icon, { className: "w-3.5 h-3.5" })}
+                {currentTopic.label}
+              </p>
+            )}
+            <div className={`mt-3 w-full grid gap-2 ${isWidget ? "" : "max-w-xl lg:mt-2"}`} role="tabpanel">
               {currentTopic.prompts.map((question, i) => (
                 <button
                   key={`${selectedTopic}-${question}`}

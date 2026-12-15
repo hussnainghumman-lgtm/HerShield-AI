@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { useLocation } from "react-router-dom";
 import {
   Send,
   RotateCcw,
@@ -39,14 +38,6 @@ import ChatMarkdown from "../ChatMarkdown";
 import { requestOpenSos } from "../GlobalSosLauncher";
 
 const MAX_INPUT_HEIGHT = 160;
-
-// Starter topic that fits the page the widget was opened from
-function topicForPath(pathname) {
-  if (pathname.startsWith("/health")) return "wellness";
-  if (pathname.startsWith("/education")) return "bystander";
-  if (pathname.startsWith("/resources")) return "privacy";
-  return "safety";
-}
 
 function prefersReducedMotion() {
   return (
@@ -134,8 +125,10 @@ function ArtworkBanner({ compact = false }) {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       aria-hidden="true"
-      className={`relative w-full overflow-hidden rounded-2xl bg-navy-950 border border-brand-300/20 shadow-lg shadow-brand-900/20 ${
-        compact ? "h-28" : "h-40 sm:h-48"
+      className={`relative w-full overflow-hidden ${
+        compact
+          ? "h-36 rounded-b-[28px] bg-gradient-to-br from-navy-950 via-navy-900 to-brand-950 shadow-lg shadow-brand-900/20"
+          : "h-40 sm:h-48 rounded-2xl bg-navy-950 border border-brand-300/20 shadow-lg shadow-brand-900/20"
       }`}
     >
       <div
@@ -146,10 +139,14 @@ function ArtworkBanner({ compact = false }) {
           src={aiPillarImg}
           alt=""
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover object-[50%_40%] motion-safe:animate-breathe"
+          className={`h-full w-full object-cover object-[50%_40%] motion-safe:animate-breathe ${
+            compact ? "[mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_80%)]" : ""
+          }`}
         />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-navy-950/60 via-transparent to-navy-950/20" />
+      {!compact && (
+        <div className="absolute inset-0 bg-gradient-to-t from-navy-950/60 via-transparent to-navy-950/20" />
+      )}
     </div>
   );
 }
@@ -174,7 +171,6 @@ export default function AssistantChatPanel({
   // The widget floats over pages that already have their own <h1>
   const TitleTag = isWidget ? "h2" : "h1";
   const WelcomeTag = isWidget ? "h3" : "h2";
-  const { pathname } = useLocation();
   const { language, t, localizedContent, currentRegion } = useRegion() || {};
   const {
     messages,
@@ -220,7 +216,8 @@ export default function AssistantChatPanel({
   ];
 
   // The full page can control the topic from its sidebar; the widget keeps its own.
-  const [ownTopic, setOwnTopic] = useState(() => (isWidget ? topicForPath(pathname) : "safety"));
+  // No topic is picked at first: its questions appear once one is chosen.
+  const [ownTopic, setOwnTopic] = useState(null);
   const selectedTopic = topic !== undefined ? topic : ownTopic;
   const setSelectedTopic = onTopicChange ?? setOwnTopic;
   const currentTopic =
@@ -233,6 +230,7 @@ export default function AssistantChatPanel({
   const inputRef = useRef(null);
 
   const hasConversation = messages.length > 0;
+  const suggestionsVisible = showSuggestions && selectedTopic != null;
   const regionNumbers = useMemo(() => getRegionNumbers(currentRegion), [currentRegion]);
   const callableNumbers = useMemo(() => {
     const list = regionNumbers.filter((n) => n.length >= 3);
@@ -539,7 +537,7 @@ export default function AssistantChatPanel({
             : "bg-transparent border-b border-white/10"
         }`}
       >
-        {isWidget && (
+        {isWidget && hasConversation && (
         <img
           src={aiPillarImg}
           alt=""
@@ -664,7 +662,7 @@ export default function AssistantChatPanel({
             }`}
           >
             {isWidget ? (
-              <div className="w-full">
+              <div className="w-[calc(100%+1.5rem)] sm:w-[calc(100%+2rem)] -mx-3 sm:-mx-4 -mt-4">
                 <ArtworkBanner compact />
               </div>
             ) : (
@@ -688,6 +686,14 @@ export default function AssistantChatPanel({
             >
               {t?.aiWelcomeTitle || "How can I help today?"}
             </WelcomeTag>
+            <p
+              className={`max-w-md leading-relaxed text-slate-500 dark:text-slate-400 ${
+                isWidget ? "mt-1 px-2 text-xs" : "mt-2 text-sm"
+              }`}
+            >
+              {t?.aiWelcomeText ||
+                "Ask about staying safe, digital privacy, preparing for a doctor's visit, or helping someone else."}
+            </p>
 
             {onboarding && !isWidget && (
               <p className="lg:hidden mt-5 text-xs font-semibold text-brand-200">
@@ -711,15 +717,17 @@ export default function AssistantChatPanel({
                     role="tab"
                     aria-selected={active}
                     onClick={() => {
-                      setSelectedTopic(id);
+                      setSelectedTopic(active ? null : id);
                       onDismissOnboarding?.();
                     }}
                     className={`inline-flex items-center gap-1.5 font-semibold rounded-full border transition ${
                       isWidget ? "text-[11px] px-2.5 py-1.5" : "text-xs sm:text-sm px-3 py-2"
                     } ${
                       active
-                        ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-                        : "bg-white dark:bg-white/5 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10 hover:border-brand-300 hover:text-brand-700 dark:hover:text-brand-200"
+                        ? "bg-brand-600 text-white border-brand-600 shadow-md shadow-brand-600/30"
+                        : `bg-white dark:bg-white/5 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10 hover:border-brand-300 hover:text-brand-700 dark:hover:text-brand-200 ${
+                            selectedTopic != null ? "opacity-50 hover:opacity-100 focus-visible:opacity-100" : ""
+                          }`
                     }`}
                   >
                     <Icon className={isWidget ? "w-3.5 h-3.5 shrink-0" : "w-4 h-4 shrink-0"} />
@@ -730,14 +738,14 @@ export default function AssistantChatPanel({
             </div>
 
             {/* On large screens the topic is picked in the sidebar; say which one these belong to */}
-            {!isWidget && showSuggestions && (
+            {!isWidget && suggestionsVisible && (
               <p className="hidden lg:flex items-center gap-1.5 mt-6 text-xs font-semibold uppercase tracking-wide text-brand-300">
                 {React.createElement(currentTopic.icon, { className: "w-3.5 h-3.5" })}
                 {currentTopic.label}
               </p>
             )}
             {/* Suggestions are light "ideas", not the main thing on the screen */}
-            {showSuggestions && (
+            {suggestionsVisible && (
             <div
               className={`mt-3 flex flex-wrap justify-center gap-2 ${isWidget ? "" : "max-w-2xl lg:mt-2"}`}
               role="tabpanel"

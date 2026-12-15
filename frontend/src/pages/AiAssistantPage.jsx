@@ -128,14 +128,16 @@ export default function AiAssistantPage() {
                     key={id}
                     type="button"
                     onClick={() => {
-                      setTopic(id);
+                      setTopic(topic === id ? null : id);
                       dismissTour();
                     }}
                     aria-pressed={topic === id}
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-start transition ${
                       topic === id
-                        ? "bg-white/10 text-white font-semibold"
-                        : "text-slate-300 hover:bg-white/5 hover:text-white"
+                        ? "bg-brand-500/25 text-white font-semibold ring-1 ring-brand-400/50"
+                        : `text-slate-300 hover:bg-white/5 hover:text-white ${
+                            topic !== null ? "opacity-50 hover:opacity-100 focus-visible:opacity-100" : ""
+                          }`
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />

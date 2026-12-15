@@ -14,7 +14,7 @@ const GAP = 16;
  *   and it starts below the site header so the navigation and page title stay visible.
  * - Tablets: the same rounded panel floats over the right edge.
  * - Phones: a full-screen sheet.
- * Opened from a tab on the right edge of the screen.
+ * Opened from a round "Ask AI" button that sits just above the SOS button.
  */
 export default function ChatWidget() {
   const { pathname } = useLocation();
@@ -102,9 +102,9 @@ export default function ChatWidget() {
           onClick={() => setWidgetOpen(true)}
           aria-haspopup="dialog"
           aria-label={t?.aiLauncher || "Ask AI"}
-          className="group fixed right-0 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-2 ps-2 pe-1.5 py-3 rounded-s-2xl bg-gradient-to-b from-brand-600 to-brand-900 text-white shadow-lg shadow-brand-900/30 hover:pe-2.5 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 transition-all print:hidden"
+          className="group fixed right-4 bottom-[4.5rem] z-40 inline-flex items-center gap-2 ps-1.5 pe-4 py-1.5 rounded-full bg-gradient-to-r from-brand-600 to-brand-800 text-white text-sm font-bold shadow-xl shadow-brand-900/30 border border-brand-300/30 hover:-translate-y-0.5 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 transition-all motion-safe:animate-chat-in print:hidden"
         >
-          <span className="relative w-7 h-7 rounded-full bg-[radial-gradient(circle_at_35%_30%,#EDE9FE,#A78BFA_50%,#4C1D95)] motion-safe:animate-orb-pulse">
+          <span className="relative w-8 h-8 rounded-full bg-[radial-gradient(circle_at_35%_30%,#EDE9FE,#A78BFA_50%,#4C1D95)] motion-safe:animate-orb-pulse">
             {showActivityDot && (
               <span
                 aria-hidden="true"
@@ -112,9 +112,7 @@ export default function ChatWidget() {
               />
             )}
           </span>
-          <span className="[writing-mode:vertical-rl] rotate-180 text-xs font-bold tracking-wide">
-            {t?.aiLauncher || "Ask AI"}
-          </span>
+          {t?.aiLauncher || "Ask AI"}
         </button>
       )}
 

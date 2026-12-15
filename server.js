@@ -1,3 +1,8 @@
+// Load a local .env file when running on your own computer (npm run dev). Variables that are
+// already set (e.g. AI Studio / Cloud Run secrets) are never overridden, and a missing file is fine.
+import dotenv from "dotenv";
+dotenv.config({ quiet: true });
+
 import express from "express";
 import path from "node:path";
 import { createRequire } from "node:module";

@@ -45,10 +45,11 @@
   html.hs-chat-docked footer {
     padding-right: 432px;
   }
-  /* Keep the floating SOS button visible beside the panel */
-  html.hs-chat-docked .hs-sos-fab {
-    right: 448px;
-  }
+}
+
+/* While the chat is open, its own header has the SOS button, so the floating one steps aside */
+html.hs-chat-docked .hs-sos-fab {
+  display: none;
 }
 main,
 footer {

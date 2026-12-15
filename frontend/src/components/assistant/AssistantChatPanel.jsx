@@ -569,7 +569,7 @@ export default function AssistantChatPanel({
               onClick={requestOpenSos}
               aria-label={t?.aiOpenSos || "Open SOS"}
               title={t?.aiOpenSos || "Open SOS"}
-              className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 me-1 rounded-full bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 me-1 rounded-full bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               SOS

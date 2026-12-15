@@ -170,8 +170,9 @@ function parseBlocks(text) {
 
 // "- [ ] step" lists become a checklist card the user can tick off, with a progress bar.
 function TaskList({ items, pattern, keyPrefix }) {
-  const [checked, setChecked] = useState(() => items.map((item) => item.done));
-  const doneCount = items.filter((_, i) => checked[i]).length;
+  const [checked, setChecked] = useState(() => items.map((item) => Boolean(item.done)));
+  const isDone = (i) => (i < checked.length ? Boolean(checked[i]) : Boolean(items[i].done));
+  const doneCount = items.filter((_, i) => isDone(i)).length;
   const percent = Math.round((doneCount / items.length) * 100);
 
   return (
@@ -199,15 +200,20 @@ function TaskList({ items, pattern, keyPrefix }) {
             <label className="flex items-start gap-2.5 px-2 py-1.5 rounded-xl cursor-pointer hover:bg-white/70 dark:hover:bg-white/5 transition">
               <input
                 type="checkbox"
-                checked={Boolean(checked[i])}
+                checked={i < checked.length ? Boolean(checked[i]) : Boolean(item.done)}
                 onChange={() =>
-                  setChecked((prev) => prev.map((value, j) => (j === i ? !value : value)))
+                  // Items keep arriving while the reply streams, so size the state to the list now
+                  setChecked((prev) => {
+                    const next = items.map((item, j) => (j < prev.length ? Boolean(prev[j]) : Boolean(item.done)));
+                    next[i] = !next[i];
+                    return next;
+                  })
                 }
                 className="mt-1 w-4 h-4 shrink-0 accent-brand-600 cursor-pointer"
               />
               <span
                 className={`transition ${
-                  checked[i] ? "line-through text-slate-400 dark:text-slate-500" : ""
+                  isDone(i) ? "line-through text-slate-400 dark:text-slate-500" : ""
                 }`}
               >
                 {renderInline(item.text, pattern, `${keyPrefix}-${i}`)}
@@ -220,7 +226,7 @@ function TaskList({ items, pattern, keyPrefix }) {
   );
 }
 
-export default function ChatMarkdown({ text, callableNumbers = [] }) {
+export default function ChatMarkdown({ text, callableNumbers = [], asChecklist = false }) {
   const pattern = buildInlinePattern(callableNumbers);
   const blocks = parseBlocks(typeof text === "string" ? text : "");
 
@@ -246,7 +252,8 @@ export default function ChatMarkdown({ text, callableNumbers = [] }) {
             </p>
           );
         }
-        if (block.items?.length && block.items.every((item) => item.task)) {
+        // Task syntax ("- [ ]") always, and any list when the user asked for a checklist
+        if (block.items?.length && (asChecklist || block.items.every((item) => item.task))) {
           return <TaskList key={key} items={block.items} pattern={pattern} keyPrefix={key} />;
         }
         if (block.type === "ul" || block.type === "ol") {

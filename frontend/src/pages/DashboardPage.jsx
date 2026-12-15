@@ -9,12 +9,15 @@ import {
   ArrowRight,
   MapPin,
   Activity,
+  ListChecks,
 } from "lucide-react";
 
 import DashboardLayout from "../components/DashboardLayout";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
 import { contactsService } from "../services/contactsService";
+import { useSavedChecklists } from "../hooks/useSavedChecklists";
+import ChecklistCard from "../components/checklists/ChecklistCard";
 import { EDUCATION_MODULES, WOMENS_HEALTH_TOPICS } from "../data/mockData";
 import {
   aiPillarImg,
@@ -29,6 +32,7 @@ export default function DashboardPage() {
   const { t } = useRegion() || {};
 
   const [contacts, setContacts] = useState([]);
+  const { checklists, toggleItem, remove } = useSavedChecklists();
   const [completedModulesCount] = useState(() => {
     try {
       const raw = localStorage.getItem("hershield_edu_completed");
@@ -301,6 +305,42 @@ export default function DashboardPage() {
           </div>
         </Link>
       </div>
+
+      {/* Checklists saved from the AI assistant */}
+      <section className="mt-8" aria-labelledby="dash-checklists-title">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <h2
+            id="dash-checklists-title"
+            className="flex items-center gap-2 text-lg font-bold text-navy-950 dark:text-white"
+          >
+            <ListChecks className="w-5 h-5 text-brand-600 dark:text-brand-300" />
+            {t?.checklistsTitle || "Saved checklists"}
+          </h2>
+          <Link
+            to="/assistant"
+            className="text-sm font-semibold text-brand-700 dark:text-brand-300 hover:underline inline-flex items-center gap-1"
+          >
+            {t?.checklistOpenAssistant || "Open AI Assistant"}
+            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+          </Link>
+        </div>
+        {checklists.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 px-5 py-6 text-sm text-slate-600 dark:text-slate-300">
+            {t?.checklistsEmpty || "Checklists you save from the AI assistant appear here."}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            {checklists.map((checklist) => (
+              <ChecklistCard
+                key={checklist.id}
+                checklist={checklist}
+                onToggle={(index) => toggleItem(checklist, index)}
+                onDelete={() => remove(checklist.id)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
     </DashboardLayout>
   );
 }

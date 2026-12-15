@@ -64,7 +64,8 @@ export default function GlobalSosLauncher() {
           aria-label={t?.sosQuickLabel || "Open Quick Emergency SOS"}
           className={`fixed ${
             // On the chat page, sit above the message composer so it never covers the send button
-            pathname === "/assistant" ? "bottom-36 xl:bottom-4" : "bottom-4"
+            // The full assistant page has its own SOS in the sidebar on large screens
+            pathname === "/assistant" ? "bottom-36 lg:hidden" : "bottom-4"
           } right-4 z-40 hs-sos-fab inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold shadow-xl shadow-red-900/35 border border-red-300/40 whitespace-nowrap transition print:hidden focus:outline-none focus:ring-2 focus:ring-red-400`}
         >
           <ShieldAlert className="w-4 h-4 shrink-0" />

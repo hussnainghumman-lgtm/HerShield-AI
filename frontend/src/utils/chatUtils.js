@@ -127,3 +127,67 @@ export function isChatWidgetHidden(pathname) {
     pathname.startsWith("/track/")
   );
 }
+
+// ---- Checklists -------------------------------------------------------------
+
+// The model doesn't always use "- [ ]" task syntax, so when the user clearly asked for a
+// checklist, plan or steps, the chat turns that reply's lists into tick-off checklists itself.
+const CHECKLIST_REQUEST =
+  /\b(check\s?-?lists?|to-?dos?|steps?|plan|checkliste|liste|schritte|étapes|lista|pasos)\b|قائمة|خطوات|چیک لسٹ|فہرست|چेकलिस्ट|चेकलिस्ट|सूची|清单|步骤/i;
+
+export function wantsChecklist(text) {
+  return typeof text === "string" && CHECKLIST_REQUEST.test(text);
+}
+
+export function stripInlineMarkdown(text) {
+  return String(text || "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|$|[.,;:!?])/g, "$1$2")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Every list item in a reply, with the heading it sits under: [{ text, done, section }]. */
+export function extractChecklistItems(markdown) {
+  if (typeof markdown !== "string") return [];
+  const items = [];
+  let section = "";
+  for (const rawLine of markdown.replace(/\r\n/g, "\n").split("\n")) {
+    const line = rawLine.trimEnd();
+    if (!line.trim()) continue;
+    const item = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(?:\[( |x|X)\]\s+)?(.+)$/);
+    if (item) {
+      const text = stripInlineMarkdown(item[2]);
+      if (text) items.push({ text, done: Boolean(item[1] && item[1] !== " "), section });
+      continue;
+    }
+    const heading =
+      line.match(/^\s*#{1,6}\s+(.+?)\s*:?\s*$/) ||
+      line.match(/^\s*\*\*(.+?)\*\*\s*:?\s*$/) ||
+      line.match(/^\s*([^.!?]{2,60}):\s*$/);
+    if (heading) section = stripInlineMarkdown(heading[1]).replace(/:$/, "");
+  }
+  return items.slice(0, 40);
+}
+
+/** A short title for a saved checklist, from the question that produced it. */
+export function makeChecklistTitle(question) {
+  // "give me a checklist for traveling alone" -> "Traveling alone"
+  const clean = stripInlineMarkdown(question)
+    .replace(/[?.!]+$/, "")
+    .replace(
+      /^(please\s+)?((can|could|would) you\s+)?(please\s+)?((give|make|create|write|show|send) me|i need|i want)?\s*(a|an|the|my)?\s*(check\s?-?list|list|plan|steps|to-?do list)\s+(for|to|on|about|when)\s+/i,
+      ""
+    )
+    .trim();
+  if (!clean) return "Checklist";
+  const title = clean.charAt(0).toUpperCase() + clean.slice(1);
+  return title.length > 70 ? `${title.slice(0, 67).trimEnd()}…` : title;
+}
+
+export function checklistProgress(checklist) {
+  const items = Array.isArray(checklist?.items) ? checklist.items : [];
+  const done = items.filter((item) => item.done).length;
+  return { done, total: items.length, percent: items.length ? Math.round((done / items.length) * 100) : 0 };
+}

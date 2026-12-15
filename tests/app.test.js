@@ -67,6 +67,10 @@ import {
   getRegionNumbers,
   toChatHistory,
   isChatWidgetHidden,
+  wantsChecklist,
+  extractChecklistItems,
+  makeChecklistTitle,
+  checklistProgress,
 } from "../frontend/src/utils/chatUtils.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -929,6 +933,13 @@ test("new AI chat strings exist in every UI language", () => {
     "aiClose",
     "aiModes",
     "aiTapToTalk",
+    "aiSaveChecklist",
+    "aiSavedChecklist",
+    "checklistsTitle",
+    "checklistsEmpty",
+    "checklistDelete",
+    "checklistLocalNote",
+    "checklistOpenAssistant",
   ];
   for (const { code } of LANGUAGE_OPTIONS) {
     const t = getTranslations(code);
@@ -954,4 +965,38 @@ test("chat replies can include tick-off checklists", () => {
   const { body } = splitReplyAndFollowUps("Plan:\n- [ ] Share your route\n- [x] Charge phone");
   assert.match(body, /- \[ \] Share your route/);
   assert.match(body, /- \[x\] Charge phone/);
+});
+
+test("checklist requests are recognised and plain bullet replies become checklist items", () => {
+  for (const q of ["give me checklist for traveling alone", "Steps to secure my phone", "Gib mir eine Checkliste", "我需要一个清单"]) {
+    assert.equal(wantsChecklist(q), true, q);
+  }
+  for (const q of ["What is emergency contraception?", "Is this train safe?"]) {
+    assert.equal(wantsChecklist(q), false, q);
+  }
+
+  // The exact shape Gemini returned in testing: bold headings + plain "* " bullets
+  const reply = [
+    "Here is a streamlined solo travel checklist:",
+    "**Preparation:**",
+    "* Share your itinerary with someone you trust.",
+    "* Note local emergency numbers (**112** in the EU).",
+    "**Security:**",
+    "* Enable two-factor authentication on all key accounts.",
+    "- [x] Keep a power bank handy.",
+  ].join("\n");
+  const items = extractChecklistItems(reply);
+  assert.deepEqual(items, [
+    { text: "Share your itinerary with someone you trust.", done: false, section: "Preparation" },
+    { text: "Note local emergency numbers (112 in the EU).", done: false, section: "Preparation" },
+    { text: "Enable two-factor authentication on all key accounts.", done: false, section: "Security" },
+    { text: "Keep a power bank handy.", done: true, section: "Security" },
+  ]);
+  assert.deepEqual(extractChecklistItems("Just a sentence."), []);
+
+  assert.equal(makeChecklistTitle("give me checklist for traveling alone?"), "Traveling alone");
+  assert.equal(makeChecklistTitle("Can you make me a plan for walking home at night"), "Walking home at night");
+  assert.equal(makeChecklistTitle("How do I secure my phone?"), "How do I secure my phone");
+  assert.ok(makeChecklistTitle("x".repeat(200)).length <= 70);
+  assert.deepEqual(checklistProgress({ items: items }), { done: 1, total: 4, percent: 25 });
 });

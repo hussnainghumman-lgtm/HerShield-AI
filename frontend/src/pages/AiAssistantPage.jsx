@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from "react";
-import { Plus, Shield, Lock, HeartPulse, Users, PhoneCall, ShieldAlert } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Plus, Shield, Lock, HeartPulse, Users, PhoneCall, ShieldAlert, ListChecks, X } from "lucide-react";
 import { useRegion } from "../context/RegionContext";
 import { useAssistantChat } from "../context/ChatContext";
-import { getRegionNumbers } from "../utils/chatUtils";
+import { getRegionNumbers, checklistProgress } from "../utils/chatUtils";
+import { useSavedChecklists } from "../hooks/useSavedChecklists";
+import ChecklistCard from "../components/checklists/ChecklistCard";
 import { requestOpenSos } from "../components/GlobalSosLauncher";
 import AssistantChatPanel from "../components/assistant/AssistantChatPanel";
 
@@ -13,6 +15,18 @@ export default function AiAssistantPage() {
   const { reset } = useAssistantChat();
   const [topic, setTopic] = useState("safety");
   const regionNumbers = useMemo(() => getRegionNumbers(currentRegion), [currentRegion]);
+  const { checklists, toggleItem, remove } = useSavedChecklists();
+  const [openChecklistId, setOpenChecklistId] = useState(null);
+  const openChecklist = checklists.find((c) => c.id === openChecklistId) || null;
+
+  useEffect(() => {
+    if (!openChecklist) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setOpenChecklistId(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [openChecklist]);
 
   const topics = [
     { id: "safety", label: t?.aiTopicSafety || "Personal Safety", icon: Shield },
@@ -66,7 +80,40 @@ export default function AiAssistantPage() {
               </div>
             </div>
 
-            <div className="mt-auto rounded-2xl border border-red-400/35 bg-red-600/15 p-3.5">
+            <div className="min-h-0 flex-1 flex flex-col">
+              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                {t?.checklistsTitle || "Saved checklists"}
+              </p>
+              {checklists.length === 0 ? (
+                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-400">
+                  {t?.checklistsEmpty || "Checklists you save from the AI assistant appear here."}
+                </p>
+              ) : (
+                <div className="mt-2 flex flex-col gap-1 overflow-y-auto pe-1">
+                  {checklists.map((checklist) => {
+                    const { done, total } = checklistProgress(checklist);
+                    return (
+                      <button
+                        key={checklist.id}
+                        type="button"
+                        onClick={() => setOpenChecklistId(checklist.id)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-start text-slate-300 hover:bg-white/5 hover:text-white transition"
+                      >
+                        <ListChecks className="w-4 h-4 shrink-0 text-brand-300" />
+                        <span dir="auto" className="flex-1 min-w-0 truncate">
+                          {checklist.title}
+                        </span>
+                        <span className="text-[11px] tabular-nums text-slate-400">
+                          {done}/{total}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="shrink-0 rounded-2xl border border-red-400/35 bg-red-600/15 p-3.5">
               <p className="text-sm font-bold text-red-200">{t?.aiUrgentTitle || "Are you in danger right now?"}</p>
               <div className="mt-2.5 grid grid-cols-3 gap-1.5">
                 {regionNumbers.slice(0, 2).map((number, i) => (
@@ -100,6 +147,39 @@ export default function AiAssistantPage() {
             <AssistantChatPanel variant="page" topic={topic} onTopicChange={setTopic} />
           </div>
         </div>
+
+        {openChecklist && (
+          <div
+            className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-navy-950/75 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setOpenChecklistId(null);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={openChecklist.title}
+              className="relative w-full max-w-lg max-h-full overflow-y-auto"
+            >
+              <button
+                type="button"
+                onClick={() => setOpenChecklistId(null)}
+                aria-label={t?.aiClose || "Close"}
+                className="absolute top-3 end-12 z-10 p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <ChecklistCard
+                checklist={openChecklist}
+                onToggle={(index) => toggleItem(openChecklist, index)}
+                onDelete={() => {
+                  remove(openChecklist.id);
+                  setOpenChecklistId(null);
+                }}
+              />
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

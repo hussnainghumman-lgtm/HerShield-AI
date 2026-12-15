@@ -17,6 +17,8 @@ import {
   MicOff,
   PhoneCall,
   PhoneIncoming,
+  Lock,
+  LogIn,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
@@ -41,7 +43,7 @@ export default function SOSButton({
   inModal = false,
   onCloseModal,
 }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { language, t } = useRegion() || {};
 
   const [active, setActive] = useState(Boolean(defaultActive));
@@ -337,12 +339,23 @@ export default function SOSButton({
   }, [createOrUpdateLiveShare]);
 
   useEffect(() => {
-    if (defaultActive) {
+    if (defaultActive && user?.uid) {
       startLocationTracking();
     }
-  }, [defaultActive, startLocationTracking]);
+  }, [defaultActive, user?.uid, startLocationTracking]);
+
+  useEffect(() => {
+    if (!user && active) {
+      activeRef.current = false;
+      setActive(false);
+      stopVoiceListening();
+      clearVoiceError();
+      stopTracking();
+    }
+  }, [user, active, stopVoiceListening, clearVoiceError, stopTracking]);
 
   const handleActivateSos = () => {
+    if (!user) return;
     setCopied(false);
     setShareFeedback("");
     setActivatedAt(new Date().toLocaleTimeString());
@@ -478,72 +491,105 @@ export default function SOSButton({
         {/* Main SOS Bar */}
         <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-red-600/30 border border-red-400/40">
-              <ShieldAlert className="w-5 h-5" />
+            <div
+              className={`w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0 shadow-lg border ${
+                !authLoading && !user
+                  ? "bg-brand-600/90 border-brand-300/40 shadow-brand-700/30"
+                  : "bg-red-600 border-red-400/40 shadow-red-600/30"
+              }`}
+            >
+              {!authLoading && !user ? (
+                <Lock className="w-5 h-5" />
+              ) : (
+                <ShieldAlert className="w-5 h-5" />
+              )}
             </div>
             <div>
               <h2 className="text-base font-bold text-white">
                 {t?.sosTitle || "Emergency SOS"}
               </h2>
               <p className="text-xs text-slate-200 mt-0.5 max-w-xl">
-                {t?.sosDesc ||
-                  'Press SOS to immediately capture your GPS location and prepare an "I need help" alert to send or call a trusted contact.'}
+                {!authLoading && !user
+                  ? t?.sosGuestLockedDesc ||
+                    "Sign in or create a free account to unlock SOS alerts, one-tap trusted contact calling, Fake Call, and 30-minute live location sharing."
+                  : t?.sosDesc ||
+                    'Press SOS to immediately capture your GPS location and prepare an "I need help" alert to send or call a trusted contact.'}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {primaryPhone && primaryContact && (
-              <a
-                href={`tel:${primaryPhone}`}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/40 text-white text-xs font-bold whitespace-nowrap shadow-sm transition"
-                title={`Call ${primaryContact.name}`}
-              >
-                <PhoneCall className="w-3.5 h-3.5 shrink-0" />
-                {t?.sosCallLabel || "Call"} {firstName(primaryContact.name)}
-              </a>
-            )}
+            {user ? (
+              <>
+                {primaryPhone && primaryContact && (
+                  <a
+                    href={`tel:${primaryPhone}`}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/40 text-white text-xs font-bold whitespace-nowrap shadow-sm transition"
+                    title={`Call ${primaryContact.name}`}
+                  >
+                    <PhoneCall className="w-3.5 h-3.5 shrink-0" />
+                    {t?.sosCallLabel || "Call"} {firstName(primaryContact.name)}
+                  </a>
+                )}
 
-            <button
-              type="button"
-              onClick={() => setFakeCallOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-xs font-semibold whitespace-nowrap transition"
-              title="Trigger a realistic simulated incoming phone call screen"
-            >
-              <PhoneIncoming className="w-3.5 h-3.5 shrink-0 text-brand-200" />
-              {t?.sosFakeCallBtn || "Fake Call"}
-            </button>
+                <button
+                  type="button"
+                  onClick={() => setFakeCallOpen(true)}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-xs font-semibold whitespace-nowrap transition"
+                  title="Trigger a realistic simulated incoming phone call screen"
+                >
+                  <PhoneIncoming className="w-3.5 h-3.5 shrink-0 text-brand-200" />
+                  {t?.sosFakeCallBtn || "Fake Call"}
+                </button>
 
-            {!active ? (
-              <button
-                type="button"
-                onClick={handleActivateSos}
-                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 border border-red-400/40 text-white text-sm font-bold shadow-lg shadow-red-600/25 whitespace-nowrap transition focus:outline-none focus:ring-2 focus:ring-red-400"
-              >
-                {t?.sosBtnActivate || "SOS — I Need Help"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleEndSos}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-semibold whitespace-nowrap transition"
-              >
-                <X className="w-3.5 h-3.5 shrink-0" />
-                {inModal ? t?.contactsCancel || "Close" : t?.sosBtnEnd || "End SOS"}
-              </button>
-            )}
+                {!active ? (
+                  <button
+                    type="button"
+                    onClick={handleActivateSos}
+                    className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 border border-red-400/40 text-white text-sm font-bold shadow-lg shadow-red-600/25 whitespace-nowrap transition focus:outline-none focus:ring-2 focus:ring-red-400"
+                  >
+                    {t?.sosBtnActivate || "SOS — I Need Help"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleEndSos}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-semibold whitespace-nowrap transition"
+                  >
+                    <X className="w-3.5 h-3.5 shrink-0" />
+                    {inModal ? t?.contactsCancel || "Close" : t?.sosBtnEnd || "End SOS"}
+                  </button>
+                )}
+              </>
+            ) : !authLoading ? (
+              <>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs font-semibold whitespace-nowrap transition"
+                >
+                  <LogIn className="w-3.5 h-3.5 shrink-0" />
+                  {t?.login || "Log In"}
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 border border-brand-400/40 text-white text-xs font-bold whitespace-nowrap shadow-md transition"
+                >
+                  {t?.createFreeAccount || "Create Free Account"}
+                </Link>
+              </>
+            ) : null}
           </div>
         </div>
 
-        {/* Always-visible highlighted emergency call bar when drawer is closed */}
-        {!active && (
+        {/* Always-visible highlighted emergency call bar when drawer is closed or signed out */}
+        {(!active || !user) && (
           <div className="px-5 py-3 border-t border-white/15 bg-navy-950/45 backdrop-blur-md">
             <ImmediateDangerCallout />
           </div>
         )}
 
         {/* Active SOS Drawer */}
-        {active && (
+        {user && active && (
           <div className="px-5 py-4 border-t border-white/15 bg-navy-950/55 backdrop-blur-md space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
@@ -938,11 +984,13 @@ export default function SOSButton({
         )}
       </ModuleArtworkCard>
 
-      <FakeCallModal
-        open={fakeCallOpen}
-        onClose={() => setFakeCallOpen(false)}
-        defaultCallerName={primaryContact?.name || ""}
-      />
+      {user && (
+        <FakeCallModal
+          open={fakeCallOpen}
+          onClose={() => setFakeCallOpen(false)}
+          defaultCallerName={primaryContact?.name || ""}
+        />
+      )}
     </>
   );
 }

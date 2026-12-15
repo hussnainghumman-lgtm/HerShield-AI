@@ -1,12 +1,12 @@
 # HerShield AI — Phase 2 Architecture & Database Diagrams
 
-Phase 1 baseline diagrams remain preserved in `phase 1 diagrams/`. This `phase 2 diagrams/` folder documents the full Phase 2 polyglot persistence, real-time geolocation, Women's Symptom Tracker, offline resilience, SOS 2.0 calling/Fake Call, and AI safety assistant architecture (Mermaid suite updated **14 December 2026**):
+Phase 1 baseline diagrams remain preserved in `phase 1 diagrams/`. This `phase 2 diagrams/` folder documents the full Phase 2 polyglot persistence, real-time geolocation, Women's Symptom Tracker, offline resilience, registered-only SOS 2.0 (One-Tap Call, Fake Call & Global Quick SOS), and concise AI safety assistant architecture (updated **15 December 2026**):
 
-1. `HerShield_AI_Phase2_System_Architecture.drawio` — Editable Draw.io Phase 2 system architecture diagram *(updated 10 Dec)*
-2. `HerShield_AI_Phase2_Architecture.svg` — High-resolution vector system architecture diagram *(updated 10 Dec)*
-3. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Vector polyglot Entity-Relationship model *(updated 10 Dec)*
-4. `HerShield_AI_Phase2_Diagrams.md` — GitHub-native Mermaid suite (ERD, C4 Component, Use Case, Data Flow & Runtime Sequences) *(updated 14 Dec)*
-5. `HerShield_AI_Phase2_System_Architecture.png`, `HerShield_AI_Phase2_Use_Case_Diagram.png`, `HerShield_AI_Phase2_UML_Sequence_Diagram.png`, `HerShield_AI_Phase2_Data_Flow_Diagram.png`, `HerShield_AI_Phase2_C4_Component_Diagram.png` — Static Phase 2 PNG exports
+1. `HerShield_AI_Phase2_System_Architecture.drawio` — Editable Draw.io Phase 2 system architecture diagram *(updated 15 Dec)*
+2. `HerShield_AI_Phase2_Architecture.svg` — High-resolution vector system architecture diagram *(updated 15 Dec)*
+3. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Vector polyglot Entity-Relationship model *(updated 15 Dec)*
+4. `HerShield_AI_Phase2_Diagrams.md` — GitHub-native Mermaid suite (ERD, C4 Component, Use Case, Data Flow & Runtime Sequences) *(updated 15 Dec)*
+5. `HerShield_AI_Phase2_System_Architecture.png`, `HerShield_AI_Phase2_Use_Case_Diagram.png`, `HerShield_AI_Phase2_UML_Sequence_Diagram.png`, `HerShield_AI_Phase2_Data_Flow_Diagram.png`, `HerShield_AI_Phase2_C4_Component_Diagram.png` — High-resolution Phase 2 PNG exports *(regenerated 15 Dec)*
 
 ---
 
@@ -23,7 +23,7 @@ erDiagram
         string uid PK "Firebase Auth UID"
         string name
         string email
-        string safetyStatus "Safe | Needs Check-In"
+        string safetyStatus "Optional / legacy field (removed from Dashboard UI)"
         timestamp createdAt
         timestamp lastCheckIn
     }
@@ -73,10 +73,11 @@ erDiagram
 
     BROWSER_OFFLINE_CACHE {
         string key PK "localStorage only"
-        json cachedContacts "Offline SOS & Contacts fallback"
+        json cachedContacts "Offline SOS & Contacts fallback (signed-in)"
         json savedPlaces "Offline Saved Safe Places"
         string theme "light | dark"
-        string focusMode "Tracker mode pref"
+        string language "8 languages (RTL)"
+        string focusMode "Symptom tracker mode pref"
     }
 ```
 
@@ -87,10 +88,10 @@ erDiagram
 ```mermaid
 flowchart LR
     subgraph Client["1. Client SPA & Offline PWA (React 18 + Tailwind Dark/Light · #6D28D9)"]
-        UI_SOS["SOS 2.0, Global Quick SOS & 112/110<br/>One-Tap tel: Call, Fake Call & Voice"]
+        UI_SOS["SOS 2.0 (Member-Gated) + Global Quick SOS<br/>One-Tap tel: Call, Fake Call, Voice & 112/110"]
         UI_MAP["Nearby Help, Women-Only Stays &<br/>Saved Safe Places (Leaflet)"]
-        UI_PCOS["Women's Symptom Tracker<br/>3 Modes, Flow, Edit, CSV & Print PDF"]
-        UI_AI["Concise Gemini AI Assistant<br/>SSE Stream + 8-Lang RTL"]
+        UI_PCOS["Women's Symptom Tracker<br/>3 Modes, Flow, 6 KPIs, Edit, CSV & Print PDF"]
+        UI_AI["Concise Gemini AI Assistant<br/>SSE Stream + Voice + 8-Lang RTL"]
         CACHE["Browser localStorage &<br/>Workbox Offline PWA"]
     end
 
@@ -106,7 +107,7 @@ flowchart LR
         FB["Firebase Auth & Cloud Firestore<br/>users/{uid}/contacts"]
         PG["Cloud SQL PostgreSQL (3NF)<br/>users 1:N pcos_logs"]
         OSM["OSM Overpass, Nominatim<br/>& OSRM Foot Router"]
-        GEMINI["Google Gemini API<br/>(@google/genai)"]
+        GEMINI["Google Gemini API (@google/genai)<br/>3.5-flash-lite -> 4-hydrogen (LOW)"]
     end
 
     UI_SOS --> CACHE
@@ -125,27 +126,31 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Visitor(["Visitor / Unauthenticated User"])
-    Member(["Signed-In Member"])
+    Visitor(["Visitor / Guest (Unauthenticated)"])
+    Member(["Signed-In Member (Firebase Auth)"])
     Contact(["Trusted Contact (Share Link)"])
 
-    UC1["Trigger SOS 2.0, Call Contact, Fake Call & 112/110"]
-    UC2["Find Nearby Help & Women-Only Stays"]
+    UC_DANGER["Dial 112 / 911 / 999 / 110 & View Locked SOS Prompt"]
+    UC2["Find Nearby Help, Women-Only Stays & Walking Routes"]
     UC3["Bookmark Saved Safe Places (Offline)"]
-    UC4["Start / View 30-Min Live Share (/track/:id)"]
-    UC5["Chat with Unified AI Safety Assistant"]
-    UC6["Quick Exit Double-Esc (/focus-notes)"]
-    UC7["Manage Trusted Contacts (Online + Offline Cache)"]
-    UC8["Log, Edit, Filter & Export Symptom Data (CSV/PDF)"]
+    UC4["View 30-Min Live Share Map (/track/:id)"]
+    UC5["Chat with Unified AI Safety Assistant (SSE + Voice)"]
+    UC6["Quick Exit 2x Esc (/focus-notes), Guides, 5 Regions & 8-Lang UX"]
+    UC_AUTH["Register / Sign In / Reset Password (Firebase Auth)"]
+    UC_SOS["SOS 2.0, Global Quick SOS, One-Tap Contact Call & Fake Call"]
+    UC7["Manage Trusted Contacts (CRUD + Offline Cache + Call)"]
+    UC8["Log, Edit, Filter & Export Symptom Data (6 KPIs, CSV/PDF)"]
 
-    Visitor --> UC1
+    Visitor --> UC_DANGER
     Visitor --> UC2
     Visitor --> UC3
     Visitor --> UC4
     Visitor --> UC5
     Visitor --> UC6
+    Visitor --> UC_AUTH
 
     Member --> Visitor
+    Member --> UC_SOS
     Member --> UC7
     Member --> UC8
     Contact --> UC4
@@ -171,7 +176,7 @@ sequenceDiagram
     Auth-->>API: decoded uid + email
     API->>PG: SELECT / INSERT / UPDATE pcos_logs WHERE user_id = users.id
     PG-->>API: ordered rows (nulls, menstrual_flow & focus_mode preserved)
-    API-->>U: logs + KPIs + 4 chart analytics (CSV export & print report ready)
+    API-->>U: logs + 6 KPIs + 4 chart analytics (CSV export & print report ready)
 
     Note over U,OSM: 2. Nearby Emergency Services, Women-Only Stays & Offline Safe Places
     U->>API: GET /api/nearby-places?lat=...&lng=...
@@ -186,9 +191,10 @@ sequenceDiagram
     OSM-->>API: distanceKm, durationMin, geometry
     API-->>U: walking polyline on Leaflet map (Home & /location)
 
-    Note over U,Watch: 4. Ephemeral SOS Live Location Sharing
-    U->>API: POST /api/live-share (reads offline contact cache if Firestore unreachable)
-    API-->>U: sessionId + hostToken + /track/:id
+    Note over U,Watch: 4. Registered-Only SOS 2.0, One-Tap Call, Fake Call & Ephemeral Live Share
+    Note right of U: Guests see 112/911/999 + Log In / Register soft gate
+    U->>API: Member triggers SOS / Global Quick SOS -> POST /api/live-share
+    API-->>U: sessionId + hostToken + /track/:id (reads cachedContacts if offline)
     Watch->>API: EventSource /api/live-share/:id/stream
     U->>API: POST /api/live-share/:id/update (X-Host-Token)
     API-->>Watch: SSE event: update (lat, lng)

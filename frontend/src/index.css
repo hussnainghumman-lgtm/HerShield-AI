@@ -37,3 +37,26 @@
     print-color-adjust: exact;
   }
 }
+
+/* Docked AI chat on large screens: the page makes room for the panel instead of being covered.
+   The class is set on <html> by ChatWidget while the panel is open. */
+@media (min-width: 1024px) {
+  html.hs-chat-docked main,
+  html.hs-chat-docked footer {
+    padding-right: 432px;
+  }
+  /* Keep the floating SOS button visible beside the panel */
+  html.hs-chat-docked .hs-sos-fab {
+    right: 448px;
+  }
+}
+main,
+footer {
+  transition: padding-right 0.3s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  main,
+  footer {
+    transition: none;
+  }
+}

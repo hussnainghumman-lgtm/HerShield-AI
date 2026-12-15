@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 // Small, safe Markdown renderer for assistant replies.
 // Builds React elements directly and never injects raw HTML, so model output cannot add markup or scripts.
@@ -140,7 +140,12 @@ function parseBlocks(text) {
         flushList();
         list = { type, start: numbered ? Number(numbered[2]) : 1, items: [] };
       }
-      list.items.push({ text: itemText, nested: indent >= 2 });
+      const task = itemText.match(/^\[( |x|X)\]\s+(.*)$/);
+      list.items.push(
+        task
+          ? { text: task[2], nested: indent >= 2, task: true, done: task[1] !== " " }
+          : { text: itemText, nested: indent >= 2 }
+      );
       continue;
     }
     if (quote) {
@@ -161,6 +166,58 @@ function parseBlocks(text) {
   flushParagraph();
   flushList();
   return blocks;
+}
+
+// "- [ ] step" lists become a checklist card the user can tick off, with a progress bar.
+function TaskList({ items, pattern, keyPrefix }) {
+  const [checked, setChecked] = useState(() => items.map((item) => item.done));
+  const doneCount = items.filter((_, i) => checked[i]).length;
+  const percent = Math.round((doneCount / items.length) * 100);
+
+  return (
+    <div className="rounded-2xl border border-brand-100 dark:border-white/10 bg-brand-50/40 dark:bg-white/5 overflow-hidden">
+      <div className="flex items-center gap-3 px-3.5 pt-3 pb-2">
+        <div
+          className="flex-1 h-1.5 rounded-full bg-brand-100 dark:bg-white/10 overflow-hidden"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={items.length}
+          aria-valuenow={doneCount}
+        >
+          <div
+            className="h-full rounded-full bg-brand-600 dark:bg-brand-400 transition-all duration-300"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        <span className="text-[11px] font-semibold tabular-nums text-brand-700 dark:text-brand-300">
+          {doneCount}/{items.length}
+        </span>
+      </div>
+      <ul className="px-1.5 pb-1.5 space-y-0.5" dir="auto">
+        {items.map((item, i) => (
+          <li key={`${keyPrefix}-${i}`}>
+            <label className="flex items-start gap-2.5 px-2 py-1.5 rounded-xl cursor-pointer hover:bg-white/70 dark:hover:bg-white/5 transition">
+              <input
+                type="checkbox"
+                checked={Boolean(checked[i])}
+                onChange={() =>
+                  setChecked((prev) => prev.map((value, j) => (j === i ? !value : value)))
+                }
+                className="mt-1 w-4 h-4 shrink-0 accent-brand-600 cursor-pointer"
+              />
+              <span
+                className={`transition ${
+                  checked[i] ? "line-through text-slate-400 dark:text-slate-500" : ""
+                }`}
+              >
+                {renderInline(item.text, pattern, `${keyPrefix}-${i}`)}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export default function ChatMarkdown({ text, callableNumbers = [] }) {
@@ -188,6 +245,9 @@ export default function ChatMarkdown({ text, callableNumbers = [] }) {
               {renderInline(block.text, pattern, key)}
             </p>
           );
+        }
+        if (block.items?.length && block.items.every((item) => item.task)) {
+          return <TaskList key={key} items={block.items} pattern={pattern} keyPrefix={key} />;
         }
         if (block.type === "ul" || block.type === "ol") {
           const ListTag = block.type === "ul" ? "ul" : "ol";

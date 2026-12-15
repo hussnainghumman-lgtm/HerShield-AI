@@ -822,6 +822,7 @@ test("AI system instruction adds region numbers only for whitelisted regions", (
   assert.match(full, /German/);
   assert.match(full, /110/);
   assert.ok(full.includes(FOLLOWUP_MARKER));
+  assert.ok(full.includes("- [ ] "), "asks for tick-off checklists");
   assert.ok(
     !buildAssistantSystemInstruction("BASE", { followUps: false }).includes(FOLLOWUP_MARKER)
   );
@@ -926,6 +927,8 @@ test("new AI chat strings exist in every UI language", () => {
     "aiLauncher",
     "aiExpand",
     "aiClose",
+    "aiModes",
+    "aiTapToTalk",
   ];
   for (const { code } of LANGUAGE_OPTIONS) {
     const t = getTranslations(code);
@@ -945,4 +948,10 @@ test("floating chat stays off the assistant, quick-exit and tracking pages", () 
   for (const path of ["/", "/health", "/resources", "/education", "/location", "/contacts", "/trackers"]) {
     assert.equal(isChatWidgetHidden(path), false, path);
   }
+});
+
+test("chat replies can include tick-off checklists", () => {
+  const { body } = splitReplyAndFollowUps("Plan:\n- [ ] Share your route\n- [x] Charge phone");
+  assert.match(body, /- \[ \] Share your route/);
+  assert.match(body, /- \[x\] Charge phone/);
 });

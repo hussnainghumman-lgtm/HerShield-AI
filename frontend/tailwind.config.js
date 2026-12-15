@@ -44,6 +44,18 @@ export default {
           "0%": { opacity: "0", transform: "translateY(6px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        "orb-glow": {
+          "0%, 100%": { boxShadow: "0 0 0 0 rgba(139, 92, 246, 0.55)" },
+          "50%": { boxShadow: "0 0 0 10px rgba(139, 92, 246, 0)" },
+        },
+        "orb-pulse": {
+          "0%, 100%": { transform: "scale(1)", filter: "brightness(1)" },
+          "50%": { transform: "scale(1.06)", filter: "brightness(1.2)" },
+        },
+        "orb-ring": {
+          "0%": { transform: "scale(0.8)", opacity: "0.6" },
+          "100%": { transform: "scale(1.5)", opacity: "0" },
+        },
         breathe: {
           "0%, 100%": { transform: "scale(1)", opacity: "0.9" },
           "50%": { transform: "scale(1.045)", opacity: "1" },
@@ -53,6 +65,9 @@ export default {
         "chat-in": "chat-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both",
         "msg-in": "msg-in 260ms ease-out both",
         breathe: "breathe 6s ease-in-out infinite",
+        "orb-glow": "orb-glow 2.4s ease-in-out infinite",
+        "orb-pulse": "orb-pulse 3s ease-in-out infinite",
+        "orb-ring": "orb-ring 2.4s ease-out infinite",
       },
     },
   },

@@ -225,6 +225,8 @@ const EN = {
   aiLauncher: "Ask AI",
   aiExpand: "Open full page",
   aiClose: "Close chat",
+  aiModes: "Topics",
+  aiTapToTalk: "Tap the orb to talk, or type below",
 
   // Safety Resources Page
   resBadge: "Support & Planning Directory",
@@ -722,6 +724,8 @@ const DE = {
   aiLauncher: "KI fragen",
   aiExpand: "Ganze Seite öffnen",
   aiClose: "Chat schließen",
+  aiModes: "Themen",
+  aiTapToTalk: "Tippen Sie auf die Kugel, um zu sprechen, oder schreiben Sie unten",
 
   resBadge: "Unterstützungs- & Planungsverzeichnis",
   resTitle: "Sicherheitsressourcen",
@@ -1210,6 +1214,8 @@ const FR = {
   aiLauncher: "Demander à l'IA",
   aiExpand: "Ouvrir la page complète",
   aiClose: "Fermer le chat",
+  aiModes: "Thèmes",
+  aiTapToTalk: "Touchez l'orbe pour parler, ou écrivez ci-dessous",
 
   resBadge: "Annuaire d'aide et de prévention",
   resTitle: "Ressources de sécurité",
@@ -1697,6 +1703,8 @@ const ES = {
   aiLauncher: "Pregunta a la IA",
   aiExpand: "Abrir página completa",
   aiClose: "Cerrar chat",
+  aiModes: "Temas",
+  aiTapToTalk: "Toca la esfera para hablar o escribe abajo",
 
   resBadge: "Directorio de apoyo y prevención",
   resTitle: "Recursos de seguridad",
@@ -2182,6 +2190,8 @@ const AR = {
   aiLauncher: "اسألي الذكاء الاصطناعي",
   aiExpand: "فتح الصفحة الكاملة",
   aiClose: "إغلاق المحادثة",
+  aiModes: "المواضيع",
+  aiTapToTalk: "اضغطي على الدائرة للتحدث أو اكتبي بالأسفل",
 
   resBadge: "دليل الدعم والتخطيط",
   resTitle: "موارد الأمان",
@@ -2667,6 +2677,8 @@ const UR = {
   aiLauncher: "AI سے پوچھیں",
   aiExpand: "پورا صفحہ کھولیں",
   aiClose: "چیٹ بند کریں",
+  aiModes: "موضوعات",
+  aiTapToTalk: "بولنے کے لیے دائرے پر ٹیپ کریں یا نیچے لکھیں",
 
   resBadge: "مدد اور منصوبہ بندی ڈائریکٹری",
   resTitle: "حفاظتی وسائل",
@@ -3152,6 +3164,8 @@ const HI = {
   aiLauncher: "AI से पूछें",
   aiExpand: "पूरा पेज खोलें",
   aiClose: "चैट बंद करें",
+  aiModes: "विषय",
+  aiTapToTalk: "बोलने के लिए गोले पर टैप करें या नीचे लिखें",
 
   resBadge: "सहायता और योजना निर्देशिका",
   resTitle: "सुरक्षा संसाधन",
@@ -3616,6 +3630,8 @@ const ZH = {
   aiLauncher: "问 AI",
   aiExpand: "打开完整页面",
   aiClose: "关闭聊天",
+  aiModes: "主题",
+  aiTapToTalk: "点击光球说话，或在下方输入",
 
   resBadge: "支持与规划指南",
   resTitle: "安全资源",

@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import {
-  Bot,
   Send,
   RotateCcw,
   Shield,
@@ -61,16 +60,41 @@ function TypingDots() {
   );
 }
 
-function AssistantAvatar({ small = false }) {
+const ORB_GRADIENT = "bg-[radial-gradient(circle_at_35%_30%,#EDE9FE,#8B5CF6_50%,#2E1065)]";
+
+// The assistant is shown as a softly glowing orb instead of a robot icon.
+function AssistantAvatar({ small = false, glow = false }) {
   return (
     <div
-      className={`${
-        small ? "w-8 h-8" : "w-10 h-10"
-      } rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-brand-700/30`}
+      className={`${small ? "w-7 h-7" : "w-10 h-10"} rounded-full shrink-0 ${ORB_GRADIENT} shadow-sm shadow-brand-700/40 ${
+        glow ? "motion-safe:animate-orb-glow" : ""
+      }`}
       aria-hidden="true"
+    />
+  );
+}
+
+// Full-page welcome: a large orb you tap to talk (voice input).
+function OrbHero({ listening, onTalk, label }) {
+  return (
+    <button
+      type="button"
+      onClick={onTalk}
+      aria-label={label}
+      title={label}
+      className="relative w-28 h-28 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
     >
-      <Bot className={small ? "w-4 h-4" : "w-5 h-5"} />
-    </div>
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 rounded-full border-2 border-brand-300/50 motion-safe:animate-orb-ring"
+      />
+      <span
+        aria-hidden="true"
+        className={`w-20 h-20 rounded-full ${ORB_GRADIENT} shadow-[0_0_60px_rgba(139,92,246,0.7)] motion-safe:animate-orb-pulse ${
+          listening ? "ring-4 ring-rose-400/70" : ""
+        }`}
+      />
+    </button>
   );
 }
 
@@ -126,7 +150,13 @@ function ArtworkBanner({ compact = false }) {
  * variant="page"   – full /assistant page (export + new chat in the header)
  * variant="widget" – floating chat (new chat, expand to full page, close)
  */
-export default function AssistantChatPanel({ variant = "page", onClose, onExpand }) {
+export default function AssistantChatPanel({
+  variant = "page",
+  onClose,
+  onExpand,
+  topic,
+  onTopicChange,
+}) {
   const isWidget = variant === "widget";
   // The widget floats over pages that already have their own <h1>
   const TitleTag = isWidget ? "h2" : "h1";
@@ -173,9 +203,10 @@ export default function AssistantChatPanel({ variant = "page", onClose, onExpand
     },
   ];
 
-  const [selectedTopic, setSelectedTopic] = useState(() =>
-    isWidget ? topicForPath(pathname) : "safety"
-  );
+  // The full page can control the topic from its sidebar; the widget keeps its own.
+  const [ownTopic, setOwnTopic] = useState(() => (isWidget ? topicForPath(pathname) : "safety"));
+  const selectedTopic = topic ?? ownTopic;
+  const setSelectedTopic = onTopicChange ?? setOwnTopic;
   const currentTopic =
     topicPrompts.find((topic) => topic.id === selectedTopic) || topicPrompts[0];
 
@@ -427,7 +458,14 @@ export default function AssistantChatPanel({ variant = "page", onClose, onExpand
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* Header */}
-      <header className="relative overflow-hidden flex items-center gap-3 px-4 sm:px-5 py-3 bg-gradient-to-r from-navy-950 via-navy-900 to-brand-900 text-white shrink-0">
+      <header
+        className={`relative overflow-hidden flex items-center gap-3 px-4 sm:px-5 py-3 text-white shrink-0 ${
+          isWidget
+            ? "bg-gradient-to-br from-navy-950 via-navy-900 to-brand-950"
+            : "bg-transparent border-b border-white/10"
+        }`}
+      >
+        {isWidget && (
         <img
           src={aiPillarImg}
           alt=""
@@ -435,19 +473,23 @@ export default function AssistantChatPanel({ variant = "page", onClose, onExpand
           referrerPolicy="no-referrer"
           className="absolute inset-y-0 end-0 h-full w-1/2 object-cover object-[50%_40%] opacity-30 [mask-image:linear-gradient(to_left,black,transparent)] rtl:[mask-image:linear-gradient(to_right,black,transparent)] pointer-events-none"
         />
+        )}
         <div className="relative">
-          <AssistantAvatar />
+          <AssistantAvatar glow />
           <span
             className="absolute bottom-0 end-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-navy-900"
             aria-hidden="true"
           />
         </div>
         <div className="relative min-w-0 flex-1">
+          {/* The narrow panel shows just the brand name so its buttons fit */}
           <TitleTag className="text-base font-bold truncate">
-            {t?.aiTitle || "HerShield AI Assistant"}
+            {isWidget ? "HerShield AI" : t?.aiTitle || "HerShield AI Assistant"}
           </TitleTag>
           <p className="text-xs text-slate-300 truncate">
-            {t?.aiHeaderSubtitle || "Safety, privacy & wellness guide"}
+            {isWidget
+              ? t?.aiLauncher || "Ask AI"
+              : t?.aiHeaderSubtitle || "Safety, privacy & wellness guide"}
           </p>
         </div>
         <div className="relative flex items-center gap-0.5 shrink-0">
@@ -457,7 +499,7 @@ export default function AssistantChatPanel({ variant = "page", onClose, onExpand
               onClick={requestOpenSos}
               aria-label={t?.aiOpenSos || "Open SOS"}
               title={t?.aiOpenSos || "Open SOS"}
-              className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 me-1 rounded-full bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 me-1 rounded-full bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               SOS
@@ -517,8 +559,10 @@ export default function AssistantChatPanel({ variant = "page", onClose, onExpand
       {/* Conversation */}
       <div
         ref={messagesContainerRef}
-        className={`flex-1 min-h-0 overflow-y-auto overscroll-contain bg-gradient-to-b from-slate-50/80 to-white dark:from-navy-950/40 dark:to-navy-900/20 ${
-          isWidget ? "px-3 sm:px-4 py-4" : "px-3 sm:px-6 pt-5 pb-16 xl:pb-5"
+        className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${
+          isWidget
+            ? "px-3 sm:px-4 py-4 bg-gradient-to-b from-brand-50/50 to-white dark:from-navy-950/40 dark:to-navy-900/20"
+            : "px-3 sm:px-6 pt-5 pb-16 xl:pb-5"
         }`}
         aria-live="polite"
       >
@@ -528,9 +572,24 @@ export default function AssistantChatPanel({ variant = "page", onClose, onExpand
               isWidget ? "justify-start" : "justify-center px-1 py-2"
             }`}
           >
-            <div className={`w-full ${isWidget ? "" : "max-w-xl"}`}>
-              <ArtworkBanner compact={isWidget} />
-            </div>
+            {isWidget ? (
+              <div className="w-full">
+                <ArtworkBanner compact />
+              </div>
+            ) : (
+              <>
+                <OrbHero
+                  listening={listening}
+                  onTalk={toggleListening}
+                  label={t?.aiTapToTalk || "Tap the orb to talk, or type below"}
+                />
+                <p className="mt-2 text-xs text-brand-300">
+                  {listening
+                    ? t?.voiceListening || "Listening..."
+                    : t?.aiTapToTalk || "Tap the orb to talk, or type below"}
+                </p>
+              </>
+            )}
             <WelcomeTag
               className={`font-bold text-navy-950 dark:text-white ${
                 isWidget ? "mt-3 text-lg" : "mt-5 text-xl sm:text-2xl"

@@ -36,7 +36,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-gradient-to-r from-white/95 via-brand-50/95 to-indigo-50/95 dark:from-navy-950/95 dark:via-brand-950/85 dark:to-navy-950/95 backdrop-blur-md border-b border-brand-200/80 dark:border-brand-500/25 shadow-sm shadow-brand-900/5 print:hidden transition-colors">
+    <header data-hs-navbar className="sticky top-0 z-40 bg-gradient-to-r from-white/95 via-brand-50/95 to-indigo-50/95 dark:from-navy-950/95 dark:via-brand-950/85 dark:to-navy-950/95 backdrop-blur-md border-b border-brand-200/80 dark:border-brand-500/25 shadow-sm shadow-brand-900/5 print:hidden transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <img

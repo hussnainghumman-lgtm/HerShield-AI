@@ -5,7 +5,8 @@ import { EDUCATION_MODULES } from "../data/mockData";
 import { useRegion } from "../context/RegionContext";
 import { educationPillarImg } from "../assets/pillarImages";
 import useEducationProgress from "../hooks/useEducationProgress";
-import { lessonIcon, lessonStyle } from "../components/education/lessonVisuals";
+import { lessonIcon, lessonStyle, lessonTone } from "../components/education/lessonVisuals";
+import RevealCard from "../components/cards/RevealCard";
 import {
   EDU_TOPICS,
   fillTemplate,
@@ -202,59 +203,50 @@ export default function EducationPage() {
 
       <ul className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {cards.map(({ mod, percent, status }, index) => {
-          const Icon = lessonIcon(mod.id);
-          const style = lessonStyle(mod.id);
           return (
             <li
               key={mod.id}
               className="motion-safe:animate-msg-in"
               style={{ animationDelay: `${index * 40}ms` }}
             >
-              <Link
+              <RevealCard
                 to={`/education/${mod.id}`}
-                className="group h-full flex flex-col overflow-hidden rounded-3xl border border-slate-200/70 dark:border-white/10 bg-white dark:bg-slate-900 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-all duration-200"
-              >
-                <div className={`relative h-32 flex items-center justify-center ${style.tile}`}>
-                  <Icon
-                    className="w-11 h-11 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
-                    strokeWidth={1.7}
-                    aria-hidden="true"
-                  />
+                icon={lessonIcon(mod.id)}
+                tone={lessonTone(mod.id)}
+                eyebrow={`${mod.level} · ${mod.duration}`}
+                title={shortLessonTitle(mod.title)}
+                description={mod.description}
+                corner={
                   <span
-                    className={`absolute top-3 end-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                       status === "done"
                         ? "bg-emerald-700 text-white"
-                        : "bg-white/90 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200"
+                        : status === "progress"
+                          ? "bg-brand-100 text-brand-800 dark:bg-brand-500/20 dark:text-brand-200"
+                          : "bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200"
                     }`}
                   >
                     {status === "done" && <Check className="w-3 h-3" aria-hidden="true" />}
                     {statusLabel(status, percent)}
                   </span>
-                </div>
-                <div className="flex flex-1 flex-col gap-2 p-5">
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    {mod.level} · {mod.duration}
-                  </p>
-                  <h2 className="text-[17px] font-bold leading-snug text-navy-900 dark:text-white">
-                    {shortLessonTitle(mod.title)}
-                  </h2>
-                  <p className="flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
-                    {mod.description}
-                  </p>
-                  <div className="mt-1.5 h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-700 ${
-                        status === "done" ? "bg-emerald-600" : "bg-brand-600"
-                      }`}
-                      style={{ width: `${percent}%` }}
-                    />
-                  </div>
-                  <span className="mt-1.5 inline-flex items-center gap-1.5 group-hover:gap-2.5 text-sm font-bold text-brand-700 dark:text-brand-300 transition-all">
-                    {ctaLabel(status)}
-                    <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
-                  </span>
-                </div>
-              </Link>
+                }
+                footer={
+                  <>
+                    <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-700 ${
+                          status === "done" ? "bg-emerald-600" : "bg-brand-600"
+                        }`}
+                        style={{ width: `${percent}%` }}
+                      />
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1.5 group-hover:gap-2.5 text-sm font-bold text-brand-700 dark:text-brand-300 transition-all">
+                      {ctaLabel(status)}
+                      <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+                    </span>
+                  </>
+                }
+              />
             </li>
           );
         })}

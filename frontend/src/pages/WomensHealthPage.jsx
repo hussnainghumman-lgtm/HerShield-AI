@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   Activity,
@@ -8,15 +8,32 @@ import {
   ClipboardCheck,
   Copy,
   Check,
+  Stethoscope,
+  CalendarHeart,
+  Brain,
+  Baby,
+  Apple,
+  Bone,
+  ShieldPlus,
 } from "lucide-react";
 import { WOMENS_HEALTH_TOPICS } from "../data/mockData";
 import { useRegion } from "../context/RegionContext";
-import {
-  healthPillarImg,
-  CARD_POSITIONS,
-  getArtworkForTopic,
-} from "../assets/pillarImages";
-import ModuleArtworkCard from "../components/ModuleArtworkCard";
+import { healthPillarImg } from "../assets/pillarImages";
+import RevealCard from "../components/cards/RevealCard";
+import InfoDialog from "../components/cards/InfoDialog";
+
+// Icon and colour for each topic (by id, so it works in every language).
+const TOPIC_VISUALS = {
+  "health-1": [Stethoscope, "emerald"],
+  "health-2": [CalendarHeart, "pink"],
+  "health-3": [Brain, "sky"],
+  "health-4": [Baby, "amber"],
+  "health-5": [Apple, "emerald"],
+  "health-6": [Bone, "brand"],
+  "health-7": [Activity, "pink"],
+  "health-8": [ShieldPlus, "amber"],
+};
+const topicVisual = (id) => TOPIC_VISUALS[id] || [HeartPulse, "brand"];
 
 const ALL_FILTER = "__ALL__";
 
@@ -27,12 +44,16 @@ export default function WomensHealthPage() {
 
   const [selectedCategory, setSelectedCategory] = useState(ALL_FILTER);
   const [copiedId, setCopiedId] = useState(null);
+  const [openId, setOpenId] = useState(null);
+  const closeTopic = useCallback(() => setOpenId(null), []);
 
   useEffect(() => {
     setSelectedCategory(ALL_FILTER);
   }, [language]);
 
   const categories = [ALL_FILTER, ...new Set(topics.map((item) => item.category))];
+
+  const openTopic = topics.find((item) => item.id === openId) || null;
 
   const visibleTopics =
     selectedCategory === ALL_FILTER
@@ -108,10 +129,11 @@ export default function WomensHealthPage() {
             key={cat}
             type="button"
             onClick={() => setSelectedCategory(cat)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition ${
+            aria-pressed={selectedCategory === cat}
+              className={`min-h-[44px] px-5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 border transition ${
               selectedCategory === cat
-                ? "bg-brand-700 text-white shadow-sm"
-                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+                ? "bg-brand-700 border-brand-700 text-white shadow-md shadow-brand-700/25"
+                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800"
             }`}
           >
             {cat === ALL_FILTER ? t?.resAll || "All" : cat}
@@ -119,103 +141,116 @@ export default function WomensHealthPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <ul className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {visibleTopics.map((topic, index) => {
-          const matched = getArtworkForTopic(
-            `${topic.category} ${topic.title}`,
-            healthPillarImg,
-            index
-          );
-          const image = index % 3 === 1 ? matched.image : healthPillarImg;
-          const position = CARD_POSITIONS[index % CARD_POSITIONS.length];
-
+          const [Icon, tone] = topicVisual(topic.id);
           return (
-            <ModuleArtworkCard
+            <li
               key={topic.id}
-              image={image}
-              imagePosition={position}
-              scrimVariant="standard"
-              interactive
-              className="p-6"
+              className="motion-safe:animate-msg-in"
+              style={{ animationDelay: `${index * 40}ms` }}
             >
-              <div className="h-full flex flex-col justify-between">
-                <div>
-                  <p className="text-xs font-semibold text-brand-200 mb-2">
-                    {topic.category}
-                  </p>
-                  <h2 className="text-xl font-bold text-white tracking-tight">
-                    {topic.title}
-                  </h2>
-                  <p className="text-sm text-slate-200 mt-2 leading-relaxed">
-                    {topic.summary}
-                  </p>
-
-                  <div className="mt-4 pt-4 border-t border-white/15">
-                    <p className="text-xs font-semibold text-brand-200 mb-2">
-                      {t?.healthHighlights || "Helpful Highlights"}
-                    </p>
-                    <ul className="space-y-1.5 text-sm text-slate-100 list-disc ps-5">
-                      {topic.highlights.map((h, i) => (
-                        <li key={i} className="leading-relaxed">
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {topic.id === "health-7" && (
-                    <div className="mt-4">
-                      <Link
-                        to="/health/pcos-tracker"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-sm whitespace-nowrap transition"
-                      >
-                        <Activity className="w-3.5 h-3.5" />
-                        {t?.healthOpenAnalytics || "Open Symptom Tracker & Analytics"}
-                        <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
-                      </Link>
-                    </div>
-                  )}
-                </div>
-
-                {topic.questionsForDoctor?.length > 0 && (
-                  <div className="mt-5 bg-white/[0.08] backdrop-blur-md border border-white/15 rounded-xl p-4">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <p className="text-xs font-semibold text-brand-200 inline-flex items-center gap-1.5">
-                        <ClipboardCheck className="w-3.5 h-3.5" />
-                        {t?.healthQuestionsTitle || "Questions for Your Appointment"}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyQuestions(topic)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand-200 hover:text-white whitespace-nowrap transition"
-                      >
-                        {copiedId === topic.id ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-300" />
-                            {t?.copied || "Copied"}
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            {t?.aiCopy || "Copy"}
-                          </>
-                        )}
-                      </button>
-                    </div>
-                    <ul className="space-y-1.5 text-xs text-slate-100 list-disc ps-4">
-                      {topic.questionsForDoctor.map((q, idx) => (
-                        <li key={idx} className="leading-relaxed">
-                          {q}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </ModuleArtworkCard>
+              <RevealCard
+                onClick={() => setOpenId(topic.id)}
+                icon={Icon}
+                tone={tone}
+                eyebrow={topic.category}
+                title={topic.title}
+                description={topic.summary}
+                footer={
+                  <span className="inline-flex items-center gap-1.5 group-hover:gap-2.5 text-sm font-bold text-brand-700 dark:text-brand-300 transition-all">
+                    {t?.cardReadMore || "Read more"}
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+                  </span>
+                }
+              />
+            </li>
           );
         })}
-      </div>
+      </ul>
+
+      {openTopic && (
+        <InfoDialog
+          open
+          onClose={closeTopic}
+          icon={topicVisual(openTopic.id)[0]}
+          tone={topicVisual(openTopic.id)[1]}
+          eyebrow={openTopic.category}
+          title={openTopic.title}
+          closeLabel={t?.cardClose || "Close"}
+          actions={
+            <button
+              type="button"
+              onClick={closeTopic}
+              className="min-h-[44px] px-5 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold transition"
+            >
+              {t?.cardClose || "Close"}
+            </button>
+          }
+        >
+          <p className="text-base leading-relaxed text-slate-700 dark:text-slate-200">{openTopic.summary}</p>
+
+          {openTopic.highlights?.length > 0 && (
+            <div>
+              <h3 className="text-sm font-bold text-brand-700 dark:text-brand-300">
+                {t?.healthHighlights || "Helpful Highlights"}
+              </h3>
+              <ul className="mt-3 space-y-2.5">
+                {openTopic.highlights.map((h, i) => (
+                  <li key={i} className="flex gap-3 rounded-2xl bg-slate-50 dark:bg-white/5 p-3.5 text-sm leading-relaxed">
+                    <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {openTopic.id === "health-7" && (
+            <Link
+              to="/health/pcos-tracker"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-sm transition"
+            >
+              <Activity className="w-4 h-4" aria-hidden="true" />
+              {t?.healthOpenAnalytics || "Open Symptom Tracker & Analytics"}
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+            </Link>
+          )}
+
+          {openTopic.questionsForDoctor?.length > 0 && (
+            <div className="rounded-2xl border border-brand-100 dark:border-white/10 bg-brand-50/60 dark:bg-brand-500/5 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-brand-300">
+                  <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
+                  {t?.healthQuestionsTitle || "Questions for Your Appointment"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => handleCopyQuestions(openTopic)}
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-sm font-semibold text-brand-700 dark:text-brand-200 hover:bg-brand-100 dark:hover:bg-white/10 transition"
+                >
+                  {copiedId === openTopic.id ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                      {t?.copied || "Copied"}
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" aria-hidden="true" />
+                      {t?.aiCopy || "Copy"}
+                    </>
+                  )}
+                </button>
+              </div>
+              <ol className="mt-3 space-y-2 text-sm leading-relaxed list-decimal ps-5">
+                {openTopic.questionsForDoctor.map((q, idx) => (
+                  <li key={idx}>{q}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </InfoDialog>
+      )}
     </div>
   );
 }

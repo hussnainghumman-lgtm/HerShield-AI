@@ -1,25 +1,46 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Search,
   LifeBuoy,
   Tag,
   Bookmark,
-  ChevronDown,
-  ChevronUp,
   CheckSquare,
   PhoneCall,
+  ArrowRight,
+  Map as MapIcon,
+  LockKeyhole,
+  Briefcase,
+  TrainFront,
+  Luggage,
+  Radar,
+  HeartHandshake,
+  ShieldHalf,
+  UserX,
 } from "lucide-react";
 import {
   SAFETY_RESOURCES,
   EMERGENCY_REFERENCE_NUMBERS,
 } from "../data/mockData";
 import { useRegion } from "../context/RegionContext";
-import {
-  aiPillarImg,
-  contactsPillarImg,
-  getArtworkForTopic,
-} from "../assets/pillarImages";
+import { aiPillarImg, contactsPillarImg } from "../assets/pillarImages";
 import ModuleArtworkCard from "../components/ModuleArtworkCard";
+import RevealCard from "../components/cards/RevealCard";
+import InfoDialog from "../components/cards/InfoDialog";
+
+// Icon and colour for each guide (by id, so it works in every language).
+const GUIDE_VISUALS = {
+  "res-1": [MapIcon, "brand"],
+  "res-2": [LockKeyhole, "sky"],
+  "res-3": [PhoneCall, "pink"],
+  "res-4": [Briefcase, "amber"],
+  "res-5": [TrainFront, "brand"],
+  "res-6": [Luggage, "emerald"],
+  "res-7": [Radar, "sky"],
+  "res-8": [HeartHandshake, "pink"],
+  "res-9": [ShieldHalf, "brand"],
+  "res-10": [UserX, "sky"],
+};
+const guideVisual = (id) => GUIDE_VISUALS[id] || [LifeBuoy, "brand"];
 
 const SAVED_KEY = "hershield_saved_resources";
 const ALL_FILTER = "__ALL__";
@@ -33,7 +54,7 @@ export default function SafetyResourcesPage() {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(ALL_FILTER);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
-  const [expandedId, setExpandedId] = useState(resources[0]?.id || null);
+  const [openId, setOpenId] = useState(null);
   const [savedIds, setSavedIds] = useState(() => {
     try {
       const raw = localStorage.getItem(SAVED_KEY);
@@ -60,6 +81,9 @@ export default function SafetyResourcesPage() {
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
+
+  const openGuide = resources.find((r) => r.id === openId) || null;
+  const closeGuide = useCallback(() => setOpenId(null), []);
 
   const categories = [ALL_FILTER, ...new Set(resources.map((r) => r.category))];
 
@@ -120,15 +144,15 @@ export default function SafetyResourcesPage() {
       </div>
 
       {/* Search & Category Filter */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-3" />
+      <div className="flex flex-col gap-4">
+        <div className="relative w-full max-w-md">
+          <Search className="w-4 h-4 text-slate-400 absolute start-4 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t?.resSearchPlaceholder || "Search guides, topics, or tags..."}
-            className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-navy-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full min-h-[44px] ps-10 pe-4 py-2.5 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-navy-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
 
@@ -138,10 +162,11 @@ export default function SafetyResourcesPage() {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition ${
+              aria-pressed={selectedCategory === cat}
+              className={`min-h-[44px] px-5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 border transition ${
                 selectedCategory === cat
-                  ? "bg-brand-700 text-white shadow-sm"
-                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  ? "bg-brand-700 border-brand-700 text-white shadow-md shadow-brand-700/25"
+                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               }`}
             >
               {cat === ALL_FILTER ? t?.resAll || "All" : cat}
@@ -163,117 +188,51 @@ export default function SafetyResourcesPage() {
           </p>
         </ModuleArtworkCard>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <ul className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((res, index) => {
             const isSaved = savedIds.includes(res.id);
-            const isExpanded = expandedId === res.id;
-            const artwork = getArtworkForTopic(
-              `${res.category} ${res.title} ${(res.tags || []).join(" ")}`,
-              aiPillarImg,
-              index
-            );
-
+            const [Icon, tone] = guideVisual(res.id);
             return (
-              <ModuleArtworkCard
+              <li
                 key={res.id}
-                image={artwork.image}
-                imagePosition={artwork.position}
-                scrimVariant="standard"
-                interactive
-                className="p-6"
+                className="motion-safe:animate-msg-in"
+                style={{ animationDelay: `${index * 40}ms` }}
               >
-                <div className="h-full flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-semibold text-brand-200">
-                          {res.category}
-                        </span>
-                        <span aria-hidden="true" className="text-slate-400">
-                          ·
-                        </span>
-                        <span className="text-slate-300">
-                          {res.availability}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => toggleSave(res.id)}
-                        className={`p-2 rounded-xl border backdrop-blur-md transition shrink-0 ${
-                          isSaved
-                            ? "bg-brand-600/80 border-brand-400/60 text-white shadow-sm"
-                            : "bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 hover:text-white"
-                        }`}
-                        title={isSaved ? "Remove bookmark" : "Save guide"}
-                      >
-                        <Bookmark
-                          className="w-4 h-4"
-                          fill={isSaved ? "currentColor" : "none"}
-                        />
-                      </button>
-                    </div>
-
-                    <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                      {res.title}
-                    </h2>
-                    <p className="text-sm text-slate-200 mt-2 leading-relaxed">
-                      {res.summary}
-                    </p>
-
-                    {res.checklist?.length > 0 && (
-                      <div className="mt-4">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedId(isExpanded ? null : res.id)
-                          }
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-200 hover:text-white transition-colors"
-                        >
-                          <CheckSquare className="w-3.5 h-3.5" />
-                          {isExpanded
-                            ? t?.resHideChecklist || "Hide Action Checklist"
-                            : `${t?.resViewChecklist || "View Action Checklist"} (${res.checklist.length} ${t?.resStepsWord || "steps"})`}
-                          {isExpanded ? (
-                            <ChevronUp className="w-3.5 h-3.5" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-
-                        {isExpanded && (
-                          <ul className="mt-3 p-4 rounded-xl bg-white/[0.08] backdrop-blur-md border border-white/15 space-y-2 text-xs text-slate-100 list-disc ps-6">
-                            {res.checklist.map((step, i) => (
-                              <li key={i} className="leading-relaxed">
-                                {step}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                    {res.tags.map((tag, tagIdx) => (
-                      <React.Fragment key={tag}>
-                        {tagIdx > 0 && (
-                          <span aria-hidden="true" className="text-white/30 text-xs">
-                            ·
-                          </span>
-                        )}
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-200">
-                          <Tag className="w-3 h-3 text-brand-300" />
-                          {tag}
-                        </span>
-                      </React.Fragment>
-                    ))}
-                  </div>
-                </div>
-              </ModuleArtworkCard>
+                <RevealCard
+                  onClick={() => setOpenId(res.id)}
+                  icon={Icon}
+                  tone={tone}
+                  eyebrow={res.category}
+                  title={res.title}
+                  description={res.summary}
+                  corner={
+                    <button
+                      type="button"
+                      onClick={() => toggleSave(res.id)}
+                      aria-pressed={isSaved}
+                      aria-label={isSaved ? t?.resRemoveGuide || "Remove from saved" : t?.resSaveGuide || "Save guide"}
+                      title={isSaved ? t?.resRemoveGuide || "Remove from saved" : t?.resSaveGuide || "Save guide"}
+                      className={`flex w-11 h-11 items-center justify-center rounded-full border transition ${
+                        isSaved
+                          ? "bg-brand-600 border-brand-600 text-white shadow-sm"
+                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 hover:text-brand-700 hover:border-brand-400 dark:text-slate-300"
+                      }`}
+                    >
+                      <Bookmark className="w-4 h-4" fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
+                    </button>
+                  }
+                  footer={
+                    <span className="inline-flex items-center gap-1.5 group-hover:gap-2.5 text-sm font-bold text-brand-700 dark:text-brand-300 transition-all">
+                      <CheckSquare className="w-4 h-4" aria-hidden="true" />
+                      {t?.resViewChecklist || "View Action Checklist"}
+                      <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+                    </span>
+                  }
+                />
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {/* Emergency Number Reference */}
@@ -308,6 +267,76 @@ export default function SafetyResourcesPage() {
           </div>
         </div>
       </ModuleArtworkCard>
+
+      {openGuide && (
+        <InfoDialog
+          open
+          onClose={closeGuide}
+          icon={guideVisual(openGuide.id)[0]}
+          tone={guideVisual(openGuide.id)[1]}
+          eyebrow={`${openGuide.category} · ${openGuide.availability}`}
+          title={openGuide.title}
+          closeLabel={t?.cardClose || "Close"}
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => toggleSave(openGuide.id)}
+                aria-pressed={savedIds.includes(openGuide.id)}
+                className={`inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full text-sm font-bold border transition ${
+                  savedIds.includes(openGuide.id)
+                    ? "bg-brand-600 border-brand-600 text-white"
+                    : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-400"
+                }`}
+              >
+                <Bookmark className="w-4 h-4" fill={savedIds.includes(openGuide.id) ? "currentColor" : "none"} aria-hidden="true" />
+                {savedIds.includes(openGuide.id)
+                  ? t?.resRemoveGuide || "Remove from saved"
+                  : t?.resSaveGuide || "Save guide"}
+              </button>
+              <button
+                type="button"
+                onClick={closeGuide}
+                className="min-h-[44px] px-5 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold transition"
+              >
+                {t?.cardClose || "Close"}
+              </button>
+            </>
+          }
+        >
+          <p className="text-base leading-relaxed text-slate-700 dark:text-slate-200">{openGuide.summary}</p>
+          {openGuide.checklist?.length > 0 && (
+            <div>
+              <h3 className="text-sm font-bold text-brand-700 dark:text-brand-300">
+                {t?.resChecklistHeading || "Action checklist"}
+              </h3>
+              <ol className="mt-3 space-y-2.5">
+                {openGuide.checklist.map((step, i) => (
+                  <li key={i} className="flex gap-3 rounded-2xl bg-slate-50 dark:bg-white/5 p-3.5">
+                    <span className="flex w-7 h-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white text-xs font-bold">
+                      {i + 1}
+                    </span>
+                    <span className="text-sm leading-relaxed">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          {openGuide.tags?.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {openGuide.tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="inline-flex items-center gap-1 rounded-full bg-brand-50 dark:bg-brand-500/10 px-3 py-1 text-xs font-medium text-brand-800 dark:text-brand-200"
+                >
+                  <Tag className="w-3 h-3" aria-hidden="true" />
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
+        </InfoDialog>
+      )}
     </div>
   );
 }

@@ -955,6 +955,9 @@ test("new AI chat strings exist in every UI language", () => {
     "checklistAddToSection",
     "checklistMoveUp",
     "checklistMoveDown",
+    "aiTourTitle",
+    "aiTourText",
+    "aiTourGotIt",
   ];
   for (const { code } of LANGUAGE_OPTIONS) {
     const t = getTranslations(code);

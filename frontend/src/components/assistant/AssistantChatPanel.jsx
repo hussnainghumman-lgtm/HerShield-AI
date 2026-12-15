@@ -165,6 +165,8 @@ export default function AssistantChatPanel({
   onExpand,
   topic,
   onTopicChange,
+  onboarding = false,
+  onDismissOnboarding,
 }) {
   const isWidget = variant === "widget";
   // The widget floats over pages that already have their own <h1>
@@ -556,11 +558,9 @@ export default function AssistantChatPanel({
           <TitleTag className="text-base font-bold truncate">
             {isWidget ? "HerShield AI" : t?.aiTitle || "HerShield AI Assistant"}
           </TitleTag>
-          <p className="text-xs text-slate-300 truncate">
-            {isWidget
-              ? t?.aiLauncher || "Ask AI"
-              : t?.aiHeaderSubtitle || "Safety, privacy & wellness guide"}
-          </p>
+          {isWidget && (
+            <p className="text-xs text-slate-300 truncate">{t?.aiLauncher || "Ask AI"}</p>
+          )}
         </div>
         <div className="relative flex items-center gap-0.5 shrink-0">
           {isWidget && (
@@ -672,11 +672,11 @@ export default function AssistantChatPanel({
                   onTalk={toggleListening}
                   label={t?.aiTapToTalk || "Tap the orb to talk, or type below"}
                 />
-                <p className="mt-2 text-xs text-brand-300">
-                  {listening
-                    ? t?.voiceListening || "Listening..."
-                    : t?.aiTapToTalk || "Tap the orb to talk, or type below"}
-                </p>
+                {listening && (
+                  <p className="mt-2 text-xs text-brand-300" aria-live="polite">
+                    {t?.voiceListening || "Listening..."}
+                  </p>
+                )}
               </>
             )}
             <WelcomeTag
@@ -686,18 +686,19 @@ export default function AssistantChatPanel({
             >
               {t?.aiWelcomeTitle || "How can I help today?"}
             </WelcomeTag>
-            <p
-              className={`mt-1.5 text-slate-600 dark:text-slate-300 max-w-md ${
-                isWidget ? "text-xs" : "text-sm"
-              }`}
-            >
-              {t?.aiWelcomeText ||
-                "Ask about staying safe, digital privacy, preparing for a doctor's visit, or helping someone else."}
-            </p>
 
+            {onboarding && !isWidget && (
+              <p className="lg:hidden mt-5 text-xs font-semibold text-brand-200">
+                {t?.aiTourTitle || "New here?"} {t?.aiTourText || "Pick a topic to see ideas you can ask about."}
+              </p>
+            )}
             <div
               role="tablist"
-              className={`flex flex-wrap justify-center gap-2 ${isWidget ? "mt-4" : "mt-6 lg:hidden"}`}
+              className={`flex flex-wrap justify-center gap-2 ${isWidget ? "mt-4" : "mt-6 lg:hidden"} ${
+                onboarding && !isWidget
+                  ? "!mt-2 p-2 rounded-2xl ring-2 ring-brand-400/70 shadow-[0_0_30px_rgba(139,92,246,0.35)]"
+                  : ""
+              }`}
             >
               {topicPrompts.map(({ id, label, icon: Icon }) => {
                 const active = selectedTopic === id;
@@ -707,7 +708,10 @@ export default function AssistantChatPanel({
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setSelectedTopic(id)}
+                    onClick={() => {
+                      setSelectedTopic(id);
+                      onDismissOnboarding?.();
+                    }}
                     className={`inline-flex items-center gap-1.5 font-semibold rounded-full border transition ${
                       isWidget ? "text-[11px] px-2.5 py-1.5" : "text-xs sm:text-sm px-3 py-2"
                     } ${
@@ -730,19 +734,22 @@ export default function AssistantChatPanel({
                 {currentTopic.label}
               </p>
             )}
-            <div className={`mt-3 w-full grid gap-2 ${isWidget ? "" : "max-w-xl lg:mt-2"}`} role="tabpanel">
+            {/* Suggestions are light "ideas", not the main thing on the screen */}
+            <div
+              className={`mt-3 flex flex-wrap justify-center gap-2 ${isWidget ? "" : "max-w-2xl lg:mt-2"}`}
+              role="tabpanel"
+            >
               {currentTopic.prompts.map((question, i) => (
                 <button
                   key={`${selectedTopic}-${question}`}
                   type="button"
                   onClick={() => handleSend(question)}
                   style={{ animationDelay: `${i * 60}ms` }}
-                  className={`group flex items-center justify-between gap-3 text-start rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-slate-700 dark:text-slate-200 hover:border-brand-300 dark:hover:border-brand-500/40 hover:bg-brand-50/60 dark:hover:bg-brand-500/10 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 transition motion-safe:animate-msg-in ${
-                    isWidget ? "text-xs px-3 py-2.5" : "text-sm px-4 py-3"
+                  className={`text-start rounded-full border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] text-slate-600 dark:text-slate-300 hover:text-brand-800 dark:hover:text-white hover:border-brand-300 dark:hover:border-brand-400/40 hover:bg-brand-50 dark:hover:bg-brand-500/10 transition motion-safe:animate-msg-in ${
+                    isWidget ? "text-xs px-3 py-1.5" : "text-[13px] px-3.5 py-2"
                   }`}
                 >
-                  <span>{question}</span>
-                  <Send className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-0.5 rtl:-scale-x-100 transition" />
+                  {question}
                 </button>
               ))}
             </div>

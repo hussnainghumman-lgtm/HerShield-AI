@@ -22,9 +22,30 @@ import AssistantChatPanel from "../components/assistant/AssistantChatPanel";
 
 // Full-page, immersive view of the assistant (always dark, like a focused "talk to AI" room).
 // The conversation itself lives in ChatContext, so it is the same chat as the docked widget.
+const TOUR_KEY = "hershield_ai_tour";
+
 export default function AiAssistantPage() {
   const { t, currentRegion } = useRegion() || {};
-  const { reset, starredChats, openStarredChat, removeStarred, conversationId } = useAssistantChat();
+  const { reset, starredChats, openStarredChat, removeStarred, conversationId, messages } =
+    useAssistantChat();
+
+  // First visit only: point at the topics once, then never again.
+  const [showTour, setShowTour] = useState(() => {
+    try {
+      return localStorage.getItem(TOUR_KEY) !== "done";
+    } catch {
+      return false;
+    }
+  });
+  const dismissTour = () => {
+    setShowTour(false);
+    try {
+      localStorage.setItem(TOUR_KEY, "done");
+    } catch {
+      // ignore
+    }
+  };
+  const tourVisible = showTour && messages.length === 0;
   const [topic, setTopic] = useState("safety");
   const regionNumbers = useMemo(() => getRegionNumbers(currentRegion), [currentRegion]);
   const { checklists, update, remove } = useSavedChecklists();
@@ -68,7 +89,35 @@ export default function AiAssistantPage() {
               {t?.aiNewChat || "New Chat"}
             </button>
 
-            <div>
+            <div
+              className={`relative transition ${
+                tourVisible
+                  ? "rounded-2xl p-2 -m-2 ring-2 ring-brand-400/70 shadow-[0_0_30px_rgba(139,92,246,0.35)] bg-brand-500/10"
+                  : ""
+              }`}
+            >
+              {tourVisible && (
+                <div
+                  role="note"
+                  className="absolute start-full top-6 ms-4 z-20 w-60 rounded-2xl bg-brand-600 text-white p-3.5 shadow-xl shadow-brand-900/40 motion-safe:animate-msg-in"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute -start-1.5 top-5 w-3 h-3 rotate-45 bg-brand-600"
+                  />
+                  <p className="text-sm font-bold">{t?.aiTourTitle || "New here?"}</p>
+                  <p className="text-xs text-brand-100 mt-1 leading-relaxed">
+                    {t?.aiTourText || "Pick a topic to see ideas you can ask about."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={dismissTour}
+                    className="mt-2.5 px-3 py-1.5 rounded-lg bg-white text-brand-800 text-xs font-bold hover:bg-brand-50 transition"
+                  >
+                    {t?.aiTourGotIt || "Got it"}
+                  </button>
+                </div>
+              )}
               <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 {t?.aiModes || "Topics"}
               </p>
@@ -77,7 +126,10 @@ export default function AiAssistantPage() {
                   <button
                     key={id}
                     type="button"
-                    onClick={() => setTopic(id)}
+                    onClick={() => {
+                      setTopic(id);
+                      dismissTour();
+                    }}
                     aria-pressed={topic === id}
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-start transition ${
                       topic === id
@@ -93,16 +145,12 @@ export default function AiAssistantPage() {
             </div>
 
             <div className="min-h-0 flex-1 flex flex-col gap-5 overflow-y-auto pe-1 -me-1">
+             {starredChats.length > 0 && (
              <div>
               <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <Star className="w-3 h-3" />
                 {t?.starredTitle || "Starred chats"}
               </p>
-              {starredChats.length === 0 ? (
-                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-400">
-                  {t?.starredEmpty || "Star a chat to keep it here."}
-                </p>
-              ) : (
                 <div className="mt-2 flex flex-col gap-1">
                   {starredChats.map((chat) => (
                     <div
@@ -133,19 +181,15 @@ export default function AiAssistantPage() {
                     </div>
                   ))}
                 </div>
-              )}
              </div>
+             )}
 
+             {checklists.length > 0 && (
              <div>
               <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                 <ListChecks className="w-3 h-3" />
                 {t?.checklistsTitle || "Saved checklists"}
               </p>
-              {checklists.length === 0 ? (
-                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-400">
-                  {t?.checklistsEmpty || "Checklists you save from the AI assistant appear here."}
-                </p>
-              ) : (
                 <div className="mt-2 flex flex-col gap-1">
                   {checklists.map((checklist) => {
                     const { done, total } = checklistProgress(checklist);
@@ -167,8 +211,8 @@ export default function AiAssistantPage() {
                     );
                   })}
                 </div>
-              )}
              </div>
+             )}
             </div>
 
             <div className="shrink-0 rounded-2xl border border-red-400/35 bg-red-600/15 p-3.5">
@@ -202,7 +246,13 @@ export default function AiAssistantPage() {
           </aside>
 
           <div className="flex-1 min-w-0 max-w-4xl mx-auto">
-            <AssistantChatPanel variant="page" topic={topic} onTopicChange={setTopic} />
+            <AssistantChatPanel
+              variant="page"
+              topic={topic}
+              onTopicChange={setTopic}
+              onboarding={tourVisible}
+              onDismissOnboarding={dismissTour}
+            />
           </div>
         </div>
 

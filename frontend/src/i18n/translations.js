@@ -249,6 +249,9 @@ const EN = {
   checklistAddToSection: "Add to this section",
   checklistMoveUp: "Move up",
   checklistMoveDown: "Move down",
+  aiTourTitle: "New here?",
+  aiTourText: "Pick a topic to see ideas you can ask about.",
+  aiTourGotIt: "Got it",
 
   // Safety Resources Page
   resBadge: "Support & Planning Directory",
@@ -770,6 +773,9 @@ const DE = {
   checklistAddToSection: "Zu diesem Abschnitt hinzufügen",
   checklistMoveUp: "Nach oben",
   checklistMoveDown: "Nach unten",
+  aiTourTitle: "Neu hier?",
+  aiTourText: "Wählen Sie ein Thema, um Ideen für Fragen zu sehen.",
+  aiTourGotIt: "Verstanden",
 
   resBadge: "Unterstützungs- & Planungsverzeichnis",
   resTitle: "Sicherheitsressourcen",
@@ -1282,6 +1288,9 @@ const FR = {
   checklistAddToSection: "Ajouter à cette section",
   checklistMoveUp: "Monter",
   checklistMoveDown: "Descendre",
+  aiTourTitle: "Nouvelle ici ?",
+  aiTourText: "Choisissez un thème pour voir des idées de questions.",
+  aiTourGotIt: "Compris",
 
   resBadge: "Annuaire d'aide et de prévention",
   resTitle: "Ressources de sécurité",
@@ -1793,6 +1802,9 @@ const ES = {
   checklistAddToSection: "Añadir a esta sección",
   checklistMoveUp: "Subir",
   checklistMoveDown: "Bajar",
+  aiTourTitle: "¿Eres nueva aquí?",
+  aiTourText: "Elige un tema para ver ideas de preguntas.",
+  aiTourGotIt: "Entendido",
 
   resBadge: "Directorio de apoyo y prevención",
   resTitle: "Recursos de seguridad",
@@ -2302,6 +2314,9 @@ const AR = {
   checklistAddToSection: "إضافة إلى هذا القسم",
   checklistMoveUp: "نقل لأعلى",
   checklistMoveDown: "نقل لأسفل",
+  aiTourTitle: "جديدة هنا؟",
+  aiTourText: "اختاري موضوعًا لتري أفكارًا يمكنكِ السؤال عنها.",
+  aiTourGotIt: "فهمت",
 
   resBadge: "دليل الدعم والتخطيط",
   resTitle: "موارد الأمان",
@@ -2811,6 +2826,9 @@ const UR = {
   checklistAddToSection: "اس حصے میں شامل کریں",
   checklistMoveUp: "اوپر لے جائیں",
   checklistMoveDown: "نیچے لے جائیں",
+  aiTourTitle: "یہاں نئی ہیں؟",
+  aiTourText: "سوالات کے خیالات دیکھنے کے لیے کوئی موضوع منتخب کریں۔",
+  aiTourGotIt: "سمجھ گئی",
 
   resBadge: "مدد اور منصوبہ بندی ڈائریکٹری",
   resTitle: "حفاظتی وسائل",
@@ -3320,6 +3338,9 @@ const HI = {
   checklistAddToSection: "इस सेक्शन में जोड़ें",
   checklistMoveUp: "ऊपर ले जाएँ",
   checklistMoveDown: "नीचे ले जाएँ",
+  aiTourTitle: "यहाँ नई हैं?",
+  aiTourText: "पूछने के लिए आइडिया देखने को कोई विषय चुनें।",
+  aiTourGotIt: "समझ गई",
 
   resBadge: "सहायता और योजना निर्देशिका",
   resTitle: "सुरक्षा संसाधन",
@@ -3808,6 +3829,9 @@ const ZH = {
   checklistAddToSection: "添加到此部分",
   checklistMoveUp: "上移",
   checklistMoveDown: "下移",
+  aiTourTitle: "第一次来？",
+  aiTourText: "选择一个主题，看看可以问些什么。",
+  aiTourGotIt: "知道了",
 
   resBadge: "支持与规划指南",
   resTitle: "安全资源",

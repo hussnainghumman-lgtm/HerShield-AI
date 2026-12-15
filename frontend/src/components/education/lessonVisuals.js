@@ -28,14 +28,14 @@ export function lessonIcon(id) {
 }
 
 const TONE_BY_TOPIC = {
-  everyday: "brand",
+  everyday: "teal",
   online: "sky",
   support: "pink",
   rights: "amber",
 };
 
 export function lessonTone(id) {
-  return TONE_BY_TOPIC[topicForModule(id)] || "brand";
+  return TONE_BY_TOPIC[topicForModule(id)] || "teal";
 }
 
 export function lessonStyle(id) {

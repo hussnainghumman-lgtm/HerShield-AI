@@ -29,18 +29,18 @@ import InfoDialog from "../components/cards/InfoDialog";
 
 // Icon and colour for each guide (by id, so it works in every language).
 const GUIDE_VISUALS = {
-  "res-1": [MapIcon, "brand"],
+  "res-1": [MapIcon, "teal"],
   "res-2": [LockKeyhole, "sky"],
   "res-3": [PhoneCall, "pink"],
   "res-4": [Briefcase, "amber"],
-  "res-5": [TrainFront, "brand"],
+  "res-5": [TrainFront, "teal"],
   "res-6": [Luggage, "emerald"],
   "res-7": [Radar, "sky"],
   "res-8": [HeartHandshake, "pink"],
-  "res-9": [ShieldHalf, "brand"],
+  "res-9": [ShieldHalf, "orange"],
   "res-10": [UserX, "sky"],
 };
-const guideVisual = (id) => GUIDE_VISUALS[id] || [LifeBuoy, "brand"];
+const guideVisual = (id) => GUIDE_VISUALS[id] || [LifeBuoy, "sky"];
 
 const SAVED_KEY = "hershield_saved_resources";
 const ALL_FILTER = "__ALL__";

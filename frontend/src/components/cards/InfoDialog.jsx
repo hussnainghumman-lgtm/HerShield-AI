@@ -10,7 +10,7 @@ export default function InfoDialog({
   open,
   onClose,
   icon: Icon,
-  tone = "brand",
+  tone = "sky",
   eyebrow,
   title,
   closeLabel = "Close",

@@ -27,7 +27,7 @@ const REVEAL =
  */
 export default function RevealCard({
   icon: Icon,
-  tone = "brand",
+  tone = "sky",
   eyebrow,
   title,
   description,

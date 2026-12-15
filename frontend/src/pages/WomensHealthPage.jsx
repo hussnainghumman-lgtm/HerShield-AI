@@ -29,11 +29,11 @@ const TOPIC_VISUALS = {
   "health-3": [Brain, "sky"],
   "health-4": [Baby, "amber"],
   "health-5": [Apple, "emerald"],
-  "health-6": [Bone, "brand"],
+  "health-6": [Bone, "orange"],
   "health-7": [Activity, "pink"],
   "health-8": [ShieldPlus, "amber"],
 };
-const topicVisual = (id) => TOPIC_VISUALS[id] || [HeartPulse, "brand"];
+const topicVisual = (id) => TOPIC_VISUALS[id] || [HeartPulse, "sky"];
 
 const ALL_FILTER = "__ALL__";
 

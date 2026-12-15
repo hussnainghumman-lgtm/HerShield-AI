@@ -5,6 +5,8 @@ import {
   EMERGENCY_REFERENCE_NUMBERS,
   EMERGENCY_REGIONS,
 } from "../data/mockData.js";
+import { EDUCATION_QUIZZES } from "../data/educationQuizzes.js";
+import { QUIZ_OVERRIDES } from "./quizTranslations.js";
 import {
   RESOURCE_CHECKLIST_OVERRIDES,
   EDUCATION_DETAIL_OVERRIDES,
@@ -431,6 +433,7 @@ export function getLocalizedContent(langCode) {
   const resDetailMap = RESOURCE_CHECKLIST_OVERRIDES[langCode] || {};
   const eduMap = EDUCATION_OVERRIDES[langCode] || {};
   const eduDetailMap = EDUCATION_DETAIL_OVERRIDES[langCode] || {};
+  const quizMap = QUIZ_OVERRIDES[langCode] || {};
   const healthMap = HEALTH_OVERRIDES[langCode] || {};
   const healthDetailMap = HEALTH_DETAIL_OVERRIDES[langCode] || {};
   const refOverrides = EMERGENCY_REF_OVERRIDES[langCode] || [];
@@ -445,6 +448,9 @@ export function getLocalizedContent(langCode) {
       ...mod,
       ...(eduMap[mod.id] || {}),
       ...(eduDetailMap[mod.id] || {}),
+      quiz: EDUCATION_QUIZZES[mod.id]
+        ? { ...EDUCATION_QUIZZES[mod.id], ...(quizMap[mod.id] || {}) }
+        : undefined,
     })),
     womensHealthTopics: WOMENS_HEALTH_TOPICS.map((topic) => ({
       ...topic,

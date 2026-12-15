@@ -20,6 +20,7 @@ import DashboardPage from "./pages/DashboardPage";
 import EmergencyContactsPage from "./pages/EmergencyContactsPage";
 import SafetyResourcesPage from "./pages/SafetyResourcesPage";
 import EducationPage from "./pages/EducationPage";
+import EducationLessonPage from "./pages/EducationLessonPage";
 import WomensHealthPage from "./pages/WomensHealthPage";
 import PcosTrackerPage from "./pages/PcosTrackerPage";
 import AiAssistantPage from "./pages/AiAssistantPage";
@@ -73,6 +74,7 @@ function AppShell() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/resources" element={<SafetyResourcesPage />} />
           <Route path="/education" element={<EducationPage />} />
+          <Route path="/education/:moduleId" element={<EducationLessonPage />} />
           <Route path="/health" element={<WomensHealthPage />} />
           <Route path="/health/pcos-tracker" element={<PcosTrackerPage />} />
           <Route path="/assistant" element={<AiAssistantPage />} />

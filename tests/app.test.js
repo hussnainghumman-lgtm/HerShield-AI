@@ -1066,3 +1066,79 @@ test("saved checklists download as text and print safely", async () => {
   assert.ok(!html.includes("<img src=x"));
   assert.ok(html.includes("&lt;script&gt;"));
 });
+
+test("Education: every lesson has a translated 'What would you do?' question with a valid answer", async () => {
+  const { EDUCATION_QUIZZES } = await import("../frontend/src/data/educationQuizzes.js");
+  const langs = ["en", "de", "fr", "es", "ar", "ur", "hi", "zh"];
+  for (const lang of langs) {
+    const mods = getLocalizedContent(lang).educationModules;
+    assert.equal(mods.length, 8);
+    for (const mod of mods) {
+      const quiz = mod.quiz;
+      assert.ok(quiz, `${lang} ${mod.id} has a quiz`);
+      assert.equal(quiz.options.length, 3, `${lang} ${mod.id} has 3 options`);
+      assert.ok(quiz.answer >= 0 && quiz.answer < 3);
+      assert.ok(quiz.question && quiz.explanation);
+      if (lang !== "en") {
+        const en = EDUCATION_QUIZZES[mod.id];
+        assert.notEqual(quiz.question, en.question, `${lang} ${mod.id} question translated`);
+        quiz.options.forEach((opt, i) =>
+          assert.notEqual(opt, en.options[i], `${lang} ${mod.id} option ${i} translated`)
+        );
+      }
+    }
+  }
+});
+
+test("Education: lesson steps, progress, topics and next-lesson helpers", async () => {
+  const {
+    lessonSteps,
+    lessonPercent,
+    lessonStatus,
+    filterModulesByTopic,
+    EDU_TOPICS,
+    nextLessonToContinue,
+    shortLessonTitle,
+    fillTemplate,
+  } = await import("../frontend/src/utils/educationUtils.js");
+
+  const mod = EDUCATION_MODULES[0];
+  const steps = lessonSteps(mod);
+  assert.equal(steps.length, mod.keyTakeaways.length + 1);
+  assert.equal(steps.at(-1).kind, "practice");
+  assert.deepEqual(lessonSteps(null), []);
+
+  assert.equal(lessonPercent({ completed: false, furthestStep: undefined, totalSteps: 4 }), 0);
+  assert.equal(lessonPercent({ completed: false, furthestStep: 1, totalSteps: 4 }), 50);
+  // Reaching the last step is not finishing: only completion shows 100
+  assert.equal(lessonPercent({ completed: false, furthestStep: 3, totalSteps: 4 }), 95);
+  assert.equal(lessonPercent({ completed: true, furthestStep: 0, totalSteps: 4 }), 100);
+  assert.equal(lessonStatus(0), "new");
+  assert.equal(lessonStatus(50), "progress");
+  assert.equal(lessonStatus(100), "done");
+
+  // Every lesson sits in exactly one topic
+  const seen = EDU_TOPICS.flatMap((topic) => filterModulesByTopic(EDUCATION_MODULES, topic).map((m) => m.id));
+  assert.equal(seen.length, EDUCATION_MODULES.length);
+  assert.equal(new Set(seen).size, EDUCATION_MODULES.length);
+  assert.equal(filterModulesByTopic(EDUCATION_MODULES, "all").length, EDUCATION_MODULES.length);
+
+  assert.equal(nextLessonToContinue(EDUCATION_MODULES, [], {}).id, "edu-1");
+  assert.equal(nextLessonToContinue(EDUCATION_MODULES, ["edu-1"], { "edu-4": 1 }).id, "edu-4");
+  assert.equal(nextLessonToContinue(EDUCATION_MODULES, EDUCATION_MODULES.map((m) => m.id), {}), null);
+
+  assert.equal(shortLessonTitle("Self-Defence Basics: Awareness, De-escalation & Escape"), "Self-Defence Basics");
+  assert.equal(shortLessonTitle("Healthy Boundaries & Early Warning Signs"), "Healthy Boundaries & Early Warning Signs");
+  assert.equal(fillTemplate("Step {n} of {total}", { n: 2, total: 4 }), "Step 2 of 4");
+});
+
+test("Education: new page text exists in all 8 languages", () => {
+  const keys = ["eduHeroTitle", "eduHeroSub", "eduContinue", "eduStepOf", "eduQuizTitle", "eduQuizRight", "eduQuizWrong", "eduFinish", "eduBadgeEarned", "eduTopicOnline", "eduAllLessons", "eduNotFound"];
+  for (const lang of ["en", "de", "fr", "es", "ar", "ur", "hi", "zh"]) {
+    for (const key of keys) {
+      assert.ok(UI_TRANSLATIONS[lang]?.[key], `${lang}.${key}`);
+    }
+    assert.ok(UI_TRANSLATIONS[lang].eduHeroSub.includes("{count}"), `${lang} keeps {count}`);
+    assert.ok(UI_TRANSLATIONS[lang].eduStepOf.includes("{n}") && UI_TRANSLATIONS[lang].eduStepOf.includes("{total}"));
+  }
+});

@@ -222,6 +222,9 @@ const EN = {
   aiOpenSos: "Open SOS",
   aiDisclaimerShort: "General information only, not medical advice or emergency dispatch.",
   aiInDanger: "In danger? Call",
+  aiLauncher: "Ask AI",
+  aiExpand: "Open full page",
+  aiClose: "Close chat",
 
   // Safety Resources Page
   resBadge: "Support & Planning Directory",
@@ -716,6 +719,9 @@ const DE = {
   aiOpenSos: "SOS öffnen",
   aiDisclaimerShort: "Nur allgemeine Informationen – keine ärztliche Beratung und kein Notruf.",
   aiInDanger: "In Gefahr? Anrufen:",
+  aiLauncher: "KI fragen",
+  aiExpand: "Ganze Seite öffnen",
+  aiClose: "Chat schließen",
 
   resBadge: "Unterstützungs- & Planungsverzeichnis",
   resTitle: "Sicherheitsressourcen",
@@ -1201,6 +1207,9 @@ const FR = {
   aiOpenSos: "Ouvrir le SOS",
   aiDisclaimerShort: "Informations générales uniquement, ni avis médical ni appel d'urgence.",
   aiInDanger: "En danger ? Appelez le",
+  aiLauncher: "Demander à l'IA",
+  aiExpand: "Ouvrir la page complète",
+  aiClose: "Fermer le chat",
 
   resBadge: "Annuaire d'aide et de prévention",
   resTitle: "Ressources de sécurité",
@@ -1685,6 +1694,9 @@ const ES = {
   aiOpenSos: "Abrir SOS",
   aiDisclaimerShort: "Solo información general, no es consejo médico ni un servicio de emergencias.",
   aiInDanger: "¿En peligro? Llama al",
+  aiLauncher: "Pregunta a la IA",
+  aiExpand: "Abrir página completa",
+  aiClose: "Cerrar chat",
 
   resBadge: "Directorio de apoyo y prevención",
   resTitle: "Recursos de seguridad",
@@ -2167,6 +2179,9 @@ const AR = {
   aiOpenSos: "فتح SOS",
   aiDisclaimerShort: "معلومات عامة فقط، وليست استشارة طبية أو خدمة طوارئ.",
   aiInDanger: "في خطر؟ اتصلي بـ",
+  aiLauncher: "اسألي الذكاء الاصطناعي",
+  aiExpand: "فتح الصفحة الكاملة",
+  aiClose: "إغلاق المحادثة",
 
   resBadge: "دليل الدعم والتخطيط",
   resTitle: "موارد الأمان",
@@ -2649,6 +2664,9 @@ const UR = {
   aiOpenSos: "SOS کھولیں",
   aiDisclaimerShort: "صرف عمومی معلومات — طبی مشورہ یا ایمرجنسی سروس نہیں۔",
   aiInDanger: "خطرے میں ہیں؟ کال کریں",
+  aiLauncher: "AI سے پوچھیں",
+  aiExpand: "پورا صفحہ کھولیں",
+  aiClose: "چیٹ بند کریں",
 
   resBadge: "مدد اور منصوبہ بندی ڈائریکٹری",
   resTitle: "حفاظتی وسائل",
@@ -3131,6 +3149,9 @@ const HI = {
   aiOpenSos: "SOS खोलें",
   aiDisclaimerShort: "केवल सामान्य जानकारी — चिकित्सा सलाह या आपातकालीन सेवा नहीं।",
   aiInDanger: "खतरे में हैं? कॉल करें",
+  aiLauncher: "AI से पूछें",
+  aiExpand: "पूरा पेज खोलें",
+  aiClose: "चैट बंद करें",
 
   resBadge: "सहायता और योजना निर्देशिका",
   resTitle: "सुरक्षा संसाधन",
@@ -3592,6 +3613,9 @@ const ZH = {
   aiOpenSos: "打开 SOS",
   aiDisclaimerShort: "仅提供一般信息，不构成医疗建议，也不是紧急求助服务。",
   aiInDanger: "有危险？请拨打",
+  aiLauncher: "问 AI",
+  aiExpand: "打开完整页面",
+  aiClose: "关闭聊天",
 
   resBadge: "支持与规划指南",
   resTitle: "安全资源",

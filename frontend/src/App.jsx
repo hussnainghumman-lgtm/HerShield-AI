@@ -10,6 +10,8 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import GlobalSosLauncher from "./components/GlobalSosLauncher";
+import ChatWidget from "./components/assistant/ChatWidget";
+import { ChatProvider } from "./context/ChatContext";
 
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -120,6 +122,7 @@ function AppShell() {
         </Routes>
       </main>
 
+      {!isDecoyMode && <ChatWidget />}
       {!isDecoyMode && <GlobalSosLauncher />}
       {!isDecoyMode && <Footer />}
     </div>
@@ -132,7 +135,9 @@ export default function App() {
       <RegionProvider>
         <AuthProvider>
           <BrowserRouter>
-            <AppShell />
+            <ChatProvider>
+              <AppShell />
+            </ChatProvider>
           </BrowserRouter>
         </AuthProvider>
       </RegionProvider>

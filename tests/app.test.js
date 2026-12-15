@@ -66,6 +66,7 @@ import {
   detectUrgentMessage,
   getRegionNumbers,
   toChatHistory,
+  isChatWidgetHidden,
 } from "../frontend/src/utils/chatUtils.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -922,6 +923,9 @@ test("new AI chat strings exist in every UI language", () => {
     "aiOpenSos",
     "aiDisclaimerShort",
     "aiInDanger",
+    "aiLauncher",
+    "aiExpand",
+    "aiClose",
   ];
   for (const { code } of LANGUAGE_OPTIONS) {
     const t = getTranslations(code);
@@ -931,5 +935,14 @@ test("new AI chat strings exist in every UI language", () => {
         assert.notEqual(t[key], getTranslations("en")[key], `${code}.${key} is untranslated`);
       }
     }
+  }
+});
+
+test("floating chat stays off the assistant, quick-exit and tracking pages", () => {
+  for (const path of ["/assistant", "/focus-notes", "/track", "/track/AbC123xyz"]) {
+    assert.equal(isChatWidgetHidden(path), true, path);
+  }
+  for (const path of ["/", "/health", "/resources", "/education", "/location", "/contacts", "/trackers"]) {
+    assert.equal(isChatWidgetHidden(path), false, path);
   }
 });

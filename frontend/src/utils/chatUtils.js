@@ -114,3 +114,16 @@ export function toChatHistory(messages) {
     )
     .map((m) => ({ role: m.role, text: m.text }));
 }
+
+// The floating chat is not shown on the full assistant page, on the Quick Exit decoy page
+// (must match QUICK_EXIT_PATH in ChatContext), or on the Live Walk tracking page, which is
+// opened by friends/family rather than by the app's user.
+export function isChatWidgetHidden(pathname) {
+  if (typeof pathname !== "string") return false;
+  return (
+    pathname === "/assistant" ||
+    pathname === "/focus-notes" ||
+    pathname === "/track" ||
+    pathname.startsWith("/track/")
+  );
+}

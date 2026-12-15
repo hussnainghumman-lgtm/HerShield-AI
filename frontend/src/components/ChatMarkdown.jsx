@@ -169,9 +169,21 @@ function parseBlocks(text) {
 }
 
 // "- [ ] step" lists become a checklist card the user can tick off, with a progress bar.
-function TaskList({ items, pattern, keyPrefix }) {
-  const [checked, setChecked] = useState(() => items.map((item) => Boolean(item.done)));
-  const isDone = (i) => (i < checked.length ? Boolean(checked[i]) : Boolean(items[i].done));
+// Ticks are reported with the item's position among ALL list items in the reply (`offset + i`),
+// which matches extractChecklistItems(), so saving a checklist keeps what was ticked.
+function TaskList({ items, pattern, keyPrefix, offset = 0, checks, onCheck }) {
+  const [localChecks, setLocalChecks] = useState({});
+  const source = onCheck ? checks || {} : localChecks;
+  const isDone = (i) => {
+    const key = offset + i;
+    return Object.prototype.hasOwnProperty.call(source, key) ? Boolean(source[key]) : Boolean(items[i].done);
+  };
+  const toggle = (i) => {
+    const key = offset + i;
+    const next = !isDone(i);
+    if (onCheck) onCheck(key, next);
+    else setLocalChecks((prev) => ({ ...prev, [key]: next }));
+  };
   const doneCount = items.filter((_, i) => isDone(i)).length;
   const percent = Math.round((doneCount / items.length) * 100);
 
@@ -200,22 +212,11 @@ function TaskList({ items, pattern, keyPrefix }) {
             <label className="flex items-start gap-2.5 px-2 py-1.5 rounded-xl cursor-pointer hover:bg-white/70 dark:hover:bg-white/5 transition">
               <input
                 type="checkbox"
-                checked={i < checked.length ? Boolean(checked[i]) : Boolean(item.done)}
-                onChange={() =>
-                  // Items keep arriving while the reply streams, so size the state to the list now
-                  setChecked((prev) => {
-                    const next = items.map((item, j) => (j < prev.length ? Boolean(prev[j]) : Boolean(item.done)));
-                    next[i] = !next[i];
-                    return next;
-                  })
-                }
+                checked={isDone(i)}
+                onChange={() => toggle(i)}
                 className="mt-1 w-4 h-4 shrink-0 accent-brand-600 cursor-pointer"
               />
-              <span
-                className={`transition ${
-                  isDone(i) ? "line-through text-slate-400 dark:text-slate-500" : ""
-                }`}
-              >
+              <span className={`transition ${isDone(i) ? "line-through text-slate-400 dark:text-slate-500" : ""}`}>
                 {renderInline(item.text, pattern, `${keyPrefix}-${i}`)}
               </span>
             </label>
@@ -226,9 +227,22 @@ function TaskList({ items, pattern, keyPrefix }) {
   );
 }
 
-export default function ChatMarkdown({ text, callableNumbers = [], asChecklist = false }) {
+export default function ChatMarkdown({
+  text,
+  callableNumbers = [],
+  asChecklist = false,
+  checks,
+  onCheck,
+}) {
   const pattern = buildInlinePattern(callableNumbers);
   const blocks = parseBlocks(typeof text === "string" ? text : "");
+  // Position of each list's first item among all list items in the reply
+  const listOffsets = [];
+  let listItemCount = 0;
+  blocks.forEach((block, i) => {
+    listOffsets[i] = listItemCount;
+    if (block.items) listItemCount += block.items.length;
+  });
 
   return (
     <div className="space-y-2.5 break-words">
@@ -254,7 +268,17 @@ export default function ChatMarkdown({ text, callableNumbers = [], asChecklist =
         }
         // Task syntax ("- [ ]") always, and any list when the user asked for a checklist
         if (block.items?.length && (asChecklist || block.items.every((item) => item.task))) {
-          return <TaskList key={key} items={block.items} pattern={pattern} keyPrefix={key} />;
+          return (
+            <TaskList
+              key={key}
+              items={block.items}
+              pattern={pattern}
+              keyPrefix={key}
+              offset={listOffsets[bi]}
+              checks={checks}
+              onCheck={onCheck}
+            />
+          );
         }
         if (block.type === "ul" || block.type === "ol") {
           const ListTag = block.type === "ul" ? "ul" : "ol";

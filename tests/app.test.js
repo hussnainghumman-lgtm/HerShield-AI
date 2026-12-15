@@ -940,6 +940,16 @@ test("new AI chat strings exist in every UI language", () => {
     "checklistDelete",
     "checklistLocalNote",
     "checklistOpenAssistant",
+    "aiStar",
+    "aiUnstar",
+    "starredTitle",
+    "starredEmpty",
+    "checklistEdit",
+    "checklistDone",
+    "checklistAddItem",
+    "checklistRestart",
+    "checklistRename",
+    "checklistRemoveItem",
   ];
   for (const { code } of LANGUAGE_OPTIONS) {
     const t = getTranslations(code);
@@ -999,4 +1009,18 @@ test("checklist requests are recognised and plain bullet replies become checklis
   assert.equal(makeChecklistTitle("How do I secure my phone?"), "How do I secure my phone");
   assert.ok(makeChecklistTitle("x".repeat(200)).length <= 70);
   assert.deepEqual(checklistProgress({ items: items }), { done: 1, total: 4, percent: 25 });
+});
+
+test("starred chats keep only what is worth saving", async () => {
+  const { toStoredMessages } = await import("../frontend/src/utils/chatUtils.js");
+  const stored = toStoredMessages([
+    { id: "u1", role: "user", text: "Plan my trip" },
+    { id: "a0", role: "alert" },
+    { id: "a1", role: "assistant", text: "- [ ] Pack", followUps: ["Next?"], checks: { 0: true } },
+    { id: "a2", role: "assistant", text: "  " },
+  ]);
+  assert.deepEqual(stored, [
+    { id: "u1", role: "user", text: "Plan my trip" },
+    { id: "a1", role: "assistant", text: "- [ ] Pack", followUps: ["Next?"], checks: { 0: true } },
+  ]);
 });

@@ -1,39 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext";
-import { checklistService, CHECKLISTS_CHANGED_EVENT } from "../services/checklistService";
+import { useCallback } from "react";
+import { checklistService } from "../services/checklistService";
+import { useUserList } from "./useUserList";
 
-// Saved checklists for the current user (or this device when logged out), kept in sync
-// across the chat, the assistant sidebar and the dashboard.
+// Saved checklists, shared by the chat, the assistant sidebar and the dashboard.
 export function useSavedChecklists() {
-  const { user } = useAuth() || {};
-  const userId = user?.uid || null;
-  const [checklists, setChecklists] = useState(() => checklistService.readCached(userId));
+  const { items, save, remove, isGuest } = useUserList(checklistService);
 
-  useEffect(() => {
-    let active = true;
-    setChecklists(checklistService.readCached(userId));
-    checklistService.getAll(userId).then((list) => {
-      if (active) setChecklists(list);
-    });
-    const handleChange = () => setChecklists(checklistService.readCached(userId));
-    window.addEventListener(CHECKLISTS_CHANGED_EVENT, handleChange);
-    return () => {
-      active = false;
-      window.removeEventListener(CHECKLISTS_CHANGED_EVENT, handleChange);
-    };
-  }, [userId]);
-
-  const save = useCallback((checklist) => checklistService.save(userId, checklist), [userId]);
-  const remove = useCallback((id) => checklistService.remove(userId, id), [userId]);
-  const toggleItem = useCallback(
-    (checklist, index) =>
-      checklistService.save(userId, {
-        ...checklist,
-        items: checklist.items.map((item, i) => (i === index ? { ...item, done: !item.done } : item)),
-        updatedAt: Date.now(),
-      }),
-    [userId]
+  // Any edit (tick, rename, add/remove item, start again) saves the whole checklist.
+  const update = useCallback(
+    (checklist) => save({ ...checklist, updatedAt: Date.now() }),
+    [save]
   );
 
-  return { checklists, save, remove, toggleItem, isGuest: !userId };
+  return { checklists: items, save, update, remove, isGuest };
 }

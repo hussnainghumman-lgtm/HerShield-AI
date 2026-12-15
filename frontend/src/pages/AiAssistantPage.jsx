@@ -1,5 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Plus, Shield, Lock, HeartPulse, Users, PhoneCall, ShieldAlert, ListChecks, X } from "lucide-react";
+import {
+  Plus,
+  Shield,
+  Lock,
+  HeartPulse,
+  Users,
+  PhoneCall,
+  ShieldAlert,
+  ListChecks,
+  X,
+  Star,
+  MessageSquare,
+} from "lucide-react";
 import { useRegion } from "../context/RegionContext";
 import { useAssistantChat } from "../context/ChatContext";
 import { getRegionNumbers, checklistProgress } from "../utils/chatUtils";
@@ -12,10 +24,10 @@ import AssistantChatPanel from "../components/assistant/AssistantChatPanel";
 // The conversation itself lives in ChatContext, so it is the same chat as the docked widget.
 export default function AiAssistantPage() {
   const { t, currentRegion } = useRegion() || {};
-  const { reset } = useAssistantChat();
+  const { reset, starredChats, openStarredChat, removeStarred, conversationId } = useAssistantChat();
   const [topic, setTopic] = useState("safety");
   const regionNumbers = useMemo(() => getRegionNumbers(currentRegion), [currentRegion]);
-  const { checklists, toggleItem, remove } = useSavedChecklists();
+  const { checklists, update, remove } = useSavedChecklists();
   const [openChecklistId, setOpenChecklistId] = useState(null);
   const openChecklist = checklists.find((c) => c.id === openChecklistId) || null;
 
@@ -80,8 +92,53 @@ export default function AiAssistantPage() {
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 flex flex-col">
-              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="min-h-0 flex-1 flex flex-col gap-5 overflow-y-auto pe-1 -me-1">
+             <div>
+              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <Star className="w-3 h-3" />
+                {t?.starredTitle || "Starred chats"}
+              </p>
+              {starredChats.length === 0 ? (
+                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-400">
+                  {t?.starredEmpty || "Star a chat to keep it here."}
+                </p>
+              ) : (
+                <div className="mt-2 flex flex-col gap-1">
+                  {starredChats.map((chat) => (
+                    <div
+                      key={chat.id}
+                      className={`group flex items-center rounded-xl transition ${
+                        chat.id === conversationId ? "bg-white/10" : "hover:bg-white/5"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openStarredChat(chat)}
+                        className="flex-1 min-w-0 flex items-center gap-2.5 ps-3 py-2 text-sm text-start text-slate-300 group-hover:text-white"
+                      >
+                        <MessageSquare className="w-4 h-4 shrink-0 text-amber-300" />
+                        <span dir="auto" className="truncate">
+                          {chat.title}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeStarred(chat.id)}
+                        aria-label={`${t?.aiUnstar || "Remove star"}: ${chat.title}`}
+                        title={t?.aiUnstar || "Remove star"}
+                        className="p-2 me-1 rounded-lg text-slate-500 hover:text-white opacity-0 group-hover:opacity-100 focus:opacity-100 transition"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+             </div>
+
+             <div>
+              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <ListChecks className="w-3 h-3" />
                 {t?.checklistsTitle || "Saved checklists"}
               </p>
               {checklists.length === 0 ? (
@@ -89,7 +146,7 @@ export default function AiAssistantPage() {
                   {t?.checklistsEmpty || "Checklists you save from the AI assistant appear here."}
                 </p>
               ) : (
-                <div className="mt-2 flex flex-col gap-1 overflow-y-auto pe-1">
+                <div className="mt-2 flex flex-col gap-1">
                   {checklists.map((checklist) => {
                     const { done, total } = checklistProgress(checklist);
                     return (
@@ -111,6 +168,7 @@ export default function AiAssistantPage() {
                   })}
                 </div>
               )}
+             </div>
             </div>
 
             <div className="shrink-0 rounded-2xl border border-red-400/35 bg-red-600/15 p-3.5">
@@ -161,17 +219,19 @@ export default function AiAssistantPage() {
               aria-label={openChecklist.title}
               className="relative w-full max-w-lg max-h-full overflow-y-auto"
             >
-              <button
-                type="button"
-                onClick={() => setOpenChecklistId(null)}
-                aria-label={t?.aiClose || "Close"}
-                className="absolute top-3 end-12 z-10 p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex justify-end mb-2">
+                <button
+                  type="button"
+                  onClick={() => setOpenChecklistId(null)}
+                  aria-label={t?.aiClose || "Close"}
+                  className="p-2 rounded-full bg-white/10 text-slate-200 hover:text-white hover:bg-white/20 transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
               <ChecklistCard
                 checklist={openChecklist}
-                onToggle={(index) => toggleItem(openChecklist, index)}
+                onChange={update}
                 onDelete={() => {
                   remove(openChecklist.id);
                   setOpenChecklistId(null);

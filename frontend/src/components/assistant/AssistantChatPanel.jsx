@@ -20,6 +20,7 @@ import {
   X,
   Maximize2,
   ListChecks,
+  Star,
 } from "lucide-react";
 import { useRegion } from "../../context/RegionContext";
 import { useAssistantChat } from "../../context/ChatContext";
@@ -182,6 +183,9 @@ export default function AssistantChatPanel({
     send,
     stop,
     reset,
+    setMessageCheck,
+    isStarred,
+    toggleStar,
   } = useAssistantChat();
 
   const topicPrompts = [
@@ -347,7 +351,12 @@ export default function AssistantChatPanel({
   }
 
   const handleSaveChecklist = async (msg) => {
-    const items = extractChecklistItems(msg.text);
+    // Keep whatever was already ticked in the chat
+    const items = extractChecklistItems(msg.text).map((item, i) =>
+      msg.checks && Object.prototype.hasOwnProperty.call(msg.checks, i)
+        ? { ...item, done: Boolean(msg.checks[i]) }
+        : item
+    );
     if (items.length < 2) return;
     const now = Date.now();
     setSavedMessageIds((prev) => ({ ...prev, [msg.id]: "saving" }));
@@ -441,6 +450,8 @@ export default function AssistantChatPanel({
                 text={msg.text}
                 callableNumbers={callableNumbers}
                 asChecklist={wantsChecklist(questionFor[msg.id])}
+                checks={msg.checks}
+                onCheck={(index, value) => setMessageCheck(msg.id, index, value)}
               />
             </div>
             {!isPending && (
@@ -562,6 +573,25 @@ export default function AssistantChatPanel({
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               SOS
+            </button>
+          )}
+          {hasConversation && (
+            <button
+              type="button"
+              onClick={toggleStar}
+              aria-pressed={isStarred}
+              title={isStarred ? t?.aiUnstar || "Remove star" : t?.aiStar || "Star chat"}
+              aria-label={isStarred ? t?.aiUnstar || "Remove star" : t?.aiStar || "Star chat"}
+              className={headerButtonClass}
+            >
+              <Star
+                className={`w-4 h-4 transition ${isStarred ? "fill-amber-300 text-amber-300" : ""}`}
+              />
+              {!isWidget && (
+                <span className="hidden sm:inline">
+                  {isStarred ? t?.aiUnstar || "Remove star" : t?.aiStar || "Star chat"}
+                </span>
+              )}
             </button>
           )}
           {hasConversation && !isWidget && (

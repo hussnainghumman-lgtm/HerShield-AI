@@ -191,3 +191,22 @@ export function checklistProgress(checklist) {
   const done = items.filter((item) => item.done).length;
   return { done, total: items.length, percent: items.length ? Math.round((done / items.length) * 100) : 0 };
 }
+
+// ---- Starred chats ----------------------------------------------------------
+
+// Keep saved conversations well under Firestore's 1 MB document limit.
+const MAX_STORED_MESSAGES = 60;
+const MAX_STORED_TEXT = 6000;
+
+/** The parts of a conversation worth keeping: user/assistant turns, follow-ups and ticks. */
+export function toStoredMessages(messages) {
+  return (Array.isArray(messages) ? messages : [])
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
+    .slice(-MAX_STORED_MESSAGES)
+    .map((m) => {
+      const stored = { id: m.id, role: m.role, text: m.text.slice(0, MAX_STORED_TEXT) };
+      if (Array.isArray(m.followUps) && m.followUps.length) stored.followUps = m.followUps.slice(0, 3);
+      if (m.checks && Object.keys(m.checks).length) stored.checks = m.checks;
+      return stored;
+    });
+}

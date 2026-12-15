@@ -14,7 +14,10 @@ import {
   splitReplyAndFollowUps,
   detectUrgentMessage,
   toChatHistory,
+  makeChecklistTitle,
 } from "../utils/chatUtils";
+import { starredChatService, toStoredMessages } from "../services/starredChatService";
+import { useUserList } from "../hooks/useUserList";
 
 // One assistant conversation shared by the full /assistant page and the floating chat widget,
 // so switching between them (or navigating around the app) never loses the chat.
@@ -39,6 +42,12 @@ export function ChatProvider({ children }) {
   const [error, setError] = useState("");
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [unread, setUnread] = useState(false);
+  // Each conversation has an id; starring saves it under that id and keeps it updated.
+  const [conversationId, setConversationId] = useState(() => makeId("chat"));
+  const { items: starredChats, save: saveStarred, remove: removeStarred } =
+    useUserList(starredChatService);
+  const starredEntry = starredChats.find((chat) => chat.id === conversationId) || null;
+  const isStarred = Boolean(starredEntry);
 
   const abortControllerRef = useRef(null);
   const messagesRef = useRef(messages);
@@ -58,6 +67,56 @@ export function ChatProvider({ children }) {
     setInput("");
     setError("");
     setUnread(false);
+    setConversationId(makeId("chat"));
+  }, []);
+
+  // Ticks on checklist answers, remembered per message (so saving or starring keeps them).
+  const setMessageCheck = useCallback((messageId, index, value) => {
+    setMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === messageId ? { ...msg, checks: { ...(msg.checks || {}), [index]: value } } : msg
+      )
+    );
+  }, []);
+
+  const starPayload = useCallback(
+    (list, existing) => {
+      const firstQuestion = list.find((m) => m.role === "user")?.text || "";
+      const now = Date.now();
+      return {
+        id: conversationId,
+        title: existing?.title || makeChecklistTitle(firstQuestion) || "Chat",
+        messages: toStoredMessages(list),
+        createdAt: existing?.createdAt || now,
+        updatedAt: now,
+      };
+    },
+    [conversationId]
+  );
+
+  const toggleStar = useCallback(() => {
+    if (starredEntry) {
+      removeStarred(conversationId);
+    } else if (messagesRef.current.some((m) => m.role === "user")) {
+      saveStarred(starPayload(messagesRef.current, null));
+    }
+  }, [starredEntry, removeStarred, saveStarred, starPayload, conversationId]);
+
+  // A starred conversation keeps saving itself as it continues (after each finished reply/tick).
+  useEffect(() => {
+    if (!starredEntry || loading) return;
+    const stored = JSON.stringify(toStoredMessages(messages));
+    if (stored === JSON.stringify(starredEntry.messages || [])) return;
+    saveStarred(starPayload(messages, starredEntry));
+  }, [messages, loading, starredEntry, saveStarred, starPayload]);
+
+  /** Reopen a starred conversation and carry on chatting in it. */
+  const openStarredChat = useCallback((chat) => {
+    abortControllerRef.current?.abort();
+    setMessages(Array.isArray(chat?.messages) ? chat.messages : []);
+    setInput("");
+    setError("");
+    setConversationId(chat.id);
   }, []);
 
   // Privacy: Quick Exit clears and closes the chat so nothing sensitive stays on screen or in memory.
@@ -169,8 +228,33 @@ export function ChatProvider({ children }) {
       widgetOpen,
       setWidgetOpen,
       unread,
+      setMessageCheck,
+      conversationId,
+      isStarred,
+      toggleStar,
+      starredChats,
+      removeStarred,
+      openStarredChat,
     }),
-    [messages, input, loading, pendingAssistantId, error, send, stop, reset, widgetOpen, unread]
+    [
+      messages,
+      input,
+      loading,
+      pendingAssistantId,
+      error,
+      send,
+      stop,
+      reset,
+      widgetOpen,
+      unread,
+      setMessageCheck,
+      conversationId,
+      isStarred,
+      toggleStar,
+      starredChats,
+      removeStarred,
+      openStarredChat,
+    ]
   );
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

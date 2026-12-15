@@ -32,7 +32,7 @@ export default function DashboardPage() {
   const { t } = useRegion() || {};
 
   const [contacts, setContacts] = useState([]);
-  const { checklists, toggleItem, remove } = useSavedChecklists();
+  const { checklists, update, remove } = useSavedChecklists();
   const [completedModulesCount] = useState(() => {
     try {
       const raw = localStorage.getItem("hershield_edu_completed");
@@ -334,7 +334,7 @@ export default function DashboardPage() {
               <ChecklistCard
                 key={checklist.id}
                 checklist={checklist}
-                onToggle={(index) => toggleItem(checklist, index)}
+                onChange={update}
                 onDelete={() => remove(checklist.id)}
               />
             ))}

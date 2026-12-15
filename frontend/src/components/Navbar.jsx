@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Menu, X, LogOut, LayoutDashboard, EyeOff, Sun, Moon } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, EyeOff } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
 import PWAInstallButton from "./PWAInstallButton";
@@ -8,7 +9,7 @@ import PWAInstallButton from "./PWAInstallButton";
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
-  const { t, theme, toggleTheme } = useRegion();
+  const { t, theme } = useRegion();
   const navigate = useNavigate();
 
   const isDark = theme === "dark";
@@ -75,20 +76,7 @@ export default function Navbar() {
             <PWAInstallButton compact />
           </div>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={themeButtonLabel}
-            title={themeButtonLabel}
-            className="inline-flex items-center gap-1.5 p-2 2xl:px-2.5 2xl:py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-navy-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 whitespace-nowrap shrink-0 transition"
-          >
-            {isDark ? (
-              <Sun className="w-3.5 h-3.5 text-amber-400" />
-            ) : (
-              <Moon className="w-3.5 h-3.5 text-navy-700" />
-            )}
-            <span className="hidden 2xl:inline">{themeButtonLabel}</span>
-          </button>
+          <ThemeToggle />
 
           <button
             type="button"
@@ -141,19 +129,7 @@ export default function Navbar() {
 
         {/* Mobile Quick Actions */}
         <div className="flex lg:hidden items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={themeButtonLabel}
-            title={themeButtonLabel}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-navy-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition"
-          >
-            {isDark ? (
-              <Sun className="w-4 h-4 text-amber-400" />
-            ) : (
-              <Moon className="w-4 h-4" />
-            )}
-          </button>
+          <ThemeToggle />
 
           <button
             type="button"
@@ -198,18 +174,10 @@ export default function Navbar() {
 
           <div className="pt-1 flex flex-wrap items-center gap-2">
             <PWAInstallButton compact />
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-navy-800 dark:text-slate-200"
-            >
-              {isDark ? (
-                <Sun className="w-3.5 h-3.5 text-amber-400" />
-              ) : (
-                <Moon className="w-3.5 h-3.5" />
-              )}
+            <span className="inline-flex items-center gap-2 text-xs font-semibold text-navy-800 dark:text-slate-200">
+              <ThemeToggle />
               {themeButtonLabel}
-            </button>
+            </span>
           </div>
 
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">

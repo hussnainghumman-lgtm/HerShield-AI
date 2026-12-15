@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   Activity,
@@ -21,44 +21,51 @@ import { useRegion } from "../context/RegionContext";
 import { healthPillarImg } from "../assets/pillarImages";
 import RevealCard from "../components/cards/RevealCard";
 import InfoDialog from "../components/cards/InfoDialog";
+import { toneClasses } from "../components/cards/tones";
 
-// Icon and colour for each topic (by id, so it works in every language).
+// Topics grouped by colour, so the colours mean something:
+// cycle & hormones (pink), pregnancy & motherhood (amber),
+// mind & energy (sky), check-ups & long-term health (teal).
+const HEALTH_GROUPS = [
+  { id: "cycle", tone: "pink", labelKey: "healthGroupCycle", fallback: "Cycle & hormones" },
+  { id: "pregnancy", tone: "amber", labelKey: "healthGroupPregnancy", fallback: "Pregnancy & motherhood" },
+  { id: "mind", tone: "sky", labelKey: "healthGroupMind", fallback: "Mind & energy" },
+  { id: "checkups", tone: "teal", labelKey: "healthGroupCheckups", fallback: "Check-ups & long-term health" },
+];
 const TOPIC_VISUALS = {
-  "health-1": [Stethoscope, "emerald"],
-  "health-2": [CalendarHeart, "pink"],
-  "health-3": [Brain, "sky"],
-  "health-4": [Baby, "amber"],
-  "health-5": [Apple, "emerald"],
-  "health-6": [Bone, "orange"],
-  "health-7": [Activity, "pink"],
-  "health-8": [ShieldPlus, "amber"],
+  "health-1": [Stethoscope, "checkups"],
+  "health-2": [CalendarHeart, "cycle"],
+  "health-3": [Brain, "mind"],
+  "health-4": [Baby, "pregnancy"],
+  "health-5": [Apple, "mind"],
+  "health-6": [Bone, "checkups"],
+  "health-7": [Activity, "cycle"],
+  "health-8": [ShieldPlus, "pregnancy"],
 };
-const topicVisual = (id) => TOPIC_VISUALS[id] || [HeartPulse, "sky"];
+const groupOf = (id) => (TOPIC_VISUALS[id] || [])[1] || "checkups";
+const toneOfGroup = (group) => HEALTH_GROUPS.find((g) => g.id === group)?.tone || "sky";
+const topicVisual = (id) => [TOPIC_VISUALS[id]?.[0] || HeartPulse, toneOfGroup(groupOf(id))];
 
 const ALL_FILTER = "__ALL__";
 
 export default function WomensHealthPage() {
-  const { language, t, localizedContent } = useRegion() || {};
+  const { t, localizedContent } = useRegion() || {};
   const topics =
     localizedContent?.womensHealthTopics || WOMENS_HEALTH_TOPICS;
 
-  const [selectedCategory, setSelectedCategory] = useState(ALL_FILTER);
+  const [selectedGroup, setSelectedGroup] = useState(ALL_FILTER);
   const [copiedId, setCopiedId] = useState(null);
   const [openId, setOpenId] = useState(null);
   const closeTopic = useCallback(() => setOpenId(null), []);
 
-  useEffect(() => {
-    setSelectedCategory(ALL_FILTER);
-  }, [language]);
 
-  const categories = [ALL_FILTER, ...new Set(topics.map((item) => item.category))];
 
   const openTopic = topics.find((item) => item.id === openId) || null;
 
   const visibleTopics =
-    selectedCategory === ALL_FILTER
+    selectedGroup === ALL_FILTER
       ? topics
-      : topics.filter((item) => item.category === selectedCategory);
+      : topics.filter((item) => groupOf(item.id) === selectedGroup);
 
   const handleCopyQuestions = async (topic) => {
     if (!topic.questionsForDoctor?.length) return;
@@ -76,27 +83,27 @@ export default function WomensHealthPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white rounded-2xl p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
+      <div className="relative overflow-hidden bg-gradient-to-br from-pink-100 via-violet-100 to-sky-100 text-navy-950 dark:from-navy-950 dark:via-navy-900 dark:to-brand-900 dark:text-white rounded-2xl p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
         <img
           src={healthPillarImg}
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+          className="absolute inset-0 h-full w-full object-cover object-center hidden dark:block opacity-80"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+          className="absolute inset-0 bg-[radial-gradient(420px_260px_at_88%_20%,rgba(251,191,36,0.25),transparent_70%),radial-gradient(420px_260px_at_70%_110%,rgba(244,114,182,0.3),transparent_70%)] dark:bg-none dark:bg-gradient-to-r dark:from-navy-950/95 dark:via-navy-950/80 dark:to-navy-950/45"
         />
         <div className="relative z-10">
-          <div className="flex items-center gap-2 text-brand-200 text-sm font-semibold mb-2">
+          <div className="flex items-center gap-2 text-pink-600 dark:text-brand-200 text-sm font-semibold mb-2">
             <HeartPulse className="w-4 h-4" />
             {t?.healthBadge || "Wellness & Care Literacy"}
           </div>
           <h1 className="text-3xl font-bold">
             {t?.healthTitle || "Women's Health Information"}
           </h1>
-          <p className="text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
+          <p className="text-slate-700 dark:text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
             {t?.healthSubtitle ||
               "Accessible wellness guides with ready-to-copy questions for upcoming healthcare visits."}{" "}
             ({topics.length})
@@ -122,23 +129,29 @@ export default function WomensHealthPage() {
         </p>
       </div>
 
-      {/* Category Filter */}
-      <div className="flex flex-wrap gap-2">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setSelectedCategory(cat)}
-            aria-pressed={selectedCategory === cat}
-              className={`min-h-[44px] px-5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 border transition ${
-              selectedCategory === cat
-                ? "bg-brand-700 border-brand-700 text-white shadow-md shadow-brand-700/25"
-                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-            }`}
-          >
-            {cat === ALL_FILTER ? t?.resAll || "All" : cat}
-          </button>
-        ))}
+      {/* Colour group filter */}
+      <div className="flex flex-wrap gap-2.5">
+        {[{ id: ALL_FILTER }, ...HEALTH_GROUPS].map((group) => {
+          const active = selectedGroup === group.id;
+          return (
+            <button
+              key={group.id}
+              type="button"
+              onClick={() => setSelectedGroup(group.id)}
+              aria-pressed={active}
+              className={`inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 border transition ${
+                active
+                  ? "bg-brand-700 border-brand-700 text-white shadow-md shadow-brand-700/25"
+                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+              }`}
+            >
+              {group.tone && (
+                <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full ${toneClasses(group.tone).bar}`} />
+              )}
+              {group.id === ALL_FILTER ? t?.resAll || "All" : t?.[group.labelKey] || group.fallback}
+            </button>
+          );
+        })}
       </div>
 
       <ul className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

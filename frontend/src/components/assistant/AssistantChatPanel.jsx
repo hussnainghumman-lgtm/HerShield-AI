@@ -372,8 +372,11 @@ export default function AssistantChatPanel({
     setSavedMessageIds((prev) => ({ ...prev, [msg.id]: synced ? "synced" : "local" }));
   };
   const assistantBubbleShown = messages.some((m) => m.id === pendingAssistantId);
-  const headerButtonClass =
-    "inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-white/80 hover:text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 transition";
+  const headerButtonClass = `inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 transition ${
+    isWidget
+      ? "text-white/80 hover:text-white hover:bg-white/10"
+      : "text-slate-600 hover:text-navy-900 hover:bg-slate-900/5 dark:text-white/80 dark:hover:text-white dark:hover:bg-white/10"
+  }`;
 
   const renderMessage = (msg) => {
     if (msg.role === "user") {
@@ -531,10 +534,10 @@ export default function AssistantChatPanel({
     <div className="flex flex-col h-full min-h-0">
       {/* Header */}
       <header
-        className={`relative overflow-hidden flex items-center gap-3 px-4 sm:px-5 py-3 text-white shrink-0 ${
+        className={`relative overflow-hidden flex items-center gap-3 px-4 sm:px-5 py-3 shrink-0 ${
           isWidget
-            ? "bg-gradient-to-br from-navy-950 via-navy-900 to-brand-950"
-            : "bg-transparent border-b border-white/10"
+            ? "text-white bg-gradient-to-br from-navy-950 via-navy-900 to-brand-950"
+            : "text-navy-900 dark:text-white bg-transparent border-b border-slate-200/70 dark:border-white/10"
         }`}
       >
         {isWidget && hasConversation && (
@@ -549,7 +552,7 @@ export default function AssistantChatPanel({
         <div className="relative">
           <AssistantAvatar glow />
           <span
-            className="absolute bottom-0 end-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-navy-900"
+            className={`absolute bottom-0 end-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ${isWidget ? "ring-navy-900" : "ring-white dark:ring-navy-900"}`}
             aria-hidden="true"
           />
         </div>
@@ -672,7 +675,7 @@ export default function AssistantChatPanel({
                   onTalk={toggleListening}
                   label={t?.aiTapToTalk || "Tap the orb to talk, or type below"}
                 />
-                <p className="mt-2 text-xs text-brand-300" aria-live="polite">
+                <p className="mt-2 text-xs text-brand-600 dark:text-brand-300" aria-live="polite">
                   {listening
                     ? t?.voiceListening || "Listening..."
                     : t?.aiTapToTalk || "Tap the orb to talk, or type below"}
@@ -696,7 +699,7 @@ export default function AssistantChatPanel({
             </p>
 
             {onboarding && !isWidget && (
-              <p className="lg:hidden mt-5 text-xs font-semibold text-brand-200">
+              <p className="lg:hidden mt-5 text-xs font-semibold text-brand-700 dark:text-brand-200">
                 {t?.aiTourTitle || "New here?"} {t?.aiTourText || "Pick a topic to see ideas you can ask about."}
               </p>
             )}

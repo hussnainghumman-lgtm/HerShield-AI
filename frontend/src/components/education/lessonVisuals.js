@@ -27,7 +27,7 @@ export function lessonIcon(id) {
   return ICONS[id] || BookOpen;
 }
 
-const TONE_BY_TOPIC = {
+export const TOPIC_TONES = {
   everyday: "teal",
   online: "sky",
   support: "pink",
@@ -35,7 +35,7 @@ const TONE_BY_TOPIC = {
 };
 
 export function lessonTone(id) {
-  return TONE_BY_TOPIC[topicForModule(id)] || "teal";
+  return TOPIC_TONES[topicForModule(id)] || "teal";
 }
 
 export function lessonStyle(id) {

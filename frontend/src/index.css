@@ -2,24 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Page background: soft pink, peach, lavender, mint and sky by day;
+   deep violet with magenta and teal glows by night. */
 .hershield-canvas {
-  background-color: #f6f3ff;
+  background-color: #fff8fb;
   background-image:
-    radial-gradient(900px circle at 8% -5%, rgba(139, 92, 246, 0.16), transparent 60%),
-    radial-gradient(820px circle at 92% 10%, rgba(99, 102, 241, 0.14), transparent 58%),
-    radial-gradient(760px circle at 50% 62%, rgba(167, 139, 250, 0.12), transparent 62%),
-    linear-gradient(180deg, #f8f6ff 0%, #f3efff 48%, #f5f7ff 100%);
+    radial-gradient(820px circle at 4% -6%, rgba(244, 114, 182, 0.20), transparent 60%),
+    radial-gradient(760px circle at 96% 4%, rgba(167, 139, 250, 0.20), transparent 58%),
+    radial-gradient(700px circle at 70% 55%, rgba(251, 191, 36, 0.10), transparent 60%),
+    radial-gradient(780px circle at 12% 78%, rgba(45, 212, 191, 0.12), transparent 62%),
+    radial-gradient(680px circle at 92% 96%, rgba(56, 189, 248, 0.12), transparent 60%),
+    linear-gradient(180deg, #fff8fb 0%, #fbf6ff 50%, #f5fbff 100%);
   background-attachment: fixed;
 }
 
 .dark .hershield-canvas {
-  background-color: #070b17;
+  background-color: #0b0820;
   background-image:
-    radial-gradient(920px circle at 10% -4%, rgba(124, 58, 237, 0.22), transparent 60%),
-    radial-gradient(840px circle at 90% 12%, rgba(79, 70, 229, 0.18), transparent 58%),
-    radial-gradient(760px circle at 50% 68%, rgba(109, 40, 217, 0.14), transparent 62%),
-    linear-gradient(180deg, #070b17 0%, #0b1022 50%, #090d1c 100%);
+    radial-gradient(860px circle at 6% -6%, rgba(219, 39, 119, 0.22), transparent 60%),
+    radial-gradient(820px circle at 94% 6%, rgba(124, 58, 237, 0.28), transparent 58%),
+    radial-gradient(700px circle at 70% 55%, rgba(244, 114, 182, 0.08), transparent 60%),
+    radial-gradient(780px circle at 10% 80%, rgba(20, 184, 166, 0.12), transparent 62%),
+    radial-gradient(680px circle at 92% 96%, rgba(59, 130, 246, 0.12), transparent 60%),
+    linear-gradient(180deg, #0b0820 0%, #0e0b26 50%, #0a0d22 100%);
   background-attachment: fixed;
+}
+
+/* Day/night switch: the new theme grows out of the switch in a circle
+   (see toggleTheme). Without view transitions, colours fade instead. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.hs-theme-fade,
+html.hs-theme-fade *,
+html.hs-theme-fade *::before,
+html.hs-theme-fade *::after {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, fill 0.4s ease !important;
 }
 
 @media print {

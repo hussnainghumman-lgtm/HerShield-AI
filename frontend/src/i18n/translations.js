@@ -330,6 +330,10 @@ const EN = {
   healthDisclaimerBody:
     "This information is for general education only and does not constitute medical diagnosis or treatment. Always consult a qualified healthcare professional for personal medical advice.",
   healthHighlights: "Helpful Highlights",
+  healthGroupCycle: "Cycle & hormones",
+  healthGroupPregnancy: "Pregnancy & motherhood",
+  healthGroupMind: "Mind & energy",
+  healthGroupCheckups: "Check-ups & long-term health",
   healthOpenAnalytics: "Open Symptom Tracker & Analytics",
   healthQuestionsTitle: "Questions for Your Appointment",
 
@@ -890,6 +894,10 @@ const DE = {
   healthDisclaimerBody:
     "Diese Inhalte dienen nur der allgemeinen Information und ersetzen keine ärztliche Diagnose oder Behandlung.",
   healthHighlights: "Wichtige Hinweise",
+  healthGroupCycle: "Zyklus & Hormone",
+  healthGroupPregnancy: "Schwangerschaft & Mutterschaft",
+  healthGroupMind: "Psyche & Energie",
+  healthGroupCheckups: "Vorsorge & langfristige Gesundheit",
   healthOpenAnalytics: "Symptom-Tracker & Analysen öffnen",
   healthQuestionsTitle: "Fragen für Ihren Arzttermin",
 
@@ -1445,6 +1453,10 @@ const FR = {
   healthDisclaimerBody:
     "Informations éducatives uniquement ; ne remplace ni un diagnostic ni un avis médical professionnel.",
   healthHighlights: "Points essentiels",
+  healthGroupCycle: "Cycle & hormones",
+  healthGroupPregnancy: "Grossesse & maternité",
+  healthGroupMind: "Mental & énergie",
+  healthGroupCheckups: "Dépistage & santé à long terme",
   healthOpenAnalytics: "Ouvrir suivi & analyses",
   healthQuestionsTitle: "Questions pour votre rendez-vous",
 
@@ -1999,6 +2011,10 @@ const ES = {
   healthDisclaimerBody:
     "Solo con fines educativos; no sustituye diagnóstico ni tratamiento médico profesional.",
   healthHighlights: "Puntos clave",
+  healthGroupCycle: "Ciclo y hormonas",
+  healthGroupPregnancy: "Embarazo y maternidad",
+  healthGroupMind: "Mente y energía",
+  healthGroupCheckups: "Chequeos y salud a largo plazo",
   healthOpenAnalytics: "Abrir registro y análisis",
   healthQuestionsTitle: "Preguntas para tu cita",
 
@@ -2551,6 +2567,10 @@ const AR = {
   healthDisclaimerBody:
     "هذه المعلومات للتثقيف العام فقط ولا تغني عن التشخيص أو الاستشارة الطبية المتخصصة.",
   healthHighlights: "نقاط مهمة",
+  healthGroupCycle: "الدورة والهرمونات",
+  healthGroupPregnancy: "الحمل والأمومة",
+  healthGroupMind: "النفس والطاقة",
+  healthGroupCheckups: "الفحوصات والصحة على المدى الطويل",
   healthOpenAnalytics: "فتح المتابع والتحليلات",
   healthQuestionsTitle: "أسئلة لموعدكِ الطبي",
 
@@ -3103,6 +3123,10 @@ const UR = {
   healthDisclaimerBody:
     "یہ معلومات صرف عمومی آگاہی کے لیے ہیں اور ڈاکٹر کے معائنے یا تشخیص کا متبادل نہیں۔",
   healthHighlights: "اہم باتیں",
+  healthGroupCycle: "ماہواری اور ہارمونز",
+  healthGroupPregnancy: "حمل اور زچگی",
+  healthGroupMind: "ذہن اور توانائی",
+  healthGroupCheckups: "معائنے اور طویل مدتی صحت",
   healthOpenAnalytics: "ٹریکر اور تجزیات کھولیں",
   healthQuestionsTitle: "ڈاکٹر سے پوچھنے کے سوالات",
 
@@ -3655,6 +3679,10 @@ const HI = {
   healthDisclaimerBody:
     "यह जानकारी केवल सामान्य शिक्षा के लिए है और डॉक्टर की सलाह या निदान का विकल्प नहीं है।",
   healthHighlights: "मुख्य बातें",
+  healthGroupCycle: "मासिक चक्र और हार्मोन",
+  healthGroupPregnancy: "गर्भावस्था और मातृत्व",
+  healthGroupMind: "मन और ऊर्जा",
+  healthGroupCheckups: "जाँच और लंबी अवधि की सेहत",
   healthOpenAnalytics: "ट्रैकर और विश्लेषण खोलें",
   healthQuestionsTitle: "डॉक्टर के लिए प्रश्न",
 
@@ -4182,6 +4210,10 @@ const ZH = {
   healthDisclaimerPrefix: "医疗免责声明：",
   healthDisclaimerBody: "本内容仅供一般健康教育参考，不能替代专业医生的诊断或治疗。",
   healthHighlights: "重点提示",
+  healthGroupCycle: "周期与激素",
+  healthGroupPregnancy: "孕期与母婴",
+  healthGroupMind: "身心与活力",
+  healthGroupCheckups: "体检与长期健康",
   healthOpenAnalytics: "打开症状追踪与分析",
   healthQuestionsTitle: "就诊提问清单",
 

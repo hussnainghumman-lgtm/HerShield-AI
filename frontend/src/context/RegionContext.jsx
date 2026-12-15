@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
+import { flushSync } from "react-dom";
 import { EMERGENCY_REGIONS } from "../data/mockData";
 import { LANGUAGE_OPTIONS, getTranslations, UI_TRANSLATIONS } from "../i18n/translations";
 import { getLocalizedContent } from "../i18n/contentTranslations";
@@ -76,8 +77,40 @@ export function RegionProvider({ children }) {
     }
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  // Switching day/night washes the new colours across the screen in a
+  // circle that grows from the button. Browsers without view transitions
+  // (and people who prefer reduced motion) get a short fade instead.
+  const toggleTheme = (event) => {
+    const next = theme === "dark" ? "light" : "dark";
+    const root = typeof document !== "undefined" ? document.documentElement : null;
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (!root || reduce || typeof document.startViewTransition !== "function") {
+      root?.classList.add("hs-theme-fade");
+      setTheme(next);
+      window.setTimeout(() => root?.classList.remove("hs-theme-fade"), 450);
+      return;
+    }
+
+    const rect = event?.currentTarget?.getBoundingClientRect?.();
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 80;
+    const y = rect ? rect.top + rect.height / 2 : 40;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setTheme(next));
+      root.classList.toggle("dark", next === "dark");
+    });
+    transition.ready
+      .then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 650, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      })
+      .catch(() => {});
   };
 
   const currentRegion =

@@ -16,6 +16,7 @@ import { useRegion } from "../context/RegionContext";
 import { useAssistantChat } from "../context/ChatContext";
 import { getRegionNumbers, checklistProgress } from "../utils/chatUtils";
 import { useSavedChecklists } from "../hooks/useSavedChecklists";
+import { toneClasses } from "../components/cards/tones";
 import ChecklistCard from "../components/checklists/ChecklistCard";
 import { requestOpenSos } from "../components/GlobalSosLauncher";
 import AssistantChatPanel from "../components/assistant/AssistantChatPanel";
@@ -63,28 +64,33 @@ export default function AiAssistantPage() {
   }, [openChecklist]);
 
   const topics = [
-    { id: "safety", label: t?.aiTopicSafety || "Personal Safety", icon: Shield },
-    { id: "privacy", label: t?.aiTopicPrivacy || "Digital Privacy", icon: Lock },
-    { id: "wellness", label: t?.aiTopicWellness || "Wellness Visit Prep", icon: HeartPulse },
-    { id: "bystander", label: t?.aiTopicBystander || "Bystander & Reporting", icon: Users },
+    { id: "safety", label: t?.aiTopicSafety || "Personal Safety", icon: Shield, tone: "pink" },
+    { id: "privacy", label: t?.aiTopicPrivacy || "Digital Privacy", icon: Lock, tone: "sky" },
+    { id: "wellness", label: t?.aiTopicWellness || "Wellness Visit Prep", icon: HeartPulse, tone: "teal" },
+    { id: "bystander", label: t?.aiTopicBystander || "Bystander & Reporting", icon: Users, tone: "amber" },
   ];
 
   return (
-    <div className="dark">
+    <div>
       <section
         aria-label={t?.aiTitle || "HerShield AI Assistant"}
-        className="relative overflow-hidden bg-navy-950 text-slate-100 h-[calc(100dvh-7.75rem)] sm:h-[calc(100dvh-6.75rem)] min-h-[560px]"
+        className="relative overflow-hidden bg-gradient-to-br from-pink-50 via-white to-sky-50 text-navy-900 dark:bg-none dark:bg-navy-950 dark:text-slate-100 h-[calc(100dvh-7.75rem)] sm:h-[calc(100dvh-6.75rem)] min-h-[560px]"
       >
+        {/* Colourful glows: pink, violet, peach and teal by day; deeper at night */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 pointer-events-none bg-[radial-gradient(600px_420px_at_55%_20%,rgba(124,58,237,0.35),transparent_70%),radial-gradient(520px_420px_at_90%_95%,rgba(76,29,149,0.45),transparent_70%)]"
+          className="absolute inset-0 pointer-events-none dark:hidden bg-[radial-gradient(560px_420px_at_55%_18%,rgba(244,114,182,0.22),transparent_70%),radial-gradient(520px_420px_at_92%_8%,rgba(167,139,250,0.25),transparent_70%),radial-gradient(520px_400px_at_85%_95%,rgba(251,191,36,0.16),transparent_70%),radial-gradient(520px_420px_at_8%_90%,rgba(45,212,191,0.16),transparent_70%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none hidden dark:block bg-[radial-gradient(600px_420px_at_55%_20%,rgba(124,58,237,0.35),transparent_70%),radial-gradient(520px_420px_at_90%_95%,rgba(219,39,119,0.25),transparent_70%),radial-gradient(520px_420px_at_6%_90%,rgba(20,184,166,0.14),transparent_70%)]"
         />
         <div className="relative h-full max-w-7xl mx-auto flex">
-          <aside className="hidden lg:flex w-64 shrink-0 flex-col gap-5 px-5 py-6 border-e border-white/10">
+          <aside className="hidden lg:flex w-64 shrink-0 flex-col gap-5 px-5 py-6 border-e border-slate-200/70 bg-white/50 backdrop-blur-sm dark:border-white/10 dark:bg-transparent dark:backdrop-blur-none">
             <button
               type="button"
               onClick={reset}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-brand-300/35 bg-brand-500/15 hover:bg-brand-500/25 text-sm font-semibold text-brand-100 transition"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-semibold transition border-brand-200 bg-white text-brand-700 hover:bg-brand-50 shadow-sm dark:shadow-none dark:border-brand-300/35 dark:bg-brand-500/15 dark:hover:bg-brand-500/25 dark:text-brand-100"
             >
               <Plus className="w-4 h-4" />
               {t?.aiNewChat || "New Chat"}
@@ -119,11 +125,11 @@ export default function AiAssistantPage() {
                   </button>
                 </div>
               )}
-              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {t?.aiModes || "Topics"}
               </p>
               <div className="mt-2 flex flex-col gap-1">
-                {topics.map(({ id, label, icon: Icon }) => (
+                {topics.map(({ id, label, icon: Icon, tone }) => (
                   <button
                     key={id}
                     type="button"
@@ -132,15 +138,17 @@ export default function AiAssistantPage() {
                       dismissTour();
                     }}
                     aria-pressed={topic === id}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-start transition ${
+                    className={`flex items-center gap-2.5 px-2 py-2 rounded-xl text-sm text-start transition ${
                       topic === id
-                        ? "bg-brand-500/25 text-white font-semibold ring-1 ring-brand-400/50"
-                        : `text-slate-300 hover:bg-white/5 hover:text-white ${
+                        ? "bg-white text-navy-900 shadow-sm ring-1 ring-slate-200 font-semibold dark:bg-white/10 dark:text-white dark:ring-white/15 dark:shadow-none"
+                        : `text-slate-700 hover:bg-white/70 hover:text-navy-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white ${
                             topic !== null ? "opacity-50 hover:opacity-100 focus-visible:opacity-100" : ""
                           }`
                     }`}
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className={`flex w-8 h-8 shrink-0 items-center justify-center rounded-lg ${toneClasses(tone).tile}`}>
+                      <Icon className="w-4 h-4" aria-hidden="true" />
+                    </span>
                     {label}
                   </button>
                 ))}
@@ -149,12 +157,12 @@ export default function AiAssistantPage() {
 
             <div className="min-h-0 flex-1 flex flex-col gap-5 overflow-y-auto pe-1 -me-1">
              <div>
-              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Star className="w-3 h-3" />
                 {t?.starredTitle || "Starred chats"}
               </p>
               {starredChats.length === 0 ? (
-                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-400">
+                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                   {t?.starredEmpty || "Star a chat to keep it here."}
                 </p>
               ) : (
@@ -163,15 +171,15 @@ export default function AiAssistantPage() {
                     <div
                       key={chat.id}
                       className={`group flex items-center rounded-xl transition ${
-                        chat.id === conversationId ? "bg-white/10" : "hover:bg-white/5"
+                        chat.id === conversationId ? "bg-white shadow-sm dark:bg-white/10 dark:shadow-none" : "hover:bg-white/70 dark:hover:bg-white/5"
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => openStarredChat(chat)}
-                        className="flex-1 min-w-0 flex items-center gap-2.5 ps-3 py-2 text-sm text-start text-slate-300 group-hover:text-white"
+                        className="flex-1 min-w-0 flex items-center gap-2.5 ps-3 py-2 text-sm text-start text-slate-700 group-hover:text-navy-900 dark:text-slate-300 dark:group-hover:text-white"
                       >
-                        <MessageSquare className="w-4 h-4 shrink-0 text-amber-300" />
+                        <MessageSquare className="w-4 h-4 shrink-0 text-amber-500 dark:text-amber-300" />
                         <span dir="auto" className="truncate">
                           {chat.title}
                         </span>
@@ -181,7 +189,7 @@ export default function AiAssistantPage() {
                         onClick={() => removeStarred(chat.id)}
                         aria-label={`${t?.aiUnstar || "Remove star"}: ${chat.title}`}
                         title={t?.aiUnstar || "Remove star"}
-                        className="p-2 me-1 rounded-lg text-slate-500 hover:text-white opacity-0 group-hover:opacity-100 focus:opacity-100 transition"
+                        className="p-2 me-1 rounded-lg text-slate-500 hover:text-navy-900 dark:hover:text-white opacity-0 group-hover:opacity-100 focus:opacity-100 transition"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -192,12 +200,12 @@ export default function AiAssistantPage() {
              </div>
 
              <div>
-              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <ListChecks className="w-3 h-3" />
                 {t?.checklistsTitle || "Saved checklists"}
               </p>
               {checklists.length === 0 ? (
-                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-400">
+                <p className="mt-2 px-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                   {t?.checklistsEmpty || "Checklists you save from the AI assistant appear here."}
                 </p>
               ) : (
@@ -209,9 +217,9 @@ export default function AiAssistantPage() {
                         key={checklist.id}
                         type="button"
                         onClick={() => setOpenChecklistId(checklist.id)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-start text-slate-300 hover:bg-white/5 hover:text-white transition"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-start text-slate-700 hover:bg-white/70 hover:text-navy-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white transition"
                       >
-                        <ListChecks className="w-4 h-4 shrink-0 text-brand-300" />
+                        <ListChecks className="w-4 h-4 shrink-0 text-teal-600 dark:text-teal-300" />
                         <span dir="auto" className="flex-1 min-w-0 truncate">
                           {checklist.title}
                         </span>
@@ -226,8 +234,8 @@ export default function AiAssistantPage() {
              </div>
             </div>
 
-            <div className="shrink-0 rounded-2xl border border-red-400/35 bg-red-600/15 p-3.5">
-              <p className="text-sm font-bold text-red-200">{t?.aiUrgentTitle || "Are you in danger right now?"}</p>
+            <div className="shrink-0 rounded-2xl border border-red-200 bg-red-50 dark:border-red-400/35 dark:bg-red-600/15 p-3.5">
+              <p className="text-sm font-bold text-red-700 dark:text-red-200">{t?.aiUrgentTitle || "Are you in danger right now?"}</p>
               <div className="mt-2.5 grid grid-cols-3 gap-1.5">
                 {regionNumbers.slice(0, 2).map((number, i) => (
                   <a
@@ -237,7 +245,7 @@ export default function AiAssistantPage() {
                     className={`inline-flex items-center justify-center gap-1 py-2 rounded-lg text-sm font-bold transition ${
                       i === 0
                         ? "bg-red-600 hover:bg-red-500 text-white"
-                        : "border border-red-400/50 text-red-100 hover:bg-red-500/15"
+                        : "border border-red-300 text-red-700 hover:bg-red-100 dark:border-red-400/50 dark:text-red-100 dark:hover:bg-red-500/15"
                     }`}
                   >
                     <PhoneCall className="w-3.5 h-3.5" />
@@ -247,7 +255,7 @@ export default function AiAssistantPage() {
                 <button
                   type="button"
                   onClick={requestOpenSos}
-                  className="inline-flex items-center justify-center gap-1 py-2 rounded-lg text-sm font-bold border border-red-400/50 text-red-100 hover:bg-red-500/15 transition"
+                  className="inline-flex items-center justify-center gap-1 py-2 rounded-lg text-sm font-bold border border-red-300 text-red-700 hover:bg-red-100 dark:border-red-400/50 dark:text-red-100 dark:hover:bg-red-500/15 transition"
                 >
                   <ShieldAlert className="w-3.5 h-3.5" />
                   SOS

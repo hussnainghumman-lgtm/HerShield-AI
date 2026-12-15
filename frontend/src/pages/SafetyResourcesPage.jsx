@@ -26,6 +26,7 @@ import { aiPillarImg, contactsPillarImg } from "../assets/pillarImages";
 import ModuleArtworkCard from "../components/ModuleArtworkCard";
 import RevealCard from "../components/cards/RevealCard";
 import InfoDialog from "../components/cards/InfoDialog";
+import { toneClasses } from "../components/cards/tones";
 
 // Icon and colour for each guide (by id, so it works in every language).
 const GUIDE_VISUALS = {
@@ -86,6 +87,8 @@ export default function SafetyResourcesPage() {
   const closeGuide = useCallback(() => setOpenId(null), []);
 
   const categories = [ALL_FILTER, ...new Set(resources.map((r) => r.category))];
+  // A category's colour is the colour of its guides.
+  const categoryTone = (cat) => guideVisual(resources.find((r) => r.category === cat)?.id)[1];
 
   const filtered = resources.filter((item) => {
     const matchesCat =
@@ -102,27 +105,27 @@ export default function SafetyResourcesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white rounded-2xl p-8 flex flex-col md:flex-row justify-between gap-6 items-start md:items-center shadow-sm">
+      <div className="relative overflow-hidden bg-gradient-to-br from-pink-100 via-violet-100 to-sky-100 text-navy-950 dark:from-navy-950 dark:via-navy-900 dark:to-brand-900 dark:text-white rounded-2xl p-8 flex flex-col md:flex-row justify-between gap-6 items-start md:items-center shadow-sm">
         <img
           src={aiPillarImg}
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+          className="absolute inset-0 h-full w-full object-cover object-center hidden dark:block opacity-80"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+          className="absolute inset-0 bg-[radial-gradient(420px_260px_at_88%_20%,rgba(251,191,36,0.25),transparent_70%),radial-gradient(420px_260px_at_70%_110%,rgba(244,114,182,0.3),transparent_70%)] dark:bg-none dark:bg-gradient-to-r dark:from-navy-950/95 dark:via-navy-950/80 dark:to-navy-950/45"
         />
         <div className="relative z-10">
-          <div className="flex items-center gap-2 text-brand-200 text-sm font-semibold mb-2">
+          <div className="flex items-center gap-2 text-pink-600 dark:text-brand-200 text-sm font-semibold mb-2">
             <LifeBuoy className="w-4 h-4" />
             {t?.resBadge || "Support & Planning Directory"}
           </div>
           <h1 className="text-3xl font-bold">
             {t?.resTitle || "Safety Resources"}
           </h1>
-          <p className="text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
+          <p className="text-slate-700 dark:text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
             {t?.resSubtitle ||
               "Personal safety guides, digital privacy checklists, self-defence fundamentals, transit habits, and support pathways."}{" "}
             ({resources.length})
@@ -135,7 +138,7 @@ export default function SafetyResourcesPage() {
           className={`relative z-10 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition shrink-0 whitespace-nowrap ${
             showSavedOnly
               ? "bg-brand-600 text-white border-brand-500"
-              : "bg-white/15 backdrop-blur-md text-white border-white/20 hover:bg-white/25"
+              : "bg-white/80 backdrop-blur-md text-navy-900 border-white hover:bg-white shadow-sm dark:shadow-none dark:bg-white/15 dark:text-white dark:border-white/20 dark:hover:bg-white/25"
           }`}
         >
           <Bookmark className="w-4 h-4" />
@@ -163,12 +166,15 @@ export default function SafetyResourcesPage() {
               type="button"
               onClick={() => setSelectedCategory(cat)}
               aria-pressed={selectedCategory === cat}
-              className={`min-h-[44px] px-5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 border transition ${
+              className={`inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 border transition ${
                 selectedCategory === cat
                   ? "bg-brand-700 border-brand-700 text-white shadow-md shadow-brand-700/25"
                   : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-navy-800 dark:text-slate-200 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               }`}
             >
+              {cat !== ALL_FILTER && (
+                <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full ${toneClasses(categoryTone(cat)).bar}`} />
+              )}
               {cat === ALL_FILTER ? t?.resAll || "All" : cat}
             </button>
           ))}

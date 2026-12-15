@@ -7,6 +7,8 @@ import { educationPillarImg } from "../assets/pillarImages";
 import useEducationProgress from "../hooks/useEducationProgress";
 import { lessonIcon, lessonStyle, lessonTone } from "../components/education/lessonVisuals";
 import RevealCard from "../components/cards/RevealCard";
+import { toneClasses } from "../components/cards/tones";
+import { TOPIC_TONES } from "../components/education/lessonVisuals";
 import {
   EDU_TOPICS,
   fillTemplate,
@@ -96,27 +98,27 @@ export default function EducationPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <section className="flex flex-wrap gap-6 items-stretch">
-        <div className="relative flex-[999_1_520px] min-w-0 overflow-hidden rounded-[28px] bg-gradient-to-br from-brand-950 via-navy-900 to-navy-950 text-white p-8 sm:p-10 shadow-sm">
+        <div className="relative flex-[999_1_520px] min-w-0 overflow-hidden rounded-[28px] bg-gradient-to-br from-pink-100 via-violet-100 to-sky-100 text-navy-950 dark:from-brand-950 dark:via-navy-900 dark:to-navy-950 dark:text-white p-8 sm:p-10 shadow-sm">
           <img
             src={educationPillarImg}
             alt=""
             aria-hidden="true"
             referrerPolicy="no-referrer"
-            className="absolute inset-y-0 right-0 h-full w-2/3 object-cover opacity-40 [mask-image:linear-gradient(to_left,black_30%,transparent)] motion-safe:animate-breathe"
+            className="absolute inset-y-0 right-0 h-full w-2/3 object-cover opacity-50 dark:opacity-40 [mask-image:linear-gradient(to_left,black_30%,transparent)] motion-safe:animate-breathe"
           />
           <div
             aria-hidden="true"
             className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(167,139,250,.45),transparent_70%)]"
           />
           <div className="relative">
-            <p className="inline-flex items-center gap-2 text-sm font-semibold text-brand-200">
+            <p className="inline-flex items-center gap-2 text-sm font-semibold text-pink-600 dark:text-brand-200">
               <BookOpen className="w-4 h-4" aria-hidden="true" />
               {t?.eduBadge || "Empowerment Learning Hub"}
             </p>
             <h1 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight">
               {t?.eduHeroTitle || "Learn at your own pace"}
             </h1>
-            <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-300">
+            <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-700 dark:text-slate-300">
               {fillTemplate(
                 t?.eduHeroSub ||
                   "{count} short lessons on staying safe, your rights and helping others. Pick any card to start.",
@@ -126,7 +128,7 @@ export default function EducationPage() {
             {nextUp && (
               <Link
                 to={`/education/${nextUp.id}`}
-                className="mt-6 inline-flex items-center gap-2 max-w-full rounded-full bg-white px-5 py-3 text-sm font-bold text-brand-800 shadow-lg shadow-brand-950/30 hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 transition-all"
+                className="mt-6 inline-flex items-center gap-2 max-w-full rounded-full bg-brand-700 text-white dark:bg-white dark:text-brand-800 px-5 py-3 text-sm font-bold shadow-lg shadow-brand-700/25 dark:shadow-brand-950/30 hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 transition-all"
               >
                 <span className="truncate">
                   {!nextStarted && doneCount === 0
@@ -189,12 +191,15 @@ export default function EducationPage() {
               type="button"
               onClick={() => setTopic(id)}
               aria-pressed={active}
-              className={`min-h-[44px] px-5 rounded-full text-sm font-semibold border transition ${
+              className={`inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full text-sm font-semibold border transition ${
                 active
                   ? "bg-brand-700 border-brand-700 text-white shadow-md shadow-brand-700/25"
                   : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-400 hover:text-brand-700 dark:hover:text-brand-200"
               }`}
             >
+              {id !== "all" && (
+                <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full ${toneClasses(TOPIC_TONES[id]).bar}`} />
+              )}
               {t?.[key] || fallback}
             </button>
           );

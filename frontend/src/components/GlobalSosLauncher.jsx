@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ShieldAlert, X } from "lucide-react";
 import { useRegion } from "../context/RegionContext";
+import { useAuth } from "../context/AuthContext";
 import SOSButton from "./SOSButton";
 
 export const OPEN_SOS_EVENT = "hershield:open-sos";
@@ -15,6 +16,7 @@ export function requestOpenSos() {
 export default function GlobalSosLauncher() {
   const { pathname } = useLocation();
   const { t } = useRegion() || {};
+  const { user, loading } = useAuth() || {};
   const [open, setOpen] = useState(false);
   const [scrolledHome, setScrolledHome] = useState(false);
 
@@ -22,7 +24,7 @@ export default function GlobalSosLauncher() {
 
   useEffect(() => {
     setOpen(false);
-  }, [pathname]);
+  }, [pathname, user?.uid]);
 
   useEffect(() => {
     if (!isHome) {
@@ -52,6 +54,10 @@ export default function GlobalSosLauncher() {
     window.addEventListener("keydown", handleEsc);
     return () => window.removeEventListener("keydown", handleEsc);
   }, [open]);
+
+  if (loading || !user) {
+    return null;
+  }
 
   const showFloatingTrigger = !open && (!isHome || scrolledHome);
 

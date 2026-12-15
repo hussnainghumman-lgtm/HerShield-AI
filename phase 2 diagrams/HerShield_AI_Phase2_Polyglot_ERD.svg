@@ -12,7 +12,7 @@
   <text x="68" y="168" font-size="12" fill="#334155">PK  userId : string (Firebase Auth UID)</text>
   <text x="68" y="188" font-size="12" fill="#334155">    name : string</text>
   <text x="68" y="208" font-size="12" fill="#334155">    email : string</text>
-  <text x="68" y="228" font-size="12" fill="#334155">    safetyStatus : string</text>
+  <text x="68" y="228" font-size="11.5" fill="#64748B">    safetyStatus : string (legacy/internal; UI removed)</text>
   <text x="68" y="248" font-size="12" fill="#334155">    createdAt, lastCheckIn : timestamp</text>
 
   <rect x="52" y="314" width="306" height="202" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
@@ -22,7 +22,7 @@
   <text x="68" y="388" font-size="12" fill="#334155">FK  userId : string (parent path)</text>
   <text x="68" y="408" font-size="12" fill="#334155">    name : string (1..100)</text>
   <text x="68" y="428" font-size="12" fill="#334155">    relationship : string (1..100)</text>
-  <text x="68" y="448" font-size="12" fill="#334155">    phoneNote, email : string</text>
+  <text x="68" y="448" font-size="12" fill="#334155">    phoneNote, email : string (tel: Call / SOS)</text>
   <text x="68" y="468" font-size="12" fill="#334155">    isPrimary : boolean (atomic batch)</text>
   <text x="68" y="488" font-size="12" fill="#334155">    createdAt : timestamp</text>
 
@@ -64,10 +64,10 @@
   <rect x="830" y="64" width="300" height="526" rx="14" fill="#FFF1F2" stroke="#E11D48" stroke-width="2" />
   <text x="980" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#9F1239">3. Ephemeral RAM &amp; Local Cache</text>
 
-  <rect x="850" y="114" width="260" height="250" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
+  <rect x="850" y="114" width="260" height="240" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
   <text x="866" y="138" font-size="13" font-weight="700" fill="#0F172A">LIVE_LOCATION_ROOM</text>
   <line x1="850" y1="148" x2="1110" y2="148" stroke="#FECDD3" />
-  <text x="866" y="168" font-size="12" fill="#334155">PK  sessionId : base64url</text>
+  <text x="866" y="168" font-size="12" fill="#334155">PK  sessionId : base64url (member SOS)</text>
   <text x="866" y="188" font-size="12" fill="#334155">    hostToken : secret (write auth)</text>
   <text x="866" y="208" font-size="12" fill="#334155">    lat, lng : number</text>
   <text x="866" y="228" font-size="12" fill="#334155">    label : string</text>
@@ -77,15 +77,15 @@
   <text x="866" y="314" font-size="11.5" font-weight="600" fill="#9F1239">Zero Disk / Zero DB Persistence</text>
   <text x="866" y="334" font-size="11.5" fill="#475569">Real-time SSE subscriber broadcast</text>
 
-  <rect x="850" y="384" width="260" height="184" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
-  <text x="866" y="408" font-size="13" font-weight="700" fill="#0F172A">BROWSER_OFFLINE_CACHE</text>
-  <line x1="850" y1="418" x2="1110" y2="418" stroke="#FECDD3" />
-  <text x="866" y="438" font-size="12" fill="#334155">    cachedContacts : JSON (per UID)</text>
-  <text x="866" y="458" font-size="12" fill="#334155">    savedPlaces : JSON (offline stays/help)</text>
-  <text x="866" y="478" font-size="12" fill="#334155">    theme : "light" | "dark"</text>
-  <text x="866" y="498" font-size="12" fill="#334155">    focusMode : symptom tracker pref</text>
-  <text x="866" y="524" font-size="11.5" font-weight="600" fill="#9F1239">localStorage only (Offline SOS ready)</text>
-  <text x="866" y="544" font-size="11.5" fill="#475569">Syncs automatically when back online</text>
+  <rect x="850" y="374" width="260" height="194" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
+  <text x="866" y="398" font-size="13" font-weight="700" fill="#0F172A">BROWSER_OFFLINE_CACHE</text>
+  <line x1="850" y1="408" x2="1110" y2="408" stroke="#FECDD3" />
+  <text x="866" y="428" font-size="12" fill="#334155">    cachedContacts : JSON (per UID)</text>
+  <text x="866" y="448" font-size="12" fill="#334155">    savedPlaces : JSON (offline stays/help)</text>
+  <text x="866" y="468" font-size="12" fill="#334155">    theme, lang : light|dark, 8-lang RTL</text>
+  <text x="866" y="488" font-size="12" fill="#334155">    focusMode : symptom tracker pref</text>
+  <text x="866" y="514" font-size="11.5" font-weight="600" fill="#9F1239">localStorage only (Offline SOS ready)</text>
+  <text x="866" y="534" font-size="11.5" fill="#475569">Syncs automatically when back online</text>
 
   <line x1="358" y1="175" x2="434" y2="175" stroke="#6D28D9" stroke-width="2" stroke-dasharray="5 3" />
   <text x="396" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D28D9">UID link</text>

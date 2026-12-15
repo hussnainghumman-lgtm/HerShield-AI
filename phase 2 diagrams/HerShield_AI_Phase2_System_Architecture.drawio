@@ -1,26 +1,26 @@
 <mxfile host="app.diagrams.net" agent="HerShield AI" version="24.7.17">
   <diagram id="phase2-arch" name="Phase 2 System Architecture">
-    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="860" math="0" shadow="0">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="860" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="HerShield AI — Phase 2 Polyglot &amp; Real-Time System Architecture (Updated 10 Dec 2026)" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;fontColor=#0F172A;" vertex="1" parent="1">
-          <mxGeometry x="220" y="20" width="960" height="40" as="geometry" />
+        <mxCell id="title" value="HerShield AI — Phase 2 Polyglot &amp; Real-Time System Architecture (Updated 15 Dec 2026)" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="220" y="20" width="1000" height="40" as="geometry" />
         </mxCell>
 
-        <mxCell id="clientGroup" value="Client Browser (React 18 + Vite PWA + Tailwind CSS Dark/Light)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=13;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=2;spacingTop=8;" vertex="1" parent="1">
+        <mxCell id="clientGroup" value="Client Browser (React 18 + Vite PWA #6D28D9 + Tailwind CSS Dark/Light)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=13;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=2;spacingTop=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="80" width="380" height="680" as="geometry" />
         </mxCell>
-        <mxCell id="uiAuth" value="Auth, Contacts, Theme &amp; Quick Exit&#xa;• Login / Register / Forgot Password&#xa;• Trusted Contacts + Offline localStorage Cache&#xa;• Light/Dark Mode &amp; Double-Esc Quick Exit" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#EDE9FE;strokeColor=#6D28D9;" vertex="1" parent="1">
+        <mxCell id="uiAuth" value="Auth, Trusted Contacts &amp; Quick Exit&#xa;• Login / Register / Forgot Password&#xa;• Contacts CRUD + Call Contact + Offline Cache&#xa;• Light/Dark Mode &amp; Double-Esc Quick Exit" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#EDE9FE;strokeColor=#6D28D9;" vertex="1" parent="1">
           <mxGeometry x="65" y="130" width="330" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="uiPcos" value="Women's Symptom Tracker (/health/pcos-tracker)&#xa;• 3 Focus Modes + Menstrual Flow + 5 KPIs&#xa;• 4 Interactive SVG Charts (0 vs null Safe)&#xa;• Inline Edit, CSV Export &amp; Print Doctor Report" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#EDE9FE;strokeColor=#6D28D9;" vertex="1" parent="1">
+        <mxCell id="uiPcos" value="Women's Symptom Tracker (/health/pcos-tracker)&#xa;• 3 Focus Modes + Menstrual Flow + 6 KPIs&#xa;• 4 Interactive SVG Charts (0 vs null Safe)&#xa;• Inline Edit, CSV Export &amp; Print Doctor Report" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#EDE9FE;strokeColor=#6D28D9;" vertex="1" parent="1">
           <mxGeometry x="65" y="255" width="330" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="uiMap" value="SOS (112/110), Maps, Stays &amp; Live Share&#xa;• One-Tap Emergency SOS + Offline Contacts Cache&#xa;• Nearby Help + Women-Only Stays + Maps Fallback&#xa;• Offline Saved Safe Places &amp; /track/:id SSE" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFE4E6;strokeColor=#E11D48;" vertex="1" parent="1">
+        <mxCell id="uiMap" value="SOS 2.0 (Member Gate), Stays &amp; Live Share&#xa;• Member SOS + Global Quick SOS + Fake Call + tel: Call&#xa;• Guests: 112/911/999 + Log In / Register Prompt&#xa;• Nearby Help + Women-Only Stays + Saved Places" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFE4E6;strokeColor=#E11D48;" vertex="1" parent="1">
           <mxGeometry x="65" y="390" width="330" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="uiAi" value="Unified AI Assistant, Voice &amp; 8-Lang PWA&#xa;• Unified Gemini SSE Chat + 4 Topic Packs&#xa;• 8-Language UI/RTL + Voice-to-Text Dictation&#xa;• 10 Safety, 8 Edu &amp; 8 Health Guides (Offline PWA)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#E0F2FE;strokeColor=#0284C7;" vertex="1" parent="1">
+        <mxCell id="uiAi" value="Concise AI Assistant, Voice &amp; 8-Lang PWA&#xa;• Unified Gemini SSE Chat + 4 Topic Packs&#xa;• 8-Language UI/RTL + Voice-to-Text Dictation&#xa;• 10 Safety, 8 Edu &amp; 8 Health Guides (Offline PWA)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#E0F2FE;strokeColor=#0284C7;" vertex="1" parent="1">
           <mxGeometry x="65" y="525" width="330" height="110" as="geometry" />
         </mxCell>
 

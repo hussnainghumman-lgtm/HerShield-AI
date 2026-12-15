@@ -95,6 +95,8 @@ const EN = {
     "No trusted contacts saved yet. You can still send via WhatsApp, SMS, Share, or Copy.",
   sosNoContactsGuest:
     "Sign in to pre-fill your trusted contact, or send directly via Share, WhatsApp, or SMS.",
+  sosGuestLockedDesc:
+    "Sign in or create a free account to unlock SOS alerts, one-tap trusted contact calling, Fake Call, and 30-minute live location sharing.",
   sosYourLocation: "Your Location",
   sosLocating: "Locating...",
   sosRefreshGps: "Refresh GPS",
@@ -667,6 +669,8 @@ const DE = {
     "Noch keine Kontakte gespeichert. Sie können trotzdem über WhatsApp, SMS oder Teilen senden.",
   sosNoContactsGuest:
     "Melden Sie sich an, um Kontakte vorauszufüllen, oder senden Sie direkt über Teilen, WhatsApp oder SMS.",
+  sosGuestLockedDesc:
+    "Melden Sie sich an oder erstellen Sie ein kostenloses Konto, um SOS-Alarme, Direktanrufe an Kontakte, Täuschungsanruf und 30-Minuten-Live-Standort freizuschalten.",
   sosYourLocation: "Ihr Standort",
   sosLocating: "Ortung läuft...",
   sosRefreshGps: "GPS aktualisieren",
@@ -1226,6 +1230,8 @@ const FR = {
     "Aucun contact enregistré. Vous pouvez tout de même envoyer via WhatsApp, SMS ou Partager.",
   sosNoContactsGuest:
     "Connectez-vous pour pré-remplir un proche ou envoyez directement via Partager, WhatsApp ou SMS.",
+  sosGuestLockedDesc:
+    "Connectez-vous ou créez un compte gratuit pour activer les alertes SOS, l'appel direct aux proches, le faux appel et le partage GPS 30 min.",
   sosYourLocation: "Votre position",
   sosLocating: "Localisation...",
   sosRefreshGps: "Actualiser GPS",
@@ -1784,6 +1790,8 @@ const ES = {
     "Aún no hay contactos guardados. Igual puedes enviar por WhatsApp, SMS o Compartir.",
   sosNoContactsGuest:
     "Inicia sesión para precargar contactos o envía directo por Compartir, WhatsApp o SMS.",
+  sosGuestLockedDesc:
+    "Inicia sesión o crea una cuenta gratuita para activar alertas SOS, llamadas en un toque, llamada falsa y ubicación en vivo de 30 minutos.",
   sosYourLocation: "Tu ubicación",
   sosLocating: "Ubicando...",
   sosRefreshGps: "Actualizar GPS",
@@ -2340,6 +2348,8 @@ const AR = {
     "لا توجد جهات اتصال محفوظة بعد. يمكنكِ الإرسال عبر واتساب أو SMS أو المشاركة.",
   sosNoContactsGuest:
     "سجلي الدخول لتعبئة جهة اتصالكِ تلقائيًا، أو أرسلي مباشرة عبر واتساب أو SMS.",
+  sosGuestLockedDesc:
+    "سجلي الدخول أو أنشئي حسابًا مجانيًا لتفعيل تنبيهات SOS، والاتصال المباشر بجهات الاتصال الموثوقة، والمكالمة الوهمية، ومشاركة الموقع المباشر.",
   sosYourLocation: "موقعكِ الحالي",
   sosLocating: "جاري تحديد الموقع...",
   sosRefreshGps: "تحديث GPS",
@@ -2896,6 +2906,8 @@ const UR = {
     "ابھی کوئی رابطہ محفوظ نہیں۔ آپ پھر بھی واٹس ایپ، SMS یا شیئر سے بھیج سکتی ہیں۔",
   sosNoContactsGuest:
     "رابطے خودکار بھرنے کے لیے سائن ان کریں، یا براہِ راست واٹس ایپ یا SMS سے بھیجیں۔",
+  sosGuestLockedDesc:
+    "SOS الرٹس، ایک ٹیپ میں رابطہ کال، فیک کال، اور 30 منٹ لائیو لوکیشن شیئرنگ فعال کرنے کے لیے سائن ان کریں یا مفت اکاؤنٹ بنائیں۔",
   sosYourLocation: "آپ کی لوکیشن",
   sosLocating: "لوکیشن تلاش جاری ہے...",
   sosRefreshGps: "GPS ریفریش",
@@ -3452,6 +3464,8 @@ const HI = {
     "अभी कोई संपर्क सहेजा नहीं गया है। आप फिर भी WhatsApp, SMS या शेयर से भेज सकती हैं।",
   sosNoContactsGuest:
     "संपर्क पहले से भरने के लिए साइन इन करें, या सीधे WhatsApp / SMS से भेजें।",
+  sosGuestLockedDesc:
+    "SOS अलर्ट, वन-टैप कॉलिंग, फेक कॉल और 30-मिनट लाइव लोकेशन शेयरिंग अनलॉक करने के लिए साइन इन करें या मुफ्त खाता बनाएं।",
   sosYourLocation: "आपकी लोकेशन",
   sosLocating: "लोकेशन खोजी जा रही है...",
   sosRefreshGps: "GPS रीफ़्रेश",
@@ -3996,6 +4010,7 @@ const ZH = {
   sosNoContactDetails: "该联系人尚未保存电话或邮箱。",
   sosNoContactsSignedIn: "尚未保存联系人，您仍可通过 WhatsApp、短信或分享发送。",
   sosNoContactsGuest: "登录后可自动填入联系人，或直接通过分享、WhatsApp、短信发送。",
+  sosGuestLockedDesc: "请登录或创建免费账户，以解锁 SOS 求助警报、一键拨打紧急联系人、模拟来电及 30 分钟实时位置共享。",
   sosYourLocation: "您的位置",
   sosLocating: "定位中...",
   sosRefreshGps: "刷新 GPS",

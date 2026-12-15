@@ -168,10 +168,10 @@ erDiagram
   - [Data Flow Diagram](phase%201%20diagrams/HerShield_AI_Data_Flow_Diagram.png) · [C4 Component Diagram](phase%201%20diagrams/HerShield_AI_C4_Component_Diagram.png) · [UML Use Case Diagram](phase%201%20diagrams/HerShield_AI_Use_Case_Diagram.png) · [UML Sequence Diagram](phase%201%20diagrams/HerShield_AI_UML_Sequence_Diagram.png)
 
 - **Phase 2 Polyglot & Real-Time Diagrams** live in [`phase 2 diagrams/`](phase%202%20diagrams):
-  - [`HerShield_AI_Phase2_Architecture.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Architecture.svg) & [`HerShield_AI_Phase2_System_Architecture.drawio`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.drawio) *(updated 10 Dec)*
-  - [`HerShield_AI_Phase2_Polyglot_ERD.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg) *(updated 10 Dec vector ERD incl. `menstrual_flow`, `focus_mode` & Offline Cache)*
-  - [`HerShield_AI_Phase2_Diagrams.md`](phase%202%20diagrams/HerShield_AI_Phase2_Diagrams.md) *(updated 10 Dec GitHub Mermaid ERD, C4 Component, Use Case & Runtime Sequence suite)*
-  - Static PNG snapshots: [`System Architecture`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.png), [`Use Case`](phase%202%20diagrams/HerShield_AI_Phase2_Use_Case_Diagram.png), [`UML Sequence`](phase%202%20diagrams/HerShield_AI_Phase2_UML_Sequence_Diagram.png), [`Data Flow`](phase%202%20diagrams/HerShield_AI_Phase2_Data_Flow_Diagram.png), [`C4 Component`](phase%202%20diagrams/HerShield_AI_Phase2_C4_Component_Diagram.png)
+  - [`HerShield_AI_Phase2_Architecture.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Architecture.svg) & [`HerShield_AI_Phase2_System_Architecture.drawio`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.drawio) *(updated 15 Dec)*
+  - [`HerShield_AI_Phase2_Polyglot_ERD.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg) *(updated 15 Dec vector ERD incl. `menstrual_flow`, `focus_mode` & Offline Cache)*
+  - [`HerShield_AI_Phase2_Diagrams.md`](phase%202%20diagrams/HerShield_AI_Phase2_Diagrams.md) *(updated 15 Dec GitHub Mermaid ERD, C4 Component, Use Case & Runtime Sequence suite)*
+  - High-resolution PNG exports *(regenerated 15 Dec)*: [`System Architecture`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.png), [`Use Case`](phase%202%20diagrams/HerShield_AI_Phase2_Use_Case_Diagram.png), [`UML Sequence`](phase%202%20diagrams/HerShield_AI_Phase2_UML_Sequence_Diagram.png), [`Data Flow`](phase%202%20diagrams/HerShield_AI_Phase2_Data_Flow_Diagram.png), [`C4 Component`](phase%202%20diagrams/HerShield_AI_Phase2_C4_Component_Diagram.png)
 
 ---
 

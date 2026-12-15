@@ -619,7 +619,8 @@ test("Complete 8-language UI & content localization covers voice, print report, 
         t.themeLightLabel &&
         t.sosCallLabel &&
         t.sosFakeCallBtn &&
-        t.sosPresetWalkingLabel
+        t.sosPresetWalkingLabel &&
+        t.sosGuestLockedDesc
     );
 
     const content = getLocalizedContent(item.code);

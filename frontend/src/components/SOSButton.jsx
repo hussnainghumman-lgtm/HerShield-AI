@@ -16,8 +16,9 @@ import {
   MicOff,
   PhoneCall,
   PhoneIncoming,
-  Lock,
   LogIn,
+  ShieldCheck,
+  UserPlus,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
@@ -582,6 +583,12 @@ export default function SOSButton({
     }
   };
 
+  const greetingName = (() => {
+    const raw = user?.displayName || (user?.email ? user.email.split("@")[0] : "");
+    const first = String(raw).trim().split(/[\s._-]+/)[0] || "";
+    return first ? first.charAt(0).toUpperCase() + first.slice(1) : "";
+  })();
+
   const firstName = (name) => (name || "").trim().split(/\s+/)[0] || "Contact";
 
   // On the page (not the pop-up) the bar is light by day and dark at night.
@@ -610,7 +617,7 @@ export default function SOSButton({
               }`}
             >
               {!authLoading && !user ? (
-                <Lock className={day ? "w-7 h-7" : "w-5 h-5"} />
+                <ShieldCheck className={day ? "w-7 h-7" : "w-5 h-5"} />
               ) : (
                 <ShieldAlert className={day ? "w-7 h-7" : "w-5 h-5"} />
               )}
@@ -619,13 +626,65 @@ export default function SOSButton({
               <h2 className={`${day ? "text-xl sm:text-2xl tracking-tight" : "text-base"} font-bold ${dk("text-navy-900", "dark:text-white")}`}>
                 {t?.sosTitle || "Emergency SOS"}
               </h2>
-              <p className={`${day ? "text-sm mt-1" : "text-xs mt-0.5"} max-w-xl ${dk("text-slate-600", "dark:text-slate-200")}`}>
-                {!authLoading && !user
-                  ? t?.sosGuestLockedDesc ||
-                    "Sign in or create a free account to unlock SOS alerts, one-tap trusted contact calling, Fake Call, and 30-minute live location sharing."
-                  : t?.sosDesc ||
-                    'Press SOS to immediately capture your GPS location and prepare an "I need help" alert to send or call a trusted contact.'}
-              </p>
+              {!authLoading && !user ? (
+                <>
+                  <p className={`${day ? "text-sm mt-1" : "text-xs mt-0.5"} max-w-xl ${dk("text-slate-600", "dark:text-slate-200")}`}>
+                    {t?.sosGuestFriendly ||
+                      "You're not alone. In danger right now? Call the emergency number below. With a free account, one tap alerts the people you trust with your live location."}
+                  </p>
+                  <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                    {[t?.sosChipAlert || "One-tap alert", t?.sosChipLive || "Live location", t?.sosChipFake || "Fake call"].map((label) => (
+                      <li
+                        key={label}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/80 dark:bg-white/10 ring-1 ring-violet-200 dark:ring-white/15 px-2.5 py-1 text-[11px] font-semibold text-violet-800 dark:text-violet-200"
+                      >
+                        <Check className="w-3 h-3" />
+                        {label}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <>
+                  <p className={`${day ? "text-sm mt-1" : "text-xs mt-0.5"} max-w-xl ${dk("text-slate-600", "dark:text-slate-200")}`}>
+                    {day && greetingName
+                      ? (t?.sosHi || "Hi {name}, help is one tap away.").replace("{name}", greetingName)
+                      : t?.sosDesc ||
+                        'Press SOS to immediately capture your GPS location and prepare an "I need help" alert to send or call a trusted contact.'}
+                  </p>
+                  {day && !active && user &&
+                    (contacts.length > 0 ? (
+                      <div className="mt-2.5 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        <span className="flex -space-x-1 rtl:space-x-reverse">
+                          {contacts.slice(0, 4).map((c) => (
+                            <span
+                              key={c.id}
+                              title={c.name}
+                              className="w-8 h-8 rounded-full ring-2 ring-white dark:ring-slate-900 bg-pink-200 dark:bg-pink-500/30 text-pink-900 dark:text-pink-100 text-[10px] font-bold flex items-center justify-center"
+                            >
+                              {initials(c.name)}
+                            </span>
+                          ))}
+                        </span>
+                        <span>
+                          {t?.sosReadyToAlert || "Ready to alert"}{" "}
+                          <b className="font-semibold text-navy-900 dark:text-white">
+                            {contacts.slice(0, 3).map((c) => firstName(c.name)).join(", ")}
+                            {contacts.length > 3 ? ` +${contacts.length - 3}` : ""}
+                          </b>
+                        </span>
+                      </div>
+                    ) : (
+                      <Link
+                        to="/contacts"
+                        className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-50 dark:bg-amber-500/10 ring-1 ring-amber-200 dark:ring-amber-400/30 px-3 py-1 text-xs font-semibold text-amber-900 dark:text-amber-100 hover:bg-amber-100"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        {t?.sosAddContactNudge || "Add a trusted contact so SOS can reach someone"}
+                      </Link>
+                    ))}
+                </>
+              )}
             </div>
           </div>
 
@@ -680,21 +739,23 @@ export default function SOSButton({
                 )}
               </>
             ) : !authLoading ? (
-              <>
+              <div className="flex flex-col items-start lg:items-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFakeCallOpen(true)}
+                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-violet-50 border-violet-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/25 dark:text-white")} ${day ? "sm:px-5 sm:py-3 sm:text-sm" : ""}`}
+                >
+                  <PhoneIncoming className="w-4 h-4 text-brand-600 dark:text-brand-200" />
+                  {t?.sosTryFakeCall || "Try Fake Call"}
+                </button>
                 <Link
                   to="/login"
-                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl backdrop-blur-md border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-violet-50 border-violet-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/25 dark:text-white")} ${day ? "sm:px-5 sm:py-3 sm:text-sm" : ""}`}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-violet-700 dark:text-violet-300 hover:underline"
                 >
-                  <LogIn className="w-3.5 h-3.5 shrink-0" />
-                  {t?.login || "Log In"}
+                  <LogIn className="w-3.5 h-3.5" />
+                  {t?.sosGuestUnlock || "Log in to unlock SOS alerts"}
                 </Link>
-                <Link
-                  to="/register"
-                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 border border-brand-400/40 text-white text-xs font-bold whitespace-nowrap shadow-md transition ${day ? "sm:px-5 sm:py-3 sm:text-sm" : ""}`}
-                >
-                  {t?.createFreeAccount || "Create Free Account"}
-                </Link>
-              </>
+              </div>
             ) : null}
           </div>
         </div>
@@ -1099,7 +1160,7 @@ export default function SOSButton({
         )}
       </ModuleArtworkCard>
 
-      {user && (
+      {(
         <FakeCallModal
           open={fakeCallOpen}
           onClose={() => setFakeCallOpen(false)}

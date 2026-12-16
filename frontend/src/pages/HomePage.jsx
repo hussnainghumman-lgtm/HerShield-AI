@@ -39,65 +39,43 @@ export default function HomePage() {
   // Each card has its own colour, by day and by night.
   const pillars = [
     {
-      title: t?.pillarAiTitle || "AI Safety Assistant",
-      desc:
-        t?.pillarAiDesc ||
-        "Explore guidance on personal safety planning, digital privacy, and available support options.",
+      title: t?.cardAiTitle || "AI Assistant",
+      desc: t?.cardAiDesc || "Ask private safety questions, any time.",
       icon: Bot,
       to: "/assistant",
       tone: "violet",
-      spanClass: "sm:col-span-2 lg:col-span-2",
     },
     {
-      title: t?.pillarContactsTitle || "Trusted Contacts Network",
-      desc:
-        t?.pillarContactsDesc ||
-        "Save your trusted contacts so you can alert them in one tap via SOS, WhatsApp, SMS, or Email.",
+      title: t?.cardContactsTitle || "Trusted Contacts",
+      desc: t?.cardContactsDesc || "Choose who SOS alerts in one tap.",
       icon: Users,
       to: "/contacts",
       tone: "teal",
     },
     {
-      title: t?.pillarLocationTitle || "My Location & Nearby Help",
-      desc:
-        t?.pillarLocationDesc ||
-        "View your location on an interactive map and discover nearby police stations, hospitals, pharmacies and women's support services.",
-      icon: MapPin,
-      to: "/location",
-      tone: "sky",
-    },
-    {
-      title: t?.navResources || "Safety Resources",
-      desc:
-        t?.pillarResourcesDesc ||
-        "Step-by-step safety guides, checklists you can save and edit, and helpline numbers for your country.",
+      title: t?.cardResourcesTitle || "Safety Guides",
+      desc: t?.cardResourcesDesc || "Step-by-step guides and helplines.",
       icon: LifeBuoy,
       to: "/resources",
       tone: "rose",
     },
     {
-      title: t?.pillarEducationTitle || "Education & Awareness",
-      desc:
-        t?.pillarEducationDesc ||
-        "Explore learning modules on situational awareness, online safety, and bystander support.",
+      title: t?.cardEducationTitle || "Learn",
+      desc: t?.cardEducationDesc || "Short lessons that earn you badges.",
       icon: BookOpen,
       to: "/education",
       tone: "amber",
     },
     {
-      title: t?.pillarHealthTitle || "Women's Health Hub",
-      desc:
-        t?.pillarHealthDesc ||
-        "Explore supportive wellness information, cycle literacy, and preventive care resources.",
+      title: t?.cardHealthTitle || "Women's Health",
+      desc: t?.cardHealthDesc || "Clear, friendly health topics.",
       icon: HeartPulse,
       to: "/health",
       tone: "pink",
     },
     {
-      title: t?.pillarTrackerTitle || "Symptom Tracker",
-      desc:
-        t?.pillarTrackerDesc ||
-        "Log your cycle and symptoms in a few taps, see your trends, and share a summary with your doctor.",
+      title: t?.cardTrackerTitle || "Symptom Tracker",
+      desc: t?.cardTrackerDesc || "Log your cycle in a few taps.",
       icon: Activity,
       to: "/health/pcos-tracker",
       tone: "fuchsia",
@@ -202,22 +180,21 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
         <div className="text-center max-w-2xl mx-auto mb-8">
           <h2 className="text-3xl font-bold text-navy-900 dark:text-slate-100">
-            {t?.homeSectionTitle || "Designed for Clarity, Privacy & Confidence"}
+            {t?.homeExploreTitle || "Explore HerShield"}
           </h2>
           <p className="mt-3 text-slate-600 dark:text-slate-300">
-            {t?.homeSectionSubtitle ||
-              "Explore safety tools, trusted contacts, location-based information, educational content, and supportive resources."}
+            {t?.homeExploreDesc || "Everything in one place. Pick where you want to start."}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {pillars.map(({ title, desc, icon: Icon, to, tone, spanClass }) => {
             const c = PILLAR_TONES[tone] || PILLAR_TONES.violet;
             return (
               <Link
                 key={to}
                 to={to}
-                className={`group relative overflow-hidden rounded-2xl border p-6 min-h-[230px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 bg-gradient-to-br ${c.card} ${c.night} ${spanClass || ""}`}
+                className={`group relative overflow-hidden rounded-2xl border p-6 min-h-[200px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 bg-gradient-to-br ${c.card} ${c.night} ${spanClass || ""}`}
               >
                 {/* A soft colour shape with a large icon (day and night) */}
                 <div

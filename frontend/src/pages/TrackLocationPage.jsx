@@ -268,7 +268,7 @@ export default function TrackLocationPage() {
               </div>
             </div>
 
-            <div className={`${CARD} overflow-hidden p-2`}>
+            <div className={`${CARD} overflow-hidden p-2 relative isolate z-0`}>
               <MapContainer
                 center={[lat, lng]}
                 zoom={16}

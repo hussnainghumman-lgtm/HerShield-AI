@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Users,
   BookOpen,
   ArrowRight,
   MapPin,
   Activity,
-  ListChecks,
   PhoneCall,
+  MessageSquare,
+  ChevronDown,
+  Trash2,
+  CheckCircle2,
   Star,
   ShieldAlert,
   Award,
@@ -22,12 +25,11 @@ import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
 import { contactsService } from "../services/contactsService";
 import { fetchPcosLogs } from "../services/pcosService";
-import { useSavedChecklists } from "../hooks/useSavedChecklists";
 import useEducationProgress from "../hooks/useEducationProgress";
-import ChecklistCard from "../components/checklists/ChecklistCard";
 import { CheckInTimer } from "../components/home/HomeExtras";
 import { requestOpenSos } from "../components/GlobalSosLauncher";
-import { EDUCATION_MODULES } from "../data/mockData";
+import { EDUCATION_MODULES, SAFETY_RESOURCES } from "../data/mockData";
+import { useAssistantChat } from "../context/ChatContext";
 import { extractDialablePhone } from "../utils/phoneUtils";
 import { loadSavedPlaces } from "../utils/offlineSafetyStorage";
 import { loadLive, SOS_LIVE_EVENT } from "../utils/sosLiveStore";
@@ -41,24 +43,61 @@ const fill = (text, values) =>
 const initialsOf = (name) =>
   (name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("") || "?";
 
+const SECONDARY =
+  "w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-violet-200 dark:border-white/15 bg-white dark:bg-white/5 text-sm font-bold py-2.5 text-violet-700 dark:text-violet-200 hover:bg-violet-50 dark:hover:bg-white/10 transition";
+const SAVED_GUIDES_KEY = "hershield_saved_resources";
+
+function loadSavedGuideIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SAVED_GUIDES_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+// One heading style for every card, so the page reads as one set.
 function CardTitle({ icon: Icon, tone, children, action }) {
   return (
-    <div className="flex items-center justify-between gap-2 mb-3">
-      <h2 className="flex items-center gap-2.5 text-base font-bold text-navy-900 dark:text-white">
-        <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${tone}`}>
-          <Icon className="w-[18px] h-[18px]" />
+    <div className="flex items-center justify-between gap-2">
+      <h2 className="flex items-center gap-2.5 min-w-0 text-lg font-bold text-navy-900 dark:text-white">
+        <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
+          <Icon className="w-5 h-5" />
         </span>
-        {children}
+        <span className="truncate">{children}</span>
       </h2>
       {action}
     </div>
   );
 }
 
+// A short list where only the row you tap opens.
+function Expandable({ open, onToggle, icon: Icon, iconTone, title, meta, children }) {
+  return (
+    <li className={`rounded-xl ring-1 transition ${open ? "ring-violet-300 dark:ring-violet-400/40 bg-violet-50/50 dark:bg-white/5" : "ring-violet-100 dark:ring-white/10"}`}>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="w-full flex items-center gap-2.5 p-2.5 text-start">
+        <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconTone}`}>
+          <Icon className="w-4 h-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span dir="auto" className="block truncate text-sm font-semibold text-navy-900 dark:text-white">{title}</span>
+          {meta && <span className="block truncate text-[11px] text-slate-500 dark:text-slate-400">{meta}</span>}
+        </span>
+        <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <div className="px-3 pb-3">{children}</div>}
+    </li>
+  );
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const { t, localizedContent } = useRegion() || {};
-  const { checklists, update, remove } = useSavedChecklists();
+  const navigate = useNavigate();
+  const { starredChats = [], openStarredChat, removeStarred } = useAssistantChat() || {};
+  const [savedGuideIds, setSavedGuideIds] = useState(() => loadSavedGuideIds());
+  const [openGuideId, setOpenGuideId] = useState(null);
+  const [openChatId, setOpenChatId] = useState(null);
   const { completed } = useEducationProgress();
 
   const [contacts, setContacts] = useState(null);
@@ -95,6 +134,23 @@ export default function DashboardPage() {
     };
   }, []);
 
+  const allGuides = localizedContent?.safetyResources || SAFETY_RESOURCES;
+  const savedGuides = savedGuideIds.map((id) => allGuides.find((g) => g.id === id)).filter(Boolean);
+  const unsaveGuide = (id) => {
+    const next = savedGuideIds.filter((x) => x !== id);
+    setSavedGuideIds(next);
+    try {
+      localStorage.setItem(SAVED_GUIDES_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+  const continueChat = (chat) => {
+    openStarredChat?.(chat);
+    navigate("/assistant");
+  };
+  const primary = (contacts || []).find((c) => c.isPrimary) || (contacts || [])[0];
+
   const lessons = localizedContent?.educationModules || EDUCATION_MODULES;
   const done = lessons.filter((m) => completed.includes(m.id));
   const next = lessons.find((m) => !completed.includes(m.id));
@@ -119,14 +175,14 @@ export default function DashboardPage() {
       subtitle={t?.dashOverviewDesc || "Everything about your safety, learning and health in one place."}
       headerIcon={LayoutDashboard}
     >
-      {/* Row 1: SOS status + contacts + check-in */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-        <div className={`${CARD} p-5`}>
-          <CardTitle icon={ShieldAlert} tone="bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-200">
+      {/* Row 1: three cards of equal height, each ending in one button */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch">
+        <div className={`${CARD} p-5 flex flex-col h-full`}>
+          <CardTitle icon={ShieldAlert} tone="bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200">
             {t?.dashSosStatus || "SOS status"}
           </CardTitle>
           {live ? (
-            <div className="rounded-xl bg-sky-50 dark:bg-sky-500/10 ring-1 ring-sky-200 dark:ring-sky-400/30 p-3 text-sm">
+            <div className="mt-3 rounded-xl bg-sky-50 dark:bg-sky-500/10 ring-1 ring-sky-200 dark:ring-sky-400/30 p-3 text-sm">
               <p className="flex items-center gap-2 font-bold text-sky-900 dark:text-sky-100">
                 <span className="relative flex w-2.5 h-2.5">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75 motion-safe:animate-ping" />
@@ -139,86 +195,102 @@ export default function DashboardPage() {
               </a>
             </div>
           ) : (
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              {t?.dashSosIdle || "No alert is active. Your SOS is ready when you need it."}
+            <>
+              <p className="mt-3 inline-flex self-start items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 px-2.5 py-1 text-xs font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {t?.dashSosReady || "Ready"}
+              </p>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                {t?.dashSosIdle || "No alert is active. Your SOS is ready when you need it."}
+              </p>
+            </>
+          )}
+          {primary && (
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              {t?.dashSosFirst || "Alerts go first to"}{" "}
+              <span className="font-semibold text-navy-900 dark:text-white">{primary.name}</span>
             </p>
           )}
-          <button
-            type="button"
-            onClick={requestOpenSos}
-            className="mt-4 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold py-2.5 shadow-md shadow-red-600/25 transition"
-          >
-            <ShieldAlert className="w-4 h-4" />
-            {live ? t?.dashOpenSos || "Open SOS" : t?.sosBtnActivate || "SOS — I Need Help"}
-          </button>
+          <div className="mt-auto pt-4">
+            <button
+              type="button"
+              onClick={requestOpenSos}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold py-2.5 shadow-md shadow-red-600/25 transition"
+            >
+              <ShieldAlert className="w-4 h-4" />
+              {live ? t?.dashOpenSos || "Open SOS" : t?.sosBtnActivate || "SOS — I Need Help"}
+            </button>
+          </div>
         </div>
 
-        <div className={`${CARD} p-5`}>
-          <CardTitle
-            icon={Users}
-            tone="bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-200"
-            action={
-              <Link to="/contacts" className={LINK}>
-                {t?.dashManage || "Manage"} <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
-              </Link>
-            }
-          >
+        <div className={`${CARD} p-5 flex flex-col h-full`}>
+          <CardTitle icon={Users} tone="bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-200">
             {t?.cardContactsTitle || "Trusted Contacts"}
           </CardTitle>
-          {contacts === null ? (
-            <p className="text-sm text-slate-500">…</p>
-          ) : contacts.length === 0 ? (
-            <Link
-              to="/contacts"
-              className="flex items-center gap-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 ring-1 ring-amber-200 dark:ring-amber-400/30 p-3 text-sm font-semibold text-amber-900 dark:text-amber-100"
-            >
-              <UserPlus className="w-4 h-4" />
-              {t?.sosAddContactNudge || "Add a trusted contact so SOS can reach someone"}
-            </Link>
-          ) : (
-            <ul className="space-y-2">
-              {[...contacts]
-                .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)))
-                .slice(0, 4)
-                .map((c) => {
-                  const dial = extractDialablePhone(c.phoneNote);
-                  return (
-                    <li key={c.id} className="flex items-center gap-2.5">
-                      <span className="w-9 h-9 rounded-full bg-gradient-to-br from-pink-200 to-violet-200 dark:from-pink-500/30 dark:to-violet-500/30 text-pink-900 dark:text-pink-100 text-xs font-bold flex items-center justify-center shrink-0">
-                        {initialsOf(c.name)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1 text-sm font-semibold text-navy-900 dark:text-white truncate">
-                          {c.name}
-                          {c.isPrimary && <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />}
+          <div className="mt-3">
+            {contacts === null ? (
+              <p className="text-sm text-slate-500">…</p>
+            ) : contacts.length === 0 ? (
+              <p className="flex items-start gap-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 ring-1 ring-amber-200 dark:ring-amber-400/30 p-3 text-sm font-semibold text-amber-900 dark:text-amber-100">
+                <UserPlus className="w-4 h-4 mt-0.5 shrink-0" />
+                {t?.sosAddContactNudge || "Add a trusted contact so SOS can reach someone"}
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {[...contacts]
+                  .sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)))
+                  .slice(0, 3)
+                  .map((c) => {
+                    const dial = extractDialablePhone(c.phoneNote);
+                    return (
+                      <li key={c.id} className="flex items-center gap-2.5">
+                        <span className="w-9 h-9 rounded-full bg-gradient-to-br from-pink-200 to-violet-200 dark:from-pink-500/30 dark:to-violet-500/30 text-pink-900 dark:text-pink-100 text-xs font-bold flex items-center justify-center shrink-0">
+                          {initialsOf(c.name)}
                         </span>
-                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">{c.relationship}</span>
-                      </span>
-                      {dial && (
-                        <a
-                          href={`tel:${dial}`}
-                          aria-label={`${t?.sosCallLabel || "Call"} ${c.name}`}
-                          className="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shrink-0"
-                        >
-                          <PhoneCall className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </li>
-                  );
-                })}
-            </ul>
-          )}
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-1 text-sm font-semibold text-navy-900 dark:text-white">
+                            <span className="truncate">{c.name}</span>
+                            {c.isPrimary && <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />}
+                          </span>
+                          <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">{c.relationship}</span>
+                        </span>
+                        {dial ? (
+                          <a
+                            href={`tel:${dial}`}
+                            aria-label={`${t?.sosCallLabel || "Call"} ${c.name}`}
+                            className="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shrink-0"
+                          >
+                            <PhoneCall className="w-3.5 h-3.5" />
+                          </a>
+                        ) : (
+                          <span className="w-8 h-8 shrink-0" />
+                        )}
+                      </li>
+                    );
+                  })}
+              </ul>
+            )}
+            {contacts && contacts.length > 3 && (
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">+{contacts.length - 3}</p>
+            )}
+          </div>
+          <div className="mt-auto pt-4">
+            <Link to="/contacts" className={SECONDARY}>
+              {contacts && contacts.length === 0 ? <UserPlus className="w-4 h-4" /> : <Users className="w-4 h-4" />}
+              {contacts && contacts.length === 0 ? t?.dashAddContact || "Add a contact" : t?.dashManageContacts || "Manage contacts"}
+            </Link>
+          </div>
         </div>
 
-        <CheckInTimer />
+        <CheckInTimer className="h-full md:col-span-2 xl:col-span-1" />
       </div>
 
       {/* Row 2: learning + symptom trend */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className={`${CARD} p-5`}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <div className={`${CARD} p-5 flex flex-col h-full`}>
           <CardTitle
             icon={BookOpen}
-            tone="bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200"
+            tone="bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-200"
             action={
               <Link to="/education" className={LINK}>
                 {t?.dashAllLessons || "All lessons"} <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
@@ -227,7 +299,7 @@ export default function DashboardPage() {
           >
             {t?.cardEducationTitle || "Learn"}
           </CardTitle>
-          <div className="flex items-end justify-between gap-3">
+          <div className="mt-3 flex items-end justify-between gap-3">
             <p className="text-sm text-slate-600 dark:text-slate-300">
               {fill(t?.spaceLessons || "{n} of {total} lessons", { n: done.length, total: lessons.length })}
             </p>
@@ -257,7 +329,7 @@ export default function DashboardPage() {
           {next ? (
             <Link
               to={`/education/${next.id}`}
-              className="mt-4 flex items-center gap-2 rounded-xl ring-1 ring-amber-200 dark:ring-amber-400/30 bg-amber-50/60 dark:bg-amber-500/10 p-3 hover:-translate-y-0.5 transition"
+              className="mt-auto pt-3 flex items-center gap-2 rounded-xl ring-1 ring-amber-200 dark:ring-amber-400/30 bg-amber-50/60 dark:bg-amber-500/10 p-3 hover:-translate-y-0.5 transition"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[11px] font-semibold text-amber-800 dark:text-amber-200">{t?.dashNextLesson || "Next lesson"}</span>
@@ -270,10 +342,10 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className={`${CARD} p-5`}>
+        <div className={`${CARD} p-5 flex flex-col h-full`}>
           <CardTitle
             icon={Activity}
-            tone="bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-200"
+            tone="bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-500/20 dark:text-fuchsia-200"
             action={
               <Link to="/health/pcos-tracker" className={LINK}>
                 {t?.dashLogToday || "Log today"} <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
@@ -282,7 +354,7 @@ export default function DashboardPage() {
           >
             {t?.cardTrackerTitle || "Symptom Tracker"}
           </CardTitle>
-          <div className="flex gap-6 text-sm">
+          <div className="mt-3 flex gap-6 text-sm">
             <p>
               <span className="block text-2xl font-extrabold text-fuchsia-700 dark:text-fuchsia-300 tabular-nums">{loggedDays}/14</span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">{t?.dashDaysLogged || "days logged"}</span>
@@ -292,7 +364,7 @@ export default function DashboardPage() {
               <span className="text-[11px] text-slate-500 dark:text-slate-400">{t?.dashAvgPain || "average pain"}</span>
             </p>
           </div>
-          <div className="mt-4 flex items-end gap-1 h-24" role="img" aria-label={t?.dashPainChart || "Pain over the last 14 days"}>
+          <div className="mt-4 flex-1 min-h-[96px] flex items-end gap-1" role="img" aria-label={t?.dashPainChart || "Pain over the last 14 days"}>
             {days.map((d) => (
               <span key={d.iso} className="flex-1 flex flex-col justify-end h-full" title={`${d.iso}: ${d.pain ?? "–"}`}>
                 <span
@@ -309,72 +381,175 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Row 3: saved places */}
-      <div className={`${CARD} p-5`}>
-        <CardTitle
-          icon={Bookmark}
-          tone="bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-200"
-          action={
-            <Link to="/location" className={LINK}>
-              {t?.dashOpenMap || "Open map"} <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
-            </Link>
-          }
-        >
-          {t?.locTabSaved || "Saved"} · {t?.dashSafePlaces || "safe places"}
-        </CardTitle>
-        {savedPlaces.length === 0 ? (
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            {t?.savedPlacesEmpty ||
-              "Bookmark shelters, police stations, clinics, or women-only stays from search results to keep them available offline."}
-          </p>
-        ) : (
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {savedPlaces.slice(0, 6).map((p) => (
-              <li key={p.id}>
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.lat},${p.lng}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 rounded-xl ring-1 ring-violet-100 dark:ring-white/10 p-2.5 hover:bg-sky-50/60 dark:hover:bg-white/5"
+      {/* Row 3: saved things – short lists, one item opens at a time */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <div className={`${CARD} p-5`}>
+          <CardTitle
+            icon={Bookmark}
+            tone="bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-200"
+            action={<span className="text-xs font-bold tabular-nums text-slate-400">{savedGuides.length}</span>}
+          >
+            {t?.dashSavedGuides || "Saved guides"}
+          </CardTitle>
+          {savedGuides.length === 0 ? (
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+              {t?.dashGuidesEmpty || "Tap the bookmark on a Safety Guide to keep it here."}{" "}
+              <Link to="/resources" className={LINK}>
+                {t?.cardResourcesTitle || "Safety Guides"} <ArrowRight className="w-3 h-3 rtl:rotate-180" />
+              </Link>
+            </p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-2 max-h-[420px] overflow-y-auto pe-0.5">
+              {savedGuides.map((g) => (
+                <Expandable
+                  key={g.id}
+                  open={openGuideId === g.id}
+                  onToggle={() => setOpenGuideId(openGuideId === g.id ? null : g.id)}
+                  icon={BookOpen}
+                  iconTone="bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-200"
+                  title={g.title}
+                  meta={g.category}
                 >
-                  <MapPin className="w-4 h-4 text-sky-600 shrink-0" />
-                  <span className="min-w-0 text-sm font-semibold text-navy-900 dark:text-white truncate">{p.name}</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 ms-auto shrink-0" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {/* Row 4: saved checklists */}
-      <section aria-labelledby="dash-checklists-title">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <h2 id="dash-checklists-title" className="flex items-center gap-2 text-lg font-bold text-navy-950 dark:text-white">
-            <ListChecks className="w-5 h-5 text-violet-600 dark:text-violet-300" />
-            {t?.checklistsTitle || "Saved checklists"}
-          </h2>
-          <Link to="/resources" className={LINK}>
-            {t?.dashMoreGuides || "Find more in Safety Guides"} <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
-          </Link>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">{g.summary}</p>
+                  {Array.isArray(g.checklist) && (
+                    <ul className="mt-2 space-y-1">
+                      {g.checklist.slice(0, 3).map((step) => (
+                        <li key={step} className="flex gap-1.5 text-xs text-navy-900 dark:text-slate-100">
+                          <CheckCircle2 className="w-3.5 h-3.5 mt-px text-teal-600 shrink-0" />
+                          {step}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="mt-3 flex items-center gap-2">
+                    <Link
+                      to={`/resources?guide=${g.id}`}
+                      className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold py-2"
+                    >
+                      {t?.dashOpenGuide || "Open full guide"} <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => unsaveGuide(g.id)}
+                      aria-label={t?.resRemoveGuide || "Remove from saved"}
+                      title={t?.resRemoveGuide || "Remove from saved"}
+                      className="w-8 h-8 rounded-lg ring-1 ring-slate-200 dark:ring-white/15 text-slate-500 hover:text-rose-600 flex items-center justify-center"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </Expandable>
+              ))}
+            </ul>
+          )}
         </div>
-        {checklists.length === 0 ? (
-          <p className={`${CARD} px-5 py-6 text-sm text-slate-600 dark:text-slate-300`}>
-            {t?.checklistsEmpty || "Checklists you save from the AI assistant appear here."}
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-            {checklists.map((checklist) => (
-              <ChecklistCard
-                key={checklist.id}
-                checklist={checklist}
-                onChange={update}
-                onDelete={() => remove(checklist.id)}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+
+        <div className={`${CARD} p-5`}>
+          <CardTitle
+            icon={Star}
+            tone="bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-200"
+            action={<span className="text-xs font-bold tabular-nums text-slate-400">{starredChats.length}</span>}
+          >
+            {t?.starredTitle || "Starred chats"}
+          </CardTitle>
+          {starredChats.length === 0 ? (
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+              {t?.dashChatsEmpty || "Star a chat in the AI Assistant to keep it here."}{" "}
+              <Link to="/assistant" className={LINK}>
+                {t?.cardAiTitle || "AI Assistant"} <ArrowRight className="w-3 h-3 rtl:rotate-180" />
+              </Link>
+            </p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-2 max-h-[420px] overflow-y-auto pe-0.5">
+              {starredChats.map((chat) => {
+                const msgs = Array.isArray(chat.messages) ? chat.messages.filter((m) => m.text) : [];
+                return (
+                  <Expandable
+                    key={chat.id}
+                    open={openChatId === chat.id}
+                    onToggle={() => setOpenChatId(openChatId === chat.id ? null : chat.id)}
+                    icon={MessageSquare}
+                    iconTone="bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200"
+                    title={chat.title}
+                    meta={fill(t?.dashMessages || "{n} messages", { n: msgs.length })}
+                  >
+                    <div className="space-y-1.5">
+                      {msgs.slice(-3).map((m, i) => (
+                        <p
+                          key={m.id || i}
+                          dir="auto"
+                          className={`rounded-lg px-2.5 py-1.5 text-xs ${
+                            m.role === "user"
+                              ? "ms-6 bg-violet-600 text-white"
+                              : "me-6 bg-white dark:bg-white/10 ring-1 ring-violet-100 dark:ring-white/10 text-navy-900 dark:text-slate-100"
+                          }`}
+                        >
+                          <span className="line-clamp-3">{m.text}</span>
+                        </p>
+                      ))}
+                    </div>
+                    <div className="mt-3 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => continueChat(chat)}
+                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold py-2"
+                      >
+                        {t?.dashContinueChat || "Continue this chat"} <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeStarred?.(chat.id)}
+                        aria-label={t?.aiUnstar || "Remove star"}
+                        title={t?.aiUnstar || "Remove star"}
+                        className="w-8 h-8 rounded-lg ring-1 ring-slate-200 dark:ring-white/15 text-slate-500 hover:text-rose-600 flex items-center justify-center"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </Expandable>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className={`${CARD} p-5`}>
+          <CardTitle
+            icon={MapPin}
+            tone="bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200"
+            action={<span className="text-xs font-bold tabular-nums text-slate-400">{savedPlaces.length}</span>}
+          >
+            {t?.dashSafePlacesTitle || "Saved places"}
+          </CardTitle>
+          {savedPlaces.length === 0 ? (
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+              {t?.dashPlacesEmpty || "Save police stations, clinics or shelters from the map to find them fast."}{" "}
+              <Link to="/location" className={LINK}>
+                {t?.dashOpenMap || "Open map"} <ArrowRight className="w-3 h-3 rtl:rotate-180" />
+              </Link>
+            </p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-2 max-h-[420px] overflow-y-auto pe-0.5">
+              {savedPlaces.map((p) => (
+                <li key={p.id}>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.lat},${p.lng}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 rounded-xl ring-1 ring-violet-100 dark:ring-white/10 p-2.5 hover:bg-sky-50/60 dark:hover:bg-white/5"
+                  >
+                    <span className="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-200 flex items-center justify-center shrink-0">
+                      <MapPin className="w-4 h-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 text-sm font-semibold text-navy-900 dark:text-white truncate">{p.name}</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </DashboardLayout>
   );
 }

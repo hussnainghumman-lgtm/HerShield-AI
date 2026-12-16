@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useRegion } from "../context/RegionContext";
+import ChecklistSidebar from "./checklists/ChecklistSidebar";
 
 const CARD =
   "rounded-2xl bg-white dark:bg-slate-900/90 ring-1 ring-violet-100 dark:ring-white/10 shadow-[0_10px_30px_-12px_rgba(91,33,182,0.35)] dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]";
@@ -75,6 +76,8 @@ export default function DashboardLayout({ title, subtitle, headerIcon: HeaderIco
                 </NavLink>
               ))}
             </nav>
+
+            <ChecklistSidebar />
           </div>
         </aside>
 

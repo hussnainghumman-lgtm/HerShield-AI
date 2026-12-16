@@ -201,7 +201,7 @@ export function YourSpace() {
 /* ---------- Safety check-in timer (members) ---------- */
 const CHOICES = [10, 20, 30, 60];
 
-export function CheckInTimer() {
+export function CheckInTimer({ className = "" }) {
   const { t } = useRegion() || {};
   const [checkIn, setCheckIn] = useState(() => loadCheckIn());
   const [minutes, setMinutes] = useState(20);
@@ -237,7 +237,7 @@ export function CheckInTimer() {
   const running = checkIn && !checkIn.missed;
 
   return (
-    <div className={`${CARD} p-5 flex flex-col ${checkIn?.missed ? "ring-2 ring-rose-300 dark:ring-rose-400/50" : ""}`}>
+    <div className={`${CARD} p-5 flex flex-col ${className} ${checkIn?.missed ? "ring-2 ring-rose-300 dark:ring-rose-400/50" : ""}`}>
       <div className="flex items-center gap-2.5">
         <span className="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-200 flex items-center justify-center">
           <Timer className="w-5 h-5" />
@@ -251,7 +251,7 @@ export function CheckInTimer() {
             {t?.checkDesc ||
               "Walking home or meeting someone new? If you don't tap I'm safe in time, your SOS opens, ready to send."}
           </p>
-          <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label={t?.checkTitle || "Safety check-in"}>
+          <div className="mt-3 grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={t?.checkTitle || "Safety check-in"}>
             {CHOICES.map((m) => (
               <button
                 key={m}
@@ -259,7 +259,7 @@ export function CheckInTimer() {
                 role="radio"
                 aria-checked={minutes === m}
                 onClick={() => setMinutes(m)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                className={`px-1 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap transition ${
                   minutes === m
                     ? "bg-violet-600 text-white border-violet-600"
                     : "bg-white dark:bg-white/5 text-navy-900 dark:text-slate-100 border-violet-200 dark:border-white/15 hover:border-violet-400"
@@ -269,14 +269,16 @@ export function CheckInTimer() {
               </button>
             ))}
           </div>
+          <div className="mt-auto pt-4">
           <button
             type="button"
             onClick={start}
-            className="mt-auto pt-3 inline-flex items-center justify-center gap-1.5 w-full rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold py-2.5 shadow-md shadow-violet-500/25 transition"
+            className="inline-flex items-center justify-center gap-1.5 w-full rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold py-2.5 shadow-md shadow-violet-500/25 transition"
           >
             <Timer className="w-4 h-4" />
             {fill(t?.checkStart || "Start {n}-minute check-in", { n: minutes })}
           </button>
+          </div>
         </>
       )}
 

@@ -899,7 +899,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
           )}
         </div>
 
-        {tab === "nearby" && location && (
+        {tab === "nearby" && (
           <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:thin]">
             {categoryList.map((category) => {
               const style = CAT_STYLES[category.id] || CAT_STYLES.all;
@@ -909,7 +909,10 @@ export default function NearbyHelpExplorer({ compact = false }) {
                 <button
                   key={category.id}
                   type="button"
-                  onClick={() => setSelectedCategory(category.id)}
+                  onClick={() => {
+                    setSelectedCategory(category.id);
+                    if (!location && !loading) getMyLocation();
+                  }}
                   aria-pressed={on}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition hover:-translate-y-0.5 ${
                     on ? style.on : style.off
@@ -917,9 +920,11 @@ export default function NearbyHelpExplorer({ compact = false }) {
                 >
                   <Icon className="w-4 h-4" />
                   {category.label}
-                  <span className={`tabular-nums text-[11px] rounded-full px-1.5 ${on ? "bg-white/25" : "bg-black/5 dark:bg-white/10"}`}>
-                    {countFor(category.id)}
-                  </span>
+                  {location && (
+                    <span className={`tabular-nums text-[11px] rounded-full px-1.5 ${on ? "bg-white/25" : "bg-black/5 dark:bg-white/10"}`}>
+                      {countFor(category.id)}
+                    </span>
+                  )}
                 </button>
               );
             })}

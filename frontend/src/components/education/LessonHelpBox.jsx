@@ -30,7 +30,7 @@ function EmergencyLine({ t, number }) {
   );
 }
 
-// Small "Need support?" card at the end of a lesson. Clicking it opens a
+// Slim "Need support?" line under a lesson. Clicking it opens a
 // pop-up with the matching Safety Resources guide, free support lines for the
 // user's region and, for lessons about the law, a note that laws differ by
 // country with an official source.
@@ -48,26 +48,20 @@ export default function LessonHelpBox({ lessonId }) {
 
   return (
     <>
-      <section className="rounded-[28px] border border-teal-200 dark:border-teal-400/25 bg-gradient-to-br from-teal-50 via-white to-pink-50 dark:from-teal-500/10 dark:via-slate-900 dark:to-pink-500/10 p-5 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-2">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
-          className="group flex items-center gap-3 text-start w-full rounded-2xl -m-1 p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+          className="group inline-flex items-center gap-2 min-h-[44px] rounded-full text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
         >
-          <span className="flex w-11 h-11 shrink-0 items-center justify-center rounded-2xl bg-teal-600 text-white">
-            <HeartHandshake className="w-5 h-5" aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold text-navy-900 dark:text-white">{title}</span>
-            <span className="mt-0.5 block text-sm leading-relaxed text-slate-600 dark:text-slate-300">{intro}</span>
-          </span>
-          <span className="flex w-9 h-9 shrink-0 items-center justify-center rounded-full bg-white dark:bg-white/10 border border-teal-200 dark:border-teal-400/30 text-teal-700 dark:text-teal-200 transition group-hover:bg-teal-600 group-hover:text-white group-hover:border-teal-600">
-            <ChevronRight className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
-          </span>
+          <HeartHandshake className="w-5 h-5 shrink-0 text-teal-600 dark:text-teal-300" aria-hidden="true" />
+          <span className="text-sm font-bold text-navy-900 dark:text-white">{title}</span>
+          <span className="text-sm text-slate-500 dark:text-slate-400">{t?.helpBoxShort || "Free, confidential help"}</span>
+          <ChevronRight className="w-4 h-4 text-teal-600 dark:text-teal-300 transition group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden="true" />
         </button>
         <EmergencyLine t={t} number={emergency} />
-      </section>
+      </div>
 
       <InfoDialog
         open={open}

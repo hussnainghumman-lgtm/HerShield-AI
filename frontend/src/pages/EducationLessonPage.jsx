@@ -193,10 +193,7 @@ function Lesson({ moduleId }) {
           </div>
         </section>
 
-          {/* Laptop: help sits under the lesson, where there is free space. */}
-          <div className="hidden lg:block">
-            <LessonHelpBox lessonId={mod.id} />
-          </div>
+          <LessonHelpBox lessonId={mod.id} />
         </div>
 
         <div className="flex-[1_1_340px] min-w-0 flex flex-col gap-6">
@@ -253,6 +250,19 @@ function Lesson({ moduleId }) {
             </section>
           )}
 
+          {!isDone && (
+            <p className="flex items-start gap-2.5 px-2 text-sm text-slate-500 dark:text-slate-400">
+              <Award className="w-4 h-4 mt-0.5 shrink-0 text-brand-400" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-slate-700 dark:text-slate-200">
+                  {t?.eduBadgeLocked || "Earn this lesson's badge"}
+                </strong>{" "}
+                · {t?.eduBadgeLockedText || "Reach the last step and answer the question to unlock it."}
+              </span>
+            </p>
+          )}
+
+          {isDone && (
           <section
             className={`rounded-[28px] p-5 flex flex-col gap-3 transition ${
               isDone
@@ -290,11 +300,8 @@ function Lesson({ moduleId }) {
               </button>
             )}
           </section>
+          )}
 
-          {/* Phone / tablet: help comes last, after the quiz and badge. */}
-          <div className="lg:hidden">
-            <LessonHelpBox lessonId={mod.id} />
-          </div>
         </div>
       </div>
     </div>

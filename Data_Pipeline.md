@@ -69,7 +69,7 @@ flowchart TD
 1. **Member Privilege Soft Gate (`SOSButton.jsx`, `GlobalSosLauncher.jsx`):** Unauthenticated visitors can dial highlighted regional numbers (`112`, `911`, `999`, `110`) directly, while interactive SOS dispatch, Fake Call, and Global Quick SOS prompt `Log In / Create Free Account` before launching a tracking session.
 2. **Session Creation (`POST /api/live-share`):** `liveShareRateLimiter` (`120 req/min`) validates coordinates, allocates a `9`-byte random `sessionId` and `18`-byte `hostToken` in RAM (`maxRooms = 500`, `5–60 min` TTL), and returns `/track/:sessionId`.
 3. **Offline-Resilient Contact Retrieval & Phone Parsing (`contactsService.js`, `phoneUtils.js`):** Reads `users/{uid}/contacts` from Firestore and mirrors every successful fetch into `localStorage` (`hershield_cached_contacts_{uid}`); if offline or unreachable, SOS automatically loads the cached contacts snapshot, extracts dialable numbers via `extractDialablePhone`, and constructs single or multi-recipient `tel:`, `sms:`, and `mailto:` dispatch URIs.
-4. **Optional Speech-to-Text (`voiceUtils.js`):** Maps the active UI language (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`) to a BCP-47 speech locale (`en-GB`, `de-DE`, `ur-PK`, etc.) and appends dictated SOS notes cleanly.
+4. **Optional Speech-to-Text (`voiceUtils.js`):** Maps the active UI language (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`, `pa`) to a BCP-47 speech locale (`en-GB`, `de-DE`, `ur-PK`, `pa-IN`, etc.) and appends dictated SOS notes cleanly.
 5. **SSE Broadcast Loop (`/api/live-share/:id/stream`):** Sends initial snapshot, emits `25s` keep-alive heartbeats, pushes live updates verified via `crypto.timingSafeEqual(hostToken)`, and broadcasts `type: "ended"` upon manual `/stop` or TTL expiry before purging the room from RAM.
 
 ---
@@ -78,7 +78,7 @@ flowchart TD
 
 1. **Client State & Floating Continuity (`ChatContext.jsx`, `ChatWidget.jsx`, `AssistantChatPanel.jsx`):** A single `ChatProvider` holds live messages, stream cancellation (`AbortController`), tick state, and starring across `/assistant` and the floating `ChatWidget` launcher (hidden on `/assistant`, `/focus-notes`, and `/track/:id`). Navigating to `/focus-notes` via **Quick Exit** (`2× Esc`) immediately calls `reset()` and closes the widget, wiping conversation memory.
 2. **Ingress, Urgency Scan & Guardrails (`POST /api/ai/chat` & `/stream`, `chatUtils.js`):**
-   - Client scans user prompts with `detectUrgentMessage()` (multilingual patterns across 8 languages) to render an inline emergency card with regional `tel:` links and **`Open SOS`** (`requestOpenSos()`).
+   - Client scans user prompts with `detectUrgentMessage()` (multilingual patterns across 9 languages) to render an inline emergency card with regional `tel:` links and **`Open SOS`** (`requestOpenSos()`).
    - `aiRateLimiter` (`20 req/min` per IP) validates non-empty messages (`<= 4,000` chars) and verifies `GEMINI_API_KEY` server-side.
 3. **Prompt Localization, Whitelisted Region Helplines & Follow-Ups (`lib/aiChatUtils.js`):**
    - `buildAssistantSystemInstruction` attaches language-matching rules, `- [ ]` tick-off checklist formatting (`CHECKLIST_INSTRUCTION`), `<<FOLLOWUPS>>[...]` suggestion instructions (`FOLLOWUP_MARKER`), and whitelisted emergency numbers (`buildRegionInstruction` allowing only known IDs: `eu-de`, `uk`, `us-ca`, `pk`, `intl`).
@@ -91,7 +91,7 @@ flowchart TD
 
 ## 6. Pipeline 5 — Interactive Education Quizzes & CI Quality Pipeline
 
-- **Education Step & Quiz Progression (`EducationPage.jsx`, `EducationLessonPage.jsx`, `educationUtils.js`):** Tracks furthest step (`hershield_edu_steps`) and translated `"What would you do?"` quiz completion across all 8 languages (`educationQuizzes.js`, `quizTranslations.js`) before awarding completion badges (`hershield_edu_completed`).
+- **Education Step & Quiz Progression (`EducationPage.jsx`, `EducationLessonPage.jsx`, `educationUtils.js`):** Tracks furthest step (`hershield_edu_steps`) and translated `"What would you do?"` quiz completion across all 9 languages (`educationQuizzes.js`, `quizTranslations.js`) before awarding completion badges (`hershield_edu_completed`).
 - **Seed & Cleanup Pipeline (`scripts/seedFictionalUsers.js`):** Deterministically constructs `100` users and `200` contacts (`buildFictionalUsers`), previews via `--dry-run`, bulk-imports via Firebase Admin `auth.importUsers()` + Firestore `batch.set()`, and removes demo records cleanly via `--cleanup`.
 - **Automated Verification Pipeline (`.github/workflows/ci.yml`):** On every push/PR to `main`, GitHub Actions runs Node 22:
   1. `npm test` — **37** automated unit, validation, OSM classification, CSV safety, phone URI, AI checklist/follow-up/urgency, education quiz, i18n, and client security assertions.

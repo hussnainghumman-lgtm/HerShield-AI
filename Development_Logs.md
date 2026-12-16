@@ -110,12 +110,14 @@
    - Added whitelisted `REGION_EMERGENCY_GUIDANCE` prompt injection defense (`buildRegionInstruction`), `CHECKLIST_INSTRUCTION` rendering interactive `- [ ]` tick-off checklists inside replies, `splitFollowUps` extracting `<<FOLLOWUPS>>` chips cleanly during streaming, and multilingual `detectUrgentMessage()` surfacing inline `Call` + `Open SOS` links (`requestOpenSos()`).
    - Built hybrid Firestore + `localStorage` persistence (`createUserListStore`) for **Saved Checklists** (`users/{uid}/checklists` displayed and editable on Dashboard via `ChecklistCard.jsx` with `.txt` & XSS-safe HTML print export) and **Starred Chats** (`users/{uid}/starredChats`).
 3. **Interactive Education Lessons, Quizzes & UI Components (`/education/:moduleId`, `EducationLessonPage.jsx`, `educationQuizzes.js`, `RevealCard.jsx`, `InfoDialog.jsx`, `ThemeToggle.jsx`):**
-   - Upgraded `/education` with an SVG progress ring, 4 topic filters, and interactive multi-step lessons at `/education/:moduleId` ending in a translated `"What would you do?"` quiz across all 8 languages before earning badges (`hershield_edu_steps`, `hershield_edu_completed`).
-4. **Full Phase 2 Diagram Regeneration & GitHub Documentation Sync (`phase 2 diagrams/`, root `*.md`):**
+   - Upgraded `/education` with an SVG progress ring, 4 topic filters, and interactive multi-step lessons at `/education/:moduleId` ending in a translated `"What would you do?"` quiz across all 9 languages before earning badges (`hershield_edu_steps`, `hershield_edu_completed`).
+4. **Gurmukhi Punjabi (`pa` / ਪੰਜਾਬੀ) as 9th Language (`translations.js`, `contentTranslations.js`, `detailTranslations.js`, `quizTranslations.js`, `voiceUtils.js`, `chatUtils.js`, `lib/aiChatUtils.js`):**
+   - Added complete Gurmukhi Punjabi localization (498 UI keys, all safety guides, checklists, education modules & quizzes, women's health guides, `pa-IN` Web Speech locale, AI prompt language directive, urgent danger patterns, and checklist keyword triggers).
+5. **Full Phase 2 Diagram Regeneration & GitHub Documentation Sync (`phase 2 diagrams/`, root `*.md`):**
    - Updated `HerShield_AI_Phase2_Diagrams.md`, `HerShield_AI_Phase2_Architecture.svg`, `HerShield_AI_Phase2_Polyglot_ERD.svg`, and `HerShield_AI_Phase2_System_Architecture.drawio`, then rendered and visually verified all 5 high-resolution (`2160px`-wide) PNGs (`System Architecture`, `Use Case`, `C4 Component`, `Data Flow`, `UML Sequence`) via headless Chromium.
    - Synchronized all 7 root documentation files (`README.md`, `Specifications.md`, `Development_Logs.md`, `Database_Design.md`, `Data_Pipeline.md`, `AI_Evaluation.md`, `HerShield_AI_Project_Progress_Report_Updated.md`).
 - **Final Verification Status (16 December 2026):**
-  - `npm test`: **37 / 37 passing** (`tests/app.test.js`, covering all new AI checklist/follow-up/region/urgency, ChatWidget, checklist export, and 8-language education quiz assertions)
+  - `npm test`: **37 / 37 passing** (`tests/app.test.js`, covering all new AI checklist/follow-up/region/urgency, ChatWidget, checklist export, and 9-language education quiz assertions)
   - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
   - `npm run build` / `compile_applet`: **Build succeeded** (`frontend/dist/` + Workbox PWA)
   - Visual PNG QA: All 5 regenerated `2160px` PNGs inspected with zero clipping or text overlap.

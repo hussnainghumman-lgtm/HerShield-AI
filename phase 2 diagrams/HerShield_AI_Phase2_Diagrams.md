@@ -97,7 +97,7 @@ erDiagram
         json starredChats "Guest local + signed-in offline mirror"
         json eduProgress "hershield_edu_completed & edu_steps"
         string theme "light | dark"
-        string language "8 languages (RTL)"
+        string language "9 languages (RTL)"
         string focusMode "Symptom tracker mode pref"
     }
 ```
@@ -160,7 +160,7 @@ flowchart LR
     UC3["Bookmark Saved Safe Places (Offline)"]
     UC4["View 30-Min Live Share Map (/track/:id)"]
     UC5["Ask AI (/assistant & Floating ChatWidget):<br/>Tick Checklists, Star Chats, Urgency SOS & Quick Exit Wipe"]
-    UC6["Complete Interactive Lessons & Quizzes (/education/:id),<br/>10 Guides, 8 Health Modules, 5 Regions & 8-Lang UX"]
+    UC6["Complete Interactive Lessons & Quizzes (/education/:id),<br/>10 Guides, 8 Health Modules, 5 Regions & 9-Lang UX"]
     UC_AUTH["Register / Sign In / Reset Password (Firebase Auth)"]
     UC_SOS["SOS 2.0, Global Quick SOS, One-Tap Contact Call & Fake Call"]
     UC7["Manage Trusted Contacts & Sync Checklists/Starred Chats"]

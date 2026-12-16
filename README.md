@@ -92,8 +92,10 @@ HerShield AI brings these workflows together in one calm workspace powered by a 
 - `users/{userId}/checklists/{checklistId}` & `users/{userId}/starredChats/{chatId}` synced via `createUserListStore()` with immediate `localStorage` offline mirrors.
 - Demonstration seed baseline: 100 fictional accounts/profiles and 200 trusted contacts.
 
-### 4.2 Cloud SQL PostgreSQL (3NF Relational Schema — `europe-west2`, Drizzle ORM)
-Defined in `src/db/schema.ts` and `src/db/drizzle.config.ts`:
+### 4.2 Polyglot Entity-Relationship Diagram
+Combines **Cloud Firestore** (`users/{uid}` profiles, `contacts`, `checklists`, `starredChats`), **Cloud SQL PostgreSQL** (`europe-west2`, 3NF relational schema defined in `src/db/schema.ts` & `src/db/drizzle.config.ts` via Drizzle ORM), **Ephemeral Server RAM** (`lib/liveLocationStore.js`), and **Browser `localStorage` Offline Cache** ([`HerShield_AI_Phase2_Polyglot_ERD.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg)):
+
+![HerShield AI Polyglot Entity-Relationship Diagram](phase%202%20diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg)
 
 ```mermaid
 erDiagram
@@ -104,17 +106,53 @@ erDiagram
     FIREBASE_AUTH ||--|| PG_USER : "uid sync (PostgreSQL)"
     PG_USER ||--o{ PCOS_LOG : "1:N (ON DELETE CASCADE)"
 
+    USER_PROFILE {
+        string uid PK "Firebase Auth UID"
+        string name
+        string email
+        string safetyStatus "Optional / legacy (Dashboard UI removed)"
+        timestamp createdAt
+        timestamp lastCheckIn
+    }
+
+    TRUSTED_CONTACT {
+        string contactId PK
+        string userId FK "users/{uid}/contacts"
+        string name
+        string relationship
+        string phoneNote
+        string email
+        boolean isPrimary "Atomic writeBatch"
+        timestamp createdAt
+    }
+
+    SAVED_CHECKLIST {
+        string checklistId PK "users/{uid}/checklists"
+        string title
+        json items "text, done, section"
+        number createdAt
+        number updatedAt "Firestore + localStorage mirror"
+    }
+
+    STARRED_CHAT {
+        string chatId PK "users/{uid}/starredChats"
+        string title
+        json messages "role, text, followUps, checks"
+        number createdAt
+        number updatedAt "Firestore + localStorage mirror"
+    }
+
     PG_USER {
         serial id PK
-        text uid UK
+        text uid UK "Indexed Firebase UID"
         text email
         timestamp created_at
     }
 
     PCOS_LOG {
         serial id PK
-        integer user_id FK
-        date log_date
+        integer user_id FK "REFERENCES users(id) ON DELETE CASCADE"
+        date log_date "YYYY-MM-DD"
         integer cycle_day "CHECK 1..180, nullable"
         integer pain_level "CHECK 0..10, nullable"
         integer fatigue_level "CHECK 0..10, nullable"
@@ -128,9 +166,10 @@ erDiagram
 
     LIVE_LOCATION_ROOM {
         string sessionId PK "Ephemeral RAM only"
-        string hostToken "Write auth secret"
+        string hostToken "Timing-safe write auth"
         number lat
         number lng
+        string label
         boolean active
         number expiresAt "5-60m Auto TTL purge"
     }
@@ -143,6 +182,8 @@ erDiagram
         json starredChats "Guest local + UID offline mirror"
         json eduProgress "hershield_edu_completed & steps"
         string theme "light | dark"
+        string language "8 languages (RTL)"
+        string focusMode "Symptom tracker mode pref"
     }
 ```
 

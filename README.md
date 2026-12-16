@@ -189,7 +189,7 @@ erDiagram
 
 ### 4.3 Backend REST & SSE Endpoints (`server.js`)
 
-| Method & Route | Auth | Purpose |
+| Method & Route | Auth | Purpose | Reason | Public |
 |---|---|---|
 | `GET /api/health` | Public | Server readiness & uptime health check |
 | `GET /api/nearby-places` | Public (Rate-limited) | Overpass + Nominatim lookup for Police, Hospitals, Pharmacies, Support & Women-Only Stays |

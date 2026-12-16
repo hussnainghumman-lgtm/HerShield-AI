@@ -583,12 +583,6 @@ export default function SOSButton({
     }
   };
 
-  const greetingName = (() => {
-    const raw = user?.displayName || (user?.email ? user.email.split("@")[0] : "");
-    const first = String(raw).trim().split(/[\s._-]+/)[0] || "";
-    return first ? first.charAt(0).toUpperCase() + first.slice(1) : "";
-  })();
-
   const firstName = (name) => (name || "").trim().split(/\s+/)[0] || "Contact";
 
   // On the page (not the pop-up) the bar is light by day and dark at night.
@@ -647,8 +641,8 @@ export default function SOSButton({
               ) : (
                 <>
                   <p className={`${day ? "text-sm mt-1" : "text-xs mt-0.5"} max-w-xl ${dk("text-slate-600", "dark:text-slate-200")}`}>
-                    {day && greetingName
-                      ? (t?.sosHi || "Hi {name}, help is one tap away.").replace("{name}", greetingName)
+                    {day
+                      ? t?.sosReadyMsg || "Your SOS is ready. It shares your location with the people you choose."
                       : t?.sosDesc ||
                         'Press SOS to immediately capture your GPS location and prepare an "I need help" alert to send or call a trusted contact.'}
                   </p>

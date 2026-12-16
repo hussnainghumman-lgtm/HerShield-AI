@@ -438,6 +438,20 @@ test("createRouteCache caches walking routes and fetchWalkingRoute falls back cl
   assert.ok(fallback.distanceKm > 0 && fallback.durationMin >= 1);
 });
 
+test("createLiveLocationStore tells viewers when a full store removes the oldest session", () => {
+  const store = createLiveLocationStore({ maxRooms: 1 });
+  const first = store.createSession({ lat: 49.4, lng: 8.69 }, 1_000);
+  const events = [];
+  store.subscribe(first.sessionId, (event) => events.push(event), 1_000);
+
+  store.createSession({ lat: 52.52, lng: 13.4 }, 2_000);
+
+  assert.equal(events.length, 1);
+  assert.equal(events[0].type, "ended");
+  assert.equal(events[0].reason, "evicted");
+  assert.equal(store.getSessionSnapshot(first.sessionId, 2_000), null);
+});
+
 test("createLiveLocationStore manages ephemeral sessions, host tokens, SSE updates, and expiry", () => {
   const store = createLiveLocationStore({ defaultTtlMs: 300_000, maxRooms: 10 });
   const t0 = 5_000_000;

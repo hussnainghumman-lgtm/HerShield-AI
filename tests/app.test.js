@@ -1233,3 +1233,12 @@ test("health pages use the ambulance number in Pakistan, police number stays for
   assert.equal(DANGER_NUMBER.pk, "15");
   assert.equal(MEDICAL_NUMBER["eu-de"], "112");
 });
+
+test("tracker date helpers use the local calendar day", async () => {
+  const { addDays, daysBetween, levelWord } = await import("../frontend/src/components/tracker/trackerUi.js");
+  assert.equal(addDays("2026-12-31", 1), "2027-01-01");
+  assert.equal(addDays("2026-03-01", -1), "2026-02-28");
+  assert.equal(daysBetween("2026-12-14", "2026-12-16"), 2);
+  assert.equal(levelWord(0, 10, {}), "None");
+  assert.equal(levelWord(8, 10, {}), "Severe");
+});

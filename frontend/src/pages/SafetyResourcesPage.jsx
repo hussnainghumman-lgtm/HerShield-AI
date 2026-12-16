@@ -34,7 +34,7 @@ import RevealCard from "../components/cards/RevealCard";
 import InfoDialog from "../components/cards/InfoDialog";
 import { toneClasses } from "../components/cards/tones";
 import EmergencyNumbers from "../components/resources/EmergencyNumbers";
-import ChecklistCard from "../components/checklists/ChecklistCard";
+import MyChecklistsDialog from "../components/checklists/MyChecklistsDialog";
 import { EmergencyLine } from "../components/education/LessonHelpBox";
 import { useSavedChecklists } from "../hooks/useSavedChecklists";
 import { guideExtras, GUIDE_LESSON } from "../data/guideExtras";
@@ -115,6 +115,9 @@ export default function SafetyResourcesPage() {
   const relatedLesson = openGuide ? lessons.find((m) => m.id === GUIDE_LESSON[openGuide.id]) : null;
   const regionLines = SUPPORT_LINES[regionId] || SUPPORT_LINES.intl;
   const dangerNumber = regionId in DANGER_NUMBER ? DANGER_NUMBER[regionId] : "112";
+  // "My checklists" pop-up: null = closed, { id } = open (id = checklist to show opened).
+  const [listsOpen, setListsOpen] = useState(null);
+  const closeLists = useCallback(() => setListsOpen(null), []);
   const savedChecklist = openGuide ? checklists.find((c) => c.source === openGuide.id) : null;
 
   // A guide's checklist becomes the user's own editable checklist.
@@ -131,10 +134,9 @@ export default function SafetyResourcesPage() {
     });
   };
   const goToMyChecklists = () => {
+    const id = savedChecklist?.id || null;
     closeGuide();
-    window.setTimeout(() => {
-      document.getElementById("my-checklists")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
+    setListsOpen({ id });
   };
 
   const categories = [ALL_FILTER, ...new Set(resources.map((r) => r.category))];
@@ -176,18 +178,29 @@ export default function SafetyResourcesPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowSavedOnly((prev) => !prev)}
-          className={`relative z-10 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition shrink-0 whitespace-nowrap ${
-            showSavedOnly
-              ? "bg-brand-600 text-white border-brand-500"
-              : "bg-white/80 backdrop-blur-md text-navy-900 border-white hover:bg-white shadow-sm dark:shadow-none dark:bg-white/15 dark:text-white dark:border-white/20 dark:hover:bg-white/25"
-          }`}
-        >
-          <Bookmark className="w-4 h-4" />
-          {t?.resSavedBtn || "Saved Guides"} ({savedIds.length})
-        </button>
+        <div className="relative z-10 flex flex-wrap md:flex-col gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowSavedOnly((prev) => !prev)}
+            className={`inline-flex justify-start items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition shrink-0 whitespace-nowrap ${
+              showSavedOnly
+                ? "bg-brand-600 text-white border-brand-500"
+                : "bg-white/80 backdrop-blur-md text-navy-900 border-white hover:bg-white shadow-sm dark:shadow-none dark:bg-white/15 dark:text-white dark:border-white/20 dark:hover:bg-white/25"
+            }`}
+          >
+            <Bookmark className="w-4 h-4" />
+            {t?.resSavedBtn || "Saved Guides"} ({savedIds.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setListsOpen({ id: null })}
+            aria-haspopup="dialog"
+            className="inline-flex justify-start items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition whitespace-nowrap bg-white/80 backdrop-blur-md text-navy-900 border-white hover:bg-white shadow-sm dark:shadow-none dark:bg-white/15 dark:text-white dark:border-white/20 dark:hover:bg-white/25"
+          >
+            <ListChecks className="w-4 h-4" aria-hidden="true" />
+            {t?.resMyChecklists || "My checklists"} ({checklists.length})
+          </button>
+        </div>
 
         <HeroVisual page="resources" className="hidden lg:block relative z-10 w-[280px] h-[210px] -my-4 shrink-0" />
       </div>
@@ -287,34 +300,18 @@ export default function SafetyResourcesPage() {
         </ul>
       )}
 
-      {/* Checklists saved from guides (and the AI assistant) */}
-      {checklists.length > 0 && (
-        <section id="my-checklists" aria-labelledby="my-checklists-title" className="scroll-mt-24 flex flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 id="my-checklists-title" className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-navy-900 dark:text-white">
-              <ListChecks className="w-5 h-5 text-brand-600 dark:text-brand-300" aria-hidden="true" />
-              {t?.resMyChecklists || "My checklists"}
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {isGuest
-                ? t?.resChecklistsGuest || "Saved on this device. Log in to keep them on all your devices."
-                : t?.resChecklistsSynced || "Also on your Dashboard."}
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-            {checklists.map((checklist) => (
-              <ChecklistCard
-                key={checklist.id}
-                checklist={checklist}
-                onChange={updateChecklist}
-                onDelete={() => removeChecklist(checklist.id)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
       <EmergencyNumbers />
+
+      <MyChecklistsDialog
+        open={listsOpen !== null}
+        onClose={closeLists}
+        checklists={checklists}
+        onChange={updateChecklist}
+        onDelete={removeChecklist}
+        initialOpenId={listsOpen?.id}
+        isGuest={isGuest}
+        t={t}
+      />
 
       {openGuide && (
         <InfoDialog

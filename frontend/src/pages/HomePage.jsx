@@ -21,10 +21,12 @@ import { useRegion } from "../context/RegionContext";
 import SOSButton from "../components/SOSButton";
 import NearbyHelpExplorer from "../components/NearbyHelpExplorer";
 import { YourSpace, CheckInTimer, TipOfTheDay } from "../components/home/HomeExtras";
+import Reveal from "../components/Reveal";
+import HeroChatDemo from "../components/home/HeroChatDemo";
 import { FeatureRibbon, StatementBand, NumbersBand, SaferEveningStory, ClosingBand } from "../components/home/FlowBands";
 
 // Order of the homepage sections under the hero.
-export const HOME_ORDER = ["ribbon", "sos", "statement", "location", "story", "space", "explore", "tip", "closing"];
+export const HOME_ORDER = ["ribbon", "sos", "statement", "location", "story", "numbers", "space", "explore", "tip", "closing"];
 
 // Day-mode colours for the feature cards (one colour per section).
 const PILLAR_TONES = {
@@ -126,13 +128,13 @@ export default function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {pillars.map(({ title, desc, icon: Icon, to, tone, spanClass }) => {
+              {pillars.map(({ title, desc, icon: Icon, to, tone, spanClass }, index) => {
                 const c = PILLAR_TONES[tone] || PILLAR_TONES.violet;
                 return (
+                  <Reveal key={to} delay={index * 90} className={spanClass || ""}>
                   <Link
-                    key={to}
                     to={to}
-                    className={`group relative overflow-hidden rounded-2xl border p-6 min-h-[200px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 bg-gradient-to-br ${c.card} ${c.night} ${spanClass || ""}`}
+                    className={`h-full group relative overflow-hidden rounded-2xl border p-6 min-h-[200px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 bg-gradient-to-br ${c.card} ${c.night}`}
                   >
                     {/* A soft colour shape with a large icon (day and night) */}
                     <div
@@ -166,6 +168,7 @@ export default function HomePage() {
                       <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                     </span>
                   </Link>
+                  </Reveal>
                 );
               })}
             </div>
@@ -266,15 +269,18 @@ export default function HomePage() {
               </span>
             </p>
           </div>
-          <HeroVisual page="home" className="hidden lg:block h-[420px]" />
+          <div className="relative hidden lg:block">
+            <HeroVisual page="home" className="h-[420px]" />
+            <HeroChatDemo className="absolute -bottom-4 end-0 w-64" />
+          </div>
           </div>
         </div>
       </section>
 
       {order.map((id) => (
-        <div key={id} data-home-block={id}>
+        <Reveal key={id} data-home-block={id} className={id === "ribbon" || id === "numbers" ? "" : "mt-4 sm:mt-8"}>
           {blocks[id]}
-        </div>
+        </Reveal>
       ))}
     </div>
   );

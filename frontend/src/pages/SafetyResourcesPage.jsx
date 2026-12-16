@@ -70,6 +70,13 @@ export default function SafetyResourcesPage() {
   // ?guide=res-3 opens that guide straight away (used by Education lessons).
   const [searchParams, setSearchParams] = useSearchParams();
   const [openId, setOpenId] = useState(() => searchParams.get("guide"));
+
+  // From the homepage "All numbers and helplines" link: jump to the numbers.
+  useEffect(() => {
+    if (!searchParams.get("numbers")) return undefined;
+    const id = window.setTimeout(() => document.getElementById("numbers")?.scrollIntoView({ behavior: "smooth" }), 300);
+    return () => window.clearTimeout(id);
+  }, [searchParams]);
   const [savedIds, setSavedIds] = useState(() => {
     try {
       const raw = localStorage.getItem(SAVED_KEY);

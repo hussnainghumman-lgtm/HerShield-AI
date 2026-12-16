@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   PhoneIncoming,
@@ -14,11 +14,14 @@ import {
   HeartHandshake,
   ShieldCheck,
   ArrowRight,
-  ChevronDown,
   Quote,
+  LifeBuoy,
+  Award,
+  Globe2,
 } from "lucide-react";
 
 import { useRegion } from "../../context/RegionContext";
+import Reveal from "../Reveal";
 import { SAFETY_RESOURCES, EDUCATION_MODULES } from "../../data/mockData";
 import { REGION_EMERGENCY, SUPPORT_LINES } from "../../data/supportLines";
 import { EmergencyButtons, SupportLine } from "../resources/EmergencyNumbers";
@@ -71,50 +74,100 @@ const STATEMENTS = [
   "Knowing your options is a kind of power.",
 ];
 
-/** One big line on a soft band – changes each day. */
+/** One big line, no box – words appear one by one as it scrolls in. Changes each day. */
 export function StatementBand() {
   const { t } = useRegion() || {};
-  const lines = t?.statements || STATEMENTS;
+  const lines = Array.isArray(t?.statements) ? t.statements : STATEMENTS;
   const line = lines[Math.floor(Date.now() / 86400000) % lines.length];
   return (
-    <section className="relative py-14 sm:py-20 my-6 overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-pink-100/70 via-violet-100/70 to-sky-100/70 dark:from-pink-500/10 dark:via-violet-500/10 dark:to-sky-500/10" />
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-300 to-transparent dark:via-violet-500/40" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-pink-300 to-transparent dark:via-pink-500/40" />
-      <figure className={`${WRAP} relative text-center`}>
+    <Reveal as="section" className="py-12 sm:py-20">
+      <figure className={`${WRAP} text-center`}>
         <Quote className="mx-auto w-8 h-8 text-violet-400 dark:text-violet-300" aria-hidden="true" />
-        <blockquote className="mt-4 mx-auto max-w-3xl text-2xl sm:text-4xl font-semibold leading-snug tracking-tight bg-gradient-to-r from-violet-700 via-fuchsia-600 to-pink-600 dark:from-violet-300 dark:via-fuchsia-300 dark:to-pink-300 bg-clip-text text-transparent">
-          {line}
+        <blockquote className="mt-4 mx-auto max-w-3xl text-2xl sm:text-4xl font-semibold leading-snug tracking-tight text-violet-800 dark:text-violet-200">
+          {line.split(" ").map((word, i) => (
+            <span
+              key={`${word}-${i}`}
+              style={{ transitionDelay: `${150 + i * 70}ms` }}
+              className="inline-block motion-safe:opacity-0 motion-safe:translate-y-2 motion-safe:transition motion-safe:duration-500 [.hs-shown_&]:opacity-100 [.hs-shown_&]:translate-y-0"
+            >
+              {word}&nbsp;
+            </span>
+          ))}
         </blockquote>
-        <figcaption className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
-          HerShield
-        </figcaption>
       </figure>
-    </section>
+    </Reveal>
   );
 }
 
-/** Big, true numbers. */
+function CountUp({ to, run }) {
+  const [n, setN] = useState(run ? 0 : to);
+  useEffect(() => {
+    if (!run) return undefined;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (still) {
+      setN(to);
+      return undefined;
+    }
+    let frame;
+    const start = window.performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / 1400);
+      setN(Math.round(to * (1 - (1 - p) ** 3)));
+      if (p < 1) frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [run, to]);
+  return <>{n}</>;
+}
+
+/** Full-width band of true numbers that count up when it scrolls in (no box). */
 export function NumbersBand() {
   const { t, localizedContent } = useRegion() || {};
+  const ref = useRef(null);
+  const [run, setRun] = useState(false);
   const guides = (localizedContent?.safetyResources || SAFETY_RESOURCES).length;
   const lessons = (localizedContent?.educationModules || EDUCATION_MODULES).length;
+  const regions = Object.values(REGION_EMERGENCY).filter((list) => list.length > 0).length;
   const stats = [
-    { n: "8", label: t?.numLanguages || "languages" },
-    { n: String(guides), label: t?.numGuides || "safety guides" },
-    { n: String(lessons), label: t?.numLessons || "lessons with badges" },
-    { n: "1", label: t?.numTap || "tap to open SOS" },
+    { n: 8, icon: Languages, label: t?.numLanguages || "languages" },
+    { n: guides, icon: LifeBuoy, label: t?.numGuides || "safety guides" },
+    { n: lessons, icon: Award, label: t?.numLessons || "lessons with badges" },
+    { n: regions, icon: Globe2, label: t?.numRegions || "regions with checked emergency numbers" },
   ];
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) {
+      setRun(true);
+      return undefined;
+    }
+    const io = new window.IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRun(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <section className={`${WRAP} py-8`}>
-      <dl className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 rounded-3xl bg-gradient-to-br from-navy-950 via-violet-950 to-navy-900 px-6 py-8 text-white shadow-[0_20px_50px_-20px_rgba(76,29,149,0.6)]">
-        {stats.map((s, i) => (
-          <div key={s.label} className={`text-center ${i > 0 ? "lg:border-s lg:border-white/10" : ""}`}>
-            <dt className="sr-only">{s.label}</dt>
-            <dd className="text-4xl sm:text-5xl font-extrabold tabular-nums bg-gradient-to-b from-white to-violet-200 bg-clip-text text-transparent">
-              {s.n}
+    <section ref={ref} className="relative my-6 overflow-hidden bg-gradient-to-br from-violet-900 via-navy-950 to-fuchsia-950 text-white">
+      <div aria-hidden="true" className="absolute -top-24 start-[10%] w-80 h-80 rounded-full bg-pink-500/25 blur-3xl" />
+      <div aria-hidden="true" className="absolute -bottom-24 end-[8%] w-96 h-96 rounded-full bg-sky-500/20 blur-3xl" />
+      <div aria-hidden="true" className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
+      <dl className={`${WRAP} relative grid grid-cols-2 lg:grid-cols-4 gap-y-10 py-14 sm:py-16`}>
+        {stats.map(({ n, icon: Icon, label }) => (
+          <div key={label} className="flex flex-col items-center text-center px-2">
+            <Icon className="w-9 h-9 text-white/90" strokeWidth={1.4} aria-hidden="true" />
+            <dd className="mt-4 text-4xl sm:text-5xl font-extrabold tabular-nums">
+              <CountUp to={n} run={run} />
             </dd>
-            <dd className="mt-1 text-sm text-violet-200">{s.label}</dd>
+            <dt className="mt-2 text-sm sm:text-base text-violet-100/90 max-w-[14rem]">{label}</dt>
           </div>
         ))}
       </dl>
@@ -137,10 +190,17 @@ export function SaferEveningStory() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-pink-600 dark:text-pink-300">{t?.storyEyebrow || "How it helps"}</p>
         <h2 className="mt-2 text-3xl font-bold text-navy-900 dark:text-white">{t?.storyTitle || "A safer evening, in 4 steps"}</h2>
       </div>
-      <ol className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <span aria-hidden="true" className="hidden lg:block absolute top-7 start-[12%] end-[12%] border-t-2 border-dashed border-violet-200 dark:border-white/15" />
+      <Reveal as="ol" className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <span
+          aria-hidden="true"
+          className="hidden lg:block absolute top-11 start-[12%] end-[12%] border-t-2 border-dashed border-violet-200 dark:border-white/15 origin-left rtl:origin-right motion-safe:scale-x-0 motion-safe:transition-transform motion-safe:duration-[1400ms] motion-safe:delay-300 [.hs-shown_&]:scale-x-100"
+        />
         {steps.map(({ icon: Icon, tone, title, text, to }, i) => (
-          <li key={title} className="relative text-center">
+          <li
+            key={title}
+            style={{ transitionDelay: `${200 + i * 250}ms` }}
+            className="relative text-center motion-safe:opacity-0 motion-safe:translate-y-4 motion-safe:transition motion-safe:duration-700 [.hs-shown_&]:opacity-100 [.hs-shown_&]:translate-y-0"
+          >
             <Link to={to} className="group block rounded-2xl p-4 hover:bg-white/70 dark:hover:bg-white/5 transition">
               <span className={`relative mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br ${tone} text-white flex items-center justify-center shadow-lg transition group-hover:-translate-y-1`}>
                 <Icon className="w-6 h-6" />
@@ -153,20 +213,19 @@ export function SaferEveningStory() {
             </Link>
           </li>
         ))}
-      </ol>
+      </Reveal>
     </section>
   );
 }
 
 /**
- * Calm ending before the footer: "You're not alone", the numbers for the
- * user's country, and every other country folded away until asked for.
+ * Calm ending before the footer: "You're not alone" and the numbers for the
+ * user's country. Everything else is one tap away in Safety Guides.
  */
 export function ClosingBand() {
-  const { t, regions = [], regionId, currentRegion } = useRegion() || {};
+  const { t, regionId, currentRegion } = useRegion() || {};
   const mine = REGION_EMERGENCY[regionId] || [];
   const lines = (SUPPORT_LINES[regionId] || SUPPORT_LINES.intl || []).slice(0, 2);
-  const others = regions.filter((r) => r.id !== regionId);
   return (
     <section className={`${WRAP} pt-6 pb-14`}>
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-pink-50 via-violet-50 to-sky-50 dark:from-violet-950/60 dark:via-navy-950 dark:to-pink-950/40 ring-1 ring-violet-100 dark:ring-white/10 px-6 py-8 sm:px-10 sm:py-10 shadow-[0_20px_50px_-25px_rgba(91,33,182,0.35)]">
@@ -210,27 +269,13 @@ export function ClosingBand() {
                 </ul>
               </div>
             )}
-            {others.length > 0 && (
-              <details className="group border-t border-violet-100 dark:border-white/10 pt-3">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-navy-900 dark:text-white [&::-webkit-details-marker]:hidden">
-                  {t?.numOtherRegions || "Numbers for other countries"}
-                  <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-                </summary>
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2 max-h-72 overflow-y-auto pe-1">
-                  {others.map((region) => (
-                    <li key={region.id} className="rounded-xl bg-slate-50 dark:bg-white/5 p-3 flex flex-col gap-2">
-                      <p className="text-sm font-bold text-navy-900 dark:text-white">{region.label}</p>
-                      <EmergencyButtons t={t} numbers={REGION_EMERGENCY[region.id] || []} size="sm" />
-                      <ul className="flex flex-col gap-1">
-                        {(SUPPORT_LINES[region.id] || []).map((line) => (
-                          <SupportLine key={line.name} t={t} line={line} compact />
-                        ))}
-                      </ul>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
+            <Link
+              to="/resources?numbers=1"
+              className="flex items-center justify-between gap-2 border-t border-violet-100 dark:border-white/10 pt-3 text-sm font-semibold text-navy-900 dark:text-white hover:text-violet-700 dark:hover:text-violet-300"
+            >
+              {t?.closeAllNumbers || "All numbers and helplines, other countries too"}
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+            </Link>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {t?.numChecked || "Numbers checked against official sources in December 2026. HerShield does not place calls for you."}
             </p>

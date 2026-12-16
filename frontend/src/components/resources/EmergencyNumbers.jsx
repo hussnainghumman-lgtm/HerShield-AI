@@ -115,7 +115,7 @@ export default function EmergencyNumbers() {
   const others = regions.filter((r) => r.id !== regionId);
 
   return (
-    <section aria-labelledby="numbers-title" className="rounded-[28px] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-slate-900/80 backdrop-blur p-6 sm:p-8 flex flex-col gap-6">
+    <section id="numbers" aria-labelledby="numbers-title" className="scroll-mt-28 rounded-[28px] border border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-slate-900/80 backdrop-blur p-6 sm:p-8 flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="numbers-title" className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-navy-900 dark:text-white">

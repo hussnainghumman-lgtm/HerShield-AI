@@ -1179,3 +1179,27 @@ test("lesson help box uses the police/emergency number for each region", async (
   const { DANGER_NUMBER } = await import("../frontend/src/data/supportLines.js");
   assert.deepEqual(DANGER_NUMBER, { "eu-de": "112", eu: "112", uk: "999", "us-ca": "911", in: "112", pk: "15", intl: null });
 });
+
+test("every Safety Resources guide has 'why' and 'if it's happening' text in all 8 languages", async () => {
+  const { GUIDE_EXTRAS, GUIDE_LESSON } = await import("../frontend/src/data/guideExtras.js");
+  const { SAFETY_RESOURCES, EDUCATION_MODULES } = await import("../frontend/src/data/mockData.js");
+  const langs = ["en", "de", "fr", "es", "ar", "ur", "hi", "zh"];
+  for (const res of SAFETY_RESOURCES) {
+    assert.ok(EDUCATION_MODULES.some((m) => m.id === GUIDE_LESSON[res.id]), `${res.id} links to a real lesson`);
+    for (const lang of langs) {
+      const extra = GUIDE_EXTRAS[lang][res.id];
+      assert.ok(extra?.why?.length > 20, `${lang} ${res.id} why`);
+      assert.equal(extra.now.length, GUIDE_EXTRAS.en[res.id].now.length, `${lang} ${res.id} now steps`);
+    }
+  }
+});
+
+test("every region has emergency numbers in the numbers section (except International)", async () => {
+  const { REGION_EMERGENCY } = await import("../frontend/src/data/supportLines.js");
+  const { EMERGENCY_REGIONS } = await import("../frontend/src/data/mockData.js");
+  for (const region of EMERGENCY_REGIONS) {
+    assert.ok(Array.isArray(REGION_EMERGENCY[region.id]), region.id);
+    if (region.id !== "intl") assert.ok(REGION_EMERGENCY[region.id].length > 0, region.id);
+  }
+  assert.deepEqual(REGION_EMERGENCY.pk.map((n) => n.tel), ["15", "1122"]);
+});

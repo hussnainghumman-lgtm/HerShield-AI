@@ -104,6 +104,27 @@ export const DANGER_NUMBER = {
   intl: null,
 };
 
+// Emergency numbers per region for the Safety Resources numbers section.
+// kind is translated: emergency / police / rescue (ambulance & fire).
+export const REGION_EMERGENCY = {
+  "eu-de": [
+    { kind: "emergency", tel: "112" },
+    { kind: "police", tel: "110" },
+  ],
+  eu: [{ kind: "emergency", tel: "112" }],
+  uk: [
+    { kind: "emergency", tel: "999" },
+    { kind: "emergency", tel: "112" },
+  ],
+  "us-ca": [{ kind: "emergency", tel: "911" }],
+  in: [{ kind: "emergency", tel: "112" }],
+  pk: [
+    { kind: "police", tel: "15" },
+    { kind: "rescue", tel: "1122" },
+  ],
+  intl: [],
+};
+
 // Official pages on equality and rights, for lessons that touch on the law.
 export const RIGHTS_SOURCES = {
   "eu-de": { name: "Antidiskriminierungsstelle des Bundes", url: "https://www.antidiskriminierungsstelle.de" },

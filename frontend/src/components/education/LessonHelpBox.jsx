@@ -8,7 +8,7 @@ import InfoDialog from "../cards/InfoDialog";
 
 const fill = (tpl, vars) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 
-function EmergencyLine({ t, number }) {
+export function EmergencyLine({ t, number }) {
   if (!number) {
     return (
       <p className="flex items-center gap-2 text-sm font-semibold text-red-700 dark:text-red-300">

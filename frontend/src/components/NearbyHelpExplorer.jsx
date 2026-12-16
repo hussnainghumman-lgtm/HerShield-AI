@@ -26,6 +26,10 @@ import {
   Square,
   Trash2,
   X,
+  Shield,
+  Cross,
+  Pill,
+  HeartHandshake,
 } from "lucide-react";
 
 import "leaflet/dist/leaflet.css";
@@ -1272,37 +1276,69 @@ export default function NearbyHelpExplorer({ compact = false }) {
     </div>
   );
 
+  // Homepage quick buttons: pick a kind of place and search near you.
+  const quickFind = (categoryId) => {
+    setSelectedCategory(categoryId);
+    if (location) {
+      setExpanded(true);
+    } else {
+      getMyLocation();
+    }
+  };
+  const quickCategories = [
+    { id: "police", label: t?.catPolice || "Police Stations", icon: Shield, cls: "text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100 dark:text-blue-200 dark:bg-blue-500/10 dark:border-blue-400/30 dark:hover:bg-blue-500/20" },
+    { id: "hospital", label: t?.catHospital || "Hospitals", icon: Cross, cls: "text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100 dark:text-rose-200 dark:bg-rose-500/10 dark:border-rose-400/30 dark:hover:bg-rose-500/20" },
+    { id: "pharmacy", label: t?.catPharmacy || "Pharmacies", icon: Pill, cls: "text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100 dark:text-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-400/30 dark:hover:bg-emerald-500/20" },
+    { id: "women_support", label: t?.catWomenSupport || "Women's Support", icon: HeartHandshake, cls: "text-fuchsia-700 bg-fuchsia-50 border-fuchsia-200 hover:bg-fuchsia-100 dark:text-fuchsia-200 dark:bg-fuchsia-500/10 dark:border-fuchsia-400/30 dark:hover:bg-fuchsia-500/20" },
+  ];
+
   if (!compact) {
     return explorerBody;
   }
 
   return (
-    <div className="my-4 rounded-2xl border border-sky-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-      <div className="relative overflow-hidden px-5 py-5 bg-gradient-to-br from-white via-sky-50/70 to-teal-50 text-navy-900 dark:from-navy-950 dark:via-navy-900 dark:to-brand-900 dark:text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="my-4 rounded-2xl border border-sky-200/80 dark:border-sky-400/25 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div className="relative overflow-hidden px-6 py-6 sm:px-8 sm:py-7 bg-gradient-to-br from-white via-sky-50/70 to-teal-50 text-navy-900 dark:from-slate-900 dark:via-navy-950 dark:to-sky-950/60 dark:text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <img
           src={locationPillarImg}
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-80 hidden dark:block"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-80 hidden"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 hidden dark:block bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+          className="absolute inset-0 hidden bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
         />
-        <div className="relative z-10 flex items-start sm:items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-sky-600 text-white shadow-md shadow-sky-500/25 dark:shadow-none dark:bg-white/15 dark:backdrop-blur-md dark:border dark:border-white/20 dark:text-brand-200 flex items-center justify-center shrink-0">
-            <MapPin className="w-5 h-5" />
+        <div className="relative z-10 flex items-start gap-4">
+          <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-sky-600 text-white shadow-md shadow-sky-500/25 dark:shadow-sky-900/40 flex items-center justify-center shrink-0">
+            <MapPin className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-navy-900 dark:text-white">
+            <h2 className="text-xl sm:text-2xl tracking-tight font-bold text-navy-900 dark:text-white">
               {t?.locCardTitle || "Location & Nearby Help"}
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-200 mt-0.5">
+            <p className="text-sm text-slate-600 dark:text-slate-200 mt-1 max-w-xl">
               {t?.locCardDesc ||
                 "Find nearby police stations, hospitals, pharmacies, shelters, and women-only stays with live walking routes and 30-minute Live Share links."}
             </p>
+            <div className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+              {quickCategories.map(({ id, label, icon: CatIcon, cls }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => quickFind(id)}
+                  disabled={loading}
+                  className={`inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-3.5 py-2 rounded-full border text-xs sm:text-sm font-semibold transition hover:-translate-y-0.5 disabled:opacity-60 ${cls} ${
+                    expanded && selectedCategory === id ? "ring-2 ring-offset-1 ring-sky-400 dark:ring-offset-navy-950" : ""
+                  }`}
+                >
+                  <CatIcon className="w-4 h-4" />
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -1312,7 +1348,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
               type="button"
               onClick={getMyLocation}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white text-xs font-bold whitespace-nowrap shadow-sm transition"
+              className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white text-sm font-bold whitespace-nowrap shadow-md shadow-rose-500/25 transition"
             >
               <Navigation className="w-3.5 h-3.5" />
               {loading

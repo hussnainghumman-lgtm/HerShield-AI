@@ -36,6 +36,10 @@ export default {
         },
       },
       keyframes: {
+        "sos-ring": {
+          "0%": { transform: "scale(1)", opacity: "0.8" },
+          "100%": { transform: "scale(1.18)", opacity: "0" },
+        },
         float: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-8px)" },
@@ -90,6 +94,7 @@ export default {
         },
       },
       animation: {
+        "sos-ring": "sos-ring 1.8s ease-out infinite",
         float: "float 5s ease-in-out infinite",
         "chat-in": "chat-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both",
         "msg-in": "msg-in 260ms ease-out both",

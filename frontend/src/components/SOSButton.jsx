@@ -481,7 +481,7 @@ export default function SOSButton({
   const firstName = (name) => (name || "").trim().split(/\s+/)[0] || "Contact";
 
   // On the page (not the pop-up) the bar is light by day and dark at night.
-  const day = !inModal;
+  const day = !inModal; // on the page: bigger and light by day
   const dk = (lightCls, darkOnly) => (day ? `${lightCls} ${darkOnly}` : darkOnly.replace(/dark:/g, ""));
 
   return (
@@ -494,26 +494,26 @@ export default function SOSButton({
         className={inModal ? "border-brand-300/30 shadow-2xl" : "my-4 border-red-400/30"}
       >
         {/* Main SOS Bar */}
-        <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${day ? "px-6 py-6 sm:px-8 sm:py-7" : "px-5 py-4"}`}>
           <div className="flex items-start sm:items-center gap-3.5">
             <div
-              className={`w-11 h-11 rounded-xl text-white flex items-center justify-center shrink-0 shadow-lg border ${
+              className={`${day ? "w-11 h-11 sm:w-14 sm:h-14 rounded-2xl" : "w-11 h-11 rounded-xl"} text-white flex items-center justify-center shrink-0 shadow-lg border ${
                 !authLoading && !user
                   ? "bg-brand-600/90 border-brand-300/40 shadow-brand-700/30"
                   : "bg-red-600 border-red-400/40 shadow-red-600/30"
               }`}
             >
               {!authLoading && !user ? (
-                <Lock className="w-5 h-5" />
+                <Lock className={day ? "w-7 h-7" : "w-5 h-5"} />
               ) : (
-                <ShieldAlert className="w-5 h-5" />
+                <ShieldAlert className={day ? "w-7 h-7" : "w-5 h-5"} />
               )}
             </div>
             <div>
-              <h2 className={`text-base font-bold ${dk("text-navy-900", "dark:text-white")}`}>
+              <h2 className={`${day ? "text-xl sm:text-2xl tracking-tight" : "text-base"} font-bold ${dk("text-navy-900", "dark:text-white")}`}>
                 {t?.sosTitle || "Emergency SOS"}
               </h2>
-              <p className={`text-xs mt-0.5 max-w-xl ${dk("text-slate-600", "dark:text-slate-200")}`}>
+              <p className={`${day ? "text-sm mt-1" : "text-xs mt-0.5"} max-w-xl ${dk("text-slate-600", "dark:text-slate-200")}`}>
                 {!authLoading && !user
                   ? t?.sosGuestLockedDesc ||
                     "Sign in or create a free account to unlock SOS alerts, one-tap trusted contact calling, Fake Call, and 30-minute live location sharing."
@@ -551,9 +551,12 @@ export default function SOSButton({
                   <button
                     type="button"
                     onClick={handleActivateSos}
-                    className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 border border-red-400/40 text-white text-sm font-bold shadow-lg shadow-red-600/25 whitespace-nowrap transition focus:outline-none focus:ring-2 focus:ring-red-400"
+                    className={`relative rounded-full bg-red-600 hover:bg-red-500 border border-red-400/40 text-white font-bold shadow-lg shadow-red-600/30 whitespace-nowrap transition focus:outline-none focus:ring-2 focus:ring-red-400 ${day ? "px-8 py-4 text-base hover:scale-[1.03]" : "px-5 py-2.5 text-sm rounded-xl"}`}
                   >
-                    {t?.sosBtnActivate || "SOS — I Need Help"}
+                    {day && (
+                      <span aria-hidden="true" className="absolute -inset-1 rounded-full border-2 border-red-400/70 motion-safe:animate-sos-ring pointer-events-none" />
+                    )}
+                    <span className="relative">{t?.sosBtnActivate || "SOS — I Need Help"}</span>
                   </button>
                 ) : (
                   <button
@@ -570,14 +573,14 @@ export default function SOSButton({
               <>
                 <Link
                   to="/login"
-                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl backdrop-blur-md border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-violet-50 border-violet-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/25 dark:text-white")}`}
+                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl backdrop-blur-md border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-violet-50 border-violet-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/25 dark:text-white")} ${day ? "sm:px-5 sm:py-3 sm:text-sm" : ""}`}
                 >
                   <LogIn className="w-3.5 h-3.5 shrink-0" />
                   {t?.login || "Log In"}
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 border border-brand-400/40 text-white text-xs font-bold whitespace-nowrap shadow-md transition"
+                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 border border-brand-400/40 text-white text-xs font-bold whitespace-nowrap shadow-md transition ${day ? "sm:px-5 sm:py-3 sm:text-sm" : ""}`}
                 >
                   {t?.createFreeAccount || "Create Free Account"}
                 </Link>
@@ -589,7 +592,7 @@ export default function SOSButton({
         {/* Always-visible highlighted emergency call bar when drawer is closed or signed out */}
         {(!active || !user) && (
           <div className={`px-5 py-3 border-t backdrop-blur-md ${dk("border-rose-100 bg-white/60", "dark:border-white/15 dark:bg-navy-950/45")}`}>
-            <ImmediateDangerCallout />
+            <ImmediateDangerCallout size={day ? "large" : "normal"} />
           </div>
         )}
 

@@ -28,7 +28,7 @@ export default function ModuleArtworkCard({
     <Component
       className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br shadow-md ${
         lightInDay
-          ? "border-rose-200/80 from-white via-rose-50/70 to-violet-50 text-navy-900 dark:border-brand-400/20 dark:from-navy-950 dark:via-navy-900 dark:to-brand-950 dark:text-white"
+          ? "border-rose-200/80 from-white via-rose-50/70 to-violet-50 text-navy-900 dark:border-rose-400/25 dark:from-slate-900 dark:via-navy-950 dark:to-rose-950/60 dark:text-white"
           : "border-brand-300/20 dark:border-brand-400/20 from-navy-950 via-navy-900 to-brand-950 text-white"
       } ${
         interactive
@@ -48,7 +48,7 @@ export default function ModuleArtworkCard({
         referrerPolicy="no-referrer"
         loading="lazy"
         className={`absolute inset-0 h-full w-full object-cover ${imagePosition} ${imageOpacity} ${
-          lightInDay ? "hidden dark:block" : ""
+          lightInDay ? "hidden" : ""
         } ${
           interactive
             ? "group-hover:scale-105 group-hover:opacity-90 transition-all duration-500 ease-out"
@@ -57,13 +57,13 @@ export default function ModuleArtworkCard({
       />
       <div
         aria-hidden="true"
-        className={`absolute inset-0 ${scrimClass} ${lightInDay ? "hidden dark:block" : ""} ${
+        className={`absolute inset-0 ${scrimClass} ${lightInDay ? "hidden" : ""} ${
           printable ? "print:hidden" : ""
         }`}
       />
       <div
         aria-hidden="true"
-        className={`absolute inset-0 bg-gradient-to-tr from-brand-800/30 via-transparent to-brand-400/15 pointer-events-none ${lightInDay ? "hidden dark:block" : ""} ${
+        className={`absolute inset-0 bg-gradient-to-tr from-brand-800/30 via-transparent to-brand-400/15 pointer-events-none ${lightInDay ? "hidden" : ""} ${
           printable ? "print:hidden" : ""
         }`}
       />

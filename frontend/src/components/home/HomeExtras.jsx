@@ -165,7 +165,13 @@ export function YourSpace() {
 
   return (
     <div className={`${CARD} p-5`}>
-      <h2 className="text-lg font-bold text-navy-900 dark:text-white mb-3">{t?.spaceTitle || "Your space"}</h2>
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <h2 className="text-lg font-bold text-navy-900 dark:text-white">{t?.spaceTitle || "Your space"}</h2>
+        <Link to="/dashboard" className="inline-flex items-center gap-1 text-xs font-semibold text-violet-700 dark:text-violet-300 hover:underline">
+          {t?.spaceOpenDashboard || "Open dashboard"}
+          <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+        </Link>
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {tiles.map(({ to, icon: Icon, tone, label, value, warn }) => (
           <Link

@@ -712,34 +712,6 @@ export default function SOSButton({
             {/* On phones the emergency numbers come first */}
             <ImmediateDangerCallout className="sm:hidden" />
 
-            {confirmEnd && (
-              <div role="alertdialog" aria-live="assertive" className="rounded-2xl border border-rose-200 dark:border-rose-400/30 bg-white dark:bg-slate-900 shadow-lg p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
-                <p className="flex-1 text-sm">
-                  <b className="font-bold">{t?.sosEndConfirmTitle || "End SOS?"}</b>{" "}
-                  <span className="text-slate-600 dark:text-slate-300">
-                    {t?.sosEndConfirmText || "Your contacts will stop seeing your live location."}
-                  </span>
-                </p>
-                <div className="flex gap-2 shrink-0">
-                  <button
-                    type="button"
-                    autoFocus
-                    onClick={() => setConfirmEnd(false)}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
-                  >
-                    {t?.sosKeepSharing || "Keep sharing"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleEndSos}
-                    className="px-4 py-2 rounded-xl border border-rose-300 dark:border-rose-400/40 text-rose-700 dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-bold"
-                  >
-                    {t?.sosYesEnd || "Yes, end SOS"}
-                  </button>
-                </div>
-              </div>
-            )}
-
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -1073,6 +1045,56 @@ export default function SOSButton({
             </div>
 
             <ImmediateDangerCallout className="hidden sm:flex" size={day ? "large" : "normal"} />
+          </div>
+        )}
+        {/* End SOS check: covers the screen so it cannot be missed */}
+        {confirmEnd && (
+          <div
+            className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-navy-950/45 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setConfirmEnd(false);
+            }}
+          >
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="sos-end-title"
+              aria-describedby="sos-end-text"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  setConfirmEnd(false);
+                }
+              }}
+              className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 text-navy-900 dark:text-white ring-1 ring-rose-200 dark:ring-rose-400/30 shadow-2xl p-6 text-center motion-safe:animate-badge-pop"
+            >
+              <div className="mx-auto w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center justify-center">
+                <ShieldAlert className="w-7 h-7" />
+              </div>
+              <h3 id="sos-end-title" className="mt-4 text-xl font-bold">
+                {t?.sosEndConfirmTitle || "End SOS?"}
+              </h3>
+              <p id="sos-end-text" className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                {t?.sosEndConfirmText || "Your contacts will stop seeing your live location."}
+              </p>
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => setConfirmEnd(false)}
+                  className="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-md shadow-emerald-600/25 transition"
+                >
+                  {t?.sosKeepSharing || "Keep sharing"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleEndSos}
+                  className="px-4 py-3 rounded-xl border-2 border-rose-300 dark:border-rose-400/50 text-rose-700 dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-sm font-bold transition"
+                >
+                  {t?.sosYesEnd || "Yes, end SOS"}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </ModuleArtworkCard>

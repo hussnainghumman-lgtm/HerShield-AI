@@ -10,6 +10,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import GlobalSosLauncher from "./components/GlobalSosLauncher";
+import SosLiveKeeper from "./components/SosLiveKeeper";
 import ChatWidget from "./components/assistant/ChatWidget";
 import { ChatProvider } from "./context/ChatContext";
 
@@ -125,6 +126,7 @@ function AppShell() {
       </main>
 
       {!isDecoyMode && <ChatWidget />}
+      <SosLiveKeeper />
       {!isDecoyMode && <GlobalSosLauncher />}
       {!isDecoyMode && <Footer />}
     </div>

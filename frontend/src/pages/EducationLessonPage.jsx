@@ -122,7 +122,8 @@ function Lesson({ moduleId }) {
       </header>
 
       <div className="flex flex-wrap gap-6 items-start">
-        <section className="flex-[999_1_560px] min-w-0 flex flex-col overflow-hidden rounded-[28px] border border-slate-200/70 dark:border-white/10 bg-white dark:bg-slate-900">
+        <div className="flex-[999_1_560px] min-w-0 flex flex-col gap-6">
+        <section className="min-w-0 flex flex-col overflow-hidden rounded-[28px] border border-slate-200/70 dark:border-white/10 bg-white dark:bg-slate-900">
           <div className={`relative h-48 sm:h-56 flex items-center justify-center bg-gradient-to-br ${style.hero}`}>
             <span aria-hidden="true" className="absolute w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-white/60 dark:bg-white/5" />
             <span key={step} className="relative motion-safe:animate-msg-in">
@@ -191,6 +192,12 @@ function Lesson({ moduleId }) {
             </div>
           </div>
         </section>
+
+          {/* Laptop: help sits under the lesson, where there is free space. */}
+          <div className="hidden lg:block">
+            <LessonHelpBox lessonId={mod.id} />
+          </div>
+        </div>
 
         <div className="flex-[1_1_340px] min-w-0 flex flex-col gap-6">
           {quiz && (
@@ -284,7 +291,10 @@ function Lesson({ moduleId }) {
             )}
           </section>
 
-          <LessonHelpBox lessonId={mod.id} />
+          {/* Phone / tablet: help comes last, after the quiz and badge. */}
+          <div className="lg:hidden">
+            <LessonHelpBox lessonId={mod.id} />
+          </div>
         </div>
       </div>
     </div>

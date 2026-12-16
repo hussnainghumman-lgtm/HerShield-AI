@@ -10,15 +10,25 @@ import {
   X,
   WifiOff,
   PhoneCall,
+  Users,
+  ShieldAlert,
 } from "lucide-react";
 
 import DashboardLayout from "../components/DashboardLayout";
 import { contactsService } from "../services/contactsService";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
-import { contactsPillarImg, CARD_POSITIONS } from "../assets/pillarImages";
-import ModuleArtworkCard from "../components/ModuleArtworkCard";
 import { extractDialablePhone } from "../utils/phoneUtils";
+
+const CARD =
+  "rounded-2xl bg-white dark:bg-slate-900/90 ring-1 ring-violet-100 dark:ring-white/10 shadow-[0_10px_30px_-12px_rgba(91,33,182,0.35)] dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]";
+const INPUT =
+  "w-full px-3.5 py-2.5 rounded-xl border border-violet-200 dark:border-white/15 bg-white dark:bg-navy-950/60 text-sm text-navy-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-400 disabled:opacity-60";
+const LABEL = "block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1";
+const ICON_BTN =
+  "p-2 rounded-lg border border-violet-200 dark:border-white/15 bg-white dark:bg-white/5 text-slate-600 dark:text-slate-200 hover:bg-violet-50 dark:hover:bg-white/10 disabled:opacity-40 transition";
+const initialsOf = (name) =>
+  (name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("") || "?";
 
 const emptyForm = {
   name: "",
@@ -214,10 +224,11 @@ export default function EmergencyContactsPage() {
         t?.contactsPageSubtitle ||
         "Organize your trusted support circle so you can alert them quickly during an SOS check-in."
       }
-      headerImage={contactsPillarImg}
+      headerIcon={Users}
+      headerTone="teal"
     >
       <div className="space-y-6">
-        <div className="bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 rounded-2xl p-4 flex items-start gap-3 text-sm text-navy-800 dark:text-slate-200">
+        <div className="rounded-2xl bg-violet-50/80 dark:bg-white/5 ring-1 ring-violet-100 dark:ring-white/10 p-4 flex items-start gap-3 text-sm text-navy-800 dark:text-slate-200">
           <Info className="w-5 h-5 text-brand-700 dark:text-brand-300 shrink-0 mt-0.5" />
           <p>
             <strong>{t?.safetyNoticePrefix || "Safety Notice:"}</strong>{" "}
@@ -243,11 +254,11 @@ export default function EmergencyContactsPage() {
         )}
 
         {testBanner && (
-          <div className="bg-navy-900 text-white rounded-2xl p-4 text-sm flex items-center justify-between gap-4">
+          <div className="rounded-2xl bg-sky-50 dark:bg-sky-500/10 ring-1 ring-sky-200 dark:ring-sky-400/30 text-sky-900 dark:text-sky-100 p-4 text-sm flex items-center justify-between gap-4">
             <span>{testBanner}</span>
             <button
               onClick={() => setTestBanner("")}
-              className="text-xs px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25"
+              className="text-xs font-semibold px-3 py-1 rounded-lg bg-white dark:bg-white/10 ring-1 ring-sky-200 dark:ring-white/15 hover:bg-sky-100"
             >
               {t?.aiDismiss || "Dismiss"}
             </button>
@@ -256,22 +267,19 @@ export default function EmergencyContactsPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Add or Edit Contact Form */}
-          <ModuleArtworkCard
-            image={contactsPillarImg}
-            imagePosition="object-center"
-            scrimVariant="deep"
-            className="lg:col-span-5 p-6 h-fit"
-          >
+          <div className={`${CARD} lg:col-span-5 p-6 h-fit`}>
             <form onSubmit={handleAdd} className="space-y-4">
-              <h2 className="font-bold text-lg text-white flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-brand-200" />
+              <h2 className="font-bold text-lg text-navy-900 dark:text-white flex items-center gap-2">
+                <span className="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-200 flex items-center justify-center">
+                  <UserPlus className="w-5 h-5" />
+                </span>
                 {editingId
                   ? t?.contactsEditTitle || "Edit Trusted Contact"
                   : t?.contactsAddTitle || "Add Trusted Contact"}
               </h2>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1">
+                <label className={LABEL}>
                   {t?.contactsFullName || "Full Name *"}
                 </label>
                 <input
@@ -283,12 +291,12 @@ export default function EmergencyContactsPage() {
                     setForm({ ...form, name: e.target.value })
                   }
                   placeholder="Sarah Jenkins"
-                  className="w-full px-3 py-2 rounded-xl border border-white/20 bg-navy-950/75 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 disabled:opacity-60"
+                  className={INPUT}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1">
+                <label className={LABEL}>
                   {t?.contactsRelationship || "Relationship *"}
                 </label>
                 <input
@@ -300,12 +308,12 @@ export default function EmergencyContactsPage() {
                     setForm({ ...form, relationship: e.target.value })
                   }
                   placeholder="Sister, Friend..."
-                  className="w-full px-3 py-2 rounded-xl border border-white/20 bg-navy-950/75 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 disabled:opacity-60"
+                  className={INPUT}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1">
+                <label className={LABEL}>
                   {t?.contactsPhone || "Phone Number"}
                 </label>
                 <input
@@ -316,15 +324,15 @@ export default function EmergencyContactsPage() {
                     setForm({ ...form, phoneNote: e.target.value })
                   }
                   placeholder="+1 (555) 000-0000"
-                  className="w-full px-3 py-2 rounded-xl border border-white/20 bg-navy-950/75 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 disabled:opacity-60"
+                  className={INPUT}
                 />
-                <p className="text-[11px] text-slate-300 mt-1">
-                  Enables one-tap Call, SMS, and WhatsApp in Emergency SOS.
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                  {t?.contactsPhoneHint || "Enables one-tap Call, SMS, and WhatsApp in Emergency SOS."}
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1">
+                <label className={LABEL}>
                   {t?.emailLabel || "Email"}
                 </label>
                 <input
@@ -335,11 +343,11 @@ export default function EmergencyContactsPage() {
                     setForm({ ...form, email: e.target.value })
                   }
                   placeholder="contact@example.com"
-                  className="w-full px-3 py-2 rounded-xl border border-white/20 bg-navy-950/75 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 disabled:opacity-60"
+                  className={INPUT}
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
                 <input
                   type="checkbox"
                   disabled={isOffline}
@@ -347,7 +355,7 @@ export default function EmergencyContactsPage() {
                   onChange={(e) =>
                     setForm({ ...form, isPrimary: e.target.checked })
                   }
-                  className="rounded text-brand-500 focus:ring-brand-400"
+                  className="w-4 h-4 rounded accent-violet-600"
                 />
                 {t?.contactsSetPrimary || "Set as primary trusted contact"}
               </label>
@@ -355,7 +363,7 @@ export default function EmergencyContactsPage() {
               <button
                 type="submit"
                 disabled={saving || loadingContacts || isOffline}
-                className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white text-sm font-semibold shadow-sm transition"
+                className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white text-sm font-bold shadow-md shadow-violet-500/25 transition"
               >
                 {saving
                   ? t?.pcosSaving || "Saving..."
@@ -368,88 +376,85 @@ export default function EmergencyContactsPage() {
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="w-full py-2.5 rounded-xl border border-white/20 bg-white/10 text-white text-sm font-semibold hover:bg-white/20 transition"
+                  className="w-full py-2.5 rounded-xl border border-violet-200 dark:border-white/15 bg-white dark:bg-white/5 text-navy-900 dark:text-white text-sm font-semibold hover:bg-violet-50 dark:hover:bg-white/10 transition"
                 >
                   <X className="w-4 h-4 inline me-1" />
                   {t?.contactsCancelEdit || "Cancel Editing"}
                 </button>
               )}
             </form>
-          </ModuleArtworkCard>
+          </div>
 
           {/* Contact List */}
           <div className="lg:col-span-7 space-y-4">
             {loadingContacts ? (
-              <ModuleArtworkCard
-                image={contactsPillarImg}
-                scrimVariant="deep"
-                className="p-8 text-center"
-              >
-                <p className="text-slate-200 text-sm">
-                  {t?.sosLocating || "Loading..."}
-                </p>
-              </ModuleArtworkCard>
+              <div className={`${CARD} p-8 text-center text-sm text-slate-500 dark:text-slate-300`}>
+                {t?.sosLocating || "Loading..."}
+              </div>
             ) : contacts.length === 0 ? (
-              <ModuleArtworkCard
-                image={contactsPillarImg}
-                scrimVariant="deep"
-                className="p-8 text-center"
-              >
-                <p className="text-slate-200 text-sm">
+              <div className={`${CARD} p-8 text-center space-y-3`}>
+                <span className="mx-auto w-14 h-14 rounded-full bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-200 flex items-center justify-center">
+                  <Users className="w-7 h-7" />
+                </span>
+                <p className="text-sm text-slate-600 dark:text-slate-300 max-w-sm mx-auto">
                   {t?.contactsEmpty ||
                     "No contacts added yet. Use the form to add a trusted person."}
                 </p>
-              </ModuleArtworkCard>
+              </div>
             ) : (
-              contacts.map((contact, index) => (
-                <ModuleArtworkCard
+              contacts.map((contact) => (
+                <div
                   key={contact.id}
-                  image={contactsPillarImg}
-                  imagePosition={CARD_POSITIONS[index % CARD_POSITIONS.length]}
-                  scrimVariant="standard"
-                  interactive
-                  className="p-5"
+                  className={`${CARD} p-5 transition hover:-translate-y-0.5 ${contact.isPrimary ? "ring-2 ring-amber-200 dark:ring-amber-400/40" : ""}`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span className="w-11 h-11 rounded-full bg-gradient-to-br from-pink-200 to-violet-200 dark:from-pink-500/30 dark:to-violet-500/30 text-pink-900 dark:text-pink-100 text-sm font-bold flex items-center justify-center shrink-0">
+                        {initialsOf(contact.name)}
+                      </span>
+                      <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-bold text-base text-white">
+                        <h3 className="font-bold text-base text-navy-900 dark:text-white">
                           {contact.name}
                         </h3>
 
                         {contact.isPrimary && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
-                            <span aria-hidden="true" className="text-white/30">
-                              ·
-                            </span>
-                            <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-200 px-2 py-0.5 text-[11px] font-bold">
+                            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                             {t?.contactsPrimaryBadge || "Primary"}
                           </span>
                         )}
                       </div>
 
-                      <p className="text-sm text-brand-200 font-medium mt-0.5">
+                      <p className="text-sm text-teal-700 dark:text-teal-300 font-semibold mt-0.5">
                         {contact.relationship}
                       </p>
 
                       {contact.phoneNote && (
-                        <p className="text-xs text-slate-200 mt-1 tabular-nums">
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 tabular-nums">
                           {contact.phoneNote}
                         </p>
                       )}
 
                       {contact.email && (
-                        <p className="text-xs text-slate-300">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                           {contact.email}
                         </p>
                       )}
+                      {contact.isPrimary && (
+                        <p className="mt-1 flex items-center gap-1 text-[11px] text-rose-700 dark:text-rose-300">
+                          <ShieldAlert className="w-3 h-3" />
+                          {t?.contactsPrimaryHint || "Ticked first in SOS and shown as Call on the SOS panel."}
+                        </p>
+                      )}
+                      </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-violet-100 dark:border-white/10">
                       {extractDialablePhone(contact.phoneNote) && (
                         <a
                           href={`tel:${extractDialablePhone(contact.phoneNote)}`}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition"
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shadow-sm transition"
                           title={`Call ${contact.name}`}
                         >
                           <PhoneCall className="w-3.5 h-3.5 shrink-0" />
@@ -460,7 +465,7 @@ export default function EmergencyContactsPage() {
                       <button
                         type="button"
                         onClick={() => handleQuickCheckInNotice(contact)}
-                        className="px-3 py-1.5 rounded-lg bg-white/15 backdrop-blur-md border border-white/20 hover:bg-brand-600/80 text-white text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap transition"
+                        className="px-3 py-1.5 rounded-lg border border-violet-200 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-violet-50 dark:hover:bg-white/10 text-violet-800 dark:text-violet-200 text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap transition"
                       >
                         <BellRing className="w-3.5 h-3.5" />
                         {t?.contactsQuickCheckIn || "Quick Check-In"}
@@ -470,7 +475,7 @@ export default function EmergencyContactsPage() {
                         type="button"
                         onClick={() => handleEdit(contact)}
                         disabled={isOffline}
-                        className="p-2 rounded-lg border border-white/20 bg-white/10 backdrop-blur-md text-slate-100 hover:bg-white/20 hover:text-white disabled:opacity-40 transition"
+                        className={ICON_BTN}
                         title={t?.contactsEditTitle || "Edit contact"}
                       >
                         <Pencil className="w-4 h-4" />
@@ -481,7 +486,7 @@ export default function EmergencyContactsPage() {
                           type="button"
                           onClick={() => handlePrimary(contact.id)}
                           disabled={saving || isOffline}
-                          className="p-2 rounded-lg border border-white/20 bg-white/10 backdrop-blur-md text-slate-100 hover:bg-white/20 hover:text-amber-300 disabled:opacity-40 transition"
+                          className={`${ICON_BTN} hover:text-amber-600`}
                           title={t?.contactsSetPrimary || "Make primary"}
                         >
                           <Star className="w-4 h-4" />
@@ -492,7 +497,7 @@ export default function EmergencyContactsPage() {
                         type="button"
                         onClick={() => setDeleteId(contact.id)}
                         disabled={saving || isOffline}
-                        className="p-2 rounded-lg border border-white/20 bg-white/10 backdrop-blur-md text-slate-100 hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200 disabled:opacity-40 transition"
+                        className={`${ICON_BTN} hover:text-rose-600 hover:border-rose-300`}
                         title={t?.contactsYesDelete || "Delete contact"}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -502,8 +507,8 @@ export default function EmergencyContactsPage() {
 
                   {/* Delete Confirmation */}
                   {deleteId === contact.id && (
-                    <div className="mt-4 w-full bg-rose-950/75 backdrop-blur-md border border-rose-400/40 rounded-xl p-4">
-                      <p className="text-sm text-rose-100 font-semibold mb-3">
+                    <div className="mt-4 w-full rounded-xl bg-rose-50 dark:bg-rose-500/10 ring-1 ring-rose-200 dark:ring-rose-400/30 p-4">
+                      <p className="text-sm text-rose-900 dark:text-rose-100 font-semibold mb-3">
                         {t?.contactsDeleteConfirm || "Are you sure you want to delete"}{" "}
                         {contact.name}?
                       </p>
@@ -521,14 +526,14 @@ export default function EmergencyContactsPage() {
                         <button
                           type="button"
                           onClick={() => setDeleteId(null)}
-                          className="px-4 py-2 rounded-lg border border-white/20 bg-white/10 text-white text-xs font-semibold hover:bg-white/20 transition"
+                          className="px-4 py-2 rounded-lg border border-rose-200 dark:border-white/15 bg-white dark:bg-white/5 text-navy-900 dark:text-white text-xs font-semibold hover:bg-rose-50 dark:hover:bg-white/10 transition"
                         >
                           {t?.contactsCancel || "Cancel"}
                         </button>
                       </div>
                     </div>
                   )}
-                </ModuleArtworkCard>
+                </div>
               ))
             )}
           </div>

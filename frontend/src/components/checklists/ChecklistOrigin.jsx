@@ -1,13 +1,6 @@
 import React from "react";
 
-// Where a saved checklist came from, so one shared list stays easy to read.
-export function checklistOrigin(checklist) {
-  if (checklist?.origin) return checklist.origin;
-  const source = String(checklist?.source || "");
-  if (source.startsWith("res-")) return "safety";
-  if (source.startsWith("health-")) return "health";
-  return "assistant";
-}
+import { checklistOrigin } from "./checklistOriginUtil";
 
 const STYLES = {
   safety: "bg-teal-50 text-teal-800 dark:bg-teal-500/15 dark:text-teal-200",

@@ -3,13 +3,19 @@ import { ChevronDown, ListChecks } from "lucide-react";
 import InfoDialog from "../cards/InfoDialog";
 import ChecklistCard from "./ChecklistCard";
 import { checklistProgress } from "../../utils/chatUtils";
-import ChecklistOrigin from "./ChecklistOrigin";
+import { checklistOrigin } from "./checklistOriginUtil";
 
 /**
  * "My checklists" pop-up: a short list (name + progress) so it stays tidy
  * however many are saved. One checklist opens at a time, as the full
  * editable card (tick, edit, add, download, print).
  */
+const GROUPS = [
+  { id: "safety", key: "originSafety", fallback: "Safety", dot: "bg-teal-500", text: "text-teal-800 dark:text-teal-200" },
+  { id: "health", key: "originHealth", fallback: "Health", dot: "bg-pink-500", text: "text-pink-800 dark:text-pink-200" },
+  { id: "assistant", key: "originAssistant", fallback: "AI assistant", dot: "bg-brand-500", text: "text-brand-800 dark:text-brand-200" },
+];
+
 export default function MyChecklistsDialog({ open, onClose, checklists, onChange, onDelete, initialOpenId, isGuest, t }) {
   const [openId, setOpenId] = useState(initialOpenId || null);
   useEffect(() => {
@@ -17,6 +23,10 @@ export default function MyChecklistsDialog({ open, onClose, checklists, onChange
   }, [open, initialOpenId]);
 
   const sorted = [...checklists].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  // One section per place the checklist came from, in a fixed order.
+  const groups = GROUPS.map((g) => ({ ...g, items: sorted.filter((c) => checklistOrigin(c) === g.id) })).filter(
+    (g) => g.items.length > 0
+  );
 
   return (
     <InfoDialog
@@ -37,8 +47,16 @@ export default function MyChecklistsDialog({ open, onClose, checklists, onChange
           {t?.resChecklistsEmpty || "Open a guide and tap “Save as my checklist” to keep your own copy here."}
         </p>
       ) : (
+        <div className="flex flex-col gap-5">
+          {groups.map((group) => (
+          <section key={group.id} aria-labelledby={`lists-${group.id}`} className="flex flex-col gap-2">
+            <h3 id={`lists-${group.id}`} className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wide ${group.text}`}>
+              <span aria-hidden="true" className={`w-2 h-2 rounded-full ${group.dot}`} />
+              {t?.[group.key] || group.fallback}
+              <span className="font-semibold text-slate-400">({group.items.length})</span>
+            </h3>
         <ul className="flex flex-col gap-2">
-          {sorted.map((checklist) => {
+          {group.items.map((checklist) => {
             const { done, total, percent } = checklistProgress(checklist);
             const isOpen = openId === checklist.id;
             return (
@@ -73,7 +91,6 @@ export default function MyChecklistsDialog({ open, onClose, checklists, onChange
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-navy-900 dark:text-white">{checklist.title}</span>
                       <span className="mt-1.5 flex flex-wrap items-center gap-2">
-                        <ChecklistOrigin checklist={checklist} t={t} />
                         <span className="h-1.5 flex-1 max-w-[160px] rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                           <span
                             className={`block h-full rounded-full ${percent === 100 ? "bg-emerald-500" : "bg-brand-500"}`}
@@ -92,6 +109,9 @@ export default function MyChecklistsDialog({ open, onClose, checklists, onChange
             );
           })}
         </ul>
+          </section>
+          ))}
+        </div>
       )}
     </InfoDialog>
   );

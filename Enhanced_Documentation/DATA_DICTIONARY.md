@@ -3,9 +3,8 @@
 **Project:** HerShield AI  
 **Module:** IT505 – Fundamentals of Database Technologies  
 **Document:** Data Dictionary  
-**Version:** 1.0  
-**Date:** 13 December 2026  
-**Status:** Source-code-based documentation; deployment verification pending
+**Version:** 1.1  
+**Date:** 16 December 2026  
 
 ## 1. Purpose
 
@@ -16,9 +15,9 @@ This document supplements [Database_Design.md](Database_Design.md) without repla
 | Tier | Technology | Structures | Persistence |
 |---|---|---|---|
 | 1 | Google Cloud SQL PostgreSQL via Drizzle ORM | `users`, `pcos_logs` | Persistent |
-| 2 | Firebase Authentication and Cloud Firestore | User profiles and trusted contacts | Persistent |
+| 2 | Firebase Authentication and Cloud Firestore | User profiles, trusted contacts, saved checklists and starred chats | Persistent |
 | 3 | Node.js Map | Live location rooms | Volatile |
-| 4 | Browser localStorage | Cached contacts, saved places, preferences and progress | Local device |
+| 4 | Browser localStorage | Cached contacts, saved places, checklists, starred chats, preferences and progress | Local device |
 
 ## 3. Dictionary conventions
 
@@ -116,7 +115,7 @@ Source: `frontend/src/context/AuthContext.jsx`.
 | uid | Document ID (string) | Firebase UID; path, not a stored field required by registration | Profile identity | demo-user-001 |
 | name | string | Registration | Display name | Demo User |
 | email | string | Registration | Account email | demo@example.test |
-| safetyStatus | string | Initially Safe; updated by client | Reported safety status | Safe |
+| safetyStatus | string | Initially Safe; legacy dashboard field (check-in card removed) | Reported safety status | Safe |
 | createdAt | Firestore timestamp | Server timestamp at registration | Profile creation | 2026-12-11T09:00:00Z |
 | lastCheckIn | Firestore timestamp | Added/updated on safety status change | Latest check-in | 2026-12-11T10:00:00Z |
 
@@ -132,7 +131,7 @@ Source: `frontend/src/services/contactsService.js`, `frontend/src/pages/Emergenc
 | uid | Parent path component | Owner scope; not a required stored FK | Parent account | demo-user-001 |
 | name | string | Nonblank in UI | Contact name | Demo Contact |
 | relationship | string | Nonblank in UI | Relationship to user | Friend |
-| phoneNote | string | Optional UI field | Phone/contact note | Example phone note |
+| phoneNote | string | Optional UI field | Phone/contact note; parsed for call and messaging links | Example phone note |
 | email | string | Optional UI field | Contact email | contact@example.test |
 | isPrimary | boolean | UI default false | Primary contact indicator | true |
 | createdAt | Firestore timestamp | Client Date on creation | Contact creation time | 2026-12-11T09:10:00Z |
@@ -204,6 +203,8 @@ The read path filters entries whose coordinates are not finite numbers. This is 
 | hershield_tracker_focus_mode | string | Selected tracker mode |
 | hershield_saved_resources | JSON array of IDs | Saved safety resources |
 | hershield_edu_completed | JSON array of IDs | Completed educational content |
+| hershield_edu_steps | JSON object mapping module IDs to step indices | Furthest lesson step reached |
+| hershield_ai_tour | string (done) | Assistant tour completion flag |
 
 These preference keys are not UID-scoped in their names. Browser storage is not a substitute for server-side authorization or encrypted storage.
 
@@ -242,4 +243,66 @@ Recommended verification (not completed tests): check deployed Firestore rules, 
 - `frontend/src/utils/offlineSafetyStorage.js` — cache fields and sanitization.
 - `frontend/src/context/RegionContext.jsx` and relevant tracker, education and safety resource pages — preference keys.
 
-This dictionary describes application-managed storage visible in the supplied repository. It does not claim to inventory Firebase's internal records, external API provider storage, every transient request payload or deployed database contents. No live database was queried and no application tests were executed for this documentation contribution.
+**Documentation scope:** Application-managed data structures, their meaning and constraints; provider-internal storage and deployment-specific retention are outside this schema.
+
+## 18. Firestore: saved checklists
+
+Path: `users/{uid}/checklists/{checklistId}`. Source: `frontend/src/components/assistant/AssistantChatPanel.jsx`, `frontend/src/services/checklistService.js`, `frontend/src/services/userListStore.js`.
+
+| Field | Type | Meaning / validation | Fictional example |
+|---|---|---|---|
+| id | string | Generated checklist ID, also used as document ID | checklist-demo |
+| title | string | Derived from question; editable | Travel checklist |
+| items | array of maps | Ordered checklist items; initial extraction limited to 40 | See below |
+| items[].text | string | Actionable item text | Pack a charger |
+| items[].done | boolean | Completion tick | false |
+| items[].section | string | Optional group label represented as an empty string when absent | Preparation |
+| createdAt | number | Client Unix epoch milliseconds at creation | 1797379200000 |
+| updatedAt | number | Client Unix epoch milliseconds at last edit | 1797379200000 |
+
+At least two extracted items are required by the assistant's save action. Items can be edited, reordered, added, removed and ticked later. Progress is derived from completed item count divided by total, rounded to a whole percentage; empty checklist gives 0%. Exports use plain text and escaped printable HTML.
+
+## 19. Firestore: starred AI conversations
+
+Path: `users/{uid}/starredChats/{chatId}`. Source: `ChatContext.jsx`, `starredChatService.js`, `chatUtils.js`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| id | string | Conversation ID, stored as document ID and field |
+| title | string | First question-derived title or existing title |
+| messages | array of maps | Last 60 nonempty user/assistant turns |
+| messages[].id | string | Client message identifier |
+| messages[].role | string | user or assistant; transient alert messages excluded |
+| messages[].text | string | Text truncated to 6,000 characters for storage |
+| messages[].followUps | array of strings (optional) | Up to three suggestions |
+| messages[].checks | map (optional) | Item index to Boolean tick state |
+| createdAt | number | Client epoch milliseconds |
+| updatedAt | number | Client epoch milliseconds |
+
+Active conversation messages share React state across the assistant page and widget. Only starred conversations use this saved-chat pathway. Quick Exit resets active state and aborts the stream; it does not delete saved chat or checklist documents.
+
+## 20. Hybrid browser copies and education data
+
+| Storage key | Data structure | Scope |
+|---|---|---|
+| hershield_checklists_{uid or guest} | Array of checklist objects (Section 18) | UID-keyed or guest device |
+| hershield_starredChats_{uid or guest} | Array of saved-chat objects (Section 19) | UID-keyed or guest device |
+| hershield_edu_steps | Map of module ID to zero-based furthest step | Browser-wide |
+| hershield_edu_completed | Array of completed module IDs | Browser-wide |
+| hershield_ai_tour | done flag | Browser-wide |
+
+The hybrid list service writes local data first and attempts a Firestore write when signed in and online. Reads merge records by ID, choosing the remote record on equal or greater updatedAt. Offline writes are not guaranteed to upload later; there is no durable outbox or deletion tombstone, and failed remote deletions can reappear. Guest lists are not automatically migrated on sign-in. Education quiz definitions are static JS data: module ID, question, options (string array), answer (zero-based correct option index) and explanation. The chosen option is transient UI state; completion IDs and furthest-step indices are saved, not an individual answer history.
+
+## 21. Additional data inputs and outputs
+
+| Input | Processing | Destination / output |
+|---|---|---|
+| Region ID and chat history | Whitelisted region instructions, history normalization | Gemini request |
+| Streaming AI reply | Separate visible reply and follow-ups, extract checklist items, detect urgent text client-side | Shared chat state, optional saved documents |
+| Contact phoneNote/email | Parse dialable phone and construct URI | User-initiated call/SMS/email/share |
+| Quiz response | Compare selected option with configured answer | Feedback and browser completion |
+| Checklist changes or starred conversation | Serialize nested objects, local-first save | localStorage and optional Firestore |
+
+Saved checklist and chat text can contain highly sensitive personal information; use explicit saving, minimize retention and protect account access. Education progress is device-scoped, not account-scoped. The relational schema remains unchanged.
+
+Additional sources: `frontend/src/context/ChatContext.jsx`, `frontend/src/services/userListStore.js`, `frontend/src/utils/chatUtils.js`, `frontend/src/utils/checklistExport.js`, `frontend/src/hooks/useEducationProgress.js`, `frontend/src/data/educationQuizzes.js`, `frontend/src/utils/educationUtils.js`, `frontend/src/utils/phoneUtils.js`, `lib/aiChatUtils.js`.

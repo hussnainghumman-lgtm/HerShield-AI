@@ -3,9 +3,8 @@
 **Project:** HerShield AI  
 **Module:** IT505 – Fundamentals of Database Technologies  
 **Document:** Database Normalization  
-**Version:** 1.0  
-**Date:** 13 December 2026  
-**Status:** Source-code-based documentation; deployment verification pending
+**Version:** 1.1  
+**Date:** 16 December 2026  
 
 ## 1. Purpose
 
@@ -167,9 +166,9 @@ The parameter must come from a verified identity in an authorized server-side co
 | Storage | Design approach | Reason and trade-off |
 |---|---|---|
 | PostgreSQL | Relational 3NF | Integrity and structured symptom queries |
-| Firestore | User documents and contact subcollections | Ownership-oriented access; no relational foreign keys |
+| Firestore | User documents, contacts, checklists and starred chats | Ownership-oriented access; no relational foreign keys |
 | Server RAM | Temporary live location rooms | Short-lived location sharing; data is volatile |
-| Browser localStorage | Cached contacts, saved places and preferences | Offline access; copies can become stale |
+| Browser localStorage | Cached contacts, saved places, saved lists and education progress | Offline access; copies can become stale |
 
 Relational normal forms are not directly imposed on document stores, in-memory maps or browser caches. Firebase UID links identity across storage tiers. Email exists in both the Firestore profile and PostgreSQL identity record; this is cross-store duplication, not a violation of the normal form of either SQL table. The relational user is synchronized through an upsert by UID when PCOS data is accessed. Cross-store synchronization is not equivalent to a distributed transaction. Cached contacts may also duplicate Firestore data to support offline use.
 
@@ -179,12 +178,27 @@ Normalization reduces repeated relational identity data, simplifies updates and 
 
 ## 15. Verification and conclusion
 
-The implemented PostgreSQL schema is consistent with 3NF under the documented dependencies. The normalization stages in this document explain the design academically; they do not represent actual development migrations. No application code, database schema or existing documentation has been modified. Live database constraints, deployed security rules and query performance have not been independently tested.
+The implemented PostgreSQL schema is consistent with 3NF under the documented dependencies. The normalization stages in this document explain the design academically; they do not represent actual development migrations. The 16 December update retains the same relational tables, constraints and functional dependencies. The new document collections do not change the relational normal-form assessment.
 
 ### Source references
 
-- [`src/db/schema.ts`](src/db/schema.ts) — implemented relational schema, constraints and relationships.
-- [`src/db/pcosLogs.ts`](src/db/pcosLogs.ts) — identity synchronization and user-scoped queries.
-- [`lib/pcosValidation.js`](lib/pcosValidation.js) — application-level symptom validation.
+- [`src/db/schema.ts`](../src/db/schema.ts) — implemented relational schema, constraints and relationships.
+- [`src/db/pcosLogs.ts`](../src/db/pcosLogs.ts) — identity synchronization and user-scoped queries.
+- [`lib/pcosValidation.js`](../lib/pcosValidation.js) — application-level symptom validation.
 - [`Database_Design.md`](Database_Design.md) — existing architecture and normalization explanation.
 - [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) — companion field definitions.
+
+## 16. Normalization of the expanded polyglot model (16 December)
+
+The new Firestore collections `users/{uid}/checklists/{id}` and `users/{uid}/starredChats/{id}` are document-oriented designs with embedded ordered arrays of checklist items and messages respectively. Each document is retrieved and updated as a whole. Repeated child values are intentional for this access pattern; SQL 1NF is not a requirement for Firestore documents.
+
+| Structure | Design decision | Consequence |
+|---|---|---|
+| Checklist items | Embedded text, done and section fields | Convenient whole-document reads and edits |
+| Starred messages | Embedded bounded conversation array | Convenient reopening, with document-size trade-off |
+| Local copies | Duplicate saved lists per UID or guest | Offline reads; conflict and deletion reconciliation needed |
+| Education | Browser-wide ID list and step map | Device progress without new SQL relations |
+
+If these structures were moved to PostgreSQL in a future redesign, a normalized model might separate CHECKLIST and CHECKLIST_ITEM, CHAT and CHAT_MESSAGE, plus LESSON_PROGRESS (user_id, module_id). These are conceptual alternatives, not existing SQL tables. The current schema still contains only `users` and `pcos_logs`, with 3NF under the stated dependencies. Firebase paths and browser cache keys enforce no SQL referential constraints; authorization and lifecycle management remain separate design concerns.
+
+Sources: `frontend/src/services/userListStore.js`, `frontend/src/context/ChatContext.jsx`, `frontend/src/utils/chatUtils.js`, `frontend/src/hooks/useEducationProgress.js`.

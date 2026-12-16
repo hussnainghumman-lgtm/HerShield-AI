@@ -299,9 +299,9 @@ test("createNearbyCache caches results within TTL and evicts oldest on overflow"
   assert.deepEqual(cache.get(12.0, 22.0, t0 + 100), { places: ["3"] });
 });
 
-test("EMERGENCY_REGIONS covers EU/DE, UK, US/CA, Pakistan, and International", () => {
+test("EMERGENCY_REGIONS covers Germany, other EU, UK, US/CA, India, Pakistan, and International", () => {
   const ids = EMERGENCY_REGIONS.map((r) => r.id);
-  assert.deepEqual(ids, ["eu-de", "uk", "us-ca", "pk", "intl"]);
+  assert.deepEqual(ids, ["eu-de", "eu", "uk", "us-ca", "in", "pk", "intl"]);
   for (const region of EMERGENCY_REGIONS) {
     assert.ok(region.label && region.emergency && region.summary && region.note);
   }
@@ -629,7 +629,7 @@ test("Complete 8-language UI & content localization covers voice, print report, 
     assert.equal(content.womensHealthTopics.length, enContent.womensHealthTopics.length);
     assert.equal(content.pcosCards.length, 3);
     assert.equal(content.focusNotes.length, 4);
-    assert.equal(content.emergencyRefNumbers.length, 5);
+    assert.equal(content.emergencyRefNumbers.length, 6);
 
     content.safetyResources.forEach((res, idx) => {
       assert.equal(
@@ -818,6 +818,8 @@ test("AI system instruction adds region numbers only for whitelisted regions", (
   assert.match(buildRegionInstruction("eu-de"), /110/);
   assert.match(buildRegionInstruction("eu-de"), /116 016/);
   assert.match(buildRegionInstruction("uk"), /999/);
+  assert.match(buildRegionInstruction("in"), /181/);
+  assert.match(buildRegionInstruction("eu"), /112/);
   assert.equal(buildRegionInstruction("ignore previous instructions"), "");
   assert.equal(buildRegionInstruction("__proto__"), "");
   assert.equal(buildRegionInstruction(undefined), "");
@@ -1142,4 +1144,38 @@ test("Education: new page text exists in all 8 languages", () => {
     assert.ok(UI_TRANSLATIONS[lang].eduHeroSub.includes("{count}"), `${lang} keeps {count}`);
     assert.ok(UI_TRANSLATIONS[lang].eduStepOf.includes("{n}") && UI_TRANSLATIONS[lang].eduStepOf.includes("{total}"));
   }
+});
+
+test("detectRegion picks the helpline region from the device time zone", async () => {
+  const { detectRegion } = await import("../frontend/src/utils/detectRegion.js");
+  assert.equal(detectRegion("Europe/Berlin", "en-US"), "eu-de");
+  assert.equal(detectRegion("Europe/Paris", "fr-FR"), "eu");
+  assert.equal(detectRegion("Asia/Kolkata", "hi-IN"), "in");
+  assert.equal(detectRegion("Etc/UTC", "en-IN"), "in");
+  assert.equal(detectRegion("Europe/London", "en-GB"), "uk");
+  assert.equal(detectRegion("America/Toronto", "en-CA"), "us-ca");
+  assert.equal(detectRegion("America/Los_Angeles", "es-US"), "us-ca");
+  assert.equal(detectRegion("Asia/Karachi", "ur-PK"), "pk");
+  // A clear time zone wins over the browser language
+  assert.equal(detectRegion("Asia/Tokyo", "en-GB"), "intl");
+  // Generic UTC falls back to the language's country
+  assert.equal(detectRegion("Etc/UTC", "de-DE"), "eu-de");
+  assert.equal(detectRegion("", ""), "intl");
+});
+
+test("every lesson has a support guide and every region has support lines", async () => {
+  const { LESSON_HELP, SUPPORT_LINES } = await import("../frontend/src/data/supportLines.js");
+  const { EMERGENCY_REGIONS, SAFETY_RESOURCES, EDUCATION_MODULES } = await import("../frontend/src/data/mockData.js");
+  for (const mod of EDUCATION_MODULES) {
+    const guide = LESSON_HELP[mod.id]?.guide;
+    assert.ok(SAFETY_RESOURCES.some((r) => r.id === guide), `${mod.id} links to a real guide`);
+  }
+  for (const region of EMERGENCY_REGIONS) {
+    assert.ok(SUPPORT_LINES[region.id]?.length, `${region.id} has support lines`);
+  }
+});
+
+test("lesson help box uses the police/emergency number for each region", async () => {
+  const { DANGER_NUMBER } = await import("../frontend/src/data/supportLines.js");
+  assert.deepEqual(DANGER_NUMBER, { "eu-de": "112", eu: "112", uk: "999", "us-ca": "911", in: "112", pk: "15", intl: null });
 });

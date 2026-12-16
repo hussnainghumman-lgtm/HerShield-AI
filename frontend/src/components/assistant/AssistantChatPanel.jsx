@@ -235,6 +235,7 @@ export default function AssistantChatPanel({
   const callableNumbers = useMemo(() => {
     const list = regionNumbers.filter((n) => n.length >= 3);
     if (currentRegion?.id === "eu-de") list.push("116 016");
+    if (currentRegion?.id === "in") list.push("181");
     return list;
   }, [regionNumbers, currentRegion]);
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import LessonHelpBox from "../components/education/LessonHelpBox";
 import {
   ArrowLeft,
   ArrowRight,
@@ -282,6 +283,8 @@ function Lesson({ moduleId }) {
               </button>
             )}
           </section>
+
+          <LessonHelpBox lessonId={mod.id} />
         </div>
       </div>
     </div>

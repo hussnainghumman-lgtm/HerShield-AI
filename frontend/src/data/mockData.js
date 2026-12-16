@@ -425,6 +425,7 @@ export const EMERGENCY_REFERENCE_NUMBERS = [
   { region: "Germany & European Union", emergency: "112 (Emergency) / 110 (Police in Germany)", note: "Free 24/7 EU-wide emergency line" },
   { region: "United Kingdom", emergency: "999 or 112", note: "Police, ambulance, fire, and emergency services" },
   { region: "United States & Canada", emergency: "911", note: "Immediate police, medical, and fire response" },
+  { region: "India", emergency: "112 (Emergency) / 181 (Women Helpline)", note: "National emergency number & 24/7 Women Helpline" },
   { region: "Pakistan", emergency: "15 (Police) / 1122 (Rescue) / 1099 (Human Rights)", note: "National police, Rescue 1122 & women's helpline" },
   { region: "International Helpline Lookup", emergency: "findahelpline.com", note: "Directory of free, confidential support services worldwide" },
 ];
@@ -432,11 +433,19 @@ export const EMERGENCY_REFERENCE_NUMBERS = [
 export const EMERGENCY_REGIONS = [
   {
     id: "eu-de",
-    label: "Germany & EU",
+    label: "Germany",
     police: "110",
     emergency: "112",
     summary: "112 (Emergency) / 110 (Police)",
-    note: "Free 24/7 EU-wide emergency response",
+    note: "Free 24/7 emergency response; 116 016 helpline for women",
+  },
+  {
+    id: "eu",
+    label: "Other EU countries",
+    police: "112",
+    emergency: "112",
+    summary: "112 (Emergency)",
+    note: "Free 24/7 emergency number in every EU country",
   },
   {
     id: "uk",
@@ -453,6 +462,14 @@ export const EMERGENCY_REGIONS = [
     emergency: "911",
     summary: "911",
     note: "Immediate police, medical, and fire response",
+  },
+  {
+    id: "in",
+    label: "India",
+    police: "112",
+    emergency: "112",
+    summary: "112 (Emergency) / 181 (Women Helpline)",
+    note: "National emergency number 112 & 24/7 Women Helpline 181",
   },
   {
     id: "pk",

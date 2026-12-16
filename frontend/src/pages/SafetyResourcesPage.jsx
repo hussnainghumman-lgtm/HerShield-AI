@@ -21,6 +21,7 @@ import {
   SAFETY_RESOURCES,
   EMERGENCY_REFERENCE_NUMBERS,
 } from "../data/mockData";
+import { useSearchParams } from "react-router-dom";
 import { useRegion } from "../context/RegionContext";
 import { aiPillarImg, contactsPillarImg } from "../assets/pillarImages";
 import ModuleArtworkCard from "../components/ModuleArtworkCard";
@@ -56,7 +57,9 @@ export default function SafetyResourcesPage() {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(ALL_FILTER);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
-  const [openId, setOpenId] = useState(null);
+  // ?guide=res-3 opens that guide straight away (used by Education lessons).
+  const [searchParams] = useSearchParams();
+  const [openId, setOpenId] = useState(() => searchParams.get("guide"));
   const [savedIds, setSavedIds] = useState(() => {
     try {
       const raw = localStorage.getItem(SAVED_KEY);

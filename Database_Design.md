@@ -2,7 +2,7 @@
 
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Database Architecture:** Four-Tier Polyglot Persistence (Cloud Firestore + Cloud SQL PostgreSQL + Ephemeral Server RAM + Browser Offline Cache)  
-**Date Updated:** 14 December 2026
+**Date Updated:** 16 December 2026
 
 ---
 
@@ -13,9 +13,9 @@ HerShield AI separates data domains by **consistency requirements**, **query pat
 | Tier | Engine | Data Domain | Why Chosen |
 |---|---|---|---|
 | **Tier 1 — Relational (3NF)** | Google Cloud SQL (PostgreSQL, `europe-west2`) via Drizzle ORM | `users`, `pcos_logs` (Women's Symptom Tracker) | Enforces strict numeric/enum `CHECK` bounds, preserves explicit `0` vs `NULL`, supports indexed date-range analytics & `ON DELETE CASCADE`. |
-| **Tier 2 — Document NoSQL** | Firebase Auth + Cloud Firestore (`hershield-ai-80fbc`) | `users/{uid}`, `users/{uid}/contacts/{contactId}` | Hierarchical per-user subcollections map naturally to Firebase UID ownership security rules and atomic `writeBatch` updates. |
+| **Tier 2 — Document NoSQL** | Firebase Auth + Cloud Firestore (`hershield-ai-80fbc`) | `users/{uid}`, `contacts/{id}`, `checklists/{id}`, `starredChats/{id}` | Hierarchical per-user subcollections map naturally to Firebase UID ownership security rules, atomic `writeBatch` contact updates, and hybrid cloud/offline user lists (`userListStore`). |
 | **Tier 3 — Ephemeral RAM** | Node.js `Map` (`lib/liveLocationStore.js`) | `LIVE_LOCATION_ROOM` | Holds active 30-min SOS GPS coordinates in volatile memory only (`5–60m` TTL) so private travel trails never touch disk. |
-| **Tier 4 — Client Cache** | `localStorage` + Workbox PWA (`offlineSafetyStorage.js`) | `cachedContacts`, `savedPlaces`, UI prefs | Guarantees emergency contacts and bookmarked safe shelters remain accessible offline without extra network latency. |
+| **Tier 4 — Client Cache** | `localStorage` + Workbox PWA (`offlineSafetyStorage.js`, `userListStore.js`, `educationUtils.js`) | `cachedContacts`, `savedPlaces`, `checklists`, `starredChats`, `edu_completed`, `edu_steps`, UI prefs | Guarantees emergency contacts, bookmarked safe shelters, AI checklists, starred chats, and education badges work offline and for guests without extra latency. |
 
 ---
 
@@ -25,6 +25,8 @@ HerShield AI separates data domains by **consistency requirements**, **query pat
 erDiagram
     FIREBASE_AUTH ||--|| USER_PROFILE : "uid (Cloud Firestore)"
     USER_PROFILE ||--o{ TRUSTED_CONTACT : "1:N subcollection"
+    USER_PROFILE ||--o{ SAVED_CHECKLIST : "1:N subcollection (hybrid)"
+    USER_PROFILE ||--o{ STARRED_CHAT : "1:N subcollection (hybrid)"
     FIREBASE_AUTH ||--|| PG_USER : "uid sync (PostgreSQL)"
     PG_USER ||--o{ PCOS_LOG : "1:N (ON DELETE CASCADE)"
 
@@ -32,7 +34,7 @@ erDiagram
         string uid PK "Firebase Auth UID"
         string name
         string email
-        string safetyStatus "Safe | Needs Check-In"
+        string safetyStatus "Optional / legacy (Dashboard UI removed)"
         timestamp createdAt
         timestamp lastCheckIn
     }
@@ -46,6 +48,22 @@ erDiagram
         string email
         boolean isPrimary "Atomic writeBatch"
         timestamp createdAt
+    }
+
+    SAVED_CHECKLIST {
+        string checklistId PK "users/{uid}/checklists"
+        string title
+        json items "text, done, section"
+        number createdAt
+        number updatedAt "Synced via userListStore"
+    }
+
+    STARRED_CHAT {
+        string chatId PK "users/{uid}/starredChats"
+        string title
+        json messages "role, text, followUps, checks"
+        number createdAt
+        number updatedAt "Synced via userListStore"
     }
 
     PG_USER {
@@ -84,6 +102,9 @@ erDiagram
         string key PK "localStorage key"
         json cachedContacts "hershield_cached_contacts_{uid}"
         json savedPlaces "hershield_saved_places_{scope}"
+        json checklists "hershield_checklists_{uid|guest}"
+        json starredChats "hershield_starredChats_{uid|guest}"
+        json eduProgress "hershield_edu_completed & edu_steps"
         string theme "light | dark"
         string focusMode "Active tracker mode"
     }
@@ -128,8 +149,10 @@ erDiagram
 
 ## 4. Cloud Firestore Schema & Security Isolation
 
-- **`users/{uid}`:** Stores `name`, `email`, `safetyStatus`, `createdAt`, `lastCheckIn`.
+- **`users/{uid}`:** Stores `name`, `email`, `createdAt`, `lastCheckIn`, and optional/legacy `safetyStatus` *(Dashboard Check-In Status UI card removed on 15 Dec 2026)*.
 - **`users/{uid}/contacts/{contactId}`:** Stores `name`, `relationship`, `phoneNote` (also parsed by `extractDialablePhone` for one-tap `tel:` dialing and single/all-contact SOS SMS & WhatsApp alerts), `email`, `isPrimary`, `createdAt`.
+- **`users/{uid}/checklists/{checklistId}` (`checklistService.js`, `userListStore.js`):** Stores AI-generated actionable checklists (`title`, `items[{text, done, section}]`, `createdAt`, `updatedAt`). Authenticated users persist to Firestore with an offline `localStorage` mirror (`hershield_checklists_{uid}`), while guests stay device-local (`hershield_checklists_guest`).
+- **`users/{uid}/starredChats/{chatId}` (`starredChatService.js`, `userListStore.js`):** Stores starred AI conversations (`title`, `messages` trimmed via `toStoredMessages()` keeping ticks and follow-ups while dropping transient alert cards/empty text). Syncs across devices when logged in and stays local for guests.
 - **Transactional Integrity (`contactsService.js`):** Promoting or creating a primary contact runs inside a Firestore `writeBatch`, unsetting `isPrimary: false` on sibling contacts in the same commit.
 - **Seed Baseline (`scripts/seedFictionalUsers.js`):** Deterministic generator for `100` fictional users (`hershield-demo-user-001`..`100`) and `200` trusted contacts (`--dry-run`, batch `auth.importUsers`, `--cleanup`).
 
@@ -139,7 +162,7 @@ erDiagram
 
 | Data Store | Authentication Gate | Authorization Enforcement |
 |---|---|---|
-| **Cloud Firestore** | Firebase client SDK session | Security rules enforce `request.auth.uid == userId` on all document reads/writes |
+| **Cloud Firestore** | Firebase client SDK session | Security rules enforce `request.auth.uid == userId` across `contacts`, `checklists`, and `starredChats` |
 | **PostgreSQL (`pcos_logs`)** | `Authorization: Bearer <ID Token>` (`requireAuth`) | Verified server-side via `firebase-admin`; every `SELECT`, `INSERT`, `UPDATE`, `DELETE` filters by `WHERE user_id = users.id` |
-| **Live Share RAM (`rooms`)** | Public read via unguessable `sessionId`; write via `X-Host-Token` | Verified via constant-time `crypto.timingSafeEqual`; automatic TTL eviction |
-| **Browser `localStorage`** | Same-origin browser sandbox | Scoped per `uid` (`hershield_cached_contacts_{uid}`); never contains API secrets or SQL credentials |
+| **Live Share RAM (`rooms`)** | Public read via unguessable `sessionId`; write via `X-Host-Token` | Verified via constant-time `crypto.timingSafeEqual`; automatic TTL eviction; SOS creator gated to signed-in members |
+| **Browser `localStorage` & RAM** | Same-origin browser sandbox | Scoped per `uid` or guest (`cached_contacts`, `checklists`, `starredChats`, `edu_completed`, `edu_steps`); active `ChatContext` cleared on Quick Exit (`/focus-notes`) |

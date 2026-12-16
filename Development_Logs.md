@@ -3,7 +3,7 @@
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
 **Live App:** [https://hershieldai-315726698357.europe-west2.run.app/](https://hershieldai-315726698357.europe-west2.run.app/)  
-**Timeline Covered:** Phase 1 Baseline through Phase 2 Final & UI/SOS Polish (`14 December 2026`)
+**Timeline Covered:** Phase 1 Baseline through Phase 2 Final, Member SOS Gate & Floating AI/Education Merge (`16 December 2026`)
 
 ---
 
@@ -95,3 +95,27 @@
   - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
   - `npm run build` / `compile_applet`: **Build succeeded**
   - Dev server HTTP check: `/`, updated components, and routes return `200`.
+
+---
+
+## Log Entry 6 — Member SOS Gate, Persistent AI ChatWidget, Interactive Education Quizzes & Final GitHub Sync (15–16 December 2026)
+**Goal:** Restrict live SOS dispatch safely to signed-in members while preserving urgent emergency access for guests, integrate teammate floating AI assistant, checklist, and interactive quiz modules, and regenerate every diagram (including static PNGs) and documentation file for GitHub handover.
+
+1. **Registered-Only SOS 2.0 Soft Gate & Dashboard Cleanup (`SOSButton.jsx`, `GlobalSosLauncher.jsx`, `DashboardPage.jsx`, `HomePage.jsx`):**
+   - Applied **Option 2** access gating: unauthenticated visitors see immediate `112`/`911`/`999` quick-dial links alongside a clear `Log In / Create Free Account` CTA before launching live SOS, Fake Call, or Global Quick SOS.
+   - Removed the redundant Personal Check-In Status card from `DashboardPage.jsx` and kept team attribution (`Design By HSVATA`) visible on the Home hero.
+   - Resolved dev-server PWA startup cleanly on port `3000`.
+2. **Floating `"Ask AI"` ChatWidget, Checklists, Starred Chats & Urgency SOS (`ChatWidget.jsx`, `ChatContext.jsx`, `AssistantChatPanel.jsx`, `ChatMarkdown.jsx`, `userListStore.js`, `lib/aiChatUtils.js`):**
+   - Merged persistent single `ChatProvider` state shared between `/assistant` and a floating `"Ask AI"` orb launcher (auto-hidden on `/assistant`, `/focus-notes`, and `/track/:sessionId`, and automatically wiped when Double-`Esc` Quick Exit navigates to `/focus-notes`).
+   - Added whitelisted `REGION_EMERGENCY_GUIDANCE` prompt injection defense (`buildRegionInstruction`), `CHECKLIST_INSTRUCTION` rendering interactive `- [ ]` tick-off checklists inside replies, `splitFollowUps` extracting `<<FOLLOWUPS>>` chips cleanly during streaming, and multilingual `detectUrgentMessage()` surfacing inline `Call` + `Open SOS` links (`requestOpenSos()`).
+   - Built hybrid Firestore + `localStorage` persistence (`createUserListStore`) for **Saved Checklists** (`users/{uid}/checklists` displayed and editable on Dashboard via `ChecklistCard.jsx` with `.txt` & XSS-safe HTML print export) and **Starred Chats** (`users/{uid}/starredChats`).
+3. **Interactive Education Lessons, Quizzes & UI Components (`/education/:moduleId`, `EducationLessonPage.jsx`, `educationQuizzes.js`, `RevealCard.jsx`, `InfoDialog.jsx`, `ThemeToggle.jsx`):**
+   - Upgraded `/education` with an SVG progress ring, 4 topic filters, and interactive multi-step lessons at `/education/:moduleId` ending in a translated `"What would you do?"` quiz across all 8 languages before earning badges (`hershield_edu_steps`, `hershield_edu_completed`).
+4. **Full Phase 2 Diagram Regeneration & GitHub Documentation Sync (`phase 2 diagrams/`, root `*.md`):**
+   - Updated `HerShield_AI_Phase2_Diagrams.md`, `HerShield_AI_Phase2_Architecture.svg`, `HerShield_AI_Phase2_Polyglot_ERD.svg`, and `HerShield_AI_Phase2_System_Architecture.drawio`, then rendered and visually verified all 5 high-resolution (`2160px`-wide) PNGs (`System Architecture`, `Use Case`, `C4 Component`, `Data Flow`, `UML Sequence`) via headless Chromium.
+   - Synchronized all 7 root documentation files (`README.md`, `Specifications.md`, `Development_Logs.md`, `Database_Design.md`, `Data_Pipeline.md`, `AI_Evaluation.md`, `HerShield_AI_Project_Progress_Report_Updated.md`).
+- **Final Verification Status (16 December 2026):**
+  - `npm test`: **37 / 37 passing** (`tests/app.test.js`, covering all new AI checklist/follow-up/region/urgency, ChatWidget, checklist export, and 8-language education quiz assertions)
+  - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
+  - `npm run build` / `compile_applet`: **Build succeeded** (`frontend/dist/` + Workbox PWA)
+  - Visual PNG QA: All 5 regenerated `2160px` PNGs inspected with zero clipping or text overlap.

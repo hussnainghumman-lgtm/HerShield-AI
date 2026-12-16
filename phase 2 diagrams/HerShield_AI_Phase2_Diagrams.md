@@ -1,12 +1,12 @@
 # HerShield AI — Phase 2 Architecture & Database Diagrams
 
-Phase 1 baseline diagrams remain preserved in `phase 1 diagrams/`. This `phase 2 diagrams/` folder documents the full Phase 2 polyglot persistence, real-time geolocation, Women's Symptom Tracker, offline resilience, registered-only SOS 2.0 (One-Tap Call, Fake Call & Global Quick SOS), and concise AI safety assistant architecture (updated **15 December 2026**):
+Phase 1 baseline diagrams remain preserved in `phase 1 diagrams/`. This `phase 2 diagrams/` folder documents the complete Phase 2 polyglot persistence, real-time geolocation, Women's Symptom Tracker (6 KPIs), offline resilience, registered-only SOS 2.0 (One-Tap Call, Fake Call & Global Quick SOS), Persistent Floating `"Ask AI"` (`ChatWidget` + interactive checklists, `<<FOLLOWUPS>>`, urgency SOS escalation & starred chats), and interactive `/education/:moduleId` lessons & quizzes architecture (updated **16 December 2026**):
 
-1. `HerShield_AI_Phase2_System_Architecture.drawio` — Editable Draw.io Phase 2 system architecture diagram *(updated 15 Dec)*
-2. `HerShield_AI_Phase2_Architecture.svg` — High-resolution vector system architecture diagram *(updated 15 Dec)*
-3. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Vector polyglot Entity-Relationship model *(updated 15 Dec)*
-4. `HerShield_AI_Phase2_Diagrams.md` — GitHub-native Mermaid suite (ERD, C4 Component, Use Case, Data Flow & Runtime Sequences) *(updated 15 Dec)*
-5. `HerShield_AI_Phase2_System_Architecture.png`, `HerShield_AI_Phase2_Use_Case_Diagram.png`, `HerShield_AI_Phase2_UML_Sequence_Diagram.png`, `HerShield_AI_Phase2_Data_Flow_Diagram.png`, `HerShield_AI_Phase2_C4_Component_Diagram.png` — High-resolution Phase 2 PNG exports *(regenerated 15 Dec)*
+1. `HerShield_AI_Phase2_System_Architecture.drawio` — Editable Draw.io Phase 2 system architecture diagram *(updated 16 Dec)*
+2. `HerShield_AI_Phase2_Architecture.svg` — High-resolution vector system architecture diagram *(updated 16 Dec)*
+3. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Vector polyglot Entity-Relationship model *(updated 16 Dec)*
+4. `HerShield_AI_Phase2_Diagrams.md` — GitHub-native Mermaid suite (ERD, C4 Component, Use Case, Data Flow & Runtime Sequences) *(updated 16 Dec)*
+5. `HerShield_AI_Phase2_System_Architecture.png`, `HerShield_AI_Phase2_Use_Case_Diagram.png`, `HerShield_AI_Phase2_UML_Sequence_Diagram.png`, `HerShield_AI_Phase2_Data_Flow_Diagram.png`, `HerShield_AI_Phase2_C4_Component_Diagram.png` — High-resolution Phase 2 PNG exports *(regenerated 16 Dec)*
 
 ---
 
@@ -16,6 +16,8 @@ Phase 1 baseline diagrams remain preserved in `phase 1 diagrams/`. This `phase 2
 erDiagram
     FIREBASE_AUTH ||--|| USER_PROFILE : "uid (Cloud Firestore)"
     USER_PROFILE ||--o{ TRUSTED_CONTACT : "1:N subcollection"
+    USER_PROFILE ||--o{ SAVED_CHECKLIST : "1:N subcollection (hybrid)"
+    USER_PROFILE ||--o{ STARRED_CHAT : "1:N subcollection (hybrid)"
     FIREBASE_AUTH ||--|| PG_USER : "uid sync (PostgreSQL)"
     PG_USER ||--o{ PCOS_LOG : "1:N (ON DELETE CASCADE)"
 
@@ -30,13 +32,29 @@ erDiagram
 
     TRUSTED_CONTACT {
         string contactId PK
-        string userId FK "Parent path"
+        string userId FK "users/{uid}/contacts"
         string name
         string relationship
         string phoneNote
         string email
         boolean isPrimary "Atomic writeBatch"
         timestamp createdAt
+    }
+
+    SAVED_CHECKLIST {
+        string checklistId PK "users/{uid}/checklists"
+        string title
+        json items "text, done, section"
+        number createdAt
+        number updatedAt "Firestore + localStorage mirror"
+    }
+
+    STARRED_CHAT {
+        string chatId PK "users/{uid}/starredChats"
+        string title
+        json messages "role, text, followUps, checks"
+        number createdAt
+        number updatedAt "Firestore + localStorage mirror"
     }
 
     PG_USER {
@@ -73,8 +91,11 @@ erDiagram
 
     BROWSER_OFFLINE_CACHE {
         string key PK "localStorage only"
-        json cachedContacts "Offline SOS & Contacts fallback (signed-in)"
+        json cachedContacts "Offline SOS & Contacts fallback"
         json savedPlaces "Offline Saved Safe Places"
+        json checklists "Guest local + signed-in offline mirror"
+        json starredChats "Guest local + signed-in offline mirror"
+        json eduProgress "hershield_edu_completed & edu_steps"
         string theme "light | dark"
         string language "8 languages (RTL)"
         string focusMode "Symptom tracker mode pref"
@@ -91,8 +112,9 @@ flowchart LR
         UI_SOS["SOS 2.0 (Member-Gated) + Global Quick SOS<br/>One-Tap tel: Call, Fake Call, Voice & 112/110"]
         UI_MAP["Nearby Help, Women-Only Stays &<br/>Saved Safe Places (Leaflet)"]
         UI_PCOS["Women's Symptom Tracker<br/>3 Modes, Flow, 6 KPIs, Edit, CSV & Print PDF"]
-        UI_AI["Concise Gemini AI Assistant<br/>SSE Stream + Voice + 8-Lang RTL"]
-        CACHE["Browser localStorage &<br/>Workbox Offline PWA"]
+        UI_AI["Persistent Gemini ChatWidget & /assistant<br/>Checklists, <<FOLLOWUPS>>, Starred, Quick Exit Wipe"]
+        UI_EDU["Interactive Lessons & Quizzes (/education/:id)<br/>4 Topic Filters, Steps & Progress Ring"]
+        CACHE["Hybrid Client Cache & Workbox PWA<br/>userListStore, Contacts, Safe Places & Edu"]
     end
 
     subgraph Server["2. Express 5 Unified Server (Node.js 22 · Port 3000)"]
@@ -100,11 +122,11 @@ flowchart LR
         API_PCOS["Symptom REST API + Drizzle<br/>GET/POST/PATCH/PUT/DELETE"]
         API_LIVE["Ephemeral Live Share Engine<br/>POST + SSE /stream (RAM)"]
         API_GEO["Geo & Routing Proxy<br/>/nearby-places /geocode /route"]
-        API_AI["Gemini AI Proxy<br/>/api/ai/chat/stream (Failover)"]
+        API_AI["Gemini AI Proxy (SSE + Failover)<br/>Region Prompt Whitelist + <<FOLLOWUPS>>"]
     end
 
     subgraph Stores["3. Polyglot Persistence & External Services"]
-        FB["Firebase Auth & Cloud Firestore<br/>users/{uid}/contacts"]
+        FB["Firebase Auth & Cloud Firestore<br/>users/{uid}/contacts, checklists, starredChats"]
         PG["Cloud SQL PostgreSQL (3NF)<br/>users 1:N pcos_logs"]
         OSM["OSM Overpass, Nominatim<br/>& OSRM Foot Router"]
         GEMINI["Google Gemini API (@google/genai)<br/>3.5-flash-lite -> 4-hydrogen (LOW)"]
@@ -112,7 +134,10 @@ flowchart LR
 
     UI_SOS --> CACHE
     UI_MAP --> CACHE
+    UI_EDU --> CACHE
+    UI_AI --> CACHE
     UI_SOS <--> FB
+    UI_AI <--> FB
     UI_SOS --> API_LIVE
     UI_MAP --> API_GEO
     UI_PCOS --> AUTH --> API_PCOS --> PG
@@ -134,11 +159,11 @@ flowchart LR
     UC2["Find Nearby Help, Women-Only Stays & Walking Routes"]
     UC3["Bookmark Saved Safe Places (Offline)"]
     UC4["View 30-Min Live Share Map (/track/:id)"]
-    UC5["Chat with Unified AI Safety Assistant (SSE + Voice)"]
-    UC6["Quick Exit 2x Esc (/focus-notes), Guides, 5 Regions & 8-Lang UX"]
+    UC5["Ask AI (/assistant & Floating ChatWidget):<br/>Tick Checklists, Star Chats, Urgency SOS & Quick Exit Wipe"]
+    UC6["Complete Interactive Lessons & Quizzes (/education/:id),<br/>10 Guides, 8 Health Modules, 5 Regions & 8-Lang UX"]
     UC_AUTH["Register / Sign In / Reset Password (Firebase Auth)"]
     UC_SOS["SOS 2.0, Global Quick SOS, One-Tap Contact Call & Fake Call"]
-    UC7["Manage Trusted Contacts (CRUD + Offline Cache + Call)"]
+    UC7["Manage Trusted Contacts & Sync Checklists/Starred Chats"]
     UC8["Log, Edit, Filter & Export Symptom Data (6 KPIs, CSV/PDF)"]
 
     Visitor --> UC_DANGER
@@ -164,10 +189,12 @@ flowchart LR
 sequenceDiagram
     participant U as Member / Visitor Browser
     participant LS as localStorage Cache
+    participant FB as Cloud Firestore
     participant API as Express Server
     participant Auth as Firebase Admin
     participant PG as Cloud SQL PostgreSQL
     participant OSM as Overpass / Nominatim / OSRM
+    participant AI as Gemini API (@google/genai)
     participant Watch as Contact (/track/:id)
 
     Note over U,PG: 1. Women's Symptom Tracker (Create, Edit, Export CSV & Print Report)
@@ -198,4 +225,14 @@ sequenceDiagram
     Watch->>API: EventSource /api/live-share/:id/stream
     U->>API: POST /api/live-share/:id/update (X-Host-Token)
     API-->>Watch: SSE event: update (lat, lng)
+
+    Note over U,AI: 5. Persistent "Ask AI" ChatWidget, Checklists, Starred Chats & Quick Exit
+    U->>U: detectUrgentMessage() -> inline Call & Open SOS card if urgent
+    U->>API: POST /api/ai/chat/stream (message, history, language, whitelisted region)
+    API->>AI: buildAssistantSystemInstruction (checklist + <<FOLLOWUPS>> + failover)
+    AI-->>API: streamed tokens + <<FOLLOWUPS>> JSON
+    API-->>U: SSE delta chunks -> ChatMarkdown (- [ ] tick-off checklists) + chips
+    U->>LS: Persist Saved Checklist / Starred Chat locally (immediate UI sync)
+    U->>FB: Signed-in sync to users/{uid}/checklists & users/{uid}/starredChats
+    Note right of U: Quick Exit (/focus-notes) immediately wipes & closes ChatContext
 ```

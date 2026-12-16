@@ -1,92 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 620" width="1160" height="620" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
-  <rect width="1160" height="620" fill="#F8FAFC" />
-  <text x="580" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">HerShield AI — Phase 2 Polyglot Database ER Model</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <rect width="1160" height="660" fill="#F8FAFC" />
+  <text x="580" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">HerShield AI — Phase 2 Polyglot Database ER Model (16 Dec 2026)</text>
 
   <!-- Store 1: Cloud Firestore -->
-  <rect x="30" y="64" width="350" height="526" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
-  <text x="205" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">1. Cloud Firestore (NoSQL Document DB)</text>
+  <rect x="30" y="60" width="350" height="572" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
+  <text x="205" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">1. Cloud Firestore (NoSQL Document DB)</text>
 
-  <rect x="52" y="114" width="306" height="164" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
-  <text x="68" y="138" font-size="13" font-weight="700" fill="#0F172A">USER_PROFILE (users/{userId})</text>
-  <line x1="52" y1="148" x2="358" y2="148" stroke="#FDE68A" />
-  <text x="68" y="168" font-size="12" fill="#334155">PK  userId : string (Firebase Auth UID)</text>
-  <text x="68" y="188" font-size="12" fill="#334155">    name : string</text>
-  <text x="68" y="208" font-size="12" fill="#334155">    email : string</text>
-  <text x="68" y="228" font-size="11.5" fill="#64748B">    safetyStatus : string (legacy/internal; UI removed)</text>
-  <text x="68" y="248" font-size="12" fill="#334155">    createdAt, lastCheckIn : timestamp</text>
+  <rect x="52" y="104" width="306" height="126" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="66" y="126" font-size="12.5" font-weight="700" fill="#0F172A">USER_PROFILE (users/{userId})</text>
+  <line x1="52" y1="134" x2="358" y2="134" stroke="#FDE68A" />
+  <text x="66" y="152" font-size="11.5" fill="#334155">PK  userId : string (Firebase Auth UID)</text>
+  <text x="66" y="170" font-size="11.5" fill="#334155">    name, email : string</text>
+  <text x="66" y="188" font-size="11" fill="#64748B">    safetyStatus : string (legacy; Dashboard UI removed)</text>
+  <text x="66" y="206" font-size="11.5" fill="#334155">    createdAt, lastCheckIn : timestamp</text>
 
-  <rect x="52" y="314" width="306" height="202" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
-  <text x="68" y="338" font-size="13" font-weight="700" fill="#0F172A">TRUSTED_CONTACT (subcollection)</text>
-  <line x1="52" y1="348" x2="358" y2="348" stroke="#FDE68A" />
-  <text x="68" y="368" font-size="12" fill="#334155">PK  contactId : string</text>
-  <text x="68" y="388" font-size="12" fill="#334155">FK  userId : string (parent path)</text>
-  <text x="68" y="408" font-size="12" fill="#334155">    name : string (1..100)</text>
-  <text x="68" y="428" font-size="12" fill="#334155">    relationship : string (1..100)</text>
-  <text x="68" y="448" font-size="12" fill="#334155">    phoneNote, email : string (tel: Call / SOS)</text>
-  <text x="68" y="468" font-size="12" fill="#334155">    isPrimary : boolean (atomic batch)</text>
-  <text x="68" y="488" font-size="12" fill="#334155">    createdAt : timestamp</text>
+  <rect x="52" y="248" width="306" height="154" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="66" y="270" font-size="12.5" font-weight="700" fill="#0F172A">TRUSTED_CONTACT (contacts/{id})</text>
+  <line x1="52" y1="278" x2="358" y2="278" stroke="#FDE68A" />
+  <text x="66" y="296" font-size="11.5" fill="#334155">PK  contactId : string</text>
+  <text x="66" y="314" font-size="11.5" fill="#334155">FK  userId : string (users/{uid}/contacts)</text>
+  <text x="66" y="332" font-size="11.5" fill="#334155">    name, relationship : string (1..100)</text>
+  <text x="66" y="350" font-size="11.5" fill="#334155">    phoneNote, email : string (tel: Call / SOS)</text>
+  <text x="66" y="368" font-size="11.5" fill="#334155">    isPrimary : boolean (atomic writeBatch)</text>
+  <text x="66" y="386" font-size="11.5" fill="#334155">    createdAt : timestamp</text>
 
-  <line x1="205" y1="278" x2="205" y2="314" stroke="#D97706" stroke-width="2" />
-  <text x="215" y="300" font-size="11" font-weight="700" fill="#92400E">1 : N</text>
+  <rect x="52" y="420" width="306" height="92" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="66" y="442" font-size="12.5" font-weight="700" fill="#0F172A">SAVED_CHECKLIST (checklists/{id})</text>
+  <line x1="52" y1="450" x2="358" y2="450" stroke="#FDE68A" />
+  <text x="66" y="468" font-size="11.5" fill="#334155">PK  checklistId : string · title : string</text>
+  <text x="66" y="486" font-size="11.5" fill="#334155">    items : Array&lt;{text, done, section}&gt;</text>
+  <text x="66" y="502" font-size="11" fill="#92400E">    createdAt, updatedAt · hybrid localStorage mirror</text>
+
+  <rect x="52" y="528" width="306" height="90" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="66" y="550" font-size="12.5" font-weight="700" fill="#0F172A">STARRED_CHAT (starredChats/{id})</text>
+  <line x1="52" y1="558" x2="358" y2="558" stroke="#FDE68A" />
+  <text x="66" y="576" font-size="11.5" fill="#334155">PK  chatId : string · title : string</text>
+  <text x="66" y="594" font-size="11.5" fill="#334155">    messages : Array&lt;{id, role, text, followUps, checks}&gt;</text>
+  <text x="66" y="610" font-size="11" fill="#92400E">    createdAt, updatedAt · hybrid localStorage mirror</text>
+
+  <line x1="205" y1="230" x2="205" y2="248" stroke="#D97706" stroke-width="2" />
+  <text x="213" y="243" font-size="10.5" font-weight="700" fill="#92400E">1:N</text>
+  <line x1="205" y1="402" x2="205" y2="420" stroke="#D97706" stroke-width="1.8" stroke-dasharray="3 2" />
+  <line x1="205" y1="512" x2="205" y2="528" stroke="#D97706" stroke-width="1.8" stroke-dasharray="3 2" />
 
   <!-- Store 2: Cloud SQL PostgreSQL -->
-  <rect x="410" y="64" width="390" height="526" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="2" />
-  <text x="605" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">2. Cloud SQL PostgreSQL (3NF Relational)</text>
+  <rect x="410" y="60" width="390" height="572" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="2" />
+  <text x="605" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">2. Cloud SQL PostgreSQL (3NF Relational)</text>
 
-  <rect x="434" y="114" width="342" height="122" rx="10" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5" />
-  <text x="450" y="138" font-size="13" font-weight="700" fill="#0F172A">public.users</text>
-  <line x1="434" y1="148" x2="776" y2="148" stroke="#BBF7D0" />
-  <text x="450" y="168" font-size="12" fill="#334155">PK  id : serial NOT NULL</text>
-  <text x="450" y="188" font-size="12" fill="#334155">UQ  uid : text NOT NULL (Firebase UID)</text>
-  <text x="450" y="208" font-size="12" fill="#334155">    email : text NOT NULL</text>
-  <text x="450" y="226" font-size="12" fill="#334155">    created_at : timestamp DEFAULT now()</text>
+  <rect x="434" y="104" width="342" height="126" rx="10" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5" />
+  <text x="450" y="128" font-size="13" font-weight="700" fill="#0F172A">public.users</text>
+  <line x1="434" y1="138" x2="776" y2="138" stroke="#BBF7D0" />
+  <text x="450" y="158" font-size="12" fill="#334155">PK  id : serial NOT NULL</text>
+  <text x="450" y="178" font-size="12" fill="#334155">UQ  uid : text NOT NULL (Firebase UID)</text>
+  <text x="450" y="198" font-size="12" fill="#334155">    email : text NOT NULL</text>
+  <text x="450" y="218" font-size="12" fill="#334155">    created_at : timestamp DEFAULT now()</text>
 
-  <rect x="434" y="274" width="342" height="294" rx="10" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5" />
+  <rect x="434" y="274" width="342" height="344" rx="10" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5" />
   <text x="450" y="298" font-size="13" font-weight="700" fill="#0F172A">public.pcos_logs</text>
   <line x1="434" y1="308" x2="776" y2="308" stroke="#BBF7D0" />
-  <text x="450" y="328" font-size="12" fill="#334155">PK  id : serial NOT NULL</text>
-  <text x="450" y="348" font-size="12" fill="#334155">FK  user_id : integer → users.id (CASCADE)</text>
-  <text x="450" y="368" font-size="12" fill="#334155">    log_date : date NOT NULL (indexed)</text>
-  <text x="450" y="388" font-size="12" fill="#334155">    cycle_day : integer NULL (CHECK 1..180)</text>
-  <text x="450" y="408" font-size="12" fill="#334155">    pain_level : integer NULL (CHECK 0..10)</text>
-  <text x="450" y="428" font-size="12" fill="#334155">    fatigue_level : integer NULL (CHECK 0..10)</text>
-  <text x="450" y="448" font-size="12" fill="#334155">    acne_severity : integer NULL (CHECK 0..5)</text>
-  <text x="450" y="468" font-size="12" fill="#334155">    sleep_hours : real NULL (CHECK 0..24)</text>
-  <text x="450" y="488" font-size="12" fill="#334155">    mood : text NULL</text>
-  <text x="450" y="508" font-size="12" fill="#166534">    menstrual_flow : text NULL (CHECK 5 values)</text>
-  <text x="450" y="528" font-size="12" fill="#166534">    focus_mode : text NULL (CHECK 3 modes)</text>
-  <text x="450" y="548" font-size="12" fill="#334155">    created_at : timestamp DEFAULT now()</text>
+  <text x="450" y="330" font-size="12" fill="#334155">PK  id : serial NOT NULL</text>
+  <text x="450" y="352" font-size="12" fill="#334155">FK  user_id : integer → users.id (CASCADE)</text>
+  <text x="450" y="374" font-size="12" fill="#334155">    log_date : date NOT NULL (indexed)</text>
+  <text x="450" y="396" font-size="12" fill="#334155">    cycle_day : integer NULL (CHECK 1..180)</text>
+  <text x="450" y="418" font-size="12" fill="#334155">    pain_level : integer NULL (CHECK 0..10)</text>
+  <text x="450" y="440" font-size="12" fill="#334155">    fatigue_level : integer NULL (CHECK 0..10)</text>
+  <text x="450" y="462" font-size="12" fill="#334155">    acne_severity : integer NULL (CHECK 0..5)</text>
+  <text x="450" y="484" font-size="12" fill="#334155">    sleep_hours : real NULL (CHECK 0..24)</text>
+  <text x="450" y="506" font-size="12" fill="#334155">    mood : text NULL</text>
+  <text x="450" y="528" font-size="12" fill="#166534">    menstrual_flow : text NULL (CHECK 5 values)</text>
+  <text x="450" y="550" font-size="12" fill="#166534">    focus_mode : text NULL (CHECK 3 modes)</text>
+  <text x="450" y="572" font-size="12" fill="#334155">    created_at : timestamp DEFAULT now()</text>
+  <text x="450" y="598" font-size="11" font-weight="600" fill="#166534">6 KPIs · 4 SVG Charts · CSV &amp; Print PDF Report</text>
 
-  <line x1="605" y1="236" x2="605" y2="274" stroke="#16A34A" stroke-width="2" />
-  <text x="615" y="260" font-size="11" font-weight="700" fill="#166534">1 : N (ON DELETE CASCADE)</text>
+  <line x1="605" y1="230" x2="605" y2="274" stroke="#16A34A" stroke-width="2" />
+  <text x="615" y="258" font-size="11" font-weight="700" fill="#166534">1 : N (ON DELETE CASCADE)</text>
 
   <!-- Store 3: Ephemeral Memory & Offline Browser Cache -->
-  <rect x="830" y="64" width="300" height="526" rx="14" fill="#FFF1F2" stroke="#E11D48" stroke-width="2" />
-  <text x="980" y="94" text-anchor="middle" font-size="14" font-weight="700" fill="#9F1239">3. Ephemeral RAM &amp; Local Cache</text>
+  <rect x="830" y="60" width="300" height="572" rx="14" fill="#FFF1F2" stroke="#E11D48" stroke-width="2" />
+  <text x="980" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#9F1239">3. Ephemeral RAM &amp; Local Cache</text>
 
-  <rect x="850" y="114" width="260" height="240" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
-  <text x="866" y="138" font-size="13" font-weight="700" fill="#0F172A">LIVE_LOCATION_ROOM</text>
-  <line x1="850" y1="148" x2="1110" y2="148" stroke="#FECDD3" />
-  <text x="866" y="168" font-size="12" fill="#334155">PK  sessionId : base64url (member SOS)</text>
-  <text x="866" y="188" font-size="12" fill="#334155">    hostToken : secret (write auth)</text>
-  <text x="866" y="208" font-size="12" fill="#334155">    lat, lng : number</text>
-  <text x="866" y="228" font-size="12" fill="#334155">    label : string</text>
-  <text x="866" y="248" font-size="12" fill="#334155">    active : boolean</text>
-  <text x="866" y="268" font-size="12" fill="#334155">    createdAt, updatedAt : ms</text>
-  <text x="866" y="288" font-size="12" fill="#334155">    expiresAt : ms (5–60m TTL)</text>
-  <text x="866" y="314" font-size="11.5" font-weight="600" fill="#9F1239">Zero Disk / Zero DB Persistence</text>
-  <text x="866" y="334" font-size="11.5" fill="#475569">Real-time SSE subscriber broadcast</text>
+  <rect x="850" y="104" width="260" height="236" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
+  <text x="866" y="128" font-size="13" font-weight="700" fill="#0F172A">LIVE_LOCATION_ROOM</text>
+  <line x1="850" y1="138" x2="1110" y2="138" stroke="#FECDD3" />
+  <text x="866" y="158" font-size="11.5" fill="#334155">PK  sessionId : base64url (member SOS)</text>
+  <text x="866" y="178" font-size="11.5" fill="#334155">    hostToken : secret (write auth)</text>
+  <text x="866" y="198" font-size="11.5" fill="#334155">    lat, lng : number</text>
+  <text x="866" y="218" font-size="11.5" fill="#334155">    label : string · active : boolean</text>
+  <text x="866" y="238" font-size="11.5" fill="#334155">    createdAt, updatedAt : ms</text>
+  <text x="866" y="258" font-size="11.5" fill="#334155">    expiresAt : ms (5–60m TTL)</text>
+  <text x="866" y="290" font-size="11.5" font-weight="600" fill="#9F1239">Zero Disk / Zero DB Persistence</text>
+  <text x="866" y="310" font-size="11.5" fill="#475569">Real-time SSE subscriber broadcast</text>
 
-  <rect x="850" y="374" width="260" height="194" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
-  <text x="866" y="398" font-size="13" font-weight="700" fill="#0F172A">BROWSER_OFFLINE_CACHE</text>
-  <line x1="850" y1="408" x2="1110" y2="408" stroke="#FECDD3" />
-  <text x="866" y="428" font-size="12" fill="#334155">    cachedContacts : JSON (per UID)</text>
-  <text x="866" y="448" font-size="12" fill="#334155">    savedPlaces : JSON (offline stays/help)</text>
-  <text x="866" y="468" font-size="12" fill="#334155">    theme, lang : light|dark, 8-lang RTL</text>
-  <text x="866" y="488" font-size="12" fill="#334155">    focusMode : symptom tracker pref</text>
-  <text x="866" y="514" font-size="11.5" font-weight="600" fill="#9F1239">localStorage only (Offline SOS ready)</text>
-  <text x="866" y="534" font-size="11.5" fill="#475569">Syncs automatically when back online</text>
+  <rect x="850" y="358" width="260" height="260" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" />
+  <text x="866" y="382" font-size="13" font-weight="700" fill="#0F172A">BROWSER_OFFLINE_CACHE</text>
+  <line x1="850" y1="392" x2="1110" y2="392" stroke="#FECDD3" />
+  <text x="866" y="412" font-size="11.5" fill="#334155">cachedContacts : JSON (per UID)</text>
+  <text x="866" y="432" font-size="11.5" fill="#334155">savedPlaces : JSON (offline stays/help)</text>
+  <text x="866" y="452" font-size="11.5" fill="#334155">checklists : JSON (guest + UID mirror)</text>
+  <text x="866" y="472" font-size="11.5" fill="#334155">starredChats : JSON (guest + UID mirror)</text>
+  <text x="866" y="492" font-size="11.5" fill="#334155">eduCompleted, eduSteps : quiz &amp; step JSON</text>
+  <text x="866" y="512" font-size="11.5" fill="#334155">theme, lang, focusMode : UI preferences</text>
+  <text x="866" y="544" font-size="11.5" font-weight="600" fill="#9F1239">localStorage + Workbox PWA Precache</text>
+  <text x="866" y="564" font-size="11.5" fill="#475569">Syncs Firestore automatically when online</text>
+  <text x="866" y="584" font-size="11" fill="#64748B">ChatContext memory wiped on Quick Exit</text>
 
-  <line x1="358" y1="175" x2="434" y2="175" stroke="#6D28D9" stroke-width="2" stroke-dasharray="5 3" />
-  <text x="396" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D28D9">UID link</text>
+  <line x1="358" y1="166" x2="434" y2="166" stroke="#6D28D9" stroke-width="2" stroke-dasharray="5 3" />
+  <text x="396" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D28D9">UID link</text>
 </svg>

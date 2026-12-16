@@ -28,17 +28,17 @@
 
   <!-- Header -->
   <text x="720" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#0F172A" letter-spacing="-0.3">
-    HerShield AI — Phase 2 Polyglot &amp; Real-Time System Architecture
+    HerShield AI — Phase 2 Polyglot &amp; Real-Time System Architecture (16 Dec 2026)
   </text>
   <text x="720" y="58" text-anchor="middle" font-size="12.5" font-weight="500" fill="#475569">
-    React 18 SPA &amp; #6D28D9 PWA  •  Express 5 (Port 3000)  •  Firebase Auth &amp; Firestore  •  Cloud SQL PostgreSQL  •  OSM / OSRM  •  Gemini AI
+    React 18 SPA &amp; #6D28D9 PWA  •  Express 5 (:3000)  •  Firebase Auth &amp; Firestore  •  Cloud SQL PostgreSQL  •  OSM / OSRM  •  Gemini ChatWidget &amp; Edu Quizzes
   </text>
 
   <!-- Direct Client SDK Top Orthogonal Route -->
   <polyline points="225,106 225,84 1215,84 1215,104" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)" />
-  <rect x="595" y="73" width="250" height="20" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1" />
+  <rect x="565" y="73" width="310" height="20" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1" />
   <text x="720" y="87" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">
-    Firebase Client SDK (Auth + Firestore CRUD)
+    Firebase Client SDK (Auth + Contacts, Checklists &amp; Starred Chats)
   </text>
 
   <!-- Column 1: Client Browser -->
@@ -65,12 +65,12 @@
     3. Polyglot Storage &amp; External APIs
   </text>
 
-  <!-- ================= ROW 1: AUTH & CONTACTS ================= -->
+  <!-- ================= ROW 1: AUTH, CONTACTS & DASHBOARD CHECKLISTS ================= -->
   <rect x="60" y="156" width="330" height="100" rx="10" fill="#FAF5FF" stroke="#7C3AED" stroke-width="1.5" />
-  <text x="76" y="178" font-size="12.5" font-weight="700" fill="#4C1D95">Auth, Contacts &amp; Quick Exit</text>
-  <text x="76" y="198" font-size="11" fill="#334155">• Login / Register / Password Reset + Dashboard</text>
+  <text x="76" y="178" font-size="12.5" font-weight="700" fill="#4C1D95">Auth, Dashboard Checklists &amp; Contacts</text>
+  <text x="76" y="198" font-size="11" fill="#334155">• Login / Register / Reset + Dashboard Checklists</text>
   <text x="76" y="216" font-size="11" fill="#334155">• Contacts CRUD + Call Contact + Offline Cache</text>
-  <text x="76" y="234" font-size="11" fill="#334155">• Light/Dark Mode &amp; Double-Esc (/focus-notes)</text>
+  <text x="76" y="234" font-size="11" fill="#334155">• ThemeToggle &amp; 2×Esc Quick Exit (wipes chat)</text>
 
   <rect x="550" y="156" width="340" height="100" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.5" />
   <text x="566" y="178" font-size="12.5" font-weight="700" fill="#0F172A">Firebase Admin Auth &amp; Rate Limiter</text>
@@ -81,8 +81,8 @@
   <rect x="1050" y="156" width="330" height="100" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
   <text x="1066" y="178" font-size="12.5" font-weight="700" fill="#92400E">Firebase Auth &amp; Cloud Firestore (NoSQL)</text>
   <text x="1066" y="198" font-size="11" fill="#334155">• Project: hershield-ai-80fbc</text>
-  <text x="1066" y="216" font-size="11" fill="#334155">• users/{uid} &amp; contacts/{contactId} (1:N)</text>
-  <text x="1066" y="234" font-size="11" fill="#334155">• Owner-isolated Security Rules + Reset</text>
+  <text x="1066" y="216" font-size="11" fill="#334155">• users/{uid}/contacts, checklists &amp; starredChats</text>
+  <text x="1066" y="234" font-size="11" fill="#334155">• Owner-isolated Rules + Hybrid Offline Mirror</text>
 
   <!-- Row 1 Connectors -->
   <line x1="390" y1="206" x2="548" y2="206" stroke="#334155" stroke-width="2" marker-end="url(#arrowSlate)" />
@@ -124,10 +124,10 @@
 
   <!-- ================= ROW 3: SOS 2.0 (MEMBER GATE) & LIVE SHARE ================= -->
   <rect x="60" y="406" width="330" height="106" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5" />
-  <text x="76" y="428" font-size="12.5" font-weight="700" fill="#9F1239">SOS 2.0 (Member-Gated) &amp; Live Viewer</text>
+  <text x="76" y="428" font-size="12.5" font-weight="700" fill="#9F1239">SOS 2.0 (Member Gate) &amp; Live Share</text>
   <text x="76" y="448" font-size="11" fill="#334155">• Member: Quick SOS, Fake Call, Call &amp; Live GPS</text>
   <text x="76" y="466" font-size="11" fill="#334155">• Guest: 112/911/999 + Log In / Register Prompt</text>
-  <text x="76" y="484" font-size="11" fill="#334155">• /track/:sessionId Public SSE Live Map</text>
+  <text x="76" y="484" font-size="11" fill="#334155">• AI Urgent Detection → Open SOS Quick Trigger</text>
 
   <rect x="550" y="406" width="340" height="106" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5" />
   <text x="566" y="428" font-size="12.5" font-weight="700" fill="#9F1239">Ephemeral Live Share SSE Engine</text>
@@ -149,12 +149,12 @@
   <rect x="923" y="448" width="94" height="18" rx="4" fill="#FFF1F2" />
   <text x="970" y="460.5" text-anchor="middle" font-size="10" font-weight="600" fill="#9F1239">RAM State</text>
 
-  <!-- ================= ROW 4: MAPS & WALKING ROUTES ================= -->
+  <!-- ================= ROW 4: MAPS, STAYS & INTERACTIVE EDUCATION QUIZZES ================= -->
   <rect x="60" y="532" width="330" height="106" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5" />
-  <text x="76" y="554" font-size="12.5" font-weight="700" fill="#075985">Nearby Help, Stays &amp; Saved Places</text>
-  <text x="76" y="574" font-size="11" fill="#334155">• Home Expandable Bar &amp; Public /location</text>
-  <text x="76" y="592" font-size="11" fill="#334155">• Women-Only Stays + Maps Fallback + Bookmarks</text>
-  <text x="76" y="610" font-size="11" fill="#334155">• Live Walking Route Polylines (Leaflet)</text>
+  <text x="76" y="554" font-size="12.5" font-weight="700" fill="#075985">Nearby Help, Stays &amp; /education/:id</text>
+  <text x="76" y="574" font-size="11" fill="#334155">• Women-Only Stays + Maps Fallback + Bookmarks</text>
+  <text x="76" y="592" font-size="11" fill="#334155">• Walking Route Polylines (Leaflet + /location)</text>
+  <text x="76" y="610" font-size="11" fill="#334155">• Interactive Lessons, Quizzes &amp; Badges</text>
 
   <rect x="550" y="532" width="340" height="106" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5" />
   <text x="566" y="554" font-size="12.5" font-weight="700" fill="#075985">OSM Places &amp; Walking Route Proxy</text>
@@ -176,18 +176,18 @@
   <rect x="921" y="574" width="98" height="18" rx="4" fill="#F0F9FF" />
   <text x="970" y="586.5" text-anchor="middle" font-size="10" font-weight="600" fill="#0369A1">OSM / OSRM</text>
 
-  <!-- ================= ROW 5: GEMINI AI & OFFLINE GUIDES ================= -->
+  <!-- ================= ROW 5: FLOATING CHATWIDGET, CHECKLISTS & GEMINI AI ================= -->
   <rect x="60" y="658" width="330" height="100" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.5" />
-  <text x="76" y="680" font-size="12.5" font-weight="700" fill="#4C1D95">Unified AI, Voice &amp; 8-Lang PWA</text>
-  <text x="76" y="700" font-size="11" fill="#334155">• Concise Gemini SSE Chat + Voice Input</text>
-  <text x="76" y="718" font-size="11" fill="#334155">• 10 Safety Guides, 8 Edu, 8 Health Modules</text>
-  <text x="76" y="736" font-size="11" fill="#334155">• 8 Languages (RTL) + 5 Regions + PWA</text>
+  <text x="76" y="680" font-size="12.5" font-weight="700" fill="#4C1D95">Floating ChatWidget &amp; /assistant PWA</text>
+  <text x="76" y="700" font-size="11" fill="#334155">• Persistent ChatProvider + Tick Checklists</text>
+  <text x="76" y="718" font-size="11" fill="#334155">• &lt;&lt;FOLLOWUPS&gt;&gt; Chips, Starred &amp; Voice (8-Lang)</text>
+  <text x="76" y="736" font-size="11" fill="#334155">• 10 Guides · 8 Edu Quizzes · 8 Health · PWA</text>
 
   <rect x="550" y="658" width="340" height="100" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.5" />
-  <text x="566" y="680" font-size="12.5" font-weight="700" fill="#4C1D95">Gemini AI Proxy (SSE + Failover)</text>
+  <text x="566" y="680" font-size="12.5" font-weight="700" fill="#4C1D95">Gemini AI Proxy (SSE + Guardrails)</text>
   <text x="566" y="700" font-size="11" fill="#334155">• POST /api/ai/chat/stream &amp; /api/ai/chat</text>
-  <text x="566" y="718" font-size="11" fill="#334155">• Unified &amp; 4 role prompts + history guard</text>
-  <text x="566" y="736" font-size="11" fill="#334155">• Server-only GEMINI_API_KEY isolation</text>
+  <text x="566" y="718" font-size="11" fill="#334155">• Whitelisted Region Numbers + - [ ] Prompts</text>
+  <text x="566" y="736" font-size="11" fill="#334155">• splitFollowUps() + GEMINI_API_KEY Isolation</text>
 
   <rect x="1050" y="658" width="330" height="100" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.5" />
   <text x="1066" y="680" font-size="12.5" font-weight="700" fill="#4C1D95">Google Gemini API (@google/genai)</text>
@@ -215,8 +215,8 @@
   <text x="718" y="822" font-size="11" font-weight="600" fill="#334155">Member SOS 2.0 / Ephemeral SSE</text>
 
   <line x1="948" y1="818" x2="988" y2="818" stroke="#0284C7" stroke-width="2" marker-end="url(#arrowBlue)" />
-  <text x="998" y="822" font-size="11" font-weight="600" fill="#334155">OpenStreetMap / OSRM Geo</text>
+  <text x="998" y="822" font-size="11" font-weight="600" fill="#334155">OSM / OSRM Geo &amp; Education</text>
 
   <line x1="1198" y1="818" x2="1238" y2="818" stroke="#6D28D9" stroke-width="2" marker-end="url(#arrowPurple)" />
-  <text x="1248" y="822" font-size="11" font-weight="600" fill="#334155">Gemini AI / Tracker API</text>
+  <text x="1248" y="822" font-size="11" font-weight="600" fill="#334155">Gemini ChatWidget / Tracker</text>
 </svg>

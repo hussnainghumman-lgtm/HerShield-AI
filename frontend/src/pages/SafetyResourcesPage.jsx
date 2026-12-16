@@ -16,17 +16,29 @@ import {
   HeartHandshake,
   ShieldHalf,
   UserX,
+  ListChecks,
+  ListPlus,
+  Check,
+  Lightbulb,
+  LifeBuoy as HelpIcon,
+  GraduationCap,
+  Phone,
 } from "lucide-react";
-import {
-  SAFETY_RESOURCES,
-  EMERGENCY_REFERENCE_NUMBERS,
-} from "../data/mockData";
+import { SAFETY_RESOURCES, EDUCATION_MODULES } from "../data/mockData";
+import { Link, useSearchParams } from "react-router-dom";
 import { useRegion } from "../context/RegionContext";
-import { aiPillarImg, contactsPillarImg } from "../assets/pillarImages";
+import { aiPillarImg } from "../assets/pillarImages";
 import ModuleArtworkCard from "../components/ModuleArtworkCard";
+import HeroVisual from "../components/HeroVisual";
 import RevealCard from "../components/cards/RevealCard";
 import InfoDialog from "../components/cards/InfoDialog";
 import { toneClasses } from "../components/cards/tones";
+import EmergencyNumbers from "../components/resources/EmergencyNumbers";
+import MyChecklistsDialog from "../components/checklists/MyChecklistsDialog";
+import { EmergencyLine } from "../components/education/LessonHelpBox";
+import { useSavedChecklists } from "../hooks/useSavedChecklists";
+import { guideExtras, GUIDE_LESSON } from "../data/guideExtras";
+import { DANGER_NUMBER, SUPPORT_LINES } from "../data/supportLines";
 
 // Icon and colour for each guide (by id, so it works in every language).
 const GUIDE_VISUALS = {
@@ -47,15 +59,17 @@ const SAVED_KEY = "hershield_saved_resources";
 const ALL_FILTER = "__ALL__";
 
 export default function SafetyResourcesPage() {
-  const { language, t, localizedContent } = useRegion() || {};
+  const { language, t, localizedContent, regionId } = useRegion() || {};
   const resources = localizedContent?.safetyResources || SAFETY_RESOURCES;
-  const refNumbers =
-    localizedContent?.emergencyRefNumbers || EMERGENCY_REFERENCE_NUMBERS;
+  const lessons = localizedContent?.educationModules || EDUCATION_MODULES;
+  const { checklists, save: saveChecklist, update: updateChecklist, remove: removeChecklist, isGuest } = useSavedChecklists();
 
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(ALL_FILTER);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
-  const [openId, setOpenId] = useState(null);
+  // ?guide=res-3 opens that guide straight away (used by Education lessons).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [openId, setOpenId] = useState(() => searchParams.get("guide"));
   const [savedIds, setSavedIds] = useState(() => {
     try {
       const raw = localStorage.getItem(SAVED_KEY);
@@ -84,7 +98,47 @@ export default function SafetyResourcesPage() {
   };
 
   const openGuide = resources.find((r) => r.id === openId) || null;
-  const closeGuide = useCallback(() => setOpenId(null), []);
+  // Closing also drops ?guide= from the address, so a reload doesn't reopen it.
+  const closeGuide = useCallback(() => {
+    setOpenId(null);
+    setSearchParams(
+      (prev) => {
+        if (!prev.has("guide")) return prev;
+        const next = new URLSearchParams(prev);
+        next.delete("guide");
+        return next;
+      },
+      { replace: true }
+    );
+  }, [setSearchParams]);
+  const openExtras = openGuide ? guideExtras(language, openGuide.id) : null;
+  const relatedLesson = openGuide ? lessons.find((m) => m.id === GUIDE_LESSON[openGuide.id]) : null;
+  const regionLines = SUPPORT_LINES[regionId] || SUPPORT_LINES.intl;
+  const dangerNumber = regionId in DANGER_NUMBER ? DANGER_NUMBER[regionId] : "112";
+  // "My checklists" pop-up: null = closed, { id } = open (id = checklist to show opened).
+  const [listsOpen, setListsOpen] = useState(null);
+  const closeLists = useCallback(() => setListsOpen(null), []);
+  const savedChecklist = openGuide ? checklists.find((c) => c.source === openGuide.id) : null;
+
+  // A guide's checklist becomes the user's own editable checklist.
+  const saveGuideChecklist = () => {
+    if (!openGuide?.checklist?.length) return;
+    const now = Date.now();
+    saveChecklist({
+      id: `guide-${openGuide.id}-${now}`,
+      source: openGuide.id,
+      origin: "safety",
+      title: openGuide.title,
+      items: openGuide.checklist.map((text) => ({ text, done: false, section: "" })),
+      createdAt: now,
+      updatedAt: now,
+    });
+  };
+  const goToMyChecklists = () => {
+    const id = savedChecklist?.id || null;
+    closeGuide();
+    setListsOpen({ id });
+  };
 
   const categories = [ALL_FILTER, ...new Set(resources.map((r) => r.category))];
   // A category's colour is the colour of its guides.
@@ -105,17 +159,10 @@ export default function SafetyResourcesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="relative overflow-hidden bg-gradient-to-br from-pink-100 via-violet-100 to-sky-100 text-navy-950 dark:from-navy-950 dark:via-navy-900 dark:to-brand-900 dark:text-white rounded-2xl p-8 flex flex-col md:flex-row justify-between gap-6 items-start md:items-center shadow-sm">
-        <img
-          src={aiPillarImg}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center hidden dark:block opacity-80"
-        />
+      <div className="relative overflow-hidden bg-gradient-to-br from-pink-100 via-violet-100 to-sky-100 text-navy-950 dark:from-[#1a1033] dark:via-[#24123f] dark:to-[#3b1450] dark:text-white dark:ring-1 dark:ring-white/10 rounded-2xl p-8 flex flex-col md:flex-row justify-between gap-6 items-start md:items-center shadow-sm">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(420px_260px_at_88%_20%,rgba(251,191,36,0.25),transparent_70%),radial-gradient(420px_260px_at_70%_110%,rgba(244,114,182,0.3),transparent_70%)] dark:bg-none dark:bg-gradient-to-r dark:from-navy-950/95 dark:via-navy-950/80 dark:to-navy-950/45"
+          className="absolute inset-0 bg-[radial-gradient(420px_260px_at_88%_20%,rgba(251,191,36,0.25),transparent_70%),radial-gradient(420px_260px_at_70%_110%,rgba(244,114,182,0.3),transparent_70%)] dark:bg-[radial-gradient(380px_240px_at_85%_15%,rgba(45,212,191,0.22),transparent_70%),radial-gradient(420px_260px_at_65%_115%,rgba(236,72,153,0.25),transparent_70%),radial-gradient(360px_220px_at_5%_0%,rgba(139,92,246,0.25),transparent_70%)]"
         />
         <div className="relative z-10">
           <div className="flex items-center gap-2 text-pink-600 dark:text-brand-200 text-sm font-semibold mb-2">
@@ -132,18 +179,31 @@ export default function SafetyResourcesPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowSavedOnly((prev) => !prev)}
-          className={`relative z-10 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition shrink-0 whitespace-nowrap ${
-            showSavedOnly
-              ? "bg-brand-600 text-white border-brand-500"
-              : "bg-white/80 backdrop-blur-md text-navy-900 border-white hover:bg-white shadow-sm dark:shadow-none dark:bg-white/15 dark:text-white dark:border-white/20 dark:hover:bg-white/25"
-          }`}
-        >
-          <Bookmark className="w-4 h-4" />
-          {t?.resSavedBtn || "Saved Guides"} ({savedIds.length})
-        </button>
+        <div className="relative z-10 flex flex-wrap md:flex-col gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowSavedOnly((prev) => !prev)}
+            className={`inline-flex justify-start items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition shrink-0 whitespace-nowrap ${
+              showSavedOnly
+                ? "bg-brand-600 text-white border-brand-500"
+                : "bg-white/80 backdrop-blur-md text-navy-900 border-white hover:bg-white shadow-sm dark:shadow-none dark:bg-white/15 dark:text-white dark:border-white/20 dark:hover:bg-white/25"
+            }`}
+          >
+            <Bookmark className="w-4 h-4" />
+            {t?.resSavedBtn || "Saved Guides"} ({savedIds.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setListsOpen({ id: null })}
+            aria-haspopup="dialog"
+            className="inline-flex justify-start items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition whitespace-nowrap bg-white/80 backdrop-blur-md text-navy-900 border-white hover:bg-white shadow-sm dark:shadow-none dark:bg-white/15 dark:text-white dark:border-white/20 dark:hover:bg-white/25"
+          >
+            <ListChecks className="w-4 h-4" aria-hidden="true" />
+            {t?.resMyChecklists || "My checklists"} ({checklists.length})
+          </button>
+        </div>
+
+        <HeroVisual page="resources" className="hidden lg:block relative z-10 w-[280px] h-[210px] -my-4 shrink-0" />
       </div>
 
       {/* Search & Category Filter */}
@@ -241,38 +301,18 @@ export default function SafetyResourcesPage() {
         </ul>
       )}
 
-      {/* Emergency Number Reference */}
-      <ModuleArtworkCard
-        image={contactsPillarImg}
-        scrimVariant="deep"
-        className="p-6"
-      >
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <PhoneCall className="w-5 h-5 text-brand-200" />
-            <h2 className="text-lg font-bold text-white">
-              {t?.resEmergencyRefTitle ||
-                "Quick Emergency & Helpline Reference (Informational)"}
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {refNumbers.map((item) => (
-              <div
-                key={item.region}
-                className="rounded-xl bg-white/[0.08] backdrop-blur-md border border-white/15 p-4"
-              >
-                <p className="text-xs font-semibold text-brand-200">
-                  {item.region}
-                </p>
-                <p className="text-sm font-bold text-white mt-1 tabular-nums">
-                  {item.emergency}
-                </p>
-                <p className="text-xs text-slate-300 mt-1">{item.note}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </ModuleArtworkCard>
+      <EmergencyNumbers />
+
+      <MyChecklistsDialog
+        open={listsOpen !== null}
+        onClose={closeLists}
+        checklists={checklists}
+        onChange={updateChecklist}
+        onDelete={removeChecklist}
+        initialOpenId={listsOpen?.id}
+        isGuest={isGuest}
+        t={t}
+      />
 
       {openGuide && (
         <InfoDialog
@@ -311,11 +351,44 @@ export default function SafetyResourcesPage() {
           }
         >
           <p className="text-base leading-relaxed text-slate-700 dark:text-slate-200">{openGuide.summary}</p>
+          {openExtras?.why && (
+            <div className="flex gap-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-400/20 p-4">
+              <Lightbulb className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+              <div>
+                <h3 className="text-sm font-bold text-amber-800 dark:text-amber-200">{t?.resWhyTitle || "Why it matters"}</h3>
+                <p className="mt-0.5 text-sm leading-relaxed text-amber-900/90 dark:text-amber-50/90">{openExtras.why}</p>
+              </div>
+            </div>
+          )}
           {openGuide.checklist?.length > 0 && (
             <div>
-              <h3 className="text-sm font-bold text-brand-700 dark:text-brand-300">
-                {t?.resChecklistHeading || "Action checklist"}
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-brand-700 dark:text-brand-300">
+                  {t?.resChecklistHeading || "Action checklist"}
+                </h3>
+                {savedChecklist ? (
+                  <button
+                    type="button"
+                    onClick={goToMyChecklists}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-sm font-bold transition hover:bg-emerald-100"
+                  >
+                    <Check className="w-4 h-4" aria-hidden="true" />
+                    {t?.resChecklistSaved || "In My checklists"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={saveGuideChecklist}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-brand-400/30 text-brand-800 dark:text-brand-200 text-sm font-bold transition hover:bg-brand-100 dark:hover:bg-brand-500/20"
+                  >
+                    <ListPlus className="w-4 h-4" aria-hidden="true" />
+                    {t?.resSaveChecklist || "Save as my checklist"}
+                  </button>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                {t?.resSaveChecklistHint || "Your own copy: tick items off, edit, add steps, download or print."}
+              </p>
               <ol className="mt-3 space-y-2.5">
                 {openGuide.checklist.map((step, i) => (
                   <li key={i} className="flex gap-3 rounded-2xl bg-slate-50 dark:bg-white/5 p-3.5">
@@ -327,6 +400,53 @@ export default function SafetyResourcesPage() {
                 ))}
               </ol>
             </div>
+          )}
+          {openExtras?.now?.length > 0 && (
+            <div className="rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/70 dark:border-rose-400/20 p-4 flex flex-col gap-3">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-rose-800 dark:text-rose-200">
+                <HelpIcon className="w-4 h-4" aria-hidden="true" />
+                {t?.resNowTitle || "If it's already happening"}
+              </h3>
+              <ul className="space-y-2">
+                {openExtras.now.map((step, i) => (
+                  <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-rose-950/90 dark:text-rose-50/90">
+                    <span className="mt-2 w-1.5 h-1.5 shrink-0 rounded-full bg-rose-500" aria-hidden="true" />
+                    {step}
+                  </li>
+                ))}
+              </ul>
+              {regionLines.some((l) => l.tel) && (
+                <div className="flex flex-wrap gap-2">
+                  {regionLines.filter((l) => l.tel).map((line) => (
+                    <a
+                      key={line.name}
+                      href={`tel:${line.tel}`}
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition"
+                    >
+                      <Phone className="w-4 h-4" aria-hidden="true" />
+                      <span>{line.name}</span>
+                      <span dir="ltr" className="tabular-nums opacity-90">{line.display}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+              <EmergencyLine t={t} number={dangerNumber} />
+            </div>
+          )}
+          {relatedLesson && (
+            <Link
+              to={`/education/${relatedLesson.id}`}
+              className="group flex items-center gap-3 rounded-2xl border border-slate-200 dark:border-white/10 px-4 py-3 hover:border-brand-400 transition"
+            >
+              <GraduationCap className="w-5 h-5 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-bold uppercase tracking-wide text-brand-700 dark:text-brand-300">
+                  {t?.resLearnLesson || "Learn more in a short lesson"}
+                </span>
+                <span className="block text-sm font-semibold text-navy-900 dark:text-white">{relatedLesson.title}</span>
+              </span>
+              <ArrowRight className="w-4 h-4 text-brand-600 dark:text-brand-300 transition group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden="true" />
+            </Link>
           )}
           {openGuide.tags?.length > 0 && (
             <ul className="flex flex-wrap gap-2">

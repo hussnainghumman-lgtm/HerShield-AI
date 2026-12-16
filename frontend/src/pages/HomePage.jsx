@@ -1,4 +1,5 @@
 
+import HeroVisual from "../components/HeroVisual";
 import React from "react";
 import { Link } from "react-router-dom";
 import {
@@ -92,6 +93,7 @@ export default function HomePage() {
           className="absolute inset-0 pointer-events-none bg-[radial-gradient(520px_360px_at_85%_20%,rgba(251,191,36,0.22),transparent_70%),radial-gradient(520px_380px_at_65%_95%,rgba(244,114,182,0.25),transparent_70%),radial-gradient(420px_320px_at_5%_100%,rgba(45,212,191,0.18),transparent_70%)] dark:bg-[radial-gradient(520px_360px_at_85%_20%,rgba(219,39,119,0.28),transparent_70%),radial-gradient(520px_380px_at_65%_95%,rgba(124,58,237,0.35),transparent_70%),radial-gradient(420px_320px_at_5%_100%,rgba(20,184,166,0.14),transparent_70%)]"
         />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-14">
+          <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-10 items-center">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/70 border border-white text-brand-800 shadow-sm dark:shadow-none dark:bg-white/10 dark:border-white/20 dark:text-brand-100 text-xs font-medium mb-4">
               <ShieldCheck className="w-4 h-4 text-pink-600 dark:text-brand-200" />
@@ -163,6 +165,8 @@ export default function HomePage() {
                 Six Minds. One Vision. Infinite Possibilities.
               </span>
             </p>
+          </div>
+          <HeroVisual page="home" className="hidden lg:block h-[420px]" />
           </div>
         </div>
       </section>

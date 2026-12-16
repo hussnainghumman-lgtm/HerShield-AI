@@ -36,6 +36,10 @@ export default {
         },
       },
       keyframes: {
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
         "chat-in": {
           "0%": { opacity: "0", transform: "translateY(16px) scale(0.98)" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
@@ -60,14 +64,44 @@ export default {
           "0%, 100%": { transform: "scale(1)", opacity: "0.9" },
           "50%": { transform: "scale(1.045)", opacity: "1" },
         },
+        "badge-pop": {
+          "0%": { transform: "scale(0.2) rotate(-25deg)", opacity: "0" },
+          "60%": { transform: "scale(1.15) rotate(6deg)", opacity: "1" },
+          "80%": { transform: "scale(0.95) rotate(-2deg)" },
+          "100%": { transform: "scale(1) rotate(0)" },
+        },
+        "badge-glow": {
+          "0%, 100%": { boxShadow: "0 0 24px 6px rgba(45, 212, 191, 0.45), 0 0 0 0 rgba(251, 191, 36, 0.5)" },
+          "50%": { boxShadow: "0 0 48px 16px rgba(45, 212, 191, 0.7), 0 0 0 14px rgba(251, 191, 36, 0)" },
+        },
+        "badge-ring": {
+          "0%": { transform: "scale(0.6)", opacity: "0.8" },
+          "100%": { transform: "scale(2)", opacity: "0" },
+        },
+        "badge-spark": {
+          "0%": { transform: "translate(0, 0) scale(0.4)", opacity: "0" },
+          "10%": { opacity: "1" },
+          "70%": { opacity: "1" },
+          "100%": { transform: "translate(var(--dx), var(--dy)) scale(1)", opacity: "0" },
+        },
+        "badge-shine": {
+          "0%": { transform: "translateX(-120%) rotate(25deg)" },
+          "60%, 100%": { transform: "translateX(220%) rotate(25deg)" },
+        },
       },
       animation: {
+        float: "float 5s ease-in-out infinite",
         "chat-in": "chat-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both",
         "msg-in": "msg-in 260ms ease-out both",
         breathe: "breathe 6s ease-in-out infinite",
         "orb-glow": "orb-glow 2.4s ease-in-out infinite",
         "orb-pulse": "orb-pulse 3s ease-in-out infinite",
         "orb-ring": "orb-ring 2.4s ease-out infinite",
+        "badge-pop": "badge-pop 700ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both",
+        "badge-glow": "badge-glow 2.2s ease-in-out 700ms infinite",
+        "badge-ring": "badge-ring 1.6s ease-out 300ms infinite",
+        "badge-spark": "badge-spark 1.3s cubic-bezier(0.15, 0.7, 0.3, 1) 250ms both",
+        "badge-shine": "badge-shine 2.6s ease-in-out 900ms infinite",
       },
     },
   },

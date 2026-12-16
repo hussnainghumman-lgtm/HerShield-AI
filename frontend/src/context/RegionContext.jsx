@@ -3,8 +3,11 @@ import { flushSync } from "react-dom";
 import { EMERGENCY_REGIONS } from "../data/mockData";
 import { LANGUAGE_OPTIONS, getTranslations, UI_TRANSLATIONS } from "../i18n/translations";
 import { getLocalizedContent } from "../i18n/contentTranslations";
+import { detectRegionFromDevice } from "../utils/detectRegion";
 
 const REGION_KEY = "hershield_region_id";
+// Set once the user picks a region themselves; until then we follow the device.
+const REGION_CHOSEN_KEY = "hershield_region_chosen";
 const LANG_KEY = "hershield_ui_lang";
 const THEME_KEY = "hershield_theme";
 
@@ -13,13 +16,34 @@ export { UI_TRANSLATIONS, LANGUAGE_OPTIONS };
 const RegionContext = createContext(null);
 
 export function RegionProvider({ children }) {
-  const [regionId, setRegionId] = useState(() => {
+  // Helpline region: the user's own choice if they made one, otherwise a guess
+  // from the device's time zone (no location permission needed).
+  const [regionState, setRegionState] = useState(() => {
+    const detected = detectRegionFromDevice();
     try {
-      return localStorage.getItem(REGION_KEY) || "eu-de";
+      const saved = localStorage.getItem(REGION_KEY);
+      const valid = saved && EMERGENCY_REGIONS.some((r) => r.id === saved);
+      // Older versions saved "eu-de" for everyone, so only a different value
+      // counts as a real choice when the "chosen" flag is missing.
+      const chosen = localStorage.getItem(REGION_CHOSEN_KEY) === "1" || (valid && saved !== "eu-de");
+      if (valid && chosen) return { id: saved, auto: false };
     } catch {
-      return "eu-de";
+      // Storage unavailable: fall through to the device guess
     }
+    return { id: detected, auto: true };
   });
+  const regionId = regionState.id;
+  const regionAutoDetected = regionState.auto;
+
+  const setRegionId = (id) => {
+    setRegionState({ id, auto: false });
+    try {
+      localStorage.setItem(REGION_KEY, id);
+      localStorage.setItem(REGION_CHOSEN_KEY, "1");
+    } catch {
+      // Ignore storage failure
+    }
+  };
 
   const [language, setLanguage] = useState(() => {
     try {
@@ -38,14 +62,6 @@ export function RegionProvider({ children }) {
       return "light";
     }
   });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(REGION_KEY, regionId);
-    } catch {
-      // Ignore storage failure
-    }
-  }, [regionId]);
 
   const currentLangMeta = useMemo(
     () =>
@@ -127,6 +143,7 @@ export function RegionProvider({ children }) {
       value={{
         regionId,
         setRegionId,
+        regionAutoDetected,
         currentRegion,
         regions: EMERGENCY_REGIONS,
         language,

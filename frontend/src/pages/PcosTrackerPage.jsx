@@ -1,29 +1,25 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Activity,
   ArrowLeft,
-  Calendar,
+  BarChart3,
   Check,
+  CheckCircle2,
   Copy,
   Download,
   ExternalLink,
-  Filter,
   HeartPulse,
+  History,
   Lock,
-  Pencil,
-  Plus,
+  PencilLine,
   Printer,
-  RefreshCw,
   ShieldAlert,
   Sparkles,
-  Trash2,
-  X,
+  Stethoscope,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
-import { healthPillarImg, CARD_POSITIONS } from "../assets/pillarImages";
-import ModuleArtworkCard from "../components/ModuleArtworkCard";
 import {
   PCOS_CLINICAL_REFERENCES,
   PCOS_EDUCATION_CARDS,
@@ -36,13 +32,18 @@ import {
   seedSamplePcosLogs,
   updatePcosLog,
 } from "../services/pcosService";
+import { computePcosAnalytics, formatPcosLogsCsv } from "../../../lib/pcosValidation.js";
+import LogForm from "../components/tracker/LogForm";
+import HistoryList from "../components/tracker/HistoryList";
 import {
-  CycleDayHistoryChart,
-  PainFatigueTrendChart,
-  SeverityDistributionPanel,
-  SymptomFrequencyPanel,
-} from "../components/PcosCharts";
-import { formatPcosLogsCsv } from "../../../lib/pcosValidation.js";
+  CycleCalendar,
+  KpiTiles,
+  MoodSummary,
+  PainFatigueChart,
+  RANGES,
+  RangePicker,
+} from "../components/tracker/TrendsPanel";
+import { addDays, daysBetween, isoDate } from "../components/tracker/trackerUi";
 
 const FOCUS_MODE_STORAGE_KEY = "hershield_tracker_focus_mode";
 
@@ -59,7 +60,7 @@ function getInitialFocusMode() {
 }
 
 function getTodayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return isoDate();
 }
 
 const EMPTY_FORM = {
@@ -118,8 +119,11 @@ export default function PcosTrackerPage() {
   const pcosCards = localizedContent?.pcosCards || PCOS_EDUCATION_CARDS;
 
   const [activeFocusMode, setActiveFocusMode] = useState(getInitialFocusMode);
-  const [logs, setLogs] = useState([]);
-  const [analytics, setAnalytics] = useState(null);
+  // All entries are loaded once; the date range is applied here, so switching
+  // ranges is instant and the calendar always has the full picture.
+  const [allLogs, setAllLogs] = useState([]);
+  const [tab, setTab] = useState("log");
+  const [range, setRange] = useState("all");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -142,29 +146,62 @@ export default function PcosTrackerPage() {
     setLoading(true);
     setError("");
     try {
-      const result = await fetchPcosLogs({ startDate, endDate });
-      setLogs(result.logs || []);
-      setAnalytics(result.analytics || null);
+      const result = await fetchPcosLogs();
+      setAllLogs(result.logs || []);
     } catch (err) {
       setError(err?.message || "Unable to load your symptom logs right now.");
     } finally {
       setLoading(false);
     }
-  }, [user?.uid, startDate, endDate]);
+  }, [user?.uid]);
 
   useEffect(() => {
     if (user?.uid) {
       loadData();
     } else {
-      setLogs([]);
-      setAnalytics(null);
+      setAllLogs([]);
     }
   }, [user?.uid, loadData]);
 
-  const handleResetFilters = () => {
-    setStartDate("");
+  const logs = useMemo(
+    () =>
+      [...allLogs]
+        .filter((l) => (!startDate || l.logDate >= startDate) && (!endDate || l.logDate <= endDate))
+        .sort((a, b) => String(b.logDate).localeCompare(String(a.logDate))),
+    [allLogs, startDate, endDate]
+  );
+  const analytics = useMemo(() => (logs.length ? computePcosAnalytics(logs) : null), [logs]);
+
+  const handleRange = (id) => {
+    setRange(id);
+    const r = RANGES.find((x) => x.id === id);
+    setStartDate(r?.days ? addDays(getTodayIso(), -(r.days - 1)) : "");
     setEndDate("");
   };
+  const handleDates = (from, to) => {
+    setRange("custom");
+    setStartDate(from);
+    setEndDate(to);
+  };
+  const handleResetFilters = () => handleRange("all");
+
+  // Suggest today's cycle day from the latest logged one.
+  const suggestedCycleDay = useMemo(() => {
+    const latest = [...allLogs]
+      .filter((l) => l.cycleDay !== null && l.cycleDay !== undefined && l.logDate <= form.logDate)
+      .sort((a, b) => String(b.logDate).localeCompare(String(a.logDate)))[0];
+    if (!latest) return null;
+    const n = Number(latest.cycleDay) + daysBetween(latest.logDate, form.logDate);
+    return n >= 1 && n <= 180 ? n : null;
+  }, [allLogs, form.logDate]);
+  // If today is already logged, open it for editing instead of adding a second entry.
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || !allLogs.length) return;
+    prefilled.current = true;
+    const existing = allLogs.find((l) => l.logDate === getTodayIso());
+    if (existing) handleEditEntry(existing, { scroll: false });
+  }, [allLogs]);
 
   const handleSelectFocusMode = (mode) => {
     setActiveFocusMode(mode);
@@ -177,6 +214,17 @@ export default function PcosTrackerPage() {
   };
 
   const handleFieldChange = (field, value) => {
+    if (field === "logDate") {
+      // Picking a day that already has an entry opens it for editing.
+      const existing = allLogs.find((l) => l.logDate === value);
+      if (existing) {
+        handleEditEntry(existing);
+        return;
+      }
+      setEditingId(null);
+      setForm({ ...EMPTY_FORM, logDate: value, focusMode: activeFocusMode });
+      return;
+    }
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -197,19 +245,15 @@ export default function PcosTrackerPage() {
       focusMode: form.focusMode || activeFocusMode,
     };
     try {
+      // The saved day stays open for editing, so the values stay visible.
       if (editingId) {
         await updatePcosLog(editingId, payload);
-        setEditingId(null);
         setNotice(t?.pcosUpdatedNotice || "Symptom entry updated.");
       } else {
-        await createPcosLog(payload);
+        const saved = await createPcosLog(payload);
+        if (saved?.id !== undefined) setEditingId(saved.id);
         setNotice(t?.pcosSavedNotice || "Symptom entry saved.");
       }
-      setForm({
-        ...EMPTY_FORM,
-        logDate: getTodayIso(),
-        focusMode: activeFocusMode,
-      });
       await loadData();
     } catch (err) {
       setError(err?.message || "Unable to save symptom entry.");
@@ -218,7 +262,7 @@ export default function PcosTrackerPage() {
     }
   };
 
-  const handleEditEntry = (row) => {
+  const handleEditEntry = (row, { scroll = true } = {}) => {
     setError("");
     setNotice("");
     setEditingId(row.id);
@@ -236,10 +280,17 @@ export default function PcosTrackerPage() {
       mood: row.mood || "",
       focusMode: row.focusMode || activeFocusMode,
     });
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTab("log");
+    if (scroll) window.setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
   };
 
+  // Cancel throws away unsaved changes: a saved day goes back to its saved values.
   const handleCancelEdit = () => {
+    const saved = allLogs.find((l) => l.id === editingId);
+    if (saved) {
+      handleEditEntry(saved, { scroll: false });
+      return;
+    }
     setEditingId(null);
     setForm({
       ...EMPTY_FORM,
@@ -264,6 +315,13 @@ export default function PcosTrackerPage() {
     } finally {
       setDeletingId(null);
     }
+  };
+
+  const handleLogDay = (iso) => {
+    setEditingId(null);
+    setForm({ ...EMPTY_FORM, logDate: iso, focusMode: activeFocusMode });
+    setTab("log");
+    window.setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
   };
 
   const handleLoadSamples = async () => {
@@ -375,24 +433,10 @@ export default function PcosTrackerPage() {
     bleedingDays: 0,
   };
 
-  const recordUnit =
-    logs.length === 1
-      ? t?.pcosRecordSingular || "record"
-      : t?.pcosRecordPlural || "records";
-
   const activeRangeLabel =
     startDate || endDate
       ? `${startDate || "…"} ${t?.pcosToLabel || "to"} ${endDate || getTodayIso()}`
       : t?.pcosAllDatesLabel || "All recorded dates";
-
-  const filterDescription =
-    startDate || endDate
-      ? `${t?.pcosFilterFilteredPrefix || "Filtered"} (${activeRangeLabel}) — ${
-          t?.pcosFilterAggregatesMid || "Summary cards and all 4 charts aggregate"
-        } ${logs.length} ${t?.pcosFilterAggregatesEnd || "matching"} ${recordUnit}.`
-      : `${t?.pcosFilterAllPrefix || "Showing all recorded dates"} — ${
-          t?.pcosFilterAggregatesMid || "Summary cards and all 4 charts aggregate"
-        } ${logs.length} ${t?.pcosFilterAggregatesEnd || "matching"} ${recordUnit}.`;
 
   const generatedTimestamp = new Date().toLocaleDateString(language || "en", {
     year: "numeric",
@@ -400,9 +444,16 @@ export default function PcosTrackerPage() {
     day: "numeric",
   });
 
+  const tabs = [
+    { id: "log", icon: PencilLine, label: t?.trTabLog || "Log today" },
+    { id: "trends", icon: BarChart3, label: t?.trTabTrends || "My trends" },
+    { id: "history", icon: History, label: t?.trTabHistory || "History", count: allLogs.length },
+  ];
+  const card = "rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900";
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 print:px-0 print:py-0 print:space-y-4">
-      {/* Print-Only Formal Clinical Visit Report Header */}
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 print:px-0 print:py-0 print:space-y-4">
+      {/* Print-only report header */}
       {user && (
         <div className="hidden print:block border-b-2 border-navy-900 pb-4 mb-2">
           <div className="flex items-start justify-between gap-4">
@@ -410,125 +461,68 @@ export default function PcosTrackerPage() {
               <h1 className="text-xl font-bold text-navy-900">
                 {t?.pcosReportTitle || "HerShield AI — Clinical Visit Symptom Summary"}
               </h1>
-              <p className="text-xs text-slate-600 mt-1">
-                {t?.pcosDisclaimerBody}
-              </p>
+              <p className="text-xs text-slate-600 mt-1">{t?.pcosDisclaimerBody}</p>
             </div>
             <div className="text-end text-xs text-slate-700 space-y-0.5 shrink-0">
-              <p>
-                <strong>{t?.pcosReportPatient || "Account:"}</strong>{" "}
-                {user.displayName || user.email}
-              </p>
-              <p>
-                <strong>{t?.pcosReportFocusMode || "Focus Mode:"}</strong>{" "}
-                {getFocusModeLabel(activeFocusMode, t)}
-              </p>
-              <p>
-                <strong>{t?.pcosReportRange || "Date Range:"}</strong> {activeRangeLabel}
-              </p>
-              <p>
-                <strong>{t?.pcosReportGenerated || "Generated:"}</strong> {generatedTimestamp}
-              </p>
+              <p><strong>{t?.pcosReportPatient || "Account:"}</strong> {user.displayName || user.email}</p>
+              <p><strong>{t?.pcosReportFocusMode || "Focus Mode:"}</strong> {getFocusModeLabel(activeFocusMode, t)}</p>
+              <p><strong>{t?.pcosReportRange || "Date Range:"}</strong> {activeRangeLabel}</p>
+              <p><strong>{t?.pcosReportGenerated || "Generated:"}</strong> {generatedTimestamp}</p>
             </div>
           </div>
         </div>
       )}
 
-      {/* Top Breadcrumb & Page Header */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white rounded-2xl border border-slate-200/20 dark:border-slate-800 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm print:hidden">
-        <img
-          src={healthPillarImg}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
-        />
-        <div className="relative z-10">
-          <div className="flex items-center gap-2 text-xs font-semibold text-brand-200 mb-2">
-            <Link
-              to="/health"
-              className="inline-flex items-center gap-1 hover:text-white transition"
-            >
+      {/* Header */}
+      <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-pink-100 via-violet-100 to-sky-100 dark:from-[#1a1033] dark:via-[#24123f] dark:to-[#3b1450] dark:ring-1 dark:ring-white/10 p-6 sm:p-8 print:hidden">
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(380px_240px_at_90%_10%,rgba(244,114,182,0.30),transparent_70%),radial-gradient(360px_220px_at_10%_110%,rgba(139,92,246,0.22),transparent_70%)] dark:bg-[radial-gradient(380px_240px_at_90%_10%,rgba(236,72,153,0.25),transparent_70%),radial-gradient(360px_220px_at_10%_110%,rgba(45,212,191,0.15),transparent_70%)]" />
+        <div className="relative z-10 flex flex-col gap-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-pink-700 dark:text-brand-200">
+            <Link to="/health" className="inline-flex items-center gap-1 hover:underline">
               <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
-              {t?.dashHealth || "Women's Health Hub"}
+              {t?.dashHealth || "Women's Health"}
             </Link>
-            <span className="text-slate-400">/</span>
-            <span className="text-slate-200">
-              {t?.dashPcosTracker || "Women's Symptom Tracker"}
-            </span>
+            <span className="opacity-50">/</span>
+            <span className="text-slate-600 dark:text-slate-300">{t?.dashPcosTracker || "Women's Symptom Tracker"}</span>
           </div>
-
-          <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
-            <Activity className="w-6 h-6 text-brand-200 shrink-0" />
-            {t?.pcosTitle || "Women's Symptom Tracker & Analytics"}
-          </h1>
-          <p className="text-sm text-slate-200 mt-1.5 max-w-3xl">
-            {t?.pcosSubtitle ||
-              "Track menstrual flow, cycle days, pain, fatigue, acne, sleep, and mood across Cycle & PCOS, Perimenopause, or Postpartum modes for medical visits."}
-          </p>
+          <div>
+            <h1 className="flex items-center gap-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-950 dark:text-white">
+              <Activity className="w-7 h-7 text-pink-600 dark:text-pink-300 shrink-0" />
+              {t?.pcosTitle || "Women's Symptom Tracker"}
+            </h1>
+            <p className="mt-1.5 max-w-3xl text-sm sm:text-base text-slate-700 dark:text-slate-200">
+              {t?.trSubtitle || "Log how you feel in a few taps, see your patterns, and take a clear summary to your doctor."}
+            </p>
+          </div>
+          {user && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t?.pcosFocusModeLabel || "Focus:"}</span>
+              {PCOS_FOCUS_MODES.map((mode) => {
+                const selected = activeFocusMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => handleSelectFocusMode(mode)}
+                    aria-pressed={selected}
+                    title={getFocusModeDesc(mode, t)}
+                    className={`min-h-[36px] px-3.5 rounded-full text-xs font-semibold border transition ${
+                      selected
+                        ? "bg-brand-700 border-brand-700 text-white shadow-sm"
+                        : "bg-white/80 dark:bg-white/10 border-white dark:border-white/15 text-navy-800 dark:text-slate-100 hover:bg-white"
+                    }`}
+                  >
+                    {getFocusModeLabel(mode, t)}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
-
-        {user && (
-          <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleCopyDoctorSummary}
-              disabled={logs.length === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/15 backdrop-blur-md hover:bg-white/25 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap transition"
-            >
-              {copiedSummary ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-300" />
-                  {t?.pcosSummaryCopied || "Summary Copied"}
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  {t?.pcosCopySummary || "Copy Visit Summary"}
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              disabled={logs.length === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/15 backdrop-blur-md hover:bg-white/25 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap transition"
-            >
-              <Download className="w-3.5 h-3.5" />
-              {t?.pcosExportCsv || "Export CSV"}
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePrintReport}
-              disabled={logs.length === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap shadow-md transition"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              {t?.pcosPrintReport || "Print / PDF Report"}
-            </button>
-
-            <button
-              type="button"
-              onClick={loadData}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/15 backdrop-blur-md hover:bg-white/25 disabled:opacity-50 text-xs font-semibold text-white whitespace-nowrap transition"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-              {t?.pcosRefreshLogs || "Refresh Logs"}
-            </button>
-          </div>
-        )}
       </div>
 
-      {/* Medical Disclaimer */}
-      <div className="bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 rounded-2xl p-4 flex items-start gap-3 text-xs sm:text-sm text-navy-800 dark:text-slate-200 print:border-slate-300 print:bg-white print:text-navy-800">
-        <ShieldAlert className="w-5 h-5 text-brand-700 dark:text-brand-300 shrink-0 mt-0.5 print:text-brand-700" />
+      <div className="flex items-start gap-3 rounded-2xl border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-950/50 p-4 text-xs sm:text-sm text-navy-800 dark:text-slate-200 print:border-slate-300 print:bg-white">
+        <ShieldAlert className="w-5 h-5 text-brand-700 dark:text-brand-300 shrink-0 mt-0.5" />
         <p>
           <strong>{t?.pcosDisclaimerPrefix || "Educational & Visit-Prep Tool Only:"}</strong>{" "}
           {t?.pcosDisclaimerBody ||
@@ -536,753 +530,242 @@ export default function PcosTrackerPage() {
         </p>
       </div>
 
-      {/* Auth Gate for Unauthenticated Visitors */}
-      {!authLoading && !user ? (
-        <ModuleArtworkCard
-          image={healthPillarImg}
-          scrimVariant="deep"
-          className="p-8 text-center"
-        >
-          <div className="space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 text-brand-200 flex items-center justify-center mx-auto">
-              <Lock className="w-6 h-6" />
-            </div>
-            <h2 className="text-xl font-bold text-white">
-              {t?.pcosAuthTitle || "Sign in to record and analyze your symptom history"}
-            </h2>
-            <p className="text-sm text-slate-200 max-w-xl mx-auto">
-              {t?.pcosAuthBody ||
-                "Your symptom records are strictly isolated to your personal account so only you can view, add, filter, or delete entries across sessions."}
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link
-                to="/login"
-                className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-sm transition"
-              >
-                {t?.pcosLoginBtn || "Log In to Track Symptoms"}
-              </Link>
-              <Link
-                to="/register"
-                className="px-5 py-2.5 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md hover:bg-white/20 text-white text-sm font-semibold transition"
-              >
-                {t?.createFreeAccount || "Create Free Account"}
-              </Link>
-            </div>
+      {/* Not signed in */}
+      {!authLoading && !user && (
+        <div className={`${card} p-8 text-center space-y-4`}>
+          <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-white/10 text-brand-700 dark:text-brand-200 flex items-center justify-center mx-auto">
+            <Lock className="w-6 h-6" />
           </div>
-        </ModuleArtworkCard>
-      ) : null}
+          <h2 className="text-xl font-bold text-navy-900 dark:text-white">
+            {t?.pcosAuthTitle || "Sign in to record and analyze your symptom history"}
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto">
+            {t?.pcosAuthBody ||
+              "Your symptom records are strictly isolated to your personal account so only you can view, add, filter, or delete entries across sessions."}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link to="/login" className="min-h-[44px] inline-flex items-center px-5 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition">
+              {t?.pcosLoginBtn || "Log In to Track Symptoms"}
+            </Link>
+            <Link to="/register" className="min-h-[44px] inline-flex items-center px-5 rounded-full border border-slate-200 dark:border-white/15 text-navy-900 dark:text-white text-sm font-semibold hover:bg-slate-50 dark:hover:bg-white/5 transition">
+              {t?.createFreeAccount || "Create Free Account"}
+            </Link>
+          </div>
+        </div>
+      )}
 
-      {/* Interactive Tracker Workspace for Signed-in Members */}
       {user && (
         <>
+          {/* Tabs */}
+          <div role="tablist" aria-label={t?.pcosTitle || "Symptom tracker"} className="flex gap-1 rounded-3xl bg-slate-100 dark:bg-white/5 p-1.5 print:hidden">
+            {tabs.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(item.id)}
+                  className={`flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-2 rounded-[20px] text-sm font-bold transition ${
+                    active
+                      ? "bg-white dark:bg-slate-800 text-navy-900 dark:text-white shadow-sm"
+                      : "text-slate-500 dark:text-slate-400 hover:text-navy-900 dark:hover:text-white"
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{item.label}</span>
+                  {item.count > 0 && (
+                    <span className="hidden sm:inline rounded-full bg-slate-200 dark:bg-white/10 px-2 py-0.5 text-[11px] tabular-nums">{item.count}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
           {error && (
-            <div className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-4 py-3 text-sm text-rose-800 dark:text-rose-200 print:hidden">
+            <div role="alert" className="rounded-2xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-4 py-3 text-sm text-rose-800 dark:text-rose-200 print:hidden">
               {error}
             </div>
           )}
-
           {notice && (
-            <div className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 print:hidden">
-              {notice}
+            <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 motion-safe:animate-msg-in print:hidden">
+              <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span className="flex-1">{notice}</span>
+              {tab === "log" && allLogs.length > 1 && (
+                <button type="button" onClick={() => setTab("trends")} className="font-bold underline underline-offset-2">
+                  {t?.trSeeTrends || "See my trends"}
+                </button>
+              )}
             </div>
           )}
 
-          {/* Focus Mode Selector (Cycle & PCOS / Perimenopause / Postpartum) */}
-          <ModuleArtworkCard
-            image={healthPillarImg}
-            imagePosition="object-top"
-            scrimVariant="deep"
-            className="p-5 print:hidden"
-          >
-            <div className="space-y-3">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <span className="text-sm font-bold text-white">
-                  {t?.pcosFocusModeLabel || "Focus Mode:"}
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {PCOS_FOCUS_MODES.map((mode) => {
-                    const selected = activeFocusMode === mode;
-                    return (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => handleSelectFocusMode(mode)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap transition ${
-                          selected
-                            ? "bg-brand-600 text-white border-brand-400 shadow-sm"
-                            : "bg-white/10 backdrop-blur-md text-slate-100 border-white/20 hover:bg-white/20"
-                        }`}
-                      >
-                        {getFocusModeLabel(mode, t)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <p className="text-xs text-slate-200 leading-relaxed">
-                {getFocusModeDesc(activeFocusMode, t)}
-              </p>
+          {/* Log today */}
+          {tab === "log" && (
+            <div ref={formRef} className="scroll-mt-24 print:hidden">
+              <LogForm
+                form={form}
+                onChange={handleFieldChange}
+                onSubmit={handleSubmitEntry}
+                onCancel={handleCancelEdit}
+                editing={Boolean(editingId)}
+                submitting={submitting}
+                suggestedCycleDay={suggestedCycleDay}
+                t={t}
+                language={language}
+              />
             </div>
-          </ModuleArtworkCard>
+          )}
 
-          {/* Date Range Filter */}
-          <ModuleArtworkCard
-            image={healthPillarImg}
-            imagePosition="object-right"
-            scrimVariant="deep"
-            className="p-5 print:hidden"
-          >
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm font-bold text-white">
-                  <Filter className="w-4 h-4 text-brand-200" />
-                  {t?.pcosFilterTitle || "Filter Symptom Records by Date Range"}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  disabled={!startDate && !endDate}
-                  className="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-40 text-white text-xs font-semibold whitespace-nowrap transition"
-                >
-                  {t?.pcosResetFilter || "Reset Date Filter"}
+          {/* Empty state for trends / history */}
+          {tab !== "log" && !loading && allLogs.length === 0 && (
+            <div className={`${card} p-8 text-center space-y-3 print:hidden`}>
+              <HeartPulse className="w-8 h-8 text-pink-500 mx-auto" />
+              <h2 className="text-lg font-bold text-navy-900 dark:text-white">{t?.pcosEmptyNoRecordsTitle || "No symptom entries recorded yet"}</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300 max-w-lg mx-auto">
+                {t?.trEmptyDesc || "Log your first day, or load a few sample entries to try the charts."}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button type="button" onClick={() => setTab("log")} className="min-h-[44px] px-5 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold">
+                  {t?.trTabLog || "Log today"}
+                </button>
+                <button type="button" onClick={handleLoadSamples} disabled={seeding} className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full border border-slate-200 dark:border-white/15 text-navy-900 dark:text-white text-sm font-semibold disabled:opacity-50">
+                  <Sparkles className="w-4 h-4" />
+                  {seeding ? "…" : t?.pcosLoadSamplesBtn || "Load sample entries"}
                 </button>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                <div>
-                  <label
-                    htmlFor="pcos-start-date"
-                    className="block text-xs font-semibold text-slate-200 mb-1.5"
-                  >
-                    {t?.pcosStartDate || "Start Date (From)"}
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="pcos-start-date"
-                      type="date"
-                      value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
-                      className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-3 py-2 text-sm text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="pcos-end-date"
-                    className="block text-xs font-semibold text-slate-200 mb-1.5"
-                  >
-                    {t?.pcosEndDate || "End Date (To)"}
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="pcos-end-date"
-                      type="date"
-                      value={endDate}
-                      onChange={(e) => setEndDate(e.target.value)}
-                      className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-3 py-2 text-sm text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
-                    />
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-white/15 bg-white/[0.08] backdrop-blur-md px-3.5 py-2.5 text-xs text-slate-200 leading-relaxed">
-                  {filterDescription}
-                </div>
-              </div>
             </div>
-          </ModuleArtworkCard>
-
-          {/* 6 KPI Summary Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            <ModuleArtworkCard
-              image={healthPillarImg}
-              imagePosition={CARD_POSITIONS[0]}
-              scrimVariant="standard"
-              printable
-              className="p-4"
-            >
-              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiLogs || "Matching Logs"}</p>
-              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
-                {loading ? "…" : kpis.count}
-              </p>
-            </ModuleArtworkCard>
-
-            <ModuleArtworkCard
-              image={healthPillarImg}
-              imagePosition={CARD_POSITIONS[1]}
-              scrimVariant="standard"
-              printable
-              className="p-4"
-            >
-              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiPain || "Avg Pain"}</p>
-              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
-                {loading
-                  ? "…"
-                  : kpis.avgPain !== null && kpis.avgPain !== undefined
-                  ? `${kpis.avgPain}/10`
-                  : "—"}
-              </p>
-            </ModuleArtworkCard>
-
-            <ModuleArtworkCard
-              image={healthPillarImg}
-              imagePosition={CARD_POSITIONS[2]}
-              scrimVariant="standard"
-              printable
-              className="p-4"
-            >
-              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiFatigue || "Avg Fatigue"}</p>
-              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
-                {loading
-                  ? "…"
-                  : kpis.avgFatigue !== null && kpis.avgFatigue !== undefined
-                  ? `${kpis.avgFatigue}/10`
-                  : "—"}
-              </p>
-            </ModuleArtworkCard>
-
-            <ModuleArtworkCard
-              image={healthPillarImg}
-              imagePosition={CARD_POSITIONS[3]}
-              scrimVariant="standard"
-              printable
-              className="p-4"
-            >
-              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiSleep || "Avg Sleep"}</p>
-              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
-                {loading
-                  ? "…"
-                  : kpis.avgSleep !== null && kpis.avgSleep !== undefined
-                  ? `${kpis.avgSleep}h`
-                  : "—"}
-              </p>
-            </ModuleArtworkCard>
-
-            <ModuleArtworkCard
-              image={healthPillarImg}
-              imagePosition={CARD_POSITIONS[4]}
-              scrimVariant="standard"
-              printable
-              className="p-4"
-            >
-              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiCycle || "Latest Cycle Day"}</p>
-              <p className="text-2xl font-bold text-white print:text-navy-900 mt-1 tabular-nums">
-                {loading
-                  ? "…"
-                  : kpis.latestCycleDay !== null && kpis.latestCycleDay !== undefined
-                  ? `${t?.pcosDayPrefix || "Day"} ${kpis.latestCycleDay}`
-                  : "—"}
-              </p>
-            </ModuleArtworkCard>
-
-            <ModuleArtworkCard
-              image={healthPillarImg}
-              imagePosition={CARD_POSITIONS[1]}
-              scrimVariant="standard"
-              printable
-              className="p-4"
-            >
-              <p className="text-xs font-medium text-brand-200 print:text-slate-600">{t?.pcosKpiFlow || "Latest Flow"}</p>
-              <p className="text-xl sm:text-2xl font-bold text-white print:text-navy-900 mt-1 truncate">
-                {loading
-                  ? "…"
-                  : kpis.latestFlow
-                  ? getFlowLabel(kpis.latestFlow, t)
-                  : "—"}
-              </p>
-              {!loading && kpis.latestFlow && (
-                <p className="text-[11px] text-slate-300 print:text-slate-600 mt-0.5 tabular-nums">
-                  {kpis.bleedingDays ?? 0} {t?.pcosBleedingDaysSuffix || "bleeding"}
-                </p>
-              )}
-            </ModuleArtworkCard>
-          </div>
-
-          {/* Empty / Loading / Analytics Charts */}
-          {loading ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="h-72 bg-navy-900/80 rounded-2xl border border-brand-300/20 animate-pulse p-5" />
-              <div className="h-72 bg-navy-900/80 rounded-2xl border border-brand-300/20 animate-pulse p-5" />
-            </div>
-          ) : logs.length === 0 ? (
-            <ModuleArtworkCard
-              image={healthPillarImg}
-              scrimVariant="deep"
-              className="p-8 text-center"
-            >
-              <div className="space-y-3">
-                <HeartPulse className="w-8 h-8 text-brand-200 mx-auto" />
-                <h2 className="text-lg font-bold text-white">
-                  {startDate || endDate
-                    ? t?.pcosEmptyFilteredTitle ||
-                      "No symptom entries match your selected date range"
-                    : t?.pcosEmptyNoRecordsTitle || "No symptom entries recorded yet"}
-                </h2>
-                <p className="text-sm text-slate-200 max-w-lg mx-auto">
-                  {startDate || endDate
-                    ? t?.pcosEmptyFilteredDesc ||
-                      "Try clearing your date filter or adding a new entry below."
-                    : t?.pcosEmptyNoRecordsDesc ||
-                      "Add your first entry in the form below, or load 4 realistic sample records to preview all interactive charts immediately."}
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  {!startDate && !endDate && (
-                    <button
-                      type="button"
-                      onClick={handleLoadSamples}
-                      disabled={seeding}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white text-xs font-semibold shadow-sm transition"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      {seeding ? "..." : t?.pcosLoadSamplesBtn || "Load 4 Sample Entries"}
-                    </button>
-                  )}
-                  {(startDate || endDate) && (
-                    <button
-                      type="button"
-                      onClick={handleResetFilters}
-                      className="px-4 py-2.5 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md hover:bg-white/20 text-white text-xs font-semibold transition"
-                    >
-                      {t?.pcosShowAllDates || "Show All Dates"}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </ModuleArtworkCard>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <SymptomFrequencyPanel
-                  frequency={analytics?.frequency || []}
-                  totalLogs={logs.length}
-                />
-                <PainFatigueTrendChart
-                  chronological={analytics?.chronological || []}
-                />
-              </div>
-
-              <CycleDayHistoryChart
-                chronological={analytics?.chronological || []}
-              />
-
-              <SeverityDistributionPanel
-                severityDistribution={analytics?.severityDistribution}
-              />
-            </>
           )}
 
-          {/* Add / Edit Entry Form */}
-          <ModuleArtworkCard
-            image={healthPillarImg}
-            imagePosition="object-left"
-            scrimVariant="deep"
-            className="p-5 print:hidden"
-          >
-            <form
-              ref={formRef}
-              onSubmit={handleSubmitEntry}
-              className="space-y-4"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-bold text-white">
-                    {editingId
-                      ? t?.pcosEditEntryTitle || "Edit Symptom Entry"
-                      : t?.pcosAddEntryTitle || "Add Symptom Log Entry"}
-                  </h2>
-                  <p className="text-xs text-slate-300 mt-1">
-                    {t?.pcosAddEntryHint ||
-                      "Leave any optional metric blank to record unrecorded (null), distinct from an explicit 0 symptom rating."}
-                  </p>
-                </div>
-                {editingId && (
-                  <button
-                    type="button"
-                    onClick={handleCancelEdit}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/20 bg-white/10 text-xs font-semibold text-white hover:bg-white/20 transition"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    {t?.pcosCancelEdit || "Cancel Edit"}
+          {/* My trends (always printed) */}
+          {allLogs.length > 0 && (
+            <div className={`${tab === "trends" ? "" : "hidden"} print:block space-y-5`}>
+              <div className="print:hidden">
+                <RangePicker range={range} onRange={handleRange} startDate={startDate} endDate={endDate} onDates={handleDates} t={t} />
+              </div>
+              {logs.length === 0 ? (
+                <div className={`${card} p-6 text-center text-sm text-slate-600 dark:text-slate-300`}>
+                  {t?.pcosEmptyFilteredTitle || "No symptom entries match your selected date range"}{" "}
+                  <button type="button" onClick={handleResetFilters} className="font-bold text-brand-700 dark:text-brand-300 underline">
+                    {t?.pcosShowAllDates || "Show all dates"}
                   </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                <div>
-                  <label
-                    htmlFor="entry-date"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
-                  >
-                    {t?.pcosFieldDate || "Log Date"}
-                  </label>
-                  <input
-                    id="entry-date"
-                    type="date"
-                    required
-                    value={form.logDate}
-                    onChange={(e) => handleFieldChange("logDate", e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-xs sm:text-sm text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  />
                 </div>
+              ) : (
+                <>
+                  <KpiTiles kpis={kpis} logs={logs} t={t} />
+                  <CycleCalendar logs={allLogs} onEdit={handleEditEntry} onLogDay={handleLogDay} t={t} language={language} />
+                  <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+                    <PainFatigueChart chronological={analytics?.chronological || []} t={t} language={language} />
+                    <MoodSummary logs={logs} t={t} />
+                  </div>
+                </>
+              )}
 
-                <div>
-                  <label
-                    htmlFor="entry-cycle"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
-                  >
-                    {t?.pcosFieldCycle || "Cycle Day (1–180)"}
-                  </label>
-                  <input
-                    id="entry-cycle"
-                    type="number"
-                    min={1}
-                    max={180}
-                    step={1}
-                    placeholder="15"
-                    value={form.cycleDay}
-                    onChange={(e) => handleFieldChange("cycleDay", e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="entry-flow"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
-                  >
-                    {t?.pcosFieldFlow || "Menstrual Flow"}
-                  </label>
-                  <select
-                    id="entry-flow"
-                    value={form.menstrualFlow}
-                    onChange={(e) => handleFieldChange("menstrualFlow", e.target.value)}
-                    className="w-full rounded-xl border border-white/20 px-2.5 py-2 text-sm text-white bg-navy-950/85 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  >
-                    <option value="">{t?.pcosUnrecorded || "Unrecorded"}</option>
-                    {PCOS_FLOW_OPTIONS.map((f) => (
-                      <option key={f} value={f}>
-                        {getFlowLabel(f, t)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="entry-pain"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
-                  >
-                    {t?.pcosFieldPain || "Pain (0–10)"}
-                  </label>
-                  <input
-                    id="entry-pain"
-                    type="number"
-                    min={0}
-                    max={10}
-                    step={1}
-                    placeholder="0–10"
-                    value={form.painLevel}
-                    onChange={(e) => handleFieldChange("painLevel", e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="entry-fatigue"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
-                  >
-                    {t?.pcosFieldFatigue || "Fatigue (0–10)"}
-                  </label>
-                  <input
-                    id="entry-fatigue"
-                    type="number"
-                    min={0}
-                    max={10}
-                    step={1}
-                    placeholder="0–10"
-                    value={form.fatigueLevel}
-                    onChange={(e) => handleFieldChange("fatigueLevel", e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="entry-acne"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
-                  >
-                    {t?.pcosFieldAcne || "Acne (0–5)"}
-                  </label>
-                  <input
-                    id="entry-acne"
-                    type="number"
-                    min={0}
-                    max={5}
-                    step={1}
-                    placeholder="0–5"
-                    value={form.acneSeverity}
-                    onChange={(e) => handleFieldChange("acneSeverity", e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="entry-sleep"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
-                  >
-                    {t?.pcosFieldSleep || "Sleep (hrs)"}
-                  </label>
-                  <input
-                    id="entry-sleep"
-                    type="number"
-                    min={0}
-                    max={24}
-                    step={0.5}
-                    placeholder="7.5"
-                    value={form.sleepHours}
-                    onChange={(e) => handleFieldChange("sleepHours", e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-navy-950/75 px-2.5 py-2 text-sm text-white placeholder:text-slate-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="entry-mood"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
-                  >
-                    {t?.pcosFieldMood || "Mood"}
-                  </label>
-                  <select
-                    id="entry-mood"
-                    value={form.mood}
-                    onChange={(e) => handleFieldChange("mood", e.target.value)}
-                    className="w-full rounded-xl border border-white/20 px-2.5 py-2 text-sm text-white bg-navy-950/85 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  >
-                    <option value="">{t?.pcosUnrecorded || "Unrecorded"}</option>
-                    {PCOS_MOOD_OPTIONS.map((m) => (
-                      <option key={m} value={m}>
-                        {getMoodLabel(m, t)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="col-span-2 sm:col-span-1">
-                  <label
-                    htmlFor="entry-focus-mode"
-                    className="block text-xs font-semibold text-slate-200 mb-1"
-                  >
-                    {t?.pcosFieldFocusMode || "Focus Mode"}
-                  </label>
-                  <select
-                    id="entry-focus-mode"
-                    value={form.focusMode}
-                    onChange={(e) => handleFieldChange("focusMode", e.target.value)}
-                    className="w-full rounded-xl border border-white/20 px-2.5 py-2 text-sm text-white bg-navy-950/85 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  >
-                    {PCOS_FOCUS_MODES.map((mode) => (
-                      <option key={mode} value={mode}>
-                        {getFocusModeLabel(mode, t)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className="inline-flex items-center gap-1.5 text-xs text-slate-300">
-                  <Calendar className="w-3.5 h-3.5 text-brand-200" />
-                  {t?.pcosSubtitle ||
-                    "Structured numeric fields keep your log easy to review in clinical visits."}
-                </span>
-
-                <div className="flex items-center gap-2">
-                  {editingId && (
-                    <button
-                      type="button"
-                      onClick={handleCancelEdit}
-                      className="px-4 py-2.5 rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 text-xs font-semibold whitespace-nowrap transition"
-                    >
-                      {t?.pcosCancelEdit || "Cancel Edit"}
+              {/* For my doctor */}
+              <section className={`${card} p-5 sm:p-6 print:hidden`}>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <span className="flex w-11 h-11 shrink-0 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-200">
+                      <Stethoscope className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="text-base font-bold text-navy-900 dark:text-white">{t?.trDoctorTitle || "For my doctor"}</h3>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                        {(t?.trDoctorDesc || "A summary of {range} to take to your next appointment.").replace("{range}", activeRangeLabel)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={handleCopyDoctorSummary} disabled={logs.length === 0} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-slate-200 dark:border-white/15 text-sm font-semibold text-navy-900 dark:text-white hover:bg-slate-50 dark:hover:bg-white/5 disabled:opacity-50">
+                      {copiedSummary ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      {copiedSummary ? t?.pcosSummaryCopied || "Copied" : t?.pcosCopySummary || "Copy summary"}
                     </button>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap shadow-sm transition"
-                  >
-                    {editingId ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                    {submitting
-                      ? t?.pcosSaving || "Saving..."
-                      : editingId
-                      ? t?.pcosSaveChanges || "Save Changes"
-                      : t?.pcosAddEntryBtn || "Add Symptom Entry"}
-                  </button>
+                    <button type="button" onClick={handleExportCsv} disabled={logs.length === 0} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-slate-200 dark:border-white/15 text-sm font-semibold text-navy-900 dark:text-white hover:bg-slate-50 dark:hover:bg-white/5 disabled:opacity-50">
+                      <Download className="w-4 h-4" />
+                      {t?.pcosExportCsv || "Export CSV"}
+                    </button>
+                    <button type="button" onClick={handlePrintReport} disabled={logs.length === 0} className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold disabled:opacity-50">
+                      <Printer className="w-4 h-4" />
+                      {t?.pcosPrintReport || "Print / PDF"}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </form>
-          </ModuleArtworkCard>
+              </section>
+            </div>
+          )}
 
-          {/* Structured Log History Table */}
+          {/* History */}
+          {tab === "history" && allLogs.length > 0 && (
+            <div className="print:hidden">
+              <HistoryList logs={allLogs} onEdit={handleEditEntry} onDelete={handleDeleteEntry} deletingId={deletingId} t={t} language={language} />
+            </div>
+          )}
+
+          {/* Print-only full table */}
           {logs.length > 0 && (
-            <ModuleArtworkCard
-              image={healthPillarImg}
-              imagePosition="object-center"
-              scrimVariant="deep"
-              printable
-              className="break-inside-avoid"
-            >
-              <div className="overflow-x-auto">
-                <table className="w-full text-start border-collapse">
-                  <thead>
-                    <tr className="border-b border-white/15 print:border-slate-200 bg-white/[0.06] print:bg-slate-50 text-xs font-semibold text-brand-200 print:text-slate-600">
-                      <th className="py-3 px-4 text-start">{t?.pcosColDate || "Date"}</th>
-                      <th className="py-3 px-4 text-end">{t?.pcosColCycle || "Cycle Day"}</th>
-                      <th className="py-3 px-4 text-start">{t?.pcosColFlow || "Flow"}</th>
-                      <th className="py-3 px-4 text-end">{t?.pcosColPain || "Pain"}</th>
-                      <th className="py-3 px-4 text-end">{t?.pcosColFatigue || "Fatigue"}</th>
-                      <th className="py-3 px-4 text-end">{t?.pcosColAcne || "Acne"}</th>
-                      <th className="py-3 px-4 text-end">{t?.pcosColSleep || "Sleep"}</th>
-                      <th className="py-3 px-4 text-start">{t?.pcosColMood || "Mood"}</th>
-                      <th className="py-3 px-4 text-start">{t?.pcosColMode || "Mode"}</th>
-                      <th className="py-3 px-4 text-end print:hidden">{t?.pcosColAction || "Action"}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/10 print:divide-slate-100 text-xs sm:text-sm">
-                    {logs.map((row) => (
-                      <tr key={row.id} className="hover:bg-white/[0.05] print:hover:bg-transparent transition">
-                        <td className="py-3 px-4 font-medium text-white print:text-navy-900 tabular-nums whitespace-nowrap">
-                          {row.logDate}
-                        </td>
-                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
-                          {row.cycleDay !== null && row.cycleDay !== undefined
-                            ? row.cycleDay
-                            : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-slate-200 print:text-slate-700 whitespace-nowrap">
-                          {getFlowLabel(row.menstrualFlow, t)}
-                        </td>
-                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
-                          {row.painLevel !== null && row.painLevel !== undefined
-                            ? `${row.painLevel}/10`
-                            : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
-                          {row.fatigueLevel !== null && row.fatigueLevel !== undefined
-                            ? `${row.fatigueLevel}/10`
-                            : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
-                          {row.acneSeverity !== null && row.acneSeverity !== undefined
-                            ? `${row.acneSeverity}/5`
-                            : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-end text-slate-200 print:text-slate-700 tabular-nums">
-                          {row.sleepHours !== null && row.sleepHours !== undefined
-                            ? `${Number(row.sleepHours).toFixed(1)}h`
-                            : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-slate-200 print:text-slate-700 whitespace-nowrap">
-                          {getMoodLabel(row.mood, t)}
-                        </td>
-                        <td className="py-3 px-4 text-slate-300 print:text-slate-600 text-xs whitespace-nowrap">
-                          {row.focusMode ? getFocusModeLabel(row.focusMode, t) : "—"}
-                        </td>
-                        <td className="py-3 px-4 text-end print:hidden">
-                          <div className="inline-flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleEditEntry(row)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition"
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                              {t?.pcosEdit || "Edit"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteEntry(row.id)}
-                              disabled={deletingId === row.id}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200 text-xs font-medium text-white disabled:opacity-50 transition"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              {deletingId === row.id
-                                ? t?.pcosRemoving || "Removing..."
-                                : t?.pcosRemove || "Remove"}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </ModuleArtworkCard>
+            <table className="hidden print:table w-full text-start border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-300 text-slate-600">
+                  {["pcosColDate", "pcosColCycle", "pcosColFlow", "pcosColPain", "pcosColFatigue", "pcosColAcne", "pcosColSleep", "pcosColMood"].map((k) => (
+                    <th key={k} className="py-2 px-2 text-start">{t?.[k] || k}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {logs.map((row) => (
+                  <tr key={row.id}>
+                    <td className="py-1.5 px-2 tabular-nums">{row.logDate}</td>
+                    <td className="py-1.5 px-2">{row.cycleDay ?? "—"}</td>
+                    <td className="py-1.5 px-2">{getFlowLabel(row.menstrualFlow, t)}</td>
+                    <td className="py-1.5 px-2">{row.painLevel ?? "—"}</td>
+                    <td className="py-1.5 px-2">{row.fatigueLevel ?? "—"}</td>
+                    <td className="py-1.5 px-2">{row.acneSeverity ?? "—"}</td>
+                    <td className="py-1.5 px-2">{row.sleepHours ?? "—"}</td>
+                    <td className="py-1.5 px-2">{getMoodLabel(row.mood, t)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </>
       )}
 
-      {/* Educational Overview Cards */}
-      <div className="space-y-3 break-inside-avoid">
-        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-          {t?.pcosOverviewHeading || "PCOS & Endometriosis Clinical Literacy Overview"}
-        </p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {pcosCards.map((card, index) => (
-            <ModuleArtworkCard
-              key={card.title}
-              image={healthPillarImg}
-              imagePosition={CARD_POSITIONS[index % CARD_POSITIONS.length]}
-              scrimVariant="standard"
-              interactive
-              printable
-              className="p-5"
-            >
-              <h3 className="text-sm font-bold text-white print:text-navy-900">{card.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-200 print:text-slate-600 mt-2 leading-relaxed">
-                {card.description}
-              </p>
-            </ModuleArtworkCard>
-          ))}
-        </div>
-      </div>
-
-      {/* Verified Clinical Reference Sources */}
-      <ModuleArtworkCard
-        image={healthPillarImg}
-        imagePosition="object-bottom"
-        scrimVariant="deep"
-        className="p-5 print:hidden"
-      >
-        <h2 className="text-sm font-bold text-white mb-3">
-          {t?.pcosSourcesHeading ||
-            "Verified Clinical Reference Sources (PCOS & Endometriosis)"}
+      {/* About PCOS & endometriosis */}
+      <section className="space-y-3 break-inside-avoid print:hidden">
+        <h2 className="text-sm font-bold text-slate-600 dark:text-slate-300">
+          {t?.pcosOverviewHeading || "About PCOS & endometriosis"}
         </h2>
-        <div className="divide-y divide-white/15">
-          {PCOS_CLINICAL_REFERENCES.map((ref) => (
-            <div
-              key={ref.url}
-              className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm"
-            >
-              <div>
-                <span className="font-semibold text-white">{ref.org}</span>
-                <span className="text-white/40 mx-1.5">·</span>
-                <span className="text-slate-200">{ref.title}</span>
-              </div>
-              <a
-                href={ref.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-200 hover:text-white whitespace-nowrap shrink-0 transition-colors"
-              >
-                {t?.pcosSourceLink || "Source"}
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {pcosCards.map((info) => (
+            <div key={info.title} className={`${card} p-5`}>
+              <h3 className="text-sm font-bold text-navy-900 dark:text-white">{info.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{info.description}</p>
             </div>
           ))}
         </div>
-      </ModuleArtworkCard>
+        <details className={`${card} group`}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-navy-900 dark:text-white [&::-webkit-details-marker]:hidden">
+            {t?.pcosSourcesHeading || "Verified clinical sources"}
+            <ExternalLink className="w-4 h-4 text-slate-400" aria-hidden="true" />
+          </summary>
+          <ul className="divide-y divide-slate-100 dark:divide-white/10 px-5 pb-3">
+            {PCOS_CLINICAL_REFERENCES.map((ref) => (
+              <li key={ref.url} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+                <span>
+                  <span className="font-semibold text-navy-900 dark:text-white">{ref.org}</span>
+                  <span className="mx-1.5 text-slate-300">·</span>
+                  <span className="text-slate-600 dark:text-slate-300">{ref.title}</span>
+                </span>
+                <a href={ref.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:underline shrink-0">
+                  {t?.pcosSourceLink || "Source"}
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
     </div>
   );
 }

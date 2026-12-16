@@ -19,7 +19,8 @@ export const PCOS_FLOW_OPTIONS = [
 ];
 
 export const PCOS_FOCUS_MODES = [
-  "Cycle & PCOS",
+  "Cycle",
+  "PCOS",
   "Perimenopause",
   "Postpartum",
 ];
@@ -82,11 +83,12 @@ async function getAuthHeaders() {
   };
 }
 
-export async function fetchPcosLogs({ startDate = "", endDate = "" } = {}) {
+export async function fetchPcosLogs({ startDate = "", endDate = "", focusMode = "" } = {}) {
   const headers = await getAuthHeaders();
   const params = new URLSearchParams();
   if (startDate) params.set("startDate", startDate);
   if (endDate) params.set("endDate", endDate);
+  if (focusMode) params.set("focusMode", focusMode);
   const query = params.toString();
 
   const response = await fetch(`/api/pcos-logs${query ? `?${query}` : ""}`, {

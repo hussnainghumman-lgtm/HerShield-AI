@@ -667,8 +667,15 @@ const EN = {
 
   pcosFocusModeLabel: "Focus Mode:",
   focusModeCycle: "Cycle & PCOS",
+  focusModeCycleOnly: "Cycle",
+  focusModePcos: "PCOS",
   focusModePerimenopause: "Perimenopause",
   focusModePostpartum: "Postpartum",
+  trAllModes: "All modes",
+  focusModeCycleOnlyDesc:
+    "Tracks menstrual flow, cycle day, period pain, mood, and sleep across each menstrual cycle.",
+  focusModePcosDesc:
+    "Tracks hormonal acne flares, fatigue, pelvic pain, irregular cycle days, and sleep patterns for PCOS consultations.",
   focusModeCycleDesc:
     "Tracks cycle progression, pelvic pain, hormonal acne, fatigue, and menstrual flow for PCOS or endometriosis visits.",
   focusModePeriDesc:
@@ -1333,8 +1340,15 @@ const DE = {
 
   pcosFocusModeLabel: "Fokusmodus:",
   focusModeCycle: "Zyklus & PCOS",
+  focusModeCycleOnly: "Zyklus",
+  focusModePcos: "PCOS",
   focusModePerimenopause: "Perimenopause",
   focusModePostpartum: "Wochenbett (Postpartum)",
+  trAllModes: "Alle Modi",
+  focusModeCycleOnlyDesc:
+    "Dokumentiert Blutungsstärke, Zyklustag, Regelschmerzen, Stimmung und Schlaf über jeden Zyklus.",
+  focusModePcosDesc:
+    "Dokumentiert hormonelle Akne, Erschöpfung, Beckenschmerzen, unregelmäßige Zyklustage und Schlaf für PCOS-Termine.",
   focusModeCycleDesc:
     "Dokumentiert Zyklusverlauf, Beckenschmerzen, hormonelle Akne, Erschöpfung und Blutungsstärke für PCOS- oder Endometriose-Termine.",
   focusModePeriDesc:
@@ -1998,8 +2012,15 @@ const FR = {
 
   pcosFocusModeLabel: "Mode ciblé :",
   focusModeCycle: "Cycle & SOPK",
+  focusModeCycleOnly: "Cycle",
+  focusModePcos: "SOPK",
   focusModePerimenopause: "Périménopause",
   focusModePostpartum: "Post-partum",
+  trAllModes: "Tous les modes",
+  focusModeCycleOnlyDesc:
+    "Suit le flux menstruel, le jour du cycle, les douleurs, l'humeur et le sommeil au fil de chaque cycle.",
+  focusModePcosDesc:
+    "Suit l'acné hormonale, la fatigue, les douleurs pelviennes, les cycles irréguliers et le sommeil pour vos consultations SOPK.",
   focusModeCycleDesc:
     "Suit l'évolution du cycle, les douleurs pelviennes, l'acné hormonale, la fatigue et le flux menstruel pour vos visites SOPK ou endométriose.",
   focusModePeriDesc:
@@ -2661,8 +2682,15 @@ const ES = {
 
   pcosFocusModeLabel: "Modo de enfoque:",
   focusModeCycle: "Ciclo y SOP",
+  focusModeCycleOnly: "Ciclo",
+  focusModePcos: "SOP",
   focusModePerimenopause: "Perimenopausia",
   focusModePostpartum: "Posparto",
+  trAllModes: "Todos los modos",
+  focusModeCycleOnlyDesc:
+    "Registra flujo menstrual, día del ciclo, dolor menstrual, ánimo y sueño a lo largo de cada ciclo.",
+  focusModePcosDesc:
+    "Registra brotes de acné hormonal, fatiga, dolor pélvico, días irregulares y sueño para consultas de SOP.",
   focusModeCycleDesc:
     "Registra el progreso del ciclo, dolor pélvico, acné hormonal, fatiga y flujo menstrual para consultas de SOP o endometriosis.",
   focusModePeriDesc:
@@ -3324,8 +3352,15 @@ const AR = {
 
   pcosFocusModeLabel: "وضع المتابعة:",
   focusModeCycle: "الدورة وتكيس المبايض",
+  focusModeCycleOnly: "الدورة الشهرية",
+  focusModePcos: "تكيس المبايض (PCOS)",
   focusModePerimenopause: "ما قبل انقطاع الطمث",
   focusModePostpartum: "فترة ما بعد الولادة",
+  trAllModes: "كل الأوضاع",
+  focusModeCycleOnlyDesc:
+    "يتابع غزارة الدورة ويوم الدورة وآلامها والمزاج وساعات النوم خلال كل دورة شهرية.",
+  focusModePcosDesc:
+    "يتابع حب الشباب الهرموني والإرهاق وألم الحوض وعدم انتظام أيام الدورة والنوم لمراجعات متلازمة تكيس المبايض.",
   focusModeCycleDesc:
     "يتابع تطور الدورة وألم الحوض وحب الشباب الهرموني والإرهاق وغزارة التدفق لمراجعات PCOS وبطانة الرحم.",
   focusModePeriDesc:
@@ -3987,8 +4022,15 @@ const UR = {
 
   pcosFocusModeLabel: "فوکس موڈ:",
   focusModeCycle: "سائیکل اور PCOS",
+  focusModeCycleOnly: "ماہواری سائیکل",
+  focusModePcos: "PCOS",
   focusModePerimenopause: "پیری مینوپاز",
   focusModePostpartum: "زچگی کے بعد (Postpartum)",
+  trAllModes: "تمام موڈز",
+  focusModeCycleOnlyDesc:
+    "ہر ماہواری سائیکل کے دوران بہاؤ، سائیکل کا دن، درد، مزاج اور نیند کو محفوظ کرتا ہے۔",
+  focusModePcosDesc:
+    "PCOS معائنے کے لیے ہارمونل ایکنی، تھکن، پیڑو کا درد، بے قاعدہ سائیکل کے دن اور نیند کو ٹریک کرتا ہے۔",
   focusModeCycleDesc:
     "PCOS یا اینڈومیٹریوسس کے طبی معائنے کے لیے سائیکل کے دن، درد، ہارمونل ایکنی، تھکن اور ماہواری کے بہاؤ کو محفوظ کرتا ہے۔",
   focusModePeriDesc:
@@ -4650,8 +4692,15 @@ const HI = {
 
   pcosFocusModeLabel: "फ़ोकस मोड:",
   focusModeCycle: "चक्र और PCOS",
+  focusModeCycleOnly: "मासिक चक्र",
+  focusModePcos: "PCOS",
   focusModePerimenopause: "पेरिमेनोपॉज़",
   focusModePostpartum: "प्रसवोत्तर (Postpartum)",
+  trAllModes: "सभी मोड",
+  focusModeCycleOnlyDesc:
+    "हर मासिक चक्र में प्रवाह, चक्र का दिन, दर्द, मूड और नींद के पैटर्न को रिकॉर्ड करता है।",
+  focusModePcosDesc:
+    "PCOS परामर्श के लिए हार्मोनल मुँहासे, थकान, पेड़ू का दर्द, अनियमित चक्र के दिन और नींद को ट्रैक करता है।",
   focusModeCycleDesc:
     "PCOS या एंडोमेट्रियोसिस परामर्श के लिए चक्र के दिन, दर्द, हार्मोनल मुँहासे, थकान और मासिक धर्म प्रवाह को ट्रैक करता है।",
   focusModePeriDesc:
@@ -5283,8 +5332,15 @@ const ZH = {
 
   pcosFocusModeLabel: "追踪模式：",
   focusModeCycle: "周期与 PCOS",
+  focusModeCycleOnly: "经期周期",
+  focusModePcos: "多囊卵巢 (PCOS)",
   focusModePerimenopause: "围绝经期",
   focusModePostpartum: "产后恢复",
+  trAllModes: "全部模式",
+  focusModeCycleOnlyDesc:
+    "记录每次月经周期的经血量、周期第几天、经期疼痛、情绪与睡眠时长。",
+  focusModePcosDesc:
+    "记录激素性痤疮、疲劳、盆腔疼痛、不规律周期天数与睡眠情况，便于 PCOS 就诊沟通。",
   focusModeCycleDesc:
     "记录周期变化、盆腔疼痛、激素性痤疮、疲劳与经血量，便于 PCOS 或子宫内膜异位症复诊。",
   focusModePeriDesc:
@@ -5860,8 +5916,15 @@ const PA = {
 
   pcosFocusModeLabel: "ਫੋਕਸ ਮੋਡ:",
   focusModeCycle: "ਚੱਕਰ ਅਤੇ PCOS",
+  focusModeCycleOnly: "ਮਾਹਵਾਰੀ ਚੱਕਰ",
+  focusModePcos: "PCOS",
   focusModePerimenopause: "ਪੈਰੀਮੇਨੋਪਾਜ਼",
   focusModePostpartum: "ਜਣੇਪੇ ਤੋਂ ਬਾਅਦ",
+  trAllModes: "ਸਾਰੇ ਮੋਡ",
+  focusModeCycleOnlyDesc:
+    "ਹਰ ਮਾਹਵਾਰੀ ਚੱਕਰ ਦੌਰਾਨ ਖ਼ੂਨ ਦਾ ਵਹਾਅ, ਚੱਕਰ ਦਾ ਦਿਨ, ਦਰਦ, ਮੂਡ ਅਤੇ ਨੀਂਦ ਨੂੰ ਟਰੈਕ ਕਰਦਾ ਹੈ।",
+  focusModePcosDesc:
+    "PCOS ਮੁਲਾਕਾਤਾਂ ਲਈ ਹਾਰਮੋਨਲ ਮੁਹਾਸੇ, ਥਕਾਵਟ, ਪੇਡੂ ਦਰਦ, ਅਨਿਯਮਿਤ ਚੱਕਰ ਦਿਨ ਅਤੇ ਨੀਂਦ ਨੂੰ ਟਰੈਕ ਕਰਦਾ ਹੈ।",
   focusModeCycleDesc:
     "PCOS ਜਾਂ ਐਂਡੋਮੈਟਰੀਓਸਿਸ ਮੁਲਾਕਾਤਾਂ ਲਈ ਚੱਕਰ ਦੀ ਪ੍ਰਗਤੀ, ਪੇਡੂ ਦਰਦ, ਹਾਰਮੋਨਲ ਮੁਹਾਸੇ, ਥਕਾਵਟ ਅਤੇ ਮਾਹਵਾਰੀ ਵਹਾਅ ਨੂੰ ਟਰੈਕ ਕਰਦਾ ਹੈ।",
   focusModePeriDesc:
@@ -5883,6 +5946,112 @@ const PA = {
   chartFreqFlow: "ਮਾਹਵਾਰੀ ਵਹਾਅ",
   chartBleedingWord: "ਖ਼ੂਨ ਵਹਾਅ",
   chartSeverityFlowPanel: "ਮਾਹਵਾਰੀ ਵਹਾਅ ਵੇਰਵਾ",
+
+  eduBadgeCount: "{total} ਵਿੱਚੋਂ {n} ਬੈਜ",
+  helpBoxTitle: "ਸਹਾਇਤਾ ਚਾਹੀਦੀ ਹੈ?",
+  helpBoxIntro: "ਜੇ ਇਹ ਪਾਠ ਤੁਹਾਡੀ ਸਥਿਤੀ ਵਰਗਾ ਲੱਗਦਾ ਹੈ, ਤਾਂ ਤੁਹਾਨੂੰ ਇਸ ਨਾਲ ਇਕੱਲਿਆਂ ਨਜਿੱਠਣ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ।",
+  helpBoxShort: "ਮੁਫ਼ਤ, ਗੁਪਤ ਸਹਾਇਤਾ",
+  helpBoxGuide: "ਅਗਲਾ ਕਦਮ",
+  helpBoxForRegion: "ਮੁਫ਼ਤ ਸਹਾਇਤਾ · {region}",
+  helpBoxAuto: "ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਦੇ ਟਾਈਮ ਜ਼ੋਨ ਤੋਂ ਚੁਣਿਆ ਗਿਆ। ਤੁਸੀਂ ਇਸ ਨੂੰ ਸਫ਼ੇ ਦੇ ਉੱਪਰ ਬਦਲ ਸਕਦੇ ਹੋ।",
+  helpBoxEmergency: "ਹੁਣੇ ਖ਼ਤਰੇ ਵਿੱਚ ਹੋ? {number} 'ਤੇ ਕਾਲ ਕਰੋ।",
+  helpBoxEmergencyLocal: "ਹੁਣੇ ਖ਼ਤਰੇ ਵਿੱਚ ਹੋ? ਆਪਣੇ ਸਥਾਨਕ ਐਮਰਜੈਂਸੀ ਨੰਬਰ 'ਤੇ ਕਾਲ ਕਰੋ।",
+  numTitle: "ਐਮਰਜੈਂਸੀ ਅਤੇ ਹੈਲਪਲਾਈਨ ਨੰਬਰ",
+  numForRegion: "{region} ਲਈ ਨੰਬਰ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।",
+  numChange: "ਤੁਸੀਂ ਸਫ਼ੇ ਦੇ ਉੱਪਰ ਖੇਤਰ ਬਦਲ ਸਕਦੇ ਹੋ।",
+  numDangerTitle: "ਹੁਣੇ ਖ਼ਤਰੇ ਵਿੱਚ",
+  numDangerNote: "ਕਿਸੇ ਵੀ ਫ਼ੋਨ ਤੋਂ 24/7 ਮੁਫ਼ਤ। ਪਹਿਲਾਂ ਦੱਸੋ ਕਿ ਤੁਸੀਂ ਕਿੱਥੇ ਹੋ।",
+  numSupportTitle: "ਮੁਫ਼ਤ, ਗੁਪਤ ਸਹਾਇਤਾ",
+  numOtherRegions: "ਹੋਰ ਦੇਸ਼ਾਂ ਲਈ ਨੰਬਰ",
+  numChecked: "ਦਸੰਬਰ 2026 ਵਿੱਚ ਅਧਿਕਾਰਤ ਸਰੋਤਾਂ ਤੋਂ ਨੰਬਰਾਂ ਦੀ ਜਾਂਚ ਕੀਤੀ ਗਈ। HerShield ਤੁਹਾਡੇ ਵੱਲੋਂ ਕਾਲ ਨਹੀਂ ਕਰਦਾ।",
+  numEmergency: "ਐਮਰਜੈਂਸੀ",
+  numPolice: "ਪੁਲਿਸ",
+  numRescue: "ਐਂਬੂਲੈਂਸ ਅਤੇ ਬਚਾਅ",
+  resMyChecklists: "ਮੇਰੀਆਂ ਚੈੱਕਲਿਸਟਾਂ",
+  resChecklistsGuest: "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੁਰੱਖਿਅਤ। ਆਪਣੇ ਸਾਰੇ ਡਿਵਾਈਸਾਂ 'ਤੇ ਰੱਖਣ ਲਈ ਲੌਗ ਇਨ ਕਰੋ।",
+  resChecklistsSynced: "ਤੁਹਾਡੇ ਡੈਸ਼ਬੋਰਡ 'ਤੇ ਵੀ ਉਪਲਬਧ।",
+  resChecklistsEmpty: "ਕੋਈ ਗਾਈਡ ਖੋਲ੍ਹੋ ਅਤੇ ਆਪਣੀ ਕਾਪੀ ਇੱਥੇ ਰੱਖਣ ਲਈ “ਮੇਰੀ ਚੈੱਕਲਿਸਟ ਵਜੋਂ ਸੁਰੱਖਿਅਤ ਕਰੋ” 'ਤੇ ਟੈਪ ਕਰੋ।",
+  resChecklistCollapse: "ਸੂਚੀ 'ਤੇ ਵਾਪਸ ਜਾਓ",
+  healthTabOverview: "ਸੰਖੇਪ ਜਾਣਕਾਰੀ",
+  healthTabDoctor: "ਡਾਕਟਰ ਨੂੰ ਕਦੋਂ ਮਿਲਣਾ ਹੈ",
+  healthTabQuestions: "ਮੇਰੇ ਸਵਾਲ",
+  healthUrgentTitle: "ਹੁਣੇ ਮਦਦ ਲਓ",
+  healthUrgentPregnancy: "ਤੁਰੰਤ ਆਪਣੀ ਦਾਈ ਜਾਂ ਮੈਟਰਨਿਟੀ ਯੂਨਿਟ ਨਾਲ ਸੰਪਰਕ ਕਰੋ",
+  healthSoonTitle: "ਜਲਦੀ ਡਾਕਟਰ ਨੂੰ ਮਿਲੋ",
+  healthSource: "ਸਰੋਤ",
+  healthMentalTitle: "ਹੁਣੇ ਕਿਸੇ ਨਾਲ ਗੱਲ ਕਰੋ – ਮੁਫ਼ਤ ਅਤੇ ਗੁਪਤ",
+  healthPickQuestions: "ਉਹ ਸਵਾਲ ਚੁਣੋ ਜੋ ਤੁਸੀਂ ਪੁੱਛਣਾ ਚਾਹੁੰਦੇ ਹੋ ਅਤੇ ਆਪਣੇ ਸਵਾਲ ਵੀ ਜੋੜੋ। ਆਪਣੀ ਮੁਲਾਕਾਤ ਵਿੱਚ ਸੂਚੀ ਨਾਲ ਲੈ ਜਾਓ।",
+  healthAddQuestion: "ਆਪਣਾ ਸਵਾਲ ਜੋੜੋ…",
+  healthAdd: "ਜੋੜੋ",
+  healthSaveQuestions: "ਮੇਰੀਆਂ ਚੈੱਕਲਿਸਟਾਂ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਕਰੋ",
+  healthSavedQuestions: "ਮੇਰੀਆਂ ਚੈੱਕਲਿਸਟਾਂ ਵਿੱਚ",
+  healthQuestionsListTitle: "ਸਵਾਲ: {topic}",
+  healthNotDiagnosis: "ਇਹ ਡਾਕਟਰ ਦੀ ਥਾਂ ਨਹੀਂ ਲੈਂਦਾ। ਜੇ ਤੁਹਾਨੂੰ ਚਿੰਤਾ ਹੈ, ਤਾਂ ਜਾਂਚ ਕਰਵਾਓ — ਭਾਵੇਂ ਤੁਹਾਡਾ ਲੱਛਣ ਸੂਚੀ ਵਿੱਚ ਨਾ ਵੀ ਹੋਵੇ।",
+  mentalLineDe: "ਮੁਫ਼ਤ, ਗੁਮਨਾਮ, 24/7, ਚੈਟ ਅਤੇ ਈਮੇਲ ਵੀ ਉਪਲਬਧ",
+  mentalLineUk: "ਕਿਸੇ ਵੀ ਫ਼ੋਨ ਤੋਂ 24/7 ਮੁਫ਼ਤ",
+  mentalLineUs: "ਕਾਲ ਜਾਂ ਟੈਕਸਟ ਕਰੋ, ਮੁਫ਼ਤ, 24/7",
+  mentalLineIn: "ਕਈ ਭਾਰਤੀ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ 24/7 ਮੁਫ਼ਤ",
+  mentalLineFind: "ਆਪਣੇ ਦੇਸ਼ ਵਿੱਚ ਮੁਫ਼ਤ, ਗੁਪਤ ਲਾਈਨ ਲੱਭੋ",
+  originSafety: "ਸੁਰੱਖਿਆ",
+  originHealth: "ਸਿਹਤ",
+  originAssistant: "AI ਸਹਾਇਕ",
+  trTabLog: "ਅੱਜ ਦਰਜ ਕਰੋ",
+  trTabTrends: "ਮੇਰੇ ਰੁਝਾਨ",
+  trTabHistory: "ਇਤਿਹਾਸ",
+  trSubtitle: "ਕੁਝ ਟੈਪਾਂ ਵਿੱਚ ਦਰਜ ਕਰੋ ਕਿ ਤੁਸੀਂ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰ ਰਹੇ ਹੋ, ਆਪਣੇ ਪੈਟਰਨ ਦੇਖੋ ਅਤੇ ਡਾਕਟਰ ਕੋਲ ਸਾਫ਼ ਸੰਖੇਪ ਲੈ ਜਾਓ।",
+  trLogTitle: "ਅੱਜ ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?",
+  trLogHint: "ਜੋ ਢੁਕਵਾਂ ਹੈ ਉਸ 'ਤੇ ਟੈਪ ਕਰੋ। ਜੋ ਦਰਜ ਨਹੀਂ ਕਰਨਾ ਚਾਹੁੰਦੇ ਉਸ ਨੂੰ ਛੱਡ ਦਿਓ।",
+  trToday: "ਅੱਜ",
+  trYesterday: "ਕੱਲ੍ਹ",
+  trClear: "ਸਾਫ਼ ਕਰੋ",
+  trSave: "ਸੁਰੱਖਿਅਤ ਕਰੋ",
+  trSuggestedDay: "ਦਿਨ {n}?",
+  trLevelNone: "ਕੋਈ ਨਹੀਂ",
+  trLevelMild: "ਹਲਕਾ",
+  trLevelModerate: "ਦਰਮਿਆਨਾ",
+  trLevelSevere: "ਗੰਭੀਰ",
+  trRange7: "7 ਦਿਨ",
+  trRange30: "30 ਦਿਨ",
+  trRange90: "3 ਮਹੀਨੇ",
+  trRangeAll: "ਸਭ",
+  trRangeCustom: "ਕਸਟਮ",
+  trBleedingDays: "ਖ਼ੂਨ ਵਹਾਅ ਵਾਲੇ ਦਿਨ",
+  trBasedOn: "{n} ਦਰਜ ਦਿਨਾਂ 'ਤੇ ਆਧਾਰਿਤ।",
+  trCalendarTitle: "ਪਿਛਲੇ 5 ਹਫ਼ਤੇ",
+  trCalendarHint: "ਦੇਖਣ ਜਾਂ ਸੰਪਾਦਿਤ ਕਰਨ ਲਈ ਕਿਸੇ ਦਿਨ 'ਤੇ ਟੈਪ ਕਰੋ।",
+  trLegendBleeding: "ਖ਼ੂਨ ਵਹਾਅ",
+  trLegendPain: "ਦਰਦ",
+  trLogThisDay: "ਇਹ ਦਿਨ ਦਰਜ ਕਰੋ",
+  trNothingLogged: "ਇਸ ਦਿਨ ਲਈ ਕੁਝ ਵੀ ਦਰਜ ਨਹੀਂ ਕੀਤਾ ਗਿਆ।",
+  trChartHint: "ਮੁੱਲ ਦੇਖਣ ਲਈ ਕਿਸੇ ਦਿਨ 'ਤੇ ਟੈਪ ਕਰੋ।",
+  trMoodTitle: "ਤੁਹਾਡਾ ਮੂਡ",
+  trShowAll: "ਸਭ ਦਿਖਾਓ ({n})",
+  trShowLess: "ਘੱਟ ਦਿਖਾਓ",
+  trConfirmRemove: "ਹਾਂ, ਹਟਾਓ",
+  trSeeTrends: "ਮੇਰੇ ਰੁਝਾਨ ਦੇਖੋ",
+  trEmptyDesc: "ਆਪਣਾ ਪਹਿਲਾ ਦਿਨ ਦਰਜ ਕਰੋ, ਜਾਂ ਚਾਰਟ ਅਜ਼ਮਾਉਣ ਲਈ ਕੁਝ ਨਮੂਨਾ ਐਂਟਰੀਆਂ ਲੋਡ ਕਰੋ।",
+  trDoctorTitle: "ਮੇਰੇ ਡਾਕਟਰ ਲਈ",
+  trDoctorDesc: "ਤੁਹਾਡੀ ਅਗਲੀ ਮੁਲਾਕਾਤ ਲਈ {range} ਦਾ ਸੰਖੇਪ।",
+  resWhyTitle: "ਇਹ ਕਿਉਂ ਮਹੱਤਵਪੂਰਨ ਹੈ",
+  resNowTitle: "ਜੇ ਇਹ ਪਹਿਲਾਂ ਹੀ ਹੋ ਰਿਹਾ ਹੈ",
+  resSaveChecklist: "ਮੇਰੀ ਚੈੱਕਲਿਸਟ ਵਜੋਂ ਸੁਰੱਖਿਅਤ ਕਰੋ",
+  resChecklistSaved: "ਮੇਰੀਆਂ ਚੈੱਕਲਿਸਟਾਂ ਵਿੱਚ",
+  resSaveChecklistHint: "ਤੁਹਾਡੀ ਆਪਣੀ ਕਾਪੀ: ਆਈਟਮਾਂ 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਓ, ਸੰਪਾਦਿਤ ਕਰੋ, ਕਦਮ ਜੋੜੋ, ਡਾਊਨਲੋਡ ਜਾਂ ਪ੍ਰਿੰਟ ਕਰੋ।",
+  resLearnLesson: "ਇੱਕ ਛੋਟੇ ਪਾਠ ਵਿੱਚ ਹੋਰ ਸਿੱਖੋ",
+  helpBoxLegal: "ਦੇਸ਼ ਮੁਤਾਬਕ ਕਾਨੂੰਨ ਵੱਖ-ਵੱਖ ਹੁੰਦੇ ਹਨ। ਇਹ ਪਾਠ ਆਮ ਜਾਣਕਾਰੀ ਹੈ, ਕਾਨੂੰਨੀ ਸਲਾਹ ਨਹੀਂ।",
+  helpBoxLegalLink: "ਤੁਹਾਡੇ ਅਧਿਕਾਰਾਂ ਬਾਰੇ ਅਧਿਕਾਰਤ ਜਾਣਕਾਰੀ",
+  helpCall: "ਕਾਲ ਕਰੋ",
+  helpTextMsg: "{number} 'ਤੇ {body} ਸੁਨੇਹਾ ਭੇਜੋ",
+  helpLineDe: "ਜਰਮਨੀ · ਮੁਫ਼ਤ, 24/7, 18 ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ, ਚੈਟ ਵੀ ਉਪਲਬਧ",
+  helpLineOtherEu: "ਹੋਰ EU ਦੇਸ਼ · ਆਪਣੇ ਨੇੜੇ ਮੁਫ਼ਤ ਲਾਈਨ ਲੱਭੋ",
+  helpLineUkDa: "ਦੁਰਵਿਹਾਰ ਦਾ ਸਾਹਮਣਾ ਕਰ ਰਹੀਆਂ ਔਰਤਾਂ ਅਤੇ ਉਨ੍ਹਾਂ ਦੀ ਮਦਦ ਕਰਨ ਵਾਲਿਆਂ ਲਈ 24/7 ਮੁਫ਼ਤ",
+  helpLineUkStalking: "ਜੇ ਕੋਈ ਤੁਹਾਡਾ ਪਿੱਛਾ ਕਰ ਰਿਹਾ ਹੈ ਤਾਂ ਸਲਾਹ",
+  helpLineUs: "ਅਮਰੀਕਾ · ਫ਼ੋਨ, ਟੈਕਸਟ ਜਾਂ ਚੈਟ ਰਾਹੀਂ 24/7 ਮੁਫ਼ਤ",
+  helpLineCa: "ਕੈਨੇਡਾ · ਆਪਣੇ ਸੂਬੇ ਦੀ 24/7 ਸੰਕਟ ਲਾਈਨ ਅਤੇ ਸ਼ੈਲਟਰ ਲੱਭੋ",
+  helpLinePk: "ਔਰਤਾਂ ਲਈ ਮੁਫ਼ਤ ਕਾਨੂੰਨੀ ਸਲਾਹ ਅਤੇ ਰੈਫਰਲ",
+  helpLineIn181: "ਭਾਰਤ · ਮੁਫ਼ਤ, 24/7, ਤੁਹਾਨੂੰ ਪੁਲਿਸ, ਵਨ ਸਟਾਪ ਸੈਂਟਰਾਂ ਅਤੇ ਕਾਨੂੰਨੀ ਮਦਦ ਨਾਲ ਜੋੜਦੀ ਹੈ",
+  helpLineInNcw: "ਹਿੰਸਾ ਦਾ ਸਾਹਮਣਾ ਕਰ ਰਹੀਆਂ ਔਰਤਾਂ ਲਈ 24/7; 14490 ਛੋਟਾ ਨੰਬਰ ਹੈ",
+  helpLineIntl: "ਤੁਹਾਡੇ ਦੇਸ਼ ਵਿੱਚ ਮੁਫ਼ਤ, ਗੁਪਤ ਸਹਾਇਤਾ ਲਾਈਨਾਂ",
 };
 
 export const UI_TRANSLATIONS = {

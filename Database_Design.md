@@ -84,7 +84,7 @@ erDiagram
         real sleep_hours "CHECK 0..24, nullable"
         text mood "nullable"
         text menstrual_flow "CHECK None|Spotting|Light|Medium|Heavy, nullable"
-        text focus_mode "CHECK Cycle & PCOS|Perimenopause|Postpartum, nullable"
+        text focus_mode "CHECK Cycle|PCOS|Perimenopause|Postpartum, nullable"
         timestamp created_at
     }
 
@@ -135,10 +135,10 @@ erDiagram
 | `sleep_hours` | `real` | `NULL` or `0 <= sleep_hours <= 24` | Sleep duration rounded to `0.1` hr |
 | `mood` | `text` | `NULL` or validated preset (`Steady`, `Calm`, `Tired`, `Anxious`, `Low`, `Irritable`, `Energized`) | Self-reported mood category |
 | `menstrual_flow` | `text` | `NULL` or `IN ('None', 'Spotting', 'Light', 'Medium', 'Heavy')` | Flow intensity for doctor reports |
-| `focus_mode` | `text` | `NULL` or `IN ('Cycle & PCOS', 'Perimenopause', 'Postpartum')` | Clinical stage context |
+| `focus_mode` | `text` | `NULL` or `IN ('Cycle', 'PCOS', 'Perimenopause', 'Postpartum')` | Clinical stage context |
 | `created_at` | `timestamp` | `DEFAULT now() NOT NULL` | Record creation timestamp |
 
-- **Composite Index:** `pcos_logs_user_date_idx` on `(user_id, log_date)` accelerates user-scoped date-range queries (`GET /api/pcos-logs?startDate=...&endDate=...`).
+- **Composite Indexes:** `pcos_logs_user_date_idx` on `(user_id, log_date)` and `pcos_logs_user_mode_date_idx` on `(user_id, focus_mode, log_date)` accelerate user-scoped date-range and mode-filtered queries (`GET /api/pcos-logs?startDate=...&endDate=...&focusMode=...`).
 
 ### 3.3 Normalization Proof (1NF → 2NF → 3NF)
 - **First Normal Form (1NF):** Every column holds atomic scalar values (no comma-separated arrays or nested JSON inside `pcos_logs`), and each row represents one dated symptom log uniquely identified by `id`.

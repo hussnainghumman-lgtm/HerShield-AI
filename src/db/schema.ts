@@ -38,6 +38,11 @@ export const pcosLogs = pgTable(
   },
   (table) => [
     index("pcos_logs_user_date_idx").on(table.userId, table.logDate),
+    index("pcos_logs_user_mode_date_idx").on(
+      table.userId,
+      table.focusMode,
+      table.logDate
+    ),
     check(
       "pcos_logs_cycle_day_check",
       sql`${table.cycleDay} IS NULL OR (${table.cycleDay} >= 1 AND ${table.cycleDay} <= 180)`
@@ -63,8 +68,8 @@ export const pcosLogs = pgTable(
       sql`${table.menstrualFlow} IS NULL OR ${table.menstrualFlow} IN ('None', 'Spotting', 'Light', 'Medium', 'Heavy')`
     ),
     check(
-      "pcos_logs_focus_mode_check",
-      sql`${table.focusMode} IS NULL OR ${table.focusMode} IN ('Cycle & PCOS', 'Perimenopause', 'Postpartum')`
+      "pcos_logs_focus_mode_v2_check",
+      sql`${table.focusMode} IS NULL OR ${table.focusMode} IN ('Cycle', 'PCOS', 'Perimenopause', 'Postpartum')`
     ),
   ]
 );

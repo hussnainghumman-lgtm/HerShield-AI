@@ -116,8 +116,28 @@
 5. **Full Phase 2 Diagram Regeneration & GitHub Documentation Sync (`phase 2 diagrams/`, root `*.md`):**
    - Updated `HerShield_AI_Phase2_Diagrams.md`, `HerShield_AI_Phase2_Architecture.svg`, `HerShield_AI_Phase2_Polyglot_ERD.svg`, and `HerShield_AI_Phase2_System_Architecture.drawio`, then rendered and visually verified all 5 high-resolution (`2160px`-wide) PNGs (`System Architecture`, `Use Case`, `C4 Component`, `Data Flow`, `UML Sequence`) via headless Chromium.
    - Synchronized all 7 root documentation files (`README.md`, `Specifications.md`, `Development_Logs.md`, `Database_Design.md`, `Data_Pipeline.md`, `AI_Evaluation.md`, `HerShield_AI_Project_Progress_Report_Updated.md`).
-- **Final Verification Status (16 December 2026):**
-  - `npm test`: **37 / 37 passing** (`tests/app.test.js`, covering all new AI checklist/follow-up/region/urgency, ChatWidget, checklist export, and 9-language education quiz assertions)
+- **Verification Status (Milestone Snapshot — 16 December 2026):**
+  - `npm test`: **37 / 37 passing** (`tests/app.test.js`, covering AI checklist/follow-up/region/urgency, ChatWidget, checklist export, and 9-language education quiz assertions)
   - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
   - `npm run build` / `compile_applet`: **Build succeeded** (`frontend/dist/` + Workbox PWA)
-  - Visual PNG QA: All 5 regenerated `2160px` PNGs inspected with zero clipping or text overlap.
+
+---
+
+## Log Entry 7 — Full 9-Language `pa` Parity, Bundle Chunking, Separated Cycle & PCOS Option 1 & Publication-Grade Diagrams (16 December 2026)
+**Goal:** Resolve Workbox PWA bundle overflow after merging extra translated guides/quizzes, complete all missing Gurmukhi Punjabi (`pa`) strings, separate **Cycle** and **PCOS** cleanly in both UI and Cloud SQL PostgreSQL, and elevate all Phase 2 diagrams and GitHub documentation to publication quality.
+
+1. **Workbox PWA Chunking & Complete 9-Language `pa` Completion (`frontend/vite.config.js`, `translations.js`, `guideExtras.js`, `healthExtras.js`):**
+   - Split the growing client bundle via `build.rollupOptions.output.manualChunks` (`app-i18n`, `vendor-firebase`, `vendor-leaflet`, `vendor-react`, `vendor-icons`, `vendor-misc`) and set `workbox.maximumFileSizeToCacheInBytes = 4 * 1024 * 1024` so Vite PWA precaching succeeds cleanly.
+   - Completed all remaining Gurmukhi Punjabi (`pa`) translations in `translations.js` (`603/603` keys in parity with `en`), `guideExtras.js`, and `healthExtras.js`, expanding test validation to `46/46` tests.
+2. **Separated `Cycle` & `PCOS` (Option 1 — Shared Table, Explicit Check Constraint & Composite Index):**
+   - Replaced the combined `Cycle & PCOS` focus mode with separate **`Cycle`** and **`PCOS`** modes alongside `Perimenopause` and `Postpartum` in `src/db/schema.ts` (`pcos_logs_focus_mode_v2_check`, new composite index `pcos_logs_user_mode_date_idx` on `(user_id, focus_mode, log_date)`), `lib/pcosValidation.js` (normalizing legacy `"Cycle & PCOS"` → `"Cycle"`), `src/db/pcosLogs.ts`, and `GET /api/pcos-logs?focusMode=...`.
+   - Migrated live Cloud SQL records (`UPDATE public.pcos_logs SET focus_mode = 'Cycle' WHERE focus_mode = 'Cycle & PCOS'`) and pushed the updated schema cleanly via Drizzle.
+   - Updated `LogForm.jsx`, `TrendsPanel.jsx`, `HistoryList.jsx`, and `PcosTrackerPage.jsx` with tailored per-mode field ordering, an `All modes | Cycle | PCOS | Perimenopause | Postpartum` filter bar, entry mode badges, and localized `Mode` column in printable doctor reports.
+3. **Publication-Grade Phase 2 Diagrams & Full GitHub Sync (`phase 2 diagrams/`, root `*.md`):**
+   - Redesigned `HerShield_AI_Phase2_Polyglot_ERD.svg` (crisp `PK`/`FK`/`UQ`/`IDX` badges, crow's-foot connectors, shadow cards, footer legend, separated 4-mode PostgreSQL CHECK & composite index) and `HerShield_AI_Phase2_Architecture.svg` (modular pills, 9-lang `pa`, 7-region whitelist, Workbox chunked PWA).
+   - Fixed connector gutter routing in the Data Flow & C4 diagrams and regenerated all **6** high-resolution (`2160px`-wide) PNGs (`System Architecture`, `Polyglot ERD`, `Use Case`, `UML Sequence`, `Data Flow`, `C4 Component`), `.drawio`, and Mermaid `HerShield_AI_Phase2_Diagrams.md`, visually verified via `view_file`.
+- **Final Verification Status (16 December 2026):**
+  - `npm test`: **46 / 46 passing** (`tests/app.test.js`)
+  - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
+  - `npm run build` / `compile_applet`: **Build succeeded** (`frontend/dist/` + chunked Workbox PWA)
+  - Visual PNG QA: All 6 `2160px` PNG diagrams inspected with zero clipping or overlapping labels.

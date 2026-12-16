@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { db } from "./index.ts";
 import { pcosLogs, users } from "./schema.ts";
-import { validatePcosLogInput } from "../../lib/pcosValidation.js";
+import { validatePcosLogInput, PCOS_FOCUS_MODES } from "../../lib/pcosValidation.js";
 
 export async function getOrCreateUser(uid: string, email: string) {
   try {
@@ -31,7 +31,7 @@ export async function getOrCreateUser(uid: string, email: string) {
 export async function listPcosLogsForUser(
   uid: string,
   email: string,
-  filters: { startDate?: string; endDate?: string } = {}
+  filters: { startDate?: string; endDate?: string; focusMode?: string } = {}
 ) {
   try {
     const userRow = await getOrCreateUser(uid, email);
@@ -42,6 +42,9 @@ export async function listPcosLogsForUser(
     }
     if (filters.endDate && /^\d{4}-\d{2}-\d{2}$/.test(filters.endDate)) {
       conditions.push(lte(pcosLogs.logDate, filters.endDate));
+    }
+    if (filters.focusMode && PCOS_FOCUS_MODES.includes(filters.focusMode)) {
+      conditions.push(eq(pcosLogs.focusMode, filters.focusMode));
     }
 
     return await db
@@ -220,7 +223,7 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         sleepHours: 7.5,
         mood: "Steady",
         menstrualFlow: "None",
-        focusMode: "Cycle & PCOS",
+        focusMode: "Cycle",
       },
       {
         userId: userRow.id,
@@ -232,7 +235,7 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         sleepHours: 6.5,
         mood: "Tired",
         menstrualFlow: "Spotting",
-        focusMode: "Cycle & PCOS",
+        focusMode: "Cycle",
       },
       {
         userId: userRow.id,
@@ -240,23 +243,23 @@ export async function seedSamplePcosLogsForUser(uid: string, email: string) {
         cycleDay: 15,
         painLevel: 7,
         fatigueLevel: 7,
-        acneSeverity: 0,
+        acneSeverity: 3,
         sleepHours: 8.0,
         mood: "Steady",
         menstrualFlow: "Medium",
-        focusMode: "Cycle & PCOS",
+        focusMode: "PCOS",
       },
       {
         userId: userRow.id,
         logDate: isoDaysAgo(1),
-        cycleDay: 15,
+        cycleDay: 16,
         painLevel: 1,
         fatigueLevel: 4,
-        acneSeverity: 1,
+        acneSeverity: 2,
         sleepHours: 7.5,
         mood: "Steady",
         menstrualFlow: "Light",
-        focusMode: "Cycle & PCOS",
+        focusMode: "PCOS",
       },
     ];
 

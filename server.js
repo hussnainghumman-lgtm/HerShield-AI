@@ -391,10 +391,12 @@ async function startServer() {
         typeof req.query?.startDate === "string" ? req.query.startDate.trim() : "";
       const endDate =
         typeof req.query?.endDate === "string" ? req.query.endDate.trim() : "";
+      const focusMode =
+        typeof req.query?.focusMode === "string" ? req.query.focusMode.trim() : "";
       const logs = await listPcosLogsForUser(
         req.user.uid,
         req.user.email || "",
-        { startDate, endDate }
+        { startDate, endDate, focusMode }
       );
       return res.json({
         logs,

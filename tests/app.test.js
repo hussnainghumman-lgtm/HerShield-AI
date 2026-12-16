@@ -349,8 +349,20 @@ test("validatePcosLogInput distinguishes explicit 0 from null and enforces bound
   });
   assert.equal(badMode.ok, false);
 
-  const emptyMetrics = validatePcosLogInput({ logDate: "2026-12-08", focusMode: "Cycle & PCOS" });
+  const emptyMetrics = validatePcosLogInput({ logDate: "2026-12-08", focusMode: "Cycle" });
   assert.equal(emptyMetrics.ok, false);
+
+  const cycleValid = validatePcosLogInput({ logDate: "2026-12-08", cycleDay: 3, focusMode: "Cycle" });
+  assert.equal(cycleValid.ok, true);
+  assert.equal(cycleValid.data.focusMode, "Cycle");
+
+  const pcosValid = validatePcosLogInput({ logDate: "2026-12-08", acneSeverity: 2, focusMode: "PCOS" });
+  assert.equal(pcosValid.ok, true);
+  assert.equal(pcosValid.data.focusMode, "PCOS");
+
+  const legacyNormalized = validatePcosLogInput({ logDate: "2026-12-08", painLevel: 1, focusMode: "Cycle & PCOS" });
+  assert.equal(legacyNormalized.ok, true);
+  assert.equal(legacyNormalized.data.focusMode, "Cycle");
 
   const outOfRange = validatePcosLogInput({
     logDate: "2026-12-08",
@@ -359,7 +371,7 @@ test("validatePcosLogInput distinguishes explicit 0 from null and enforces bound
   assert.equal(outOfRange.ok, false);
 
   assert.deepEqual(PCOS_FLOW_OPTIONS, ["None", "Spotting", "Light", "Medium", "Heavy"]);
-  assert.deepEqual(PCOS_FOCUS_MODES, ["Cycle & PCOS", "Perimenopause", "Postpartum"]);
+  assert.deepEqual(PCOS_FOCUS_MODES, ["Cycle", "PCOS", "Perimenopause", "Postpartum"]);
 });
 
 test("computePcosAnalytics preserves null gaps and counts zero distinctly in severity bands", () => {
@@ -374,7 +386,7 @@ test("computePcosAnalytics preserves null gaps and counts zero distinctly in sev
       acneSeverity: 0,
       sleepHours: 8,
       mood: "Steady",
-      focusMode: "Cycle & PCOS",
+      focusMode: "PCOS",
     },
     {
       id: 1,
@@ -386,7 +398,7 @@ test("computePcosAnalytics preserves null gaps and counts zero distinctly in sev
       acneSeverity: 1,
       sleepHours: 7.5,
       mood: "Steady",
-      focusMode: "Cycle & PCOS",
+      focusMode: "Cycle",
     },
     {
       id: 3,
@@ -598,7 +610,8 @@ test("Complete 9-language UI & content localization covers voice, print report, 
     assert.ok(t.pcosPrintReport && t.pcosReportTitle && t.chartFreqTitle);
     assert.ok(t.chartPainFatigueTitle && t.chartCycleTitle && t.chartSeverityTitle);
     assert.ok(t.bandNone && t.moodSteady);
-    assert.ok(t.focusModeCycle && t.focusModePerimenopause && t.focusModePostpartum);
+    assert.ok(t.focusModeCycleOnly && t.focusModePcos && t.focusModePerimenopause && t.focusModePostpartum);
+    assert.ok(t.focusModeCycleOnlyDesc && t.focusModePcosDesc && t.trAllModes);
     assert.ok(t.flowNone && t.flowSpotting && t.flowLight && t.flowMedium && t.flowHeavy);
     assert.ok(t.pcosFieldFlow && t.pcosKpiFlow && t.chartSeverityFlowPanel);
     assert.ok(
@@ -762,7 +775,7 @@ test("formatPcosLogsCsv outputs CSV headers, keeps zero values, escapes quotes, 
     {
       id: 101,
       logDate: "2026-05-01",
-      focusMode: "Cycle & PCOS",
+      focusMode: "Cycle",
       cycleDay: 1,
       menstrualFlow: "Heavy",
       painLevel: 0,
@@ -793,7 +806,7 @@ test("formatPcosLogsCsv outputs CSV headers, keeps zero values, escapes quotes, 
   );
   assert.equal(
     lines[1],
-    "101,2026-05-01,Cycle & PCOS,1,Heavy,0,6,,7.5,'=CMD('calc')"
+    "101,2026-05-01,Cycle,1,Heavy,0,6,,7.5,'=CMD('calc')"
   );
   assert.equal(
     lines[2],
@@ -1189,10 +1202,10 @@ test("lesson help box uses the police/emergency number for each region", async (
   assert.deepEqual(DANGER_NUMBER, { "eu-de": "112", eu: "112", uk: "999", "us-ca": "911", in: "112", pk: "15", intl: null });
 });
 
-test("every Safety Resources guide has 'why' and 'if it's happening' text in all 8 languages", async () => {
+test("every Safety Resources guide has 'why' and 'if it's happening' text in all 9 languages", async () => {
   const { GUIDE_EXTRAS, GUIDE_LESSON } = await import("../frontend/src/data/guideExtras.js");
   const { SAFETY_RESOURCES, EDUCATION_MODULES } = await import("../frontend/src/data/mockData.js");
-  const langs = ["en", "de", "fr", "es", "ar", "ur", "hi", "zh"];
+  const langs = ["en", "de", "fr", "es", "ar", "ur", "hi", "zh", "pa"];
   for (const res of SAFETY_RESOURCES) {
     assert.ok(EDUCATION_MODULES.some((m) => m.id === GUIDE_LESSON[res.id]), `${res.id} links to a real lesson`);
     for (const lang of langs) {
@@ -1213,14 +1226,14 @@ test("every region has emergency numbers in the numbers section (except Internat
   assert.deepEqual(REGION_EMERGENCY.pk.map((n) => n.tel), ["15", "1122"]);
 });
 
-test("every Women's Health topic has 'when to see a doctor' text and a source in all 8 languages", async () => {
+test("every Women's Health topic has 'when to see a doctor' text and a source in all 9 languages", async () => {
   const { HEALTH_EXTRAS, HEALTH_SOURCES } = await import("../frontend/src/data/healthExtras.js");
   const { WOMENS_HEALTH_TOPICS } = await import("../frontend/src/data/mockData.js");
   for (const topic of WOMENS_HEALTH_TOPICS) {
     assert.ok(HEALTH_SOURCES[topic.id]?.url?.startsWith("https://"), `${topic.id} source`);
     const en = HEALTH_EXTRAS.en[topic.id];
     assert.ok(en.urgent.length + en.soon.length >= 2, `${topic.id} has signs`);
-    for (const lang of ["de", "fr", "es", "ar", "ur", "hi", "zh"]) {
+    for (const lang of ["de", "fr", "es", "ar", "ur", "hi", "zh", "pa"]) {
       const x = HEALTH_EXTRAS[lang][topic.id];
       assert.equal(x.urgent.length, en.urgent.length, `${lang} ${topic.id} urgent`);
       assert.equal(x.soon.length, en.soon.length, `${lang} ${topic.id} soon`);

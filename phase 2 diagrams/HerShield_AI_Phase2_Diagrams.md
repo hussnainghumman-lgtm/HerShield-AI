@@ -6,7 +6,7 @@ Phase 1 baseline diagrams remain preserved in `phase 1 diagrams/`. This `phase 2
 2. `HerShield_AI_Phase2_Architecture.svg` — High-resolution vector system architecture diagram *(updated 16 Dec)*
 3. `HerShield_AI_Phase2_Polyglot_ERD.svg` — Vector polyglot Entity-Relationship model *(updated 16 Dec)*
 4. `HerShield_AI_Phase2_Diagrams.md` — GitHub-native Mermaid suite (ERD, C4 Component, Use Case, Data Flow & Runtime Sequences) *(updated 16 Dec)*
-5. `HerShield_AI_Phase2_System_Architecture.png`, `HerShield_AI_Phase2_Use_Case_Diagram.png`, `HerShield_AI_Phase2_UML_Sequence_Diagram.png`, `HerShield_AI_Phase2_Data_Flow_Diagram.png`, `HerShield_AI_Phase2_C4_Component_Diagram.png` — High-resolution Phase 2 PNG exports *(regenerated 16 Dec)*
+5. `HerShield_AI_Phase2_System_Architecture.png`, `HerShield_AI_Phase2_Polyglot_ERD.png`, `HerShield_AI_Phase2_Use_Case_Diagram.png`, `HerShield_AI_Phase2_UML_Sequence_Diagram.png`, `HerShield_AI_Phase2_Data_Flow_Diagram.png`, `HerShield_AI_Phase2_C4_Component_Diagram.png` — High-resolution `2160px` Phase 2 PNG exports *(regenerated 16 Dec)*
 
 ---
 
@@ -75,7 +75,7 @@ erDiagram
         real sleep_hours "CHECK 0..24, nullable"
         text mood "nullable"
         text menstrual_flow "CHECK None|Spotting|Light|Medium|Heavy, nullable"
-        text focus_mode "CHECK Cycle & PCOS|Perimenopause|Postpartum, nullable"
+        text focus_mode "CHECK Cycle|PCOS|Perimenopause|Postpartum, nullable (indexed)"
         timestamp created_at
     }
 
@@ -97,8 +97,8 @@ erDiagram
         json starredChats "Guest local + signed-in offline mirror"
         json eduProgress "hershield_edu_completed & edu_steps"
         string theme "light | dark"
-        string language "9 languages (RTL)"
-        string focusMode "Symptom tracker mode pref"
+        string language "9 languages + RTL (incl. pa ਪੰਜਾਬੀ)"
+        string focusMode "Cycle | PCOS | Perimenopause | Postpartum"
     }
 ```
 
@@ -111,25 +111,25 @@ flowchart LR
     subgraph Client["1. Client SPA & Offline PWA (React 18 + Tailwind Dark/Light · #6D28D9)"]
         UI_SOS["SOS 2.0 (Member-Gated) + Global Quick SOS<br/>One-Tap tel: Call, Fake Call, Voice & 112/110"]
         UI_MAP["Nearby Help, Women-Only Stays &<br/>Saved Safe Places (Leaflet)"]
-        UI_PCOS["Women's Symptom Tracker<br/>3 Modes, Flow, 6 KPIs, Edit, CSV & Print PDF"]
-        UI_AI["Persistent Gemini ChatWidget & /assistant<br/>Checklists, <<FOLLOWUPS>>, Starred, Quick Exit Wipe"]
-        UI_EDU["Interactive Lessons & Quizzes (/education/:id)<br/>4 Topic Filters, Steps & Progress Ring"]
-        CACHE["Hybrid Client Cache & Workbox PWA<br/>userListStore, Contacts, Safe Places & Edu"]
+        UI_PCOS["Women's Symptom Tracker<br/>4 Separated Modes, Mode Filter, 6 KPIs, CSV &amp; PDF"]
+        UI_AI["Persistent Gemini ChatWidget &amp; /assistant<br/>Checklists, &lt;&lt;FOLLOWUPS&gt;&gt;, Starred, Quick Exit Wipe"]
+        UI_EDU["Interactive Lessons &amp; Quizzes (/education/:id)<br/>4 Topic Filters, Steps &amp; Progress Ring"]
+        CACHE["Hybrid Client Cache &amp; Chunked Workbox PWA<br/>manualChunks + userListStore + Offline Contacts/Edu"]
     end
 
     subgraph Server["2. Express 5 Unified Server (Node.js 22 · Port 3000)"]
         AUTH["Firebase Admin Auth<br/>requireAuth + Rate Limiter"]
-        API_PCOS["Symptom REST API + Drizzle<br/>GET/POST/PATCH/PUT/DELETE"]
+        API_PCOS["Symptom REST API + Drizzle<br/>GET (?focusMode=)/POST/PATCH/PUT/DELETE"]
         API_LIVE["Ephemeral Live Share Engine<br/>POST + SSE /stream (RAM)"]
-        API_GEO["Geo & Routing Proxy<br/>/nearby-places /geocode /route"]
-        API_AI["Gemini AI Proxy (SSE + Failover)<br/>Region Prompt Whitelist + <<FOLLOWUPS>>"]
+        API_GEO["Geo &amp; Routing Proxy<br/>/nearby-places /geocode /route"]
+        API_AI["Gemini AI Proxy (SSE + Failover)<br/>7-Region Prompt Whitelist + &lt;&lt;FOLLOWUPS&gt;&gt;"]
     end
 
-    subgraph Stores["3. Polyglot Persistence & External Services"]
-        FB["Firebase Auth & Cloud Firestore<br/>users/{uid}/contacts, checklists, starredChats"]
-        PG["Cloud SQL PostgreSQL (3NF)<br/>users 1:N pcos_logs"]
-        OSM["OSM Overpass, Nominatim<br/>& OSRM Foot Router"]
-        GEMINI["Google Gemini API (@google/genai)<br/>3.5-flash-lite -> 4-hydrogen (LOW)"]
+    subgraph Stores["3. Polyglot Persistence &amp; External Services"]
+        FB["Firebase Auth &amp; Cloud Firestore<br/>users/{uid}/contacts, checklists, starredChats"]
+        PG["Cloud SQL PostgreSQL (3NF)<br/>users 1:N pcos_logs (+ mode/date index)"]
+        OSM["OSM Overpass, Nominatim<br/>&amp; OSRM Foot Router"]
+        GEMINI["Google Gemini API (@google/genai)<br/>3.5-flash-lite -&gt; 4-hydrogen (LOW)"]
     end
 
     UI_SOS --> CACHE
@@ -160,11 +160,11 @@ flowchart LR
     UC3["Bookmark Saved Safe Places (Offline)"]
     UC4["View 30-Min Live Share Map (/track/:id)"]
     UC5["Ask AI (/assistant & Floating ChatWidget):<br/>Tick Checklists, Star Chats, Urgency SOS & Quick Exit Wipe"]
-    UC6["Complete Interactive Lessons & Quizzes (/education/:id),<br/>10 Guides, 8 Health Modules, 5 Regions & 9-Lang UX"]
+    UC6["Complete Interactive Lessons &amp; Quizzes (/education/:id),<br/>10 Guides, 8 Health Modules, 7 Regions &amp; 9-Lang UX (incl. pa)"]
     UC_AUTH["Register / Sign In / Reset Password (Firebase Auth)"]
-    UC_SOS["SOS 2.0, Global Quick SOS, One-Tap Contact Call & Fake Call"]
-    UC7["Manage Trusted Contacts & Sync Checklists/Starred Chats"]
-    UC8["Log, Edit, Filter & Export Symptom Data (6 KPIs, CSV/PDF)"]
+    UC_SOS["SOS 2.0, Global Quick SOS, One-Tap Contact Call &amp; Fake Call"]
+    UC7["Manage Trusted Contacts &amp; Sync Checklists/Starred Chats"]
+    UC8["Log, Edit, Mode-Filter &amp; Export Symptoms (4 Modes, 6 KPIs, CSV/PDF)"]
 
     Visitor --> UC_DANGER
     Visitor --> UC2
@@ -197,12 +197,12 @@ sequenceDiagram
     participant AI as Gemini API (@google/genai)
     participant Watch as Contact (/track/:id)
 
-    Note over U,PG: 1. Women's Symptom Tracker (Create, Edit, Export CSV & Print Report)
-    U->>API: GET / POST / PATCH /api/pcos-logs (Bearer ID Token)
+    Note over U,PG: 1. Women's Symptom Tracker (4 Separated Modes, Create, Edit, Filter, CSV & Print PDF)
+    U->>API: GET (?focusMode=) / POST / PATCH /api/pcos-logs (Bearer ID Token)
     API->>Auth: verifyFirebaseIdToken(token)
     Auth-->>API: decoded uid + email
-    API->>PG: SELECT / INSERT / UPDATE pcos_logs WHERE user_id = users.id
-    PG-->>API: ordered rows (nulls, menstrual_flow & focus_mode preserved)
+    API->>PG: SELECT / INSERT / UPDATE pcos_logs WHERE user_id = users.id (+ mode index)
+    PG-->>API: ordered rows (nulls, menstrual_flow & 4-mode focus_mode preserved)
     API-->>U: logs + 6 KPIs + 4 chart analytics (CSV export & print report ready)
 
     Note over U,OSM: 2. Nearby Emergency Services, Women-Only Stays & Offline Safe Places

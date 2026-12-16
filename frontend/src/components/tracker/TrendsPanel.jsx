@@ -224,6 +224,19 @@ export function EntryChips({ log, t, className = "" }) {
           {t?.pcosColAcne || "Acne"} {log.acneSeverity}/5
         </span>
       )}
+      {log.focusMode && (
+        <span className={`${chip} bg-violet-50 text-violet-800 dark:bg-violet-500/15 dark:text-violet-200 border border-violet-200/70 dark:border-violet-400/20`}>
+          {log.focusMode === "Cycle" || log.focusMode === "Cycle & PCOS"
+            ? t?.focusModeCycleOnly || "Cycle"
+            : log.focusMode === "PCOS"
+            ? t?.focusModePcos || "PCOS"
+            : log.focusMode === "Perimenopause"
+            ? t?.focusModePerimenopause || "Perimenopause"
+            : log.focusMode === "Postpartum"
+            ? t?.focusModePostpartum || "Postpartum"
+            : log.focusMode}
+        </span>
+      )}
     </div>
   );
 }

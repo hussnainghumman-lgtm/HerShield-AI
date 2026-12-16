@@ -30,9 +30,9 @@ flowchart LR
    - `requireAuth` validates the JWT with `firebase-admin` (`verifyFirebaseIdToken`) and attaches `req.user.uid` + `req.user.email`.
 3. **Identity Sync & Validation (`src/db/pcosLogs.ts`, `lib/pcosValidation.js`):**
    - `getOrCreateUser` performs an idempotent `INSERT ... ON CONFLICT (uid) DO UPDATE` into `public.users`.
-   - `validatePcosLogInput` normalizes optional integers/floats, rejects non-ISO dates or out-of-bounds values, validates `menstrualFlow` (`5` values) and `focusMode` (`3` values), requires at least one metric, and preserves explicit `0` separately from `null`.
+   - `validatePcosLogInput` normalizes optional integers/floats, rejects non-ISO dates or out-of-bounds values, validates `menstrualFlow` (`5` values) and `focusMode` (`4` separated values: `Cycle`, `PCOS`, `Perimenopause`, `Postpartum`, normalizing legacy `"Cycle & PCOS"` → `"Cycle"`), requires at least one metric, and preserves explicit `0` separately from `null`.
 4. **Relational Storage & Aggregation (`computePcosAnalytics`):**
-   - Drizzle executes owner-scoped SQL (`WHERE user_id = users.id` + optional `startDate`/`endDate` filter using index `pcos_logs_user_date_idx`).
+   - Drizzle executes owner-scoped SQL (`WHERE user_id = users.id` + optional `startDate`/`endDate`/`focusMode` filter using indexes `pcos_logs_user_date_idx` and `pcos_logs_user_mode_date_idx`).
    - `computePcosAnalytics` sorts entries chronologically (`logDate`, `id`), computes **6 KPIs** (`count`, `avgPain`, `avgFatigue`, `avgSleep`, `latestCycleDay`, `latestFlow`, plus `bleedingDays`), counts severity bands (`None (0)` kept separate from `Mild`/`Moderate`/`Severe`), and leaves `null` gaps unbroken in SVG line charts.
 5. **Safe Output Formats:**
    - **Browser Print / PDF:** Renders `@media print` consultation summary (`PcosTrackerPage.jsx`).
@@ -81,7 +81,7 @@ flowchart TD
    - Client scans user prompts with `detectUrgentMessage()` (multilingual patterns across 9 languages) to render an inline emergency card with regional `tel:` links and **`Open SOS`** (`requestOpenSos()`).
    - `aiRateLimiter` (`20 req/min` per IP) validates non-empty messages (`<= 4,000` chars) and verifies `GEMINI_API_KEY` server-side.
 3. **Prompt Localization, Whitelisted Region Helplines & Follow-Ups (`lib/aiChatUtils.js`):**
-   - `buildAssistantSystemInstruction` attaches language-matching rules, `- [ ]` tick-off checklist formatting (`CHECKLIST_INSTRUCTION`), `<<FOLLOWUPS>>[...]` suggestion instructions (`FOLLOWUP_MARKER`), and whitelisted emergency numbers (`buildRegionInstruction` allowing only known IDs: `eu-de`, `uk`, `us-ca`, `pk`, `intl`).
+   - `buildAssistantSystemInstruction` attaches language-matching rules, `- [ ]` tick-off checklist formatting (`CHECKLIST_INSTRUCTION`), `<<FOLLOWUPS>>[...]` suggestion instructions (`FOLLOWUP_MARKER`), and whitelisted emergency numbers (`buildRegionInstruction` allowing only the 7 known IDs: `eu-de`, `eu`, `uk`, `us-ca`, `in`, `pk`, `intl`).
    - `sanitizeHistory` retains the last `30` non-empty turns, coerces roles (`user` / `model`), merges consecutive same-role messages, and ensures the sequence starts with `user`.
 4. **Resilient Stream, Structured Extraction & Hybrid Sync (`server.js`, `userListStore.js`, `checklistExport.js`):**
    - Express iterates `["gemini-3.5-flash-lite", "gemini-4-hydrogen"]` (`ThinkingLevel.LOW` fallback) with `callWithRetry` (`400ms * 2^attempt`).
@@ -94,6 +94,6 @@ flowchart TD
 - **Education Step & Quiz Progression (`EducationPage.jsx`, `EducationLessonPage.jsx`, `educationUtils.js`):** Tracks furthest step (`hershield_edu_steps`) and translated `"What would you do?"` quiz completion across all 9 languages (`educationQuizzes.js`, `quizTranslations.js`) before awarding completion badges (`hershield_edu_completed`).
 - **Seed & Cleanup Pipeline (`scripts/seedFictionalUsers.js`):** Deterministically constructs `100` users and `200` contacts (`buildFictionalUsers`), previews via `--dry-run`, bulk-imports via Firebase Admin `auth.importUsers()` + Firestore `batch.set()`, and removes demo records cleanly via `--cleanup`.
 - **Automated Verification Pipeline (`.github/workflows/ci.yml`):** On every push/PR to `main`, GitHub Actions runs Node 22:
-  1. `npm test` — **37** automated unit, validation, OSM classification, CSV safety, phone URI, AI checklist/follow-up/urgency, education quiz, i18n, and client security assertions.
+  1. `npm test` — **46** automated unit, validation, OSM classification, CSV safety, phone URI, AI checklist/follow-up/urgency, education quiz, regional support, i18n, and client security assertions.
   2. `npm run lint` — ESLint v10 across `server.js`, `lib/`, and `frontend/src/`.
   3. `npm run build` — Production Vite + Workbox PWA bundle into `frontend/dist/`.

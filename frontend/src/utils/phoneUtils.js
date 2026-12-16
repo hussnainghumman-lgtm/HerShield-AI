@@ -1,8 +1,20 @@
+// Separators between two numbers in one note, e.g. "0176 1234567, home 06221 12345".
+const NUMBER_SEPARATOR = /[,;|]|\s\/\s|\s(?:or|oder)\s/i;
+
 export function extractDialablePhone(phoneNote) {
   if (typeof phoneNote !== "string") return "";
-  const cleaned = phoneNote.replace(/[^\d+]/g, "");
-  const digitsOnly = cleaned.replace(/\D/g, "");
-  return digitsOnly.length >= 5 ? cleaned : "";
+  // "+49 (0)170 ..." is a common way to write German numbers, but the (0)
+  // must not be dialled after the country code.
+  const text = phoneNote.replace(/\(\s*0\s*\)/g, "");
+  // Use the first number in the note instead of joining all digits together.
+  for (const part of text.split(NUMBER_SEPARATOR)) {
+    const digitsOnly = part.replace(/\D/g, "");
+    if (digitsOnly.length >= 5) {
+      // Keep a "+" only when it comes before the first digit.
+      return /^\D*\+/.test(part) ? `+${digitsOnly}` : digitsOnly;
+    }
+  }
+  return "";
 }
 
 export function buildSmsHref(phones, message) {

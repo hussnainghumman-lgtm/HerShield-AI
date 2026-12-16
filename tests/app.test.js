@@ -799,6 +799,12 @@ test("phoneUtils extracts dialable phone numbers and builds multi-recipient SMS 
   assert.equal(extractDialablePhone("Call Mom: 0176 12345678"), "017612345678");
   assert.equal(extractDialablePhone("no phone"), "");
   assert.equal(extractDialablePhone("123"), "");
+  // German numbers are often written with a (0) that must not be dialled.
+  assert.equal(extractDialablePhone("+49 (0)170 1234567"), "+491701234567");
+  // A note with two numbers gives the first one, not both glued together.
+  assert.equal(extractDialablePhone("Mobile 0176 1234567, home 06221 12345"), "01761234567");
+  assert.equal(extractDialablePhone("+44 7700 900123 or +44 20 7946 0000"), "+447700900123");
+  assert.equal(extractDialablePhone("Mum: +49 170 1234567"), "+491701234567");
 
   assert.equal(
     buildSmsHref(["+1 (555) 111-2222", "invalid", "+44 7700 900123"], "SOS help"),

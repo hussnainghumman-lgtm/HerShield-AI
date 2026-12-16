@@ -480,12 +480,17 @@ export default function SOSButton({
 
   const firstName = (name) => (name || "").trim().split(/\s+/)[0] || "Contact";
 
+  // On the page (not the pop-up) the bar is light by day and dark at night.
+  const day = !inModal;
+  const dk = (lightCls, darkOnly) => (day ? `${lightCls} ${darkOnly}` : darkOnly.replace(/dark:/g, ""));
+
   return (
     <>
       <ModuleArtworkCard
         image={contactsPillarImg}
         imagePosition="object-center"
         scrimVariant="deep"
+        lightInDay={!inModal}
         className={inModal ? "border-brand-300/30 shadow-2xl" : "my-4 border-red-400/30"}
       >
         {/* Main SOS Bar */}
@@ -505,10 +510,10 @@ export default function SOSButton({
               )}
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">
+              <h2 className={`text-base font-bold ${dk("text-navy-900", "dark:text-white")}`}>
                 {t?.sosTitle || "Emergency SOS"}
               </h2>
-              <p className="text-xs text-slate-200 mt-0.5 max-w-xl">
+              <p className={`text-xs mt-0.5 max-w-xl ${dk("text-slate-600", "dark:text-slate-200")}`}>
                 {!authLoading && !user
                   ? t?.sosGuestLockedDesc ||
                     "Sign in or create a free account to unlock SOS alerts, one-tap trusted contact calling, Fake Call, and 30-minute live location sharing."
@@ -535,10 +540,10 @@ export default function SOSButton({
                 <button
                   type="button"
                   onClick={() => setFakeCallOpen(true)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-xs font-semibold whitespace-nowrap transition"
+                  className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl backdrop-blur-md border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-violet-50 border-violet-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/20 dark:text-white")}`}
                   title="Trigger a realistic simulated incoming phone call screen"
                 >
-                  <PhoneIncoming className="w-3.5 h-3.5 shrink-0 text-brand-200" />
+                  <PhoneIncoming className={`w-3.5 h-3.5 shrink-0 ${dk("text-brand-600", "dark:text-brand-200")}`} />
                   {t?.sosFakeCallBtn || "Fake Call"}
                 </button>
 
@@ -554,7 +559,7 @@ export default function SOSButton({
                   <button
                     type="button"
                     onClick={handleEndSos}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-semibold whitespace-nowrap transition"
+                    className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-rose-50 border-rose-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/25 dark:text-white")}`}
                   >
                     <X className="w-3.5 h-3.5 shrink-0" />
                     {inModal ? t?.contactsCancel || "Close" : t?.sosBtnEnd || "End SOS"}
@@ -565,7 +570,7 @@ export default function SOSButton({
               <>
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs font-semibold whitespace-nowrap transition"
+                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl backdrop-blur-md border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-violet-50 border-violet-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/25 dark:text-white")}`}
                 >
                   <LogIn className="w-3.5 h-3.5 shrink-0" />
                   {t?.login || "Log In"}
@@ -583,14 +588,14 @@ export default function SOSButton({
 
         {/* Always-visible highlighted emergency call bar when drawer is closed or signed out */}
         {(!active || !user) && (
-          <div className="px-5 py-3 border-t border-white/15 bg-navy-950/45 backdrop-blur-md">
+          <div className={`px-5 py-3 border-t backdrop-blur-md ${dk("border-rose-100 bg-white/60", "dark:border-white/15 dark:bg-navy-950/45")}`}>
             <ImmediateDangerCallout />
           </div>
         )}
 
         {/* Active SOS Drawer */}
         {user && active && (
-          <div className="px-5 py-4 border-t border-white/15 bg-navy-950/55 backdrop-blur-md space-y-3">
+          <div className={`px-5 py-4 border-t border-white/15 backdrop-blur-md space-y-3 text-white ${day ? "bg-navy-950 dark:bg-navy-950/55" : "bg-navy-950/55"}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
                 <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />

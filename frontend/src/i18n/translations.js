@@ -65,6 +65,9 @@ const EN = {
   pillarHealthTitle: "Women's Health Hub",
   pillarHealthDesc:
     "Explore supportive wellness information, cycle literacy, and preventive care resources.",
+  pillarResourcesDesc: "Step-by-step safety guides, checklists you can save and edit, and helpline numbers for your country.",
+  pillarTrackerTitle: "Symptom Tracker",
+  pillarTrackerDesc: "Log your cycle and symptoms in a few taps, see your trends, and share a summary with your doctor.",
 
   // Emergency SOS
   sosTitle: "Emergency SOS",
@@ -745,6 +748,9 @@ const DE = {
   pillarHealthTitle: "Frauengesundheits-Hub",
   pillarHealthDesc:
     "Verständliches Gesundheitswissen, Zykluskompetenz, PCOS-Tracking und Arztfragen.",
+  pillarResourcesDesc: "Schritt-für-Schritt-Sicherheitsleitfäden, Checklisten zum Speichern und Bearbeiten und Hilfetelefone für dein Land.",
+  pillarTrackerTitle: "Symptom-Tracker",
+  pillarTrackerDesc: "Zyklus und Symptome mit wenigen Klicks erfassen, Verläufe sehen und eine Zusammenfassung für deine Ärztin teilen.",
 
   sosTitle: "Notfall-SOS",
   sosDesc:
@@ -1411,6 +1417,9 @@ const FR = {
   pillarHealthTitle: "Espace Santé des Femmes",
   pillarHealthDesc:
     "Guides bien-être, suivi des symptômes SOPK et questions préparées pour le médecin.",
+  pillarResourcesDesc: "Guides de sécurité pas à pas, listes à enregistrer et modifier, et numéros d'aide pour votre pays.",
+  pillarTrackerTitle: "Suivi des symptômes",
+  pillarTrackerDesc: "Notez votre cycle et vos symptômes en quelques gestes, suivez vos tendances et partagez un résumé avec votre médecin.",
 
   sosTitle: "SOS d'urgence",
   sosDesc:
@@ -2076,6 +2085,9 @@ const ES = {
   pillarHealthTitle: "Salud femenina",
   pillarHealthDesc:
     "Guías de bienestar, seguimiento de síntomas de SOP y preguntas para tu médica.",
+  pillarResourcesDesc: "Guías de seguridad paso a paso, listas que puedes guardar y editar, y teléfonos de ayuda de tu país.",
+  pillarTrackerTitle: "Registro de síntomas",
+  pillarTrackerDesc: "Anota tu ciclo y síntomas en pocos toques, mira tus tendencias y comparte un resumen con tu médico.",
 
   sosTitle: "SOS de Emergencia",
   sosDesc:
@@ -2739,6 +2751,9 @@ const AR = {
   pillarHealthTitle: "مركز صحة المرأة",
   pillarHealthDesc:
     "معلومات صحية داعمة، متابعة أعراض متلازمة تكيس المبايض، وأسئلة جاهزة للطبيب.",
+  pillarResourcesDesc: "أدلة أمان خطوة بخطوة، وقوائم يمكنك حفظها وتعديلها، وأرقام المساعدة في بلدك.",
+  pillarTrackerTitle: "متتبع الأعراض",
+  pillarTrackerDesc: "سجّلي دورتك وأعراضك بلمسات قليلة، وتابعي التغيّرات، وشاركي ملخصًا مع طبيبك.",
 
   sosTitle: "نداء الطوارئ SOS",
   sosDesc:
@@ -3402,6 +3417,9 @@ const UR = {
   pillarHealthTitle: "خواتین کی صحت کا مرکز",
   pillarHealthDesc:
     "صحت کی معلومات، PCOS علامات کی ٹریکنگ اور ڈاکٹر سے پوچھنے والے سوالات۔",
+  pillarResourcesDesc: "قدم بہ قدم حفاظتی رہنما، محفوظ اور قابلِ ترمیم چیک لسٹیں، اور آپ کے ملک کے ہیلپ لائن نمبر۔",
+  pillarTrackerTitle: "علامات ٹریکر",
+  pillarTrackerDesc: "چند ٹیپ میں اپنا سائیکل اور علامات درج کریں، رجحانات دیکھیں، اور ڈاکٹر کے لیے خلاصہ شیئر کریں۔",
 
   sosTitle: "ایمرجنسی SOS",
   sosDesc:
@@ -4065,6 +4083,9 @@ const HI = {
   pillarHealthTitle: "महिला स्वास्थ्य केंद्र",
   pillarHealthDesc:
     "स्वास्थ्य जानकारी, PCOS लक्षण ट्रैकर और डॉक्टर से पूछने के लिए तैयार प्रश्न।",
+  pillarResourcesDesc: "चरण-दर-चरण सुरक्षा गाइड, सेव और एडिट करने योग्य चेकलिस्ट, और आपके देश के हेल्पलाइन नंबर।",
+  pillarTrackerTitle: "लक्षण ट्रैकर",
+  pillarTrackerDesc: "कुछ टैप में अपना चक्र और लक्षण दर्ज करें, रुझान देखें और डॉक्टर के साथ सारांश साझा करें।",
 
   sosTitle: "आपातकालीन SOS",
   sosDesc:
@@ -4720,6 +4741,9 @@ const ZH = {
   pillarEducationDesc: "学习情境意识、数字防追踪、基础防身及权益科普模块。",
   pillarHealthTitle: "女性健康中心",
   pillarHealthDesc: "浏览健康指南、PCOS 症状追踪工具与就诊提问清单。",
+  pillarResourcesDesc: "分步安全指南、可保存和编辑的清单，以及你所在国家的求助热线。",
+  pillarTrackerTitle: "症状追踪",
+  pillarTrackerDesc: "轻点几下记录周期和症状，查看趋势，并与医生分享摘要。",
 
   sosTitle: "紧急 SOS",
   sosDesc: "点击 SOS 立即获取 GPS 位置并生成求助消息，快速发送给可信联系人。",

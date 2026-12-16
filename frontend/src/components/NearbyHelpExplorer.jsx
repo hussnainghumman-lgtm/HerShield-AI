@@ -1277,29 +1277,29 @@ export default function NearbyHelpExplorer({ compact = false }) {
   }
 
   return (
-    <div className="my-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-      <div className="relative overflow-hidden px-5 py-5 bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="my-4 rounded-2xl border border-sky-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div className="relative overflow-hidden px-5 py-5 bg-gradient-to-br from-white via-sky-50/70 to-teal-50 text-navy-900 dark:from-navy-950 dark:via-navy-900 dark:to-brand-900 dark:text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <img
           src={locationPillarImg}
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-80 hidden dark:block"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
+          className="absolute inset-0 hidden dark:block bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-navy-950/45"
         />
         <div className="relative z-10 flex items-start sm:items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-brand-200 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-sky-600 text-white shadow-md shadow-sky-500/25 dark:shadow-none dark:bg-white/15 dark:backdrop-blur-md dark:border dark:border-white/20 dark:text-brand-200 flex items-center justify-center shrink-0">
             <MapPin className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white">
+            <h2 className="text-base font-bold text-navy-900 dark:text-white">
               {t?.locCardTitle || "Location & Nearby Help"}
             </h2>
-            <p className="text-xs text-slate-200 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-200 mt-0.5">
               {t?.locCardDesc ||
                 "Find nearby police stations, hospitals, pharmacies, shelters, and women-only stays with live walking routes and 30-minute Live Share links."}
             </p>
@@ -1324,7 +1324,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 bg-white/15 backdrop-blur-md hover:bg-white/25 text-xs font-semibold text-white whitespace-nowrap transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-200 bg-white hover:bg-sky-50 text-navy-900 dark:border-white/20 dark:bg-white/15 dark:backdrop-blur-md dark:hover:bg-white/25 text-xs font-semibold dark:text-white whitespace-nowrap transition"
           >
             {expanded ? (
               <>
@@ -1341,7 +1341,7 @@ export default function NearbyHelpExplorer({ compact = false }) {
 
           <Link
             to="/location"
-            className="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-brand-200 hover:bg-white/15 hover:text-white whitespace-nowrap transition"
+            className="inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold text-sky-700 hover:bg-sky-100 dark:text-brand-200 dark:hover:bg-white/15 dark:hover:text-white whitespace-nowrap transition"
           >
             {t?.fullView || "Full View"}
           </Link>

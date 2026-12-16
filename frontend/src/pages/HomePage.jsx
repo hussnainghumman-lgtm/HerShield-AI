@@ -13,6 +13,8 @@ import {
   MapPin,
   LayoutDashboard,
   LogIn,
+  LifeBuoy,
+  Activity,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
@@ -26,10 +28,23 @@ import {
   healthPillarImg,
 } from "../assets/pillarImages";
 
+// Day-mode colours for the feature cards (one colour per section).
+const PILLAR_TONES = {
+  violet: { card: "from-violet-50 via-white to-fuchsia-50 border-violet-200/80 hover:border-violet-300", blob: "bg-violet-200/50", bigIcon: "text-violet-300", iconTile: "bg-violet-600 text-white shadow-md shadow-violet-500/25", link: "text-violet-700" },
+  teal: { card: "from-teal-50 via-white to-emerald-50 border-teal-200/80 hover:border-teal-300", blob: "bg-teal-200/50", bigIcon: "text-teal-300", iconTile: "bg-teal-600 text-white shadow-md shadow-teal-500/25", link: "text-teal-700" },
+  sky: { card: "from-sky-50 via-white to-cyan-50 border-sky-200/80 hover:border-sky-300", blob: "bg-sky-200/50", bigIcon: "text-sky-300", iconTile: "bg-sky-600 text-white shadow-md shadow-sky-500/25", link: "text-sky-700" },
+  rose: { card: "from-rose-50 via-white to-orange-50 border-rose-200/80 hover:border-rose-300", blob: "bg-rose-200/50", bigIcon: "text-rose-300", iconTile: "bg-rose-600 text-white shadow-md shadow-rose-500/25", link: "text-rose-700" },
+  amber: { card: "from-amber-50 via-white to-yellow-50 border-amber-200/80 hover:border-amber-300", blob: "bg-amber-200/50", bigIcon: "text-amber-300", iconTile: "bg-amber-500 text-white shadow-md shadow-amber-500/25", link: "text-amber-700" },
+  pink: { card: "from-pink-50 via-white to-rose-50 border-pink-200/80 hover:border-pink-300", blob: "bg-pink-200/50", bigIcon: "text-pink-300", iconTile: "bg-pink-600 text-white shadow-md shadow-pink-500/25", link: "text-pink-700" },
+  fuchsia: { card: "from-fuchsia-50 via-white to-purple-50 border-fuchsia-200/80 hover:border-fuchsia-300", blob: "bg-fuchsia-200/50", bigIcon: "text-fuchsia-300", iconTile: "bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25", link: "text-fuchsia-700" },
+};
+
 export default function HomePage() {
   const { user, loading } = useAuth();
   const { t } = useRegion() || {};
 
+  // Each card has its own colour in day mode; at night the cards keep the
+  // dark artwork look.
   const pillars = [
     {
       title: t?.pillarAiTitle || "AI Safety Assistant",
@@ -39,7 +54,8 @@ export default function HomePage() {
       icon: Bot,
       to: "/assistant",
       image: aiPillarImg,
-      spanClass: "lg:col-span-2",
+      tone: "violet",
+      spanClass: "sm:col-span-2 lg:col-span-2",
     },
     {
       title: t?.pillarContactsTitle || "Trusted Contacts Network",
@@ -49,7 +65,7 @@ export default function HomePage() {
       icon: Users,
       to: "/contacts",
       image: contactsPillarImg,
-      spanClass: "lg:col-span-2",
+      tone: "teal",
     },
     {
       title: t?.pillarLocationTitle || "My Location & Nearby Help",
@@ -59,7 +75,18 @@ export default function HomePage() {
       icon: MapPin,
       to: "/location",
       image: locationPillarImg,
-      spanClass: "lg:col-span-2",
+      tone: "sky",
+    },
+    {
+      title: t?.navResources || "Safety Resources",
+      desc:
+        t?.pillarResourcesDesc ||
+        "Step-by-step safety guides, checklists you can save and edit, and helpline numbers for your country.",
+      icon: LifeBuoy,
+      to: "/resources",
+      image: locationPillarImg,
+      imagePosition: "object-right",
+      tone: "rose",
     },
     {
       title: t?.pillarEducationTitle || "Education & Awareness",
@@ -69,7 +96,7 @@ export default function HomePage() {
       icon: BookOpen,
       to: "/education",
       image: educationPillarImg,
-      spanClass: "lg:col-span-3",
+      tone: "amber",
     },
     {
       title: t?.pillarHealthTitle || "Women's Health Hub",
@@ -79,7 +106,18 @@ export default function HomePage() {
       icon: HeartPulse,
       to: "/health",
       image: healthPillarImg,
-      spanClass: "md:col-span-2 lg:col-span-3",
+      tone: "pink",
+    },
+    {
+      title: t?.pillarTrackerTitle || "Symptom Tracker",
+      desc:
+        t?.pillarTrackerDesc ||
+        "Log your cycle and symptoms in a few taps, see your trends, and share a summary with your doctor.",
+      icon: Activity,
+      to: "/health/pcos-tracker",
+      image: healthPillarImg,
+      imagePosition: "object-left",
+      tone: "fuchsia",
     },
   ];
 
@@ -189,50 +227,61 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
-          {pillars.map(({ title, desc, icon: Icon, to, image, spanClass }) => (
-            <Link
-              key={to}
-              to={to}
-              className={`group relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 p-6 sm:p-7 min-h-[250px] hover:border-brand-500 hover:shadow-xl transition-all duration-300 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${spanClass}`}
-            >
-              <img
-                src={image}
-                alt=""
-                aria-hidden="true"
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover object-center opacity-85 group-hover:scale-105 group-hover:opacity-95 transition-all duration-500 ease-out"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/75 to-navy-950/35 group-hover:from-navy-950/90 group-hover:via-navy-950/65 group-hover:to-navy-950/25 transition-colors duration-300"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-tr from-brand-800/35 via-transparent to-brand-500/15 opacity-80 group-hover:opacity-100 transition-opacity duration-300"
-              />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {pillars.map(({ title, desc, icon: Icon, to, image, imagePosition, tone, spanClass }) => {
+            const c = PILLAR_TONES[tone] || PILLAR_TONES.violet;
+            return (
+              <Link
+                key={to}
+                to={to}
+                className={`group relative overflow-hidden rounded-2xl border p-6 min-h-[230px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 bg-gradient-to-br ${c.card} dark:from-navy-950 dark:via-navy-900 dark:to-brand-900 dark:border-slate-800 dark:hover:border-brand-500 ${spanClass || ""}`}
+              >
+                {/* Night: the dark artwork */}
+                <img
+                  src={image}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  className={`absolute inset-0 h-full w-full object-cover ${imagePosition || "object-center"} opacity-85 hidden dark:block group-hover:scale-105 transition-transform duration-500 ease-out`}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 hidden dark:block bg-gradient-to-t from-navy-950/95 via-navy-950/75 to-navy-950/35"
+                />
+                {/* Day: a soft colour shape with a large icon */}
+                <div
+                  aria-hidden="true"
+                  className={`absolute -top-10 -end-10 w-40 h-40 rounded-full ${c.blob} dark:hidden transition-transform duration-500 group-hover:scale-110`}
+                />
+                <Icon
+                  aria-hidden="true"
+                  className={`absolute top-6 end-6 w-14 h-14 ${c.bigIcon} dark:hidden transition-transform duration-500 group-hover:rotate-6`}
+                  strokeWidth={1.5}
+                />
 
-              <div className="relative z-10">
-                <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-brand-200 flex items-center justify-center mb-5 group-hover:bg-brand-600 group-hover:border-brand-400 group-hover:text-white group-hover:scale-105 transition-all duration-300">
-                  <Icon className="w-5 h-5" />
+                <div className="relative z-10">
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-105 ${c.iconTile} dark:bg-white/15 dark:backdrop-blur-md dark:border dark:border-white/20 dark:text-brand-200 dark:group-hover:bg-brand-600 dark:group-hover:text-white`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-lg font-bold tracking-tight text-navy-900 dark:text-white pe-14 dark:pe-0">
+                    {title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-200 max-w-md">
+                    {desc}
+                  </p>
                 </div>
 
-                <h3 className="text-lg font-bold text-white tracking-tight">
-                  {title}
-                </h3>
-
-                <p className="mt-2 text-sm text-slate-200 leading-relaxed max-w-md">
-                  {desc}
-                </p>
-              </div>
-
-              <span className="relative z-10 mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-200 group-hover:text-white transition-colors">
-                {t?.exploreAction || "Explore"}{" "}
-                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
-              </span>
-            </Link>
-          ))}
+                <span
+                  className={`relative z-10 mt-6 inline-flex items-center gap-1.5 text-sm font-semibold ${c.link} dark:text-brand-200 dark:group-hover:text-white transition-colors`}
+                >
+                  {t?.exploreAction || "Explore"}
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
     </div>

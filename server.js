@@ -18,6 +18,7 @@ import {
   fetchNearbyPlacesFromOSM,
   createGeocodeCache,
   geocodePlaceQuery,
+  reverseGeocode,
 } from "./lib/nearbyPlacesUtils.js";
 import { createRouteCache, fetchWalkingRoute } from "./lib/routeUtils.js";
 import { createLiveLocationStore } from "./lib/liveLocationStore.js";
@@ -209,6 +210,32 @@ async function startServer() {
       return res.status(503).json({
         error: "Location search is temporarily unavailable. Please try again.",
       });
+    }
+  });
+
+  // Short street + city for a GPS position (used in the SOS panel).
+  app.get("/api/reverse-geocode", async (req, res) => {
+    const limit = placesRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({ error: "Too many requests. Please wait a few seconds." });
+    }
+    const coords = parseCoordinates(req.query?.lat, req.query?.lng);
+    if (!coords) {
+      return res.status(400).json({ error: "Valid lat and lng are required." });
+    }
+    const lang = /^[a-z]{2}$/.test(String(req.query?.lang || "")) ? String(req.query.lang) : "en";
+    // Round to about 10 m so nearby requests share the cache.
+    const key = `rev:${lang}:${coords.lat.toFixed(4)},${coords.lng.toFixed(4)}`;
+    const cached = geocodeCache.get(key);
+    if (cached) return res.json({ ...cached, cached: true });
+    try {
+      const result = await reverseGeocode(coords.lat, coords.lng, fetch, lang);
+      if (!result) return res.status(404).json({ error: "No address found here." });
+      geocodeCache.set(key, result);
+      return res.json({ ...result, cached: false });
+    } catch {
+      return res.status(503).json({ error: "Address lookup is temporarily unavailable." });
     }
   });
 

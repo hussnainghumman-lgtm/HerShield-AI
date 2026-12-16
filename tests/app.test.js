@@ -1242,3 +1242,11 @@ test("tracker date helpers use the local calendar day", async () => {
   assert.equal(levelWord(0, 10, {}), "None");
   assert.equal(levelWord(8, 10, {}), "Severe");
 });
+
+test("formatShortAddress builds a short street + city label", async () => {
+  const { formatShortAddress } = await import("../lib/nearbyPlacesUtils.js");
+  assert.equal(formatShortAddress({ road: "Hauptstraße", house_number: "12", city: "Heidelberg" }), "Hauptstraße 12, Heidelberg");
+  assert.equal(formatShortAddress({ suburb: "Altstadt", town: "Bamberg" }), "Altstadt, Bamberg");
+  assert.equal(formatShortAddress({ village: "Eschelbronn" }), "Eschelbronn");
+  assert.equal(formatShortAddress(null), "");
+});

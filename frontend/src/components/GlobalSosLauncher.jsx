@@ -87,9 +87,9 @@ export default function GlobalSosLauncher() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setOpen(false);
           }}
-          className="fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto flex items-start sm:items-center justify-center print:hidden"
+          className="fixed inset-0 z-50 bg-navy-950/50 backdrop-blur-sm pt-10 sm:p-6 overflow-y-auto flex items-end sm:items-center justify-center print:hidden"
         >
-          <div className="w-full max-w-4xl relative my-auto">
+          <div className="w-full max-w-5xl relative sm:my-auto">
             <button
               type="button"
               onClick={() => setOpen(false)}

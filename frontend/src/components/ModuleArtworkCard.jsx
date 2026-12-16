@@ -28,7 +28,7 @@ export default function ModuleArtworkCard({
     <Component
       className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br shadow-md ${
         lightInDay
-          ? "border-rose-200/80 from-white via-rose-50/70 to-violet-50 text-navy-900 dark:border-rose-400/25 dark:from-slate-900 dark:via-navy-950 dark:to-rose-950/60 dark:text-white"
+          ? "border-rose-200/80 from-white via-rose-50 to-violet-50 text-navy-900 dark:border-rose-400/25 dark:from-slate-900 dark:via-navy-950 dark:to-rose-950/60 dark:text-white"
           : "border-brand-300/20 dark:border-brand-400/20 from-navy-950 via-navy-900 to-brand-950 text-white"
       } ${
         interactive

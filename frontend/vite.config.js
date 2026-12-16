@@ -80,4 +80,19 @@ export default defineConfig({
     port: 3000,
     allowedHosts: true,
   },
+  // Split the app into a few files so none is too big for the offline
+  // cache (PWA limit is 2 MB per file) and libraries can be cached apart.
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("/i18n/")) return "i18n";
+          if (id.includes("node_modules/leaflet") || id.includes("node_modules/react-leaflet")) return "maps";
+          if (id.includes("node_modules/firebase") || id.includes("node_modules/@firebase")) return "firebase";
+          if (id.includes("node_modules/react") || id.includes("node_modules/react-dom") || id.includes("node_modules/react-router") || id.includes("node_modules/scheduler")) return "react";
+          return undefined;
+        },
+      },
+    },
+  },
 });

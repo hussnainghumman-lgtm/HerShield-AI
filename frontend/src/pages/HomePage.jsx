@@ -20,6 +20,7 @@ import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
 import SOSButton from "../components/SOSButton";
 import NearbyHelpExplorer from "../components/NearbyHelpExplorer";
+import { HowItWorks, YourSpace, CheckInTimer, TipOfTheDay } from "../components/home/HomeExtras";
 
 // Day-mode colours for the feature cards (one colour per section).
 const PILLAR_TONES = {
@@ -176,6 +177,16 @@ export default function HomePage() {
         <NearbyHelpExplorer compact />
       </section>
 
+      {/* Members: your space + check-in timer; guests: how it works */}
+      {user ? (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 items-start">
+          <YourSpace />
+          <CheckInTimer />
+        </section>
+      ) : (
+        !loading && <HowItWorks />
+      )}
+
       {/* Core Features */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
         <div className="text-center max-w-2xl mx-auto mb-8">
@@ -232,6 +243,8 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
+      <TipOfTheDay />
     </div>
   );
 }

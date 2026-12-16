@@ -1266,3 +1266,28 @@ test("live share can be extended with the same link, at most 2 hours ahead", asy
   store.stopSession(s.sessionId, s.hostToken, t0 + 2000);
   assert.equal(store.extendSession(s.sessionId, s.hostToken, {}, t0 + 3000).status, 410);
 });
+
+test("check-in timer starts, extends, and clears", async () => {
+  const store = {};
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: (k) => { delete store[k]; },
+    },
+    Event: class { constructor(type) { this.type = type; } },
+    dispatchEvent: () => true,
+  };
+  const c = await import("../frontend/src/utils/checkInStore.js");
+  c.startCheckIn(20, 1_000_000);
+  assert.equal(c.loadCheckIn().endsAt, 1_000_000 + 20 * 60_000);
+  c.addCheckInTime(10, 1_000_000);
+  assert.equal(c.loadCheckIn().endsAt, 1_000_000 + 30 * 60_000);
+  c.markCheckIn({ missed: true });
+  assert.equal(c.loadCheckIn().missed, true);
+  c.addCheckInTime(10, 5_000_000);
+  assert.deepEqual(c.loadCheckIn(), { endsAt: 5_000_000 + 10 * 60_000, missed: false, warned: false });
+  c.clearCheckIn();
+  assert.equal(c.loadCheckIn(), null);
+  delete globalThis.window;
+});

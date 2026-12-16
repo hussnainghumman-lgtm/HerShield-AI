@@ -33,6 +33,7 @@ import {
 import { contactsPillarImg } from "../assets/pillarImages";
 import ModuleArtworkCard from "./ModuleArtworkCard";
 import { loadLive, saveLive, clearLive } from "../utils/sosLiveStore";
+import { loadCheckIn, clearCheckIn, CHECKIN_EVENT } from "../utils/checkInStore";
 import ImmediateDangerCallout from "./ImmediateDangerCallout";
 import FakeCallModal from "./FakeCallModal";
 
@@ -94,6 +95,7 @@ export default function SOSButton({
 
   const [liveSession, setLiveSession] = useState(() => loadLive());
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [checkInMissed, setCheckInMissed] = useState(() => Boolean(loadCheckIn()?.missed));
   const [extending, setExtending] = useState(false);
   const [, setCreatingLiveShare] = useState(false);
   const [liveError, setLiveError] = useState(false);
@@ -259,6 +261,13 @@ export default function SOSButton({
     setLiveSession(null);
     clearLive();
   }, [pauseTracking]);
+
+  // Show why SOS opened when a safety check-in was missed.
+  useEffect(() => {
+    const sync = () => setCheckInMissed(Boolean(loadCheckIn()?.missed));
+    window.addEventListener(CHECKIN_EVENT, sync);
+    return () => window.removeEventListener(CHECKIN_EVENT, sync);
+  }, []);
 
   // Closing the pop-up or leaving the page only pauses GPS updates.
   useEffect(() => {
@@ -764,6 +773,22 @@ export default function SOSButton({
         {/* Active SOS: 1 location, 2 message, 3 send to */}
         {user && active && (
           <div className="px-4 sm:px-5 pt-3 pb-5 border-t border-rose-100 dark:border-white/10 space-y-3.5 text-navy-900 dark:text-white bg-gradient-to-b from-rose-50/80 to-violet-50/80 dark:from-transparent dark:to-transparent">
+            {checkInMissed && (
+              <div role="alert" className="rounded-2xl bg-amber-50 dark:bg-amber-500/10 ring-1 ring-amber-200 dark:ring-amber-400/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                <p className="flex-1 text-sm text-amber-900 dark:text-amber-100">
+                  <b className="font-bold">{t?.checkMissedTitle || "You didn't check in"}.</b>{" "}
+                  {t?.checkMissedSos || "Send your alert below, or tap I'm safe if you're OK."}
+                </p>
+                <button
+                  type="button"
+                  onClick={clearCheckIn}
+                  className="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  {t?.checkSafe || "I'm safe"}
+                </button>
+              </div>
+            )}
+
             {/* On phones the emergency numbers come first */}
             <ImmediateDangerCallout className="sm:hidden" />
 

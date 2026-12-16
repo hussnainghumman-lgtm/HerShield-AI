@@ -11,6 +11,7 @@ import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import GlobalSosLauncher from "./components/GlobalSosLauncher";
 import SosLiveKeeper from "./components/SosLiveKeeper";
+import CheckInWatcher from "./components/CheckInWatcher";
 import ChatWidget from "./components/assistant/ChatWidget";
 import { ChatProvider } from "./context/ChatContext";
 
@@ -127,6 +128,7 @@ function AppShell() {
 
       {!isDecoyMode && <ChatWidget />}
       <SosLiveKeeper />
+      <CheckInWatcher />
       {!isDecoyMode && <GlobalSosLauncher />}
       {!isDecoyMode && <Footer />}
     </div>

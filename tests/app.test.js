@@ -1203,3 +1203,33 @@ test("every region has emergency numbers in the numbers section (except Internat
   }
   assert.deepEqual(REGION_EMERGENCY.pk.map((n) => n.tel), ["15", "1122"]);
 });
+
+test("every Women's Health topic has 'when to see a doctor' text and a source in all 8 languages", async () => {
+  const { HEALTH_EXTRAS, HEALTH_SOURCES } = await import("../frontend/src/data/healthExtras.js");
+  const { WOMENS_HEALTH_TOPICS } = await import("../frontend/src/data/mockData.js");
+  for (const topic of WOMENS_HEALTH_TOPICS) {
+    assert.ok(HEALTH_SOURCES[topic.id]?.url?.startsWith("https://"), `${topic.id} source`);
+    const en = HEALTH_EXTRAS.en[topic.id];
+    assert.ok(en.urgent.length + en.soon.length >= 2, `${topic.id} has signs`);
+    for (const lang of ["de", "fr", "es", "ar", "ur", "hi", "zh"]) {
+      const x = HEALTH_EXTRAS[lang][topic.id];
+      assert.equal(x.urgent.length, en.urgent.length, `${lang} ${topic.id} urgent`);
+      assert.equal(x.soon.length, en.soon.length, `${lang} ${topic.id} soon`);
+    }
+  }
+});
+
+test("every region has a mental-health line or directory link", async () => {
+  const { MENTAL_LINES } = await import("../frontend/src/data/supportLines.js");
+  const { EMERGENCY_REGIONS } = await import("../frontend/src/data/mockData.js");
+  for (const region of EMERGENCY_REGIONS) assert.ok(MENTAL_LINES[region.id]?.length, region.id);
+  assert.equal(MENTAL_LINES.uk[0].tel, "116123");
+  assert.equal(MENTAL_LINES["us-ca"][0].tel, "988");
+});
+
+test("health pages use the ambulance number in Pakistan, police number stays for safety", async () => {
+  const { MEDICAL_NUMBER, DANGER_NUMBER } = await import("../frontend/src/data/supportLines.js");
+  assert.equal(MEDICAL_NUMBER.pk, "1122");
+  assert.equal(DANGER_NUMBER.pk, "15");
+  assert.equal(MEDICAL_NUMBER["eu-de"], "112");
+});

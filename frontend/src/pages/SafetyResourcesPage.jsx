@@ -127,6 +127,7 @@ export default function SafetyResourcesPage() {
     saveChecklist({
       id: `guide-${openGuide.id}-${now}`,
       source: openGuide.id,
+      origin: "safety",
       title: openGuide.title,
       items: openGuide.checklist.map((text) => ({ text, done: false, section: "" })),
       createdAt: now,

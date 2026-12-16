@@ -13,6 +13,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useRegion } from "../../context/RegionContext";
+import ChecklistOrigin from "./ChecklistOrigin";
 import { checklistProgress } from "../../utils/chatUtils";
 import {
   checklistToText,
@@ -181,10 +182,13 @@ export default function ChecklistCard({ checklist, onChange, onDelete, className
               {checklist.title}
             </h3>
           )}
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {savedOn && `${savedOn} · `}
-            <span className="tabular-nums">
-              {done}/{total}
+          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <ChecklistOrigin checklist={checklist} t={t} />
+            <span>
+              {savedOn && `${savedOn} · `}
+              <span className="tabular-nums">
+                {done}/{total}
+              </span>
             </span>
           </p>
         </div>

@@ -106,17 +106,10 @@ export default function SafetyResourcesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="relative overflow-hidden bg-gradient-to-br from-pink-100 via-violet-100 to-sky-100 text-navy-950 dark:from-navy-950 dark:via-navy-900 dark:to-brand-900 dark:text-white rounded-2xl p-8 flex flex-col md:flex-row justify-between gap-6 items-start md:items-center shadow-sm">
-        <img
-          src={aiPillarImg}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center hidden dark:block opacity-80"
-        />
+      <div className="relative overflow-hidden bg-gradient-to-br from-pink-100 via-violet-100 to-sky-100 text-navy-950 dark:from-[#1a1033] dark:via-[#24123f] dark:to-[#3b1450] dark:text-white dark:ring-1 dark:ring-white/10 rounded-2xl p-8 flex flex-col md:flex-row justify-between gap-6 items-start md:items-center shadow-sm">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(420px_260px_at_88%_20%,rgba(251,191,36,0.25),transparent_70%),radial-gradient(420px_260px_at_70%_110%,rgba(244,114,182,0.3),transparent_70%)] dark:bg-none dark:bg-gradient-to-r dark:from-navy-950/95 dark:via-navy-950/80 dark:to-navy-950/45"
+          className="absolute inset-0 bg-[radial-gradient(420px_260px_at_88%_20%,rgba(251,191,36,0.25),transparent_70%),radial-gradient(420px_260px_at_70%_110%,rgba(244,114,182,0.3),transparent_70%)] dark:bg-[radial-gradient(380px_240px_at_85%_15%,rgba(45,212,191,0.22),transparent_70%),radial-gradient(420px_260px_at_65%_115%,rgba(236,72,153,0.25),transparent_70%),radial-gradient(360px_220px_at_5%_0%,rgba(139,92,246,0.25),transparent_70%)]"
         />
         <div className="relative z-10">
           <div className="flex items-center gap-2 text-pink-600 dark:text-brand-200 text-sm font-semibold mb-2">

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Check } from "lucide-react";
 import { EDUCATION_MODULES } from "../data/mockData";
 import { useRegion } from "../context/RegionContext";
-import EducationHeroArt from "../components/education/EducationHeroArt";
+import HeroVisual from "../components/HeroVisual";
 import useEducationProgress from "../hooks/useEducationProgress";
 import { lessonIcon, lessonStyle, lessonTone } from "../components/education/lessonVisuals";
 import RevealCard from "../components/cards/RevealCard";
@@ -99,7 +99,7 @@ export default function EducationPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <section className="flex flex-wrap gap-6 items-stretch">
         <div className="relative flex-[999_1_520px] min-w-0 overflow-hidden rounded-[28px] bg-gradient-to-br from-pink-100 via-violet-100 to-sky-100 text-navy-950 dark:from-brand-950 dark:via-navy-900 dark:to-navy-950 dark:text-white p-8 sm:p-10 shadow-sm">
-          <EducationHeroArt className="hidden lg:block absolute inset-y-0 end-0 h-full w-[46%] max-w-[440px] py-4 pe-4" />
+          <HeroVisual page="education" className="hidden lg:block absolute inset-y-0 end-0 w-[46%] max-w-[440px] py-3 pe-4" />
           <div
             aria-hidden="true"
             className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(167,139,250,.45),transparent_70%)]"

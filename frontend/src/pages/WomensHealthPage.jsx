@@ -19,6 +19,7 @@ import {
 import { WOMENS_HEALTH_TOPICS } from "../data/mockData";
 import { useRegion } from "../context/RegionContext";
 import { healthPillarImg } from "../assets/pillarImages";
+import HeroVisual from "../components/HeroVisual";
 import RevealCard from "../components/cards/RevealCard";
 import InfoDialog from "../components/cards/InfoDialog";
 import { toneClasses } from "../components/cards/tones";
@@ -118,6 +119,8 @@ export default function WomensHealthPage() {
           {t?.healthOpenTracker || "Open Women's Symptom Tracker"}
           <ArrowRight className="w-4 h-4 rtl:rotate-180" />
         </Link>
+
+        <HeroVisual page="health" className="hidden lg:block relative z-10 w-[280px] h-[210px] -my-4 shrink-0" />
       </div>
 
       <div className="bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 rounded-2xl p-4 flex items-start gap-3 text-sm text-navy-800 dark:text-slate-200">

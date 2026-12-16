@@ -24,6 +24,7 @@ import {
 import { useRegion } from "../context/RegionContext";
 import { aiPillarImg, contactsPillarImg } from "../assets/pillarImages";
 import ModuleArtworkCard from "../components/ModuleArtworkCard";
+import HeroVisual from "../components/HeroVisual";
 import RevealCard from "../components/cards/RevealCard";
 import InfoDialog from "../components/cards/InfoDialog";
 import { toneClasses } from "../components/cards/tones";
@@ -144,6 +145,8 @@ export default function SafetyResourcesPage() {
           <Bookmark className="w-4 h-4" />
           {t?.resSavedBtn || "Saved Guides"} ({savedIds.length})
         </button>
+
+        <HeroVisual page="resources" className="hidden lg:block relative z-10 w-[280px] h-[210px] -my-4 shrink-0" />
       </div>
 
       {/* Search & Category Filter */}

@@ -31,6 +31,7 @@ import {
 } from "../utils/phoneUtils";
 import { contactsPillarImg } from "../assets/pillarImages";
 import ModuleArtworkCard from "./ModuleArtworkCard";
+import { loadLive, saveLive, clearLive } from "../utils/sosLiveStore";
 import ImmediateDangerCallout from "./ImmediateDangerCallout";
 import FakeCallModal from "./FakeCallModal";
 
@@ -73,7 +74,8 @@ export default function SOSButton({
   const { user, loading: authLoading } = useAuth();
   const { language, t } = useRegion() || {};
 
-  const [active, setActive] = useState(Boolean(defaultActive));
+  // A live link that is still running (e.g. after closing the pop-up) keeps SOS on.
+  const [active, setActive] = useState(() => Boolean(defaultActive) || Boolean(loadLive()));
   const [sosText, setSosText] = useState("");
   const [selectedPreset, setSelectedPreset] = useState("urgent");
   const [localCoords, setLocalCoords] = useState(null);
@@ -89,7 +91,9 @@ export default function SOSButton({
     defaultActive ? new Date().toLocaleTimeString() : ""
   );
 
-  const [liveSession, setLiveSession] = useState(null);
+  const [liveSession, setLiveSession] = useState(() => loadLive());
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [extending, setExtending] = useState(false);
   const [, setCreatingLiveShare] = useState(false);
   const [liveError, setLiveError] = useState(false);
   const [placeLabel, setPlaceLabel] = useState("");
@@ -97,9 +101,9 @@ export default function SOSButton({
   const [fakeCallOpen, setFakeCallOpen] = useState(false);
 
   const watchIdRef = useRef(null);
-  const liveSessionRef = useRef(null);
+  const liveSessionRef = useRef(liveSession);
   const creatingLiveRef = useRef(false);
-  const activeRef = useRef(Boolean(defaultActive));
+  const activeRef = useRef(active);
 
   useEffect(() => {
     liveSessionRef.current = liveSession;
@@ -225,11 +229,17 @@ export default function SOSButton({
     };
   }, [user?.uid]);
 
-  const stopTracking = useCallback(() => {
+  // Stops GPS updates only; the live link keeps its last position.
+  const pauseTracking = useCallback(() => {
     if (watchIdRef.current !== null && navigator.geolocation) {
       navigator.geolocation.clearWatch(watchIdRef.current);
       watchIdRef.current = null;
     }
+  }, []);
+
+  // Ends sharing for good (End SOS or signing out).
+  const stopTracking = useCallback(() => {
+    pauseTracking();
     const currentLive = liveSessionRef.current;
     if (currentLive?.sessionId && currentLive?.hostToken) {
       fetch(`/api/live-share/${currentLive.sessionId}/stop`, {
@@ -246,13 +256,15 @@ export default function SOSButton({
     liveSessionRef.current = null;
     creatingLiveRef.current = false;
     setLiveSession(null);
-  }, []);
+    clearLive();
+  }, [pauseTracking]);
 
+  // Closing the pop-up or leaving the page only pauses GPS updates.
   useEffect(() => {
     return () => {
-      stopTracking();
+      pauseTracking();
     };
-  }, [stopTracking]);
+  }, [pauseTracking]);
 
   const createOrUpdateLiveShare = useCallback(async (latNum, lngNum) => {
     if (!activeRef.current) return;
@@ -301,6 +313,7 @@ export default function SOSButton({
         };
         liveSessionRef.current = sessionObj;
         setLiveSession(sessionObj);
+        saveLive(sessionObj);
         setLiveError(false);
       } else if (activeRef.current) {
         setLiveError(true);
@@ -383,7 +396,7 @@ export default function SOSButton({
   }, [createOrUpdateLiveShare]);
 
   useEffect(() => {
-    if (defaultActive && user?.uid) {
+    if ((defaultActive || activeRef.current) && user?.uid) {
       startLocationTracking();
     }
   }, [defaultActive, user?.uid, startLocationTracking]);
@@ -418,6 +431,14 @@ export default function SOSButton({
     stopVoiceListening();
     clearVoiceError();
     stopTracking();
+    setConfirmEnd(false);
+    onCloseModal?.();
+  };
+
+  // Closing the pop-up keeps sharing; reopening SOS continues the same link.
+  const handleClosePopup = () => {
+    stopVoiceListening();
+    pauseTracking();
     onCloseModal?.();
   };
 
@@ -523,9 +544,33 @@ export default function SOSButton({
     return () => window.clearInterval(id);
   }, [liveSession?.endsAt]);
   const liveMinutesLeft = liveSession?.endsAt
-    ? Math.min(30, Math.max(0, Math.ceil((liveSession.endsAt - nowTick) / 60000)))
+    ? Math.max(0, Math.ceil((liveSession.endsAt - nowTick - 1000) / 60000))
     : 0;
   const liveEnded = Boolean(liveSession?.endsAt) && liveMinutesLeft === 0;
+  const extendLive = async () => {
+    const live = liveSessionRef.current;
+    if (!live?.sessionId || extending) return;
+    setExtending(true);
+    try {
+      const response = await fetch(`/api/live-share/${live.sessionId}/extend`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-host-token": live.hostToken },
+        body: JSON.stringify({ hostToken: live.hostToken }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && typeof data.expiresAt === "number") {
+        const next = { ...live, endsAt: data.expiresAt };
+        liveSessionRef.current = next;
+        setLiveSession(next);
+        saveLive(next);
+        setNowTick(Date.now());
+      }
+    } catch {
+      // keep the current timer
+    } finally {
+      setExtending(false);
+    }
+  };
   const retryLiveShare = () => {
     if (liveEnded) {
       liveSessionRef.current = null;
@@ -622,7 +667,7 @@ export default function SOSButton({
                 ) : (
                   <button
                     type="button"
-                    onClick={handleEndSos}
+                    onClick={inModal ? handleClosePopup : () => setConfirmEnd(true)}
                     className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-rose-50 border-rose-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/25 dark:text-white")}`}
                   >
                     <X className="w-3.5 h-3.5 shrink-0" />
@@ -667,6 +712,34 @@ export default function SOSButton({
             {/* On phones the emergency numbers come first */}
             <ImmediateDangerCallout className="sm:hidden" />
 
+            {confirmEnd && (
+              <div role="alertdialog" aria-live="assertive" className="rounded-2xl border border-rose-200 dark:border-rose-400/30 bg-white dark:bg-slate-900 shadow-lg p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+                <p className="flex-1 text-sm">
+                  <b className="font-bold">{t?.sosEndConfirmTitle || "End SOS?"}</b>{" "}
+                  <span className="text-slate-600 dark:text-slate-300">
+                    {t?.sosEndConfirmText || "Your contacts will stop seeing your live location."}
+                  </span>
+                </p>
+                <div className="flex gap-2 shrink-0">
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => setConfirmEnd(false)}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                  >
+                    {t?.sosKeepSharing || "Keep sharing"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleEndSos}
+                    className="px-4 py-2 rounded-xl border border-rose-300 dark:border-rose-400/40 text-rose-700 dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-bold"
+                  >
+                    {t?.sosYesEnd || "Yes, end SOS"}
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -674,9 +747,20 @@ export default function SOSButton({
                   {t?.sosReadyAt || "SOS Ready at"} {activatedAt}
                 </span>
               </div>
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-300">
-                {t?.sosDispatchHint || "Tap Call, Share, WhatsApp, SMS, or Email below"}
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="hidden lg:inline text-[11px] font-medium text-slate-500 dark:text-slate-300">
+                  {t?.sosDispatchHint || "Tap Call, Share, WhatsApp, SMS, or Email below"}
+                </span>
+                {inModal && !confirmEnd && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmEnd(true)}
+                    className="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-200 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-[11px] font-bold"
+                  >
+                    {t?.sosBtnEnd || "End SOS"}
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.45fr)_minmax(0,1.15fr)] gap-4 text-xs">
@@ -706,7 +790,7 @@ export default function SOSButton({
                 {/* Live tracking status */}
                 {localCoords && (
                   <div
-                    className={`rounded-xl px-3 py-2 text-[11px] flex items-center gap-2 ${
+                    className={`rounded-xl px-3 py-2 text-[11px] flex flex-wrap items-center gap-2 ${
                       liveSession?.url && !liveEnded
                         ? "bg-sky-50 dark:bg-sky-500/15 text-sky-900 dark:text-sky-100"
                         : liveError || liveEnded
@@ -736,14 +820,25 @@ export default function SOSButton({
                         <span className="font-semibold">
                           {t?.sosLiveOn || "Live tracking on"} · {liveMinutesLeft} {t?.sosMinLeft || "min left"}
                         </span>
-                        <a
-                          href={liveSession.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ms-auto font-semibold underline"
-                        >
-                          {t?.sosViewLive || "View"}
-                        </a>
+                        <span className="ms-auto flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={extendLive}
+                            disabled={extending || liveMinutesLeft >= 115}
+                            title={t?.sosAddTimeHint || "Keep the same link running for 30 more minutes"}
+                            className="rounded-full bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white px-2 py-0.5 font-bold"
+                          >
+                            {t?.sosAddTime || "+30 min"}
+                          </button>
+                          <a
+                            href={liveSession.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold underline"
+                          >
+                            {t?.sosViewLive || "View"}
+                          </a>
+                        </span>
                       </>
                     ) : liveError ? (
                       <>

@@ -1250,3 +1250,19 @@ test("formatShortAddress builds a short street + city label", async () => {
   assert.equal(formatShortAddress({ village: "Eschelbronn" }), "Eschelbronn");
   assert.equal(formatShortAddress(null), "");
 });
+
+test("live share can be extended with the same link, at most 2 hours ahead", async () => {
+  const { createLiveLocationStore } = await import("../lib/liveLocationStore.js");
+  const store = createLiveLocationStore();
+  const t0 = 1_000_000;
+  const s = store.createSession({ lat: 49.4, lng: 8.69, durationMinutes: 30 }, t0);
+  const once = store.extendSession(s.sessionId, s.hostToken, { minutes: 30 }, t0 + 60_000);
+  assert.equal(once.ok, true);
+  assert.equal(once.snapshot.expiresAt, t0 + 60 * 60_000);
+  let last = once;
+  for (let i = 0; i < 10; i++) last = store.extendSession(s.sessionId, s.hostToken, { minutes: 30 }, t0 + 60_000);
+  assert.equal(last.snapshot.expiresAt, t0 + 60_000 + 120 * 60_000);
+  assert.equal(store.extendSession(s.sessionId, "wrong", {}, t0).ok, false);
+  store.stopSession(s.sessionId, s.hostToken, t0 + 2000);
+  assert.equal(store.extendSession(s.sessionId, s.hostToken, {}, t0 + 3000).status, 410);
+});

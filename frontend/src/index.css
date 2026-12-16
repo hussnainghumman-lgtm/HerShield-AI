@@ -81,3 +81,34 @@ footer {
     transition: none;
   }
 }
+
+/* Live tracking map pin (pink, pulsing) */
+.hs-live-pin {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+.hs-live-pin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: rgba(236, 72, 153, 0.35);
+  animation: hs-live-pin 1.8s ease-out infinite;
+}
+.hs-live-pin span {
+  position: absolute;
+  inset: 7px;
+  border-radius: 9999px;
+  background: #db2777;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+@keyframes hs-live-pin {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-live-pin::before { animation: none; }
+}

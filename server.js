@@ -391,6 +391,23 @@ async function startServer() {
     return res.json(result.snapshot);
   });
 
+  // Keep the same live link running for 30 more minutes.
+  app.post("/api/live-share/:sessionId/extend", (req, res) => {
+    const limit = liveShareRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({ error: "Too many requests." });
+    }
+    const hostToken = req.headers["x-host-token"] || req.body?.hostToken;
+    const result = liveLocationStore.extendSession(
+      req.params.sessionId,
+      typeof hostToken === "string" ? hostToken : "",
+      { minutes: 30 }
+    );
+    if (!result.ok) return res.status(result.status).json({ error: result.error });
+    return res.json(result.snapshot);
+  });
+
   app.post("/api/live-share/:sessionId/stop", (req, res) => {
     const hostToken = req.headers["x-host-token"] || req.body?.hostToken;
     const result = liveLocationStore.stopSession(

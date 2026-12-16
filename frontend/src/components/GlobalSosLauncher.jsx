@@ -4,6 +4,7 @@ import { ShieldAlert, X } from "lucide-react";
 import { useRegion } from "../context/RegionContext";
 import { useAuth } from "../context/AuthContext";
 import SOSButton from "./SOSButton";
+import { loadLive, SOS_LIVE_EVENT } from "../utils/sosLiveStore";
 
 export const OPEN_SOS_EVENT = "hershield:open-sos";
 
@@ -19,6 +20,17 @@ export default function GlobalSosLauncher() {
   const { user, loading } = useAuth() || {};
   const [open, setOpen] = useState(false);
   const [scrolledHome, setScrolledHome] = useState(false);
+  const [liveOn, setLiveOn] = useState(() => Boolean(loadLive()));
+
+  useEffect(() => {
+    const sync = () => setLiveOn(Boolean(loadLive()));
+    window.addEventListener(SOS_LIVE_EVENT, sync);
+    const id = window.setInterval(sync, 30000);
+    return () => {
+      window.removeEventListener(SOS_LIVE_EVENT, sync);
+      window.clearInterval(id);
+    };
+  }, []);
 
   const isHome = pathname === "/";
 
@@ -76,6 +88,12 @@ export default function GlobalSosLauncher() {
         >
           <ShieldAlert className="w-4 h-4 shrink-0" />
           <span>{t?.sosQuickShort || "SOS"}</span>
+          {liveOn && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold">
+              <span className="w-1.5 h-1.5 rounded-full bg-white motion-safe:animate-pulse" />
+              {t?.sosLiveBadge || "Live"}
+            </span>
+          )}
         </button>
       )}
 

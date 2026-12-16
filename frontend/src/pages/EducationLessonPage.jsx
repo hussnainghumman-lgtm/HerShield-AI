@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import LessonHelpBox from "../components/education/LessonHelpBox";
+import BadgeCelebration from "../components/education/BadgeCelebration";
 import {
   ArrowLeft,
   ArrowRight,
@@ -42,6 +43,9 @@ function Lesson({ moduleId }) {
     return Math.min(reached[mod.id] ?? 0, Math.max(0, lessonSteps(mod).length - 1));
   });
   const [pick, setPick] = useState(isDone && quiz ? quiz.answer : null);
+  // Badge pop-up, shown once right after finishing the lesson.
+  const [celebrate, setCelebrate] = useState(false);
+  const closeCelebration = useCallback(() => setCelebrate(false), []);
 
   useEffect(() => {
     if (mod) reachStep(mod.id, step);
@@ -69,7 +73,9 @@ function Lesson({ moduleId }) {
   const canFinish = isLast && answeredRight;
 
   const finish = () => {
-    if (canFinish) complete(mod.id);
+    if (!canFinish) return;
+    complete(mod.id);
+    setCelebrate(true);
   };
   const startAgain = () => {
     restart(mod.id);
@@ -304,6 +310,17 @@ function Lesson({ moduleId }) {
 
         </div>
       </div>
+      {celebrate && (
+        <BadgeCelebration
+          icon={Icon}
+          lessonTitle={mod.title}
+          earned={completed.length}
+          total={modules.length}
+          nextMod={nextMod}
+          onClose={closeCelebration}
+          t={t}
+        />
+      )}
     </div>
   );
 }

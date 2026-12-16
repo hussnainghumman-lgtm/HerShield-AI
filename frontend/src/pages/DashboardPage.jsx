@@ -175,8 +175,8 @@ export default function DashboardPage() {
       subtitle={t?.dashOverviewDesc || "Everything about your safety, learning and health in one place."}
       headerIcon={LayoutDashboard}
     >
-      {/* Row 1: three cards of equal height, each ending in one button */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch">
+      {/* Right now: SOS and check-in */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
         <div className={`${CARD} p-5 flex flex-col h-full`}>
           <CardTitle icon={ShieldAlert} tone="bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200">
             {t?.dashSosStatus || "SOS status"}
@@ -222,7 +222,11 @@ export default function DashboardPage() {
             </button>
           </div>
         </div>
+        <CheckInTimer className="h-full" />
+      </div>
 
+      {/* People and places */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
         <div className={`${CARD} p-5 flex flex-col h-full`}>
           <CardTitle icon={Users} tone="bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-200">
             {t?.cardContactsTitle || "Trusted Contacts"}
@@ -281,12 +285,46 @@ export default function DashboardPage() {
             </Link>
           </div>
         </div>
-
-        <CheckInTimer className="h-full md:col-span-2 xl:col-span-1" />
+        <div className={`${CARD} p-5 flex flex-col h-full`}>
+          <CardTitle
+            icon={MapPin}
+            tone="bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200"
+            action={<span className="text-xs font-bold tabular-nums text-slate-400">{savedPlaces.length}</span>}
+          >
+            {t?.dashSafePlacesTitle || "Saved places"}
+          </CardTitle>
+          {savedPlaces.length === 0 ? (
+            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+              {t?.dashPlacesEmpty || "Save police stations, clinics or shelters from the map to find them fast."}{" "}
+              <Link to="/location" className={LINK}>
+                {t?.dashOpenMap || "Open map"} <ArrowRight className="w-3 h-3 rtl:rotate-180" />
+              </Link>
+            </p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-2 max-h-[420px] overflow-y-auto pe-0.5">
+              {savedPlaces.map((p) => (
+                <li key={p.id}>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.lat},${p.lng}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 rounded-xl ring-1 ring-violet-100 dark:ring-white/10 p-2.5 hover:bg-sky-50/60 dark:hover:bg-white/5"
+                  >
+                    <span className="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-200 flex items-center justify-center shrink-0">
+                      <MapPin className="w-4 h-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 text-sm font-semibold text-navy-900 dark:text-white truncate">{p.name}</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
 
-      {/* Row 2: learning + symptom trend */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+      {/* Your progress */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
         <div className={`${CARD} p-5 flex flex-col h-full`}>
           <CardTitle
             icon={BookOpen}
@@ -341,7 +379,6 @@ export default function DashboardPage() {
             <p className="mt-4 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{t?.spaceAllLessons || "All lessons done"}</p>
           )}
         </div>
-
         <div className={`${CARD} p-5 flex flex-col h-full`}>
           <CardTitle
             icon={Activity}
@@ -381,9 +418,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Row 3: saved things – short lists, one item opens at a time */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-        <div className={`${CARD} p-5`}>
+      {/* Saved for later – one item opens at a time */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+        <div className={`${CARD} p-5 flex flex-col h-full`}>
           <CardTitle
             icon={Bookmark}
             tone="bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-200"
@@ -443,8 +480,7 @@ export default function DashboardPage() {
             </ul>
           )}
         </div>
-
-        <div className={`${CARD} p-5`}>
+        <div className={`${CARD} p-5 flex flex-col h-full`}>
           <CardTitle
             icon={Star}
             tone="bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-200"
@@ -509,43 +545,6 @@ export default function DashboardPage() {
                   </Expandable>
                 );
               })}
-            </ul>
-          )}
-        </div>
-
-        <div className={`${CARD} p-5`}>
-          <CardTitle
-            icon={MapPin}
-            tone="bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200"
-            action={<span className="text-xs font-bold tabular-nums text-slate-400">{savedPlaces.length}</span>}
-          >
-            {t?.dashSafePlacesTitle || "Saved places"}
-          </CardTitle>
-          {savedPlaces.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-              {t?.dashPlacesEmpty || "Save police stations, clinics or shelters from the map to find them fast."}{" "}
-              <Link to="/location" className={LINK}>
-                {t?.dashOpenMap || "Open map"} <ArrowRight className="w-3 h-3 rtl:rotate-180" />
-              </Link>
-            </p>
-          ) : (
-            <ul className="mt-3 flex flex-col gap-2 max-h-[420px] overflow-y-auto pe-0.5">
-              {savedPlaces.map((p) => (
-                <li key={p.id}>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.lat},${p.lng}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 rounded-xl ring-1 ring-violet-100 dark:ring-white/10 p-2.5 hover:bg-sky-50/60 dark:hover:bg-white/5"
-                  >
-                    <span className="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-200 flex items-center justify-center shrink-0">
-                      <MapPin className="w-4 h-4" />
-                    </span>
-                    <span className="min-w-0 flex-1 text-sm font-semibold text-navy-900 dark:text-white truncate">{p.name}</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  </a>
-                </li>
-              ))}
             </ul>
           )}
         </div>

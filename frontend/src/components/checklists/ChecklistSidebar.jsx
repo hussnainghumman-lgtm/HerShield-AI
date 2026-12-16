@@ -5,7 +5,8 @@ import { useRegion } from "../../context/RegionContext";
 import { useSavedChecklists } from "../../hooks/useSavedChecklists";
 import { checklistProgress } from "../../utils/chatUtils";
 import { checklistOrigin } from "./checklistOriginUtil";
-import MyChecklistsDialog from "./MyChecklistsDialog";
+import InfoDialog from "../cards/InfoDialog";
+import ChecklistCard from "./ChecklistCard";
 
 const GROUPS = [
   { id: "safety", key: "originSafety", fallback: "Safety", dot: "bg-teal-500", bar: "bg-teal-500" },
@@ -20,11 +21,13 @@ const GROUPS = [
  */
 export default function ChecklistSidebar() {
   const { t } = useRegion() || {};
-  const { checklists, update, remove, isGuest } = useSavedChecklists();
+  const { checklists, update, remove } = useSavedChecklists();
   const [openGroup, setOpenGroup] = useState(null);
   const [openId, setOpenId] = useState(null);
 
   const sorted = [...checklists].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const openChecklist = checklists.find((c) => c.id === openId) || null;
+  const openGroupInfo = openChecklist ? GROUPS.find((g) => g.id === checklistOrigin(openChecklist)) : null;
   const groups = GROUPS.map((g) => ({ ...g, items: sorted.filter((c) => checklistOrigin(c) === g.id) }));
 
   return (
@@ -95,16 +98,27 @@ export default function ChecklistSidebar() {
         </ul>
       )}
 
-      <MyChecklistsDialog
-        open={Boolean(openId)}
+      {/* Only the checklist you picked opens. */}
+      <InfoDialog
+        open={Boolean(openChecklist)}
         onClose={() => setOpenId(null)}
-        checklists={checklists}
-        onChange={update}
-        onDelete={remove}
-        initialOpenId={openId}
-        isGuest={isGuest}
-        t={t}
-      />
+        icon={ListChecks}
+        tone="brand"
+        eyebrow={t?.checklistsTitle || "Saved checklists"}
+        title={openGroupInfo ? t?.[openGroupInfo.key] || openGroupInfo.fallback : ""}
+        closeLabel={t?.cardClose || "Close"}
+      >
+        {openChecklist && (
+          <ChecklistCard
+            checklist={openChecklist}
+            onChange={update}
+            onDelete={() => {
+              remove(openChecklist.id);
+              setOpenId(null);
+            }}
+          />
+        )}
+      </InfoDialog>
     </div>
   );
 }

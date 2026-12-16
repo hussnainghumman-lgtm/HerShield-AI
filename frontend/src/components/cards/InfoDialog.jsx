@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { toneClasses } from "./tones";
 
@@ -40,7 +41,8 @@ export default function InfoDialog({
 
   if (!open) return null;
 
-  return (
+  // Rendered on <body> so no card or sticky menu can draw over it.
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-6">
       <button
         type="button"
@@ -84,6 +86,7 @@ export default function InfoDialog({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

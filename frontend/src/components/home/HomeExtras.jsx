@@ -336,7 +336,7 @@ export function CheckInTimer({ className = "" }) {
 }
 
 /* ---------- Tip of the day (everyone) ---------- */
-export function TipOfTheDay() {
+export function TipOfTheDay({ tall = false }) {
   const { t, language, localizedContent } = useRegion() || {};
   const guides = localizedContent?.safetyResources || SAFETY_RESOURCES;
   const today = Math.floor(Date.now() / 86400000);
@@ -351,7 +351,7 @@ export function TipOfTheDay() {
   const why = guideExtras(language || "en", guide.id)?.why;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <section className={tall ? "h-full flex flex-col" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12"}>
       <div className="flex items-center justify-between gap-2 mb-3">
         <h2 className="flex items-center gap-2 text-xl font-bold text-navy-900 dark:text-white">
           <Lightbulb className="w-5 h-5 text-amber-500" />
@@ -369,7 +369,7 @@ export function TipOfTheDay() {
           {t?.homeTipAnother || "Another tip"}
         </button>
       </div>
-      <div className="h-44 sm:h-36 [perspective:1000px]">
+      <div className={tall ? "flex-1 min-h-[260px] [perspective:1000px]" : "h-44 sm:h-36 [perspective:1000px]"}>
         <div className={`relative w-full h-full transition-transform duration-500 [transform-style:preserve-3d] ${flipped ? "[transform:rotateY(180deg)]" : ""}`}>
           <button
             type="button"
@@ -379,8 +379,16 @@ export function TipOfTheDay() {
             className={`absolute inset-0 ${CARD} bg-gradient-to-br from-amber-50 via-white to-pink-50 dark:from-amber-500/10 dark:via-slate-900 dark:to-pink-500/10 p-5 flex flex-col justify-between text-start [backface-visibility:hidden] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400`}
           >
             <span>
+              {tall && (
+                <span className="mb-4 w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-pink-400 text-white flex items-center justify-center shadow-md shadow-amber-400/30">
+                  <Lightbulb className="w-6 h-6" />
+                </span>
+              )}
               <span className="block text-[11px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">{guide.category}</span>
               <span className="block mt-1 text-lg font-bold text-navy-900 dark:text-white">{guide.title}</span>
+              {tall && guide.summary && (
+                <span className="block mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-6">{guide.summary}</span>
+              )}
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300">
               <RefreshCw className="w-3.5 h-3.5" />

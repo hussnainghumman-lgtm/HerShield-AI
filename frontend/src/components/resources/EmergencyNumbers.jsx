@@ -11,7 +11,7 @@ function kindLabel(t, kind) {
   return t?.numEmergency || "Emergency";
 }
 
-function EmergencyButtons({ t, numbers, size = "lg" }) {
+export function EmergencyButtons({ t, numbers, size = "lg" }) {
   if (!numbers.length) {
     return (
       <p className="flex items-center gap-2 text-sm font-semibold text-red-700 dark:text-red-300">
@@ -55,7 +55,7 @@ function EmergencyButtons({ t, numbers, size = "lg" }) {
   );
 }
 
-function SupportLine({ t, line, compact = false }) {
+export function SupportLine({ t, line, compact = false }) {
   if (compact) {
     return (
       <li className="text-sm">

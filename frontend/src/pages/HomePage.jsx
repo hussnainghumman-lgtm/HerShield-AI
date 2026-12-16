@@ -20,7 +20,11 @@ import { useAuth } from "../context/AuthContext";
 import { useRegion } from "../context/RegionContext";
 import SOSButton from "../components/SOSButton";
 import NearbyHelpExplorer from "../components/NearbyHelpExplorer";
-import { HowItWorks, YourSpace, CheckInTimer, TipOfTheDay } from "../components/home/HomeExtras";
+import { YourSpace, CheckInTimer, TipOfTheDay } from "../components/home/HomeExtras";
+import { FeatureRibbon, StatementBand, NumbersBand, SaferEveningStory, ClosingBand } from "../components/home/FlowBands";
+
+// Order of the homepage sections under the hero.
+export const HOME_ORDER = ["ribbon", "sos", "statement", "location", "story", "space", "explore", "tip", "closing"];
 
 // Day-mode colours for the feature cards (one colour per section).
 const PILLAR_TONES = {
@@ -82,6 +86,102 @@ export default function HomePage() {
       tone: "fuchsia",
     },
   ];
+
+  const blocks = {
+    ribbon: <FeatureRibbon />,
+    sos: (
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+        <SOSButton />
+      </section>
+    ),
+    statement: <StatementBand />,
+    numbers: <NumbersBand />,
+    location: (
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <NearbyHelpExplorer compact />
+      </section>
+    ),
+    space: (
+      <>
+          {/* Members: your space + check-in timer. Guests get the "safer evening" steps instead. */}
+          {user && (
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 items-start">
+              <YourSpace />
+              <CheckInTimer />
+            </section>
+          )}
+      </>
+    ),
+    explore: (
+      <>
+          {/* Core Features */}
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <h2 className="text-3xl font-bold text-navy-900 dark:text-slate-100">
+                {t?.homeExploreTitle || "Explore HerShield"}
+              </h2>
+              <p className="mt-3 text-slate-600 dark:text-slate-300">
+                {t?.homeExploreDesc || "Everything in one place. Pick where you want to start."}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {pillars.map(({ title, desc, icon: Icon, to, tone, spanClass }) => {
+                const c = PILLAR_TONES[tone] || PILLAR_TONES.violet;
+                return (
+                  <Link
+                    key={to}
+                    to={to}
+                    className={`group relative overflow-hidden rounded-2xl border p-6 min-h-[200px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 bg-gradient-to-br ${c.card} ${c.night} ${spanClass || ""}`}
+                  >
+                    {/* A soft colour shape with a large icon (day and night) */}
+                    <div
+                      aria-hidden="true"
+                      className={`absolute -top-10 -end-10 w-40 h-40 rounded-full ${c.blob} transition-transform duration-500 group-hover:scale-110`}
+                    />
+                    <Icon
+                      aria-hidden="true"
+                      className={`absolute top-6 end-6 w-14 h-14 ${c.bigIcon} transition-transform duration-500 group-hover:rotate-6`}
+                      strokeWidth={1.5}
+                    />
+
+                    <div className="relative z-10">
+                      <div
+                        className={`w-11 h-11 rounded-xl flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-105 ${c.iconTile} dark:shadow-none`}
+                      >
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-lg font-bold tracking-tight text-navy-900 dark:text-white pe-14">
+                        {title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-200 max-w-md">
+                        {desc}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`relative z-10 mt-6 inline-flex items-center gap-1.5 text-sm font-semibold ${c.link} transition-colors`}
+                    >
+                      {t?.exploreAction || "Explore"}
+                      <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+      </>
+    ),
+    tip: <TipOfTheDay />,
+    story: <SaferEveningStory />,
+    closing: <ClosingBand />,
+  };
+  // Preview builds can try another order with ?layout=a,b,c (not in the live site).
+  const previewLayout =
+    import.meta.env.VITE_LAYOUT_PREVIEW && typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("layout")
+      : null;
+  const order = previewLayout ? previewLayout.split(",").filter((id) => blocks[id]) : HOME_ORDER;
 
   return (
     <div>
@@ -171,80 +271,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Emergency SOS & Nearby Help */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
-        <SOSButton />
-        <NearbyHelpExplorer compact />
-      </section>
-
-      {/* Members: your space + check-in timer; guests: how it works */}
-      {user ? (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 items-start">
-          <YourSpace />
-          <CheckInTimer />
-        </section>
-      ) : (
-        !loading && <HowItWorks />
-      )}
-
-      {/* Core Features */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="text-3xl font-bold text-navy-900 dark:text-slate-100">
-            {t?.homeExploreTitle || "Explore HerShield"}
-          </h2>
-          <p className="mt-3 text-slate-600 dark:text-slate-300">
-            {t?.homeExploreDesc || "Everything in one place. Pick where you want to start."}
-          </p>
+      {order.map((id) => (
+        <div key={id} data-home-block={id}>
+          {blocks[id]}
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {pillars.map(({ title, desc, icon: Icon, to, tone, spanClass }) => {
-            const c = PILLAR_TONES[tone] || PILLAR_TONES.violet;
-            return (
-              <Link
-                key={to}
-                to={to}
-                className={`group relative overflow-hidden rounded-2xl border p-6 min-h-[200px] flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 bg-gradient-to-br ${c.card} ${c.night} ${spanClass || ""}`}
-              >
-                {/* A soft colour shape with a large icon (day and night) */}
-                <div
-                  aria-hidden="true"
-                  className={`absolute -top-10 -end-10 w-40 h-40 rounded-full ${c.blob} transition-transform duration-500 group-hover:scale-110`}
-                />
-                <Icon
-                  aria-hidden="true"
-                  className={`absolute top-6 end-6 w-14 h-14 ${c.bigIcon} transition-transform duration-500 group-hover:rotate-6`}
-                  strokeWidth={1.5}
-                />
-
-                <div className="relative z-10">
-                  <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-105 ${c.iconTile} dark:shadow-none`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-bold tracking-tight text-navy-900 dark:text-white pe-14">
-                    {title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-200 max-w-md">
-                    {desc}
-                  </p>
-                </div>
-
-                <span
-                  className={`relative z-10 mt-6 inline-flex items-center gap-1.5 text-sm font-semibold ${c.link} transition-colors`}
-                >
-                  {t?.exploreAction || "Explore"}
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <TipOfTheDay />
+      ))}
     </div>
   );
 }

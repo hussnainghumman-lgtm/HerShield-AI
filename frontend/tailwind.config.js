@@ -36,6 +36,10 @@ export default {
         },
       },
       keyframes: {
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
         "chat-in": {
           "0%": { opacity: "0", transform: "translateY(16px) scale(0.98)" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
@@ -62,6 +66,7 @@ export default {
         },
       },
       animation: {
+        float: "float 5s ease-in-out infinite",
         "chat-in": "chat-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both",
         "msg-in": "msg-in 260ms ease-out both",
         breathe: "breathe 6s ease-in-out infinite",

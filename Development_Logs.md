@@ -95,3 +95,18 @@
   - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
   - `npm run build` / `compile_applet`: **Build succeeded**
   - Dev server HTTP check: `/`, updated components, and routes return `200`.
+
+---
+
+## Log Entry 6 — Code Review Fixes: Contact Dialling & Live Share Eviction (16 December 2026)
+**Goal:** Review safety-critical helpers and fix bugs that could stop an emergency call or leave a viewer watching a stale location.
+
+1. **Trusted contact dialling (`frontend/src/utils/phoneUtils.js`):**
+   - `extractDialablePhone` kept the German trunk `(0)` after the country code, so `+49 (0)170 1234567` became the undiallable `+4901701234567`. It now drops `(0)` and returns `+491701234567`.
+   - A note with two numbers (`0176 1234567, home 06221 12345`) was joined into one long, invalid number. It now returns the first number; `,` `;` `|` ` / ` `or` and `oder` separate numbers.
+2. **Live location sharing (`lib/liveLocationStore.js`):**
+   - When the store was full, the oldest session was removed without notifying its viewers, so their tracking page kept showing the last location as if it were live and the SSE stream stayed open. Removal now sends an `ended` event with reason `evicted`, through the same `endRoom` helper used for expiry.
+- **Verification (16 December 2026):**
+  - `npm test`: **38 / 38 passing**, including new regression tests for both fixes (the eviction test fails on the previous code).
+  - `npm run lint`: **Clean**
+  - `npm run build`: **Build succeeded**

@@ -38,7 +38,7 @@ export default function Navbar() {
 
   return (
     <header data-hs-navbar className="sticky top-0 z-40 bg-gradient-to-r from-white/95 via-brand-50/95 to-indigo-50/95 dark:from-navy-950/95 dark:via-brand-950/85 dark:to-navy-950/95 backdrop-blur-md border-b border-brand-200/80 dark:border-brand-500/25 shadow-sm shadow-brand-900/5 print:hidden transition-colors">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div className="max-w-[90rem] mx-auto px-3 sm:px-4 xl:px-5 h-14 sm:h-16 flex items-center justify-between gap-3 xl:gap-5">
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <img
             src="/pwa-192x192.png"
@@ -51,14 +51,14 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 min-w-0">
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 2xl:gap-1.5 shrink-0">
           {publicLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === "/"}
               className={({ isActive }) =>
-                `relative px-2 py-1.5 xl:px-3 xl:py-2 rounded-lg text-[13px] xl:text-[14px] tracking-[0.005em] whitespace-nowrap shrink-0 transition-all duration-200 ${
+                `relative px-2 py-1.5 xl:px-2.5 2xl:px-3 2xl:py-2 rounded-lg text-[13px] 2xl:text-[14px] tracking-[0.005em] whitespace-nowrap shrink-0 transition-all duration-200 ${
                   isActive
                     ? "font-bold bg-brand-100/85 dark:bg-brand-500/20 text-brand-800 dark:text-brand-200 shadow-sm shadow-brand-700/10 after:content-[''] after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-0.5 after:rounded-full after:bg-brand-600 dark:after:bg-brand-400"
                     : "font-semibold text-navy-900 dark:text-slate-100 hover:bg-brand-100/55 dark:hover:bg-white/10 hover:text-brand-700 dark:hover:text-brand-200"
@@ -71,8 +71,8 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink-0">
-          <div className="hidden xl:inline-flex">
+        <div className="hidden lg:flex items-center gap-1.5 2xl:gap-2 shrink-0">
+          <div className="hidden xl:inline-flex shrink-0">
             <PWAInstallButton compact />
           </div>
 
@@ -82,7 +82,7 @@ export default function Navbar() {
             type="button"
             onClick={handleQuickExit}
             data-tour="quick-exit"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 whitespace-nowrap shrink-0 transition"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 2xl:px-3 2xl:py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 whitespace-nowrap shrink-0 transition"
             title="Switch immediately to a neutral study notes screen (or press Esc twice)"
           >
             <EyeOff className="w-3.5 h-3.5" />
@@ -96,17 +96,17 @@ export default function Navbar() {
             <>
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-lg text-xs xl:text-sm font-semibold bg-brand-700 text-white hover:bg-brand-800 whitespace-nowrap shrink-0 transition"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 2xl:px-3 2xl:py-2 rounded-lg text-xs 2xl:text-sm font-semibold bg-brand-700 text-white hover:bg-brand-800 whitespace-nowrap shrink-0 transition"
               >
-                <LayoutDashboard className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
+                <LayoutDashboard className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />
                 {t.dashboard}
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-lg text-xs xl:text-sm font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-navy-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 transition"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 2xl:px-3 2xl:py-2 rounded-lg text-xs 2xl:text-sm font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-navy-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 transition"
               >
-                <LogOut className="w-3.5 h-3.5 xl:w-4 xl:h-4" />
+                <LogOut className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />
                 {t.signOut}
               </button>
             </>
@@ -114,13 +114,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-lg text-xs xl:text-sm font-medium text-navy-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 transition"
+                className="px-2.5 py-1.5 2xl:px-3 2xl:py-2 rounded-lg text-xs 2xl:text-sm font-medium text-navy-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 transition"
               >
                 {t.login}
               </Link>
               <Link
                 to="/register"
-                className="px-2.5 py-1.5 xl:px-3.5 xl:py-2 rounded-lg text-xs xl:text-sm font-semibold bg-brand-700 text-white hover:bg-brand-800 shadow-sm whitespace-nowrap shrink-0 transition"
+                className="px-2.5 py-1.5 2xl:px-3.5 2xl:py-2 rounded-lg text-xs 2xl:text-sm font-semibold bg-brand-700 text-white hover:bg-brand-800 shadow-sm whitespace-nowrap shrink-0 transition"
               >
                 {t.getStarted}
               </Link>

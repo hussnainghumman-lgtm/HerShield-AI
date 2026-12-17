@@ -81,6 +81,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={handleQuickExit}
+            data-tour="quick-exit"
             className="inline-flex items-center gap-1 px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 whitespace-nowrap shrink-0 transition"
             title="Switch immediately to a neutral study notes screen (or press Esc twice)"
           >
@@ -134,6 +135,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={handleQuickExit}
+            data-tour="quick-exit"
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 whitespace-nowrap"
           >
             <EyeOff className="w-3.5 h-3.5" />

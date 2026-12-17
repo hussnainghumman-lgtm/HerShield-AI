@@ -31,7 +31,7 @@ export default function SafetyBanner() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 overflow-x-auto">
-          <label className="inline-flex items-center gap-1 text-[11px] text-slate-300 shrink-0">
+          <label data-tour="region" className="inline-flex items-center gap-1 text-[11px] text-slate-300 shrink-0">
             <Globe className="w-3.5 h-3.5 text-brand-200 shrink-0" />
             <select
               value={regionId}

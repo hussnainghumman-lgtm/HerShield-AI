@@ -36,6 +36,7 @@ import { loadLive, saveLive, clearLive } from "../utils/sosLiveStore";
 import { loadCheckIn, clearCheckIn, CHECKIN_EVENT } from "../utils/checkInStore";
 import ImmediateDangerCallout from "./ImmediateDangerCallout";
 import FakeCallModal from "./FakeCallModal";
+import { markFakeCallTried, FAKE_CALL_EVENT } from "../utils/setupStore";
 
 const SOS_SMALL_BTN =
   "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-violet-200 dark:border-white/15 bg-white dark:bg-white/5 text-violet-800 dark:text-slate-100 hover:bg-violet-50 dark:hover:bg-white/10 text-[11px] font-semibold whitespace-nowrap transition disabled:opacity-50";
@@ -102,6 +103,16 @@ export default function SOSButton({
   const [placeLabel, setPlaceLabel] = useState("");
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [fakeCallOpen, setFakeCallOpen] = useState(false);
+  const openFakeCall = useCallback(() => {
+    setFakeCallOpen(true);
+    markFakeCallTried();
+  }, []);
+  // "Try the fake call" from the homepage setup steps.
+  useEffect(() => {
+    if (inModal) return undefined;
+    window.addEventListener(FAKE_CALL_EVENT, openFakeCall);
+    return () => window.removeEventListener(FAKE_CALL_EVENT, openFakeCall);
+  }, [inModal, openFakeCall]);
 
   const watchIdRef = useRef(null);
   const liveSessionRef = useRef(liveSession);
@@ -707,7 +718,7 @@ export default function SOSButton({
 
                 <button
                   type="button"
-                  onClick={() => setFakeCallOpen(true)}
+                  onClick={openFakeCall}
                   className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl backdrop-blur-md border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-violet-50 border-violet-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/20 dark:text-white")}`}
                   title="Trigger a realistic simulated incoming phone call screen"
                 >
@@ -745,7 +756,7 @@ export default function SOSButton({
               <div className="flex flex-col items-start lg:items-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setFakeCallOpen(true)}
+                  onClick={openFakeCall}
                   className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition ${dk("bg-white hover:bg-violet-50 border-violet-200 text-navy-900", "dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/25 dark:text-white")} ${day ? "sm:px-5 sm:py-3 sm:text-sm" : ""}`}
                 >
                   <PhoneIncoming className="w-4 h-4 text-brand-600 dark:text-brand-200" />

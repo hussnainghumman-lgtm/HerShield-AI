@@ -34,6 +34,9 @@ export default function Footer() {
             <Link to="/assistant" className="text-slate-200 hover:text-white transition">
               {t.navAssistant}
             </Link>
+            <Link to="/?tour=1" className="text-slate-200 hover:text-white transition">
+              {t?.tourFooter || "Take the tour"}
+            </Link>
           </div>
         </div>
 

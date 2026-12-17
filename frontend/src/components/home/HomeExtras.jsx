@@ -15,6 +15,8 @@ import {
   UserPlus,
   Users,
   X,
+  Circle,
+  CheckCircle,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useRegion } from "../../context/RegionContext";
@@ -25,6 +27,7 @@ import { useSavedChecklists } from "../../hooks/useSavedChecklists";
 import { SAFETY_RESOURCES, EDUCATION_MODULES } from "../../data/mockData";
 import { guideExtras } from "../../data/guideExtras";
 import { requestOpenSos } from "../GlobalSosLauncher";
+import { fakeCallTried, requestFakeCall, SETUP_EVENT } from "../../utils/setupStore";
 import {
   loadCheckIn,
   startCheckIn,
@@ -85,6 +88,78 @@ function daysAgo(iso) {
   today.setHours(0, 0, 0, 0);
   const d = new Date(`${iso}T00:00:00`);
   return Math.round((today - d) / 86400000);
+}
+
+/** Three first steps that make SOS really work. Gone once all are done. */
+function GetSetUp({ contactCount }) {
+  const { t, regionId, currentRegion, regionAutoDetected, setRegionId } = useRegion() || {};
+  const [tried, setTried] = useState(() => fakeCallTried());
+  useEffect(() => {
+    const sync = () => setTried(fakeCallTried());
+    window.addEventListener(SETUP_EVENT, sync);
+    return () => window.removeEventListener(SETUP_EVENT, sync);
+  }, []);
+  if (contactCount === null) return null;
+  const steps = [
+    {
+      done: contactCount > 0,
+      title: t?.setupContact || "Add your first trusted contact",
+      action: (
+        <Link to="/contacts" className="text-xs font-bold text-violet-700 dark:text-violet-300 hover:underline">
+          {t?.setupContactGo || "Add"}
+        </Link>
+      ),
+    },
+    {
+      done: tried,
+      title: t?.setupFakeCall || "Try the fake call once",
+      action: (
+        <button type="button" onClick={requestFakeCall} className="text-xs font-bold text-violet-700 dark:text-violet-300 hover:underline">
+          {t?.setupFakeCallGo || "Try it"}
+        </button>
+      ),
+    },
+    {
+      done: !regionAutoDetected,
+      title: fill(t?.setupRegion || "Check your emergency number: {region} · {number}", {
+        region: currentRegion?.label || "",
+        number: currentRegion?.emergency || "",
+      }),
+      action: (
+        <button type="button" onClick={() => setRegionId?.(regionId)} className="text-xs font-bold text-violet-700 dark:text-violet-300 hover:underline">
+          {t?.setupRegionGo || "It's right"}
+        </button>
+      ),
+    },
+  ];
+  const doneCount = steps.filter((s) => s.done).length;
+  if (doneCount === steps.length) return null;
+  return (
+    <div className="mb-4 rounded-xl bg-violet-50/70 dark:bg-violet-500/10 ring-1 ring-violet-100 dark:ring-violet-400/20 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-bold text-navy-900 dark:text-white">{t?.setupTitle || "Get set up"}</p>
+        <span className="text-[11px] font-semibold text-violet-700 dark:text-violet-300 tabular-nums">
+          {doneCount}/{steps.length}
+        </span>
+      </div>
+      <div className="mt-2 h-1.5 rounded-full bg-white dark:bg-white/10 overflow-hidden">
+        <div className="h-full rounded-full bg-violet-500 transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+      </div>
+      <ul className="mt-2 space-y-1">
+        {steps.map((st) => (
+          <li key={st.title} className="flex items-center gap-2 py-1">
+            {st.done ? (
+              <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
+            ) : (
+              <Circle className="w-4 h-4 text-violet-300 shrink-0" />
+            )}
+            <span className={`flex-1 text-sm ${st.done ? "text-slate-400 line-through" : "text-navy-900 dark:text-slate-100"}`}>{st.title}</span>
+            {!st.done && st.action}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export function YourSpace() {
@@ -172,6 +247,7 @@ export function YourSpace() {
           <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
         </Link>
       </div>
+      <GetSetUp contactCount={contactCount} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {tiles.map(({ to, icon: Icon, tone, label, value, warn }) => (
           <Link

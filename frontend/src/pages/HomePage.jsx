@@ -23,6 +23,7 @@ import NearbyHelpExplorer from "../components/NearbyHelpExplorer";
 import { YourSpace, CheckInTimer, TipOfTheDay } from "../components/home/HomeExtras";
 import Reveal from "../components/Reveal";
 import HeroToasts from "../components/home/HeroToasts";
+import FirstVisitTour from "../components/home/FirstVisitTour";
 import { FeatureRibbon, StatementBand, NumbersBand, SaferEveningStory, ClosingBand } from "../components/home/FlowBands";
 
 // Order of the homepage sections under the hero.
@@ -92,14 +93,14 @@ export default function HomePage() {
   const blocks = {
     ribbon: <FeatureRibbon />,
     sos: (
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+      <section data-tour="sos" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
         <SOSButton />
       </section>
     ),
     statement: <StatementBand />,
     numbers: <NumbersBand />,
     location: (
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section data-tour="location" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <NearbyHelpExplorer compact />
       </section>
     ),
@@ -277,6 +278,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      <FirstVisitTour enabled={!loading && !user} />
       {order.map((id) => (
         <Reveal key={id} data-home-block={id} className={id === "ribbon" || id === "numbers" ? "" : "mt-4 sm:mt-8"}>
           {blocks[id]}

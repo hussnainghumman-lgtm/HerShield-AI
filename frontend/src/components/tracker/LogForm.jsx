@@ -262,7 +262,7 @@ export default function LogForm({ form, onChange, onSubmit, onCancel, editing, s
           );
 
           // Same order in every focus mode, so nothing jumps around when you switch.
-          return [flowField, cycleField, painField, moodField, fatigueField, sleepField, acneField];
+          return [flowField, moodField, painField, cycleField, fatigueField, sleepField, acneField];
         })()}
       </div>
 

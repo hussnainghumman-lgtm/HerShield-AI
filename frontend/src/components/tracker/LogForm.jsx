@@ -86,19 +86,17 @@ function Stepper({ value, onChange, step, min, max, start, unit, label }) {
  * Tap-to-log form: no typing needed. Every field is optional; leaving one
  * empty records "not logged" (different from 0).
  */
-export default function LogForm({ form, onChange, onSubmit, onCancel, editing, submitting, suggestedCycleDay, focusMode, modeDescription, t, language }) {
+export default function LogForm({ form, onChange, onSubmit, onCancel, editing, submitting, suggestedCycleDay, modeDescription, t, language }) {
   const set = (field) => (value) => onChange(field, value);
   const today = isoDate();
   const yesterday = addDays(today, -1);
   const flowLabel = (f) => t?.[`flow${f}`] || f;
   const moodLabel = (m) => t?.[`mood${m}`] || m;
-  const activeMode = form.focusMode || focusMode || "Cycle";
-  const isPcosMode = activeMode === "PCOS";
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <h2 className="text-xl font-extrabold tracking-tight text-navy-900 dark:text-white">
             {editing ? t?.pcosEditEntryTitle || "Edit symptom entry" : t?.trLogTitle || "How are you today?"}
           </h2>
@@ -106,7 +104,7 @@ export default function LogForm({ form, onChange, onSubmit, onCancel, editing, s
             {modeDescription || t?.trLogHint || "Tap what fits. Skip anything you don't want to log."}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
           {[
             [today, t?.trToday || "Today"],
             [yesterday, t?.trYesterday || "Yesterday"],
@@ -263,11 +261,8 @@ export default function LogForm({ form, onChange, onSubmit, onCancel, editing, s
             </Field>
           );
 
-          return isPcosMode
-            ? [acneField, fatigueField, painField, cycleField, flowField, moodField, sleepField]
-            : activeMode === "Cycle"
-            ? [flowField, cycleField, painField, moodField, sleepField, fatigueField, acneField]
-            : [flowField, moodField, painField, fatigueField, sleepField, cycleField, acneField];
+          // Same order in every focus mode, so nothing jumps around when you switch.
+          return [flowField, cycleField, painField, moodField, fatigueField, sleepField, acneField];
         })()}
       </div>
 

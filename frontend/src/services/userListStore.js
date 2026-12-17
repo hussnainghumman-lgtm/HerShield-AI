@@ -1,5 +1,6 @@
 import { collection, doc, getDocs, setDoc, deleteDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { sanitizeFirestoreValue } from "../utils/chatUtils";
 
 /**
  * A small per-user list of documents (saved checklists, starred chats...).
@@ -49,10 +50,32 @@ export function createUserListStore(collectionName) {
       try {
         const snapshot = await getDocs(collection(db, "users", userId, collectionName));
         const merged = new Map(local.map((item) => [item.id, item]));
+        const remoteById = new Map();
         for (const document of snapshot.docs) {
           const remote = { id: document.id, ...document.data() };
+          remoteById.set(remote.id, remote);
           const mine = merged.get(remote.id);
           if (!mine || (remote.updatedAt || 0) >= (mine.updatedAt || 0)) merged.set(remote.id, remote);
+        }
+        const pendingUploads = local.filter((item) => {
+          if (!item?.id) return false;
+          const remote = remoteById.get(item.id);
+          return !remote || (item.updatedAt || 0) > (remote.updatedAt || 0);
+        });
+        if (pendingUploads.length > 0) {
+          const results = await Promise.allSettled(
+            pendingUploads.map((item) =>
+              setDoc(docRef(userId, item.id), sanitizeFirestoreValue(item))
+            )
+          );
+          for (const res of results) {
+            if (res.status === "rejected") {
+              console.warn(
+                `Could not sync pending ${collectionName} item:`,
+                res.reason?.code || res.reason
+              );
+            }
+          }
         }
         const list = [...merged.values()];
         writeLocal(userId, list, { notify: false });
@@ -63,18 +86,22 @@ export function createUserListStore(collectionName) {
       }
     },
 
-    /** Saves (or replaces) one item. Returns { synced } – false when only stored on this device. */
+    /** Saves (or replaces) one item. Returns { synced, errorCode } – false when only stored on this device. */
     async save(userId, item) {
-      const list = readLocal(userId).filter((existing) => existing.id !== item.id);
-      list.push(item);
+      const cleanItem = sanitizeFirestoreValue(item);
+      const list = readLocal(userId).filter((existing) => existing.id !== cleanItem.id);
+      list.push(cleanItem);
       writeLocal(userId, list);
-      if (!userId || !db || isOffline()) return { synced: false };
+      if (!userId) return { synced: false, errorCode: "signed-out" };
+      if (!db) return { synced: false, errorCode: "unconfigured" };
+      if (isOffline()) return { synced: false, errorCode: "offline" };
       try {
-        await setDoc(docRef(userId, item.id), item);
-        return { synced: true };
+        await setDoc(docRef(userId, cleanItem.id), cleanItem);
+        return { synced: true, errorCode: null };
       } catch (error) {
-        console.warn(`Saved to ${collectionName} on this device only:`, error?.code || error);
-        return { synced: false };
+        const errorCode = error?.code || "unknown";
+        console.warn(`Saved to ${collectionName} on this device only:`, errorCode);
+        return { synced: false, errorCode };
       }
     },
 

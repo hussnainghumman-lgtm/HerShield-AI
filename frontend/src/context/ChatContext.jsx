@@ -94,21 +94,40 @@ export function ChatProvider({ children }) {
     [conversationId]
   );
 
-  const toggleStar = useCallback(() => {
+  const explainStarSyncFailure = useCallback((errorCode) => {
+    if (!errorCode) return;
+    if (errorCode === "signed-out") {
+      setError("Starred on this device only — sign in to save starred chats to your Firebase account.");
+    } else if (errorCode === "offline") {
+      setError("Starred on this device only — reconnect to the internet to sync to Firebase.");
+    } else if (errorCode === "permission-denied") {
+      setError("Starred on this device only — Firestore security rules blocked saving to starredChats.");
+    } else {
+      setError(`Starred on this device only — cloud sync failed (${errorCode}).`);
+    }
+  }, []);
+
+  const toggleStar = useCallback(async () => {
     if (starredEntry) {
       removeStarred(conversationId);
+      setError("");
     } else if (messagesRef.current.some((m) => m.role === "user")) {
-      saveStarred(starPayload(messagesRef.current, null));
+      const { synced, errorCode } = await saveStarred(starPayload(messagesRef.current, null));
+      if (!synced) explainStarSyncFailure(errorCode);
     }
-  }, [starredEntry, removeStarred, saveStarred, starPayload, conversationId]);
+  }, [starredEntry, removeStarred, saveStarred, starPayload, conversationId, explainStarSyncFailure]);
 
   // A starred conversation keeps saving itself as it continues (after each finished reply/tick).
   useEffect(() => {
     if (!starredEntry || loading) return;
     const stored = JSON.stringify(toStoredMessages(messages));
     if (stored === JSON.stringify(starredEntry.messages || [])) return;
-    saveStarred(starPayload(messages, starredEntry));
-  }, [messages, loading, starredEntry, saveStarred, starPayload]);
+    saveStarred(starPayload(messages, starredEntry)).then(({ synced, errorCode }) => {
+      if (!synced && errorCode === "permission-denied") {
+        explainStarSyncFailure(errorCode);
+      }
+    });
+  }, [messages, loading, starredEntry, saveStarred, starPayload, explainStarSyncFailure]);
 
   /** Reopen a starred conversation and carry on chatting in it. */
   const openStarredChat = useCallback((chat) => {

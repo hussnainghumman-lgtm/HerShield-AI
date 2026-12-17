@@ -218,15 +218,45 @@ export function checklistProgress(checklist) {
 const MAX_STORED_MESSAGES = 60;
 const MAX_STORED_TEXT = 6000;
 
+/** Recursively strips undefined values so Firestore setDoc never rejects nested fields. */
+export function sanitizeFirestoreValue(value) {
+  if (value === undefined) return undefined;
+  if (value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) {
+    return value
+      .map((entry) => sanitizeFirestoreValue(entry))
+      .filter((entry) => entry !== undefined);
+  }
+  const clean = {};
+  for (const [key, val] of Object.entries(value)) {
+    const next = sanitizeFirestoreValue(val);
+    if (next !== undefined) clean[key] = next;
+  }
+  return clean;
+}
+
 /** The parts of a conversation worth keeping: user/assistant turns, follow-ups and ticks. */
 export function toStoredMessages(messages) {
   return (Array.isArray(messages) ? messages : [])
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
     .slice(-MAX_STORED_MESSAGES)
-    .map((m) => {
-      const stored = { id: m.id, role: m.role, text: m.text.slice(0, MAX_STORED_TEXT) };
-      if (Array.isArray(m.followUps) && m.followUps.length) stored.followUps = m.followUps.slice(0, 3);
-      if (m.checks && Object.keys(m.checks).length) stored.checks = m.checks;
+    .map((m, idx) => {
+      const stored = {
+        id: typeof m.id === "string" && m.id ? m.id : `msg-${idx}`,
+        role: m.role,
+        text: m.text.slice(0, MAX_STORED_TEXT),
+      };
+      if (Array.isArray(m.followUps)) {
+        const followUps = m.followUps.filter((q) => typeof q === "string" && q.trim()).slice(0, 3);
+        if (followUps.length) stored.followUps = followUps;
+      }
+      if (m.checks && typeof m.checks === "object") {
+        const checks = {};
+        for (const [k, v] of Object.entries(m.checks)) {
+          if (v !== undefined) checks[k] = Boolean(v);
+        }
+        if (Object.keys(checks).length) stored.checks = checks;
+      }
       return stored;
     });
 }

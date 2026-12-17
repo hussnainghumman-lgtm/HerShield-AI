@@ -71,6 +71,7 @@ import {
   extractChecklistItems,
   makeChecklistTitle,
   checklistProgress,
+  sanitizeFirestoreValue,
 } from "../frontend/src/utils/chatUtils.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1048,18 +1049,32 @@ test("checklist requests are recognised and plain bullet replies become checklis
   assert.deepEqual(checklistProgress({ items: items }), { done: 1, total: 4, percent: 25 });
 });
 
-test("starred chats keep only what is worth saving", async () => {
+test("starred chats keep only what is worth saving and strip undefined values for Firestore", async () => {
   const { toStoredMessages } = await import("../frontend/src/utils/chatUtils.js");
   const stored = toStoredMessages([
     { id: "u1", role: "user", text: "Plan my trip" },
     { id: "a0", role: "alert" },
-    { id: "a1", role: "assistant", text: "- [ ] Pack", followUps: ["Next?"], checks: { 0: true } },
+    { id: "a1", role: "assistant", text: "- [ ] Pack", followUps: ["Next?", undefined], checks: { 0: true, 1: undefined } },
     { id: "a2", role: "assistant", text: "  " },
   ]);
   assert.deepEqual(stored, [
     { id: "u1", role: "user", text: "Plan my trip" },
     { id: "a1", role: "assistant", text: "- [ ] Pack", followUps: ["Next?"], checks: { 0: true } },
   ]);
+
+  assert.deepEqual(
+    sanitizeFirestoreValue({
+      id: "chat-1",
+      title: "Trip",
+      optional: undefined,
+      nested: [{ ok: true, drop: undefined }, undefined],
+    }),
+    {
+      id: "chat-1",
+      title: "Trip",
+      nested: [{ ok: true }],
+    }
+  );
 });
 
 test("saved checklists download as text and print safely", async () => {

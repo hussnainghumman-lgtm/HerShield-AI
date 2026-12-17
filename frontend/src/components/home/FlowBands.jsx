@@ -20,7 +20,7 @@ import {
   Globe2,
 } from "lucide-react";
 
-import { useRegion } from "../../context/RegionContext";
+import { useRegion, LANGUAGE_OPTIONS } from "../../context/RegionContext";
 import Reveal from "../Reveal";
 import { SAFETY_RESOURCES, EDUCATION_MODULES } from "../../data/mockData";
 import { REGION_EMERGENCY, SUPPORT_LINES } from "../../data/supportLines";
@@ -130,7 +130,7 @@ export function NumbersBand() {
   const lessons = (localizedContent?.educationModules || EDUCATION_MODULES).length;
   const regions = Object.values(REGION_EMERGENCY).filter((list) => list.length > 0).length;
   const stats = [
-    { n: 8, icon: Languages, label: t?.numLanguages || "languages" },
+    { n: LANGUAGE_OPTIONS.length, icon: Languages, label: t?.numLanguages || "languages" },
     { n: guides, icon: LifeBuoy, label: t?.numGuides || "safety guides" },
     { n: lessons, icon: Award, label: t?.numLessons || "lessons with badges" },
     { n: regions, icon: Globe2, label: t?.numRegions || "regions with checked emergency numbers" },

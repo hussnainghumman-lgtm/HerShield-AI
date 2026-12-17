@@ -269,9 +269,9 @@ export default function HomePage() {
               </span>
             </p>
           </div>
-          <div className="relative hidden lg:block">
-            <HeroVisual page="home" className="h-[420px]" />
-            <HeroChatDemo className="absolute -bottom-4 end-0 w-64" />
+          <div className="hidden lg:flex flex-col items-center gap-3">
+            <HeroVisual page="home" className="h-[300px] w-full" />
+            <HeroChatDemo className="w-full max-w-sm" />
           </div>
           </div>
         </div>

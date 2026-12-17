@@ -3,8 +3,8 @@
 **Project:** HerShield AI  
 **Module:** IT505 – Fundamentals of Database Technologies  
 **Document:** Data Dictionary  
-**Version:** 1.1  
-**Date:** 16 December 2026  
+**Version:** 1.2  
+**Date:** 17 December 2026  
 
 ## 1. Purpose
 
@@ -17,7 +17,7 @@ This document supplements [Database_Design.md](Database_Design.md) without repla
 | 1 | Google Cloud SQL PostgreSQL via Drizzle ORM | `users`, `pcos_logs` | Persistent |
 | 2 | Firebase Authentication and Cloud Firestore | User profiles, trusted contacts, saved checklists and starred chats | Persistent |
 | 3 | Node.js Map | Live location rooms | Volatile |
-| 4 | Browser localStorage | Cached contacts, saved places, checklists, starred chats, preferences and progress | Local device |
+| 4 | Browser localStorage + sessionStorage | Cached contacts, saved places, checklists, starred chats, preferences, progress, check-in and SOS continuity | Local device |
 
 ## 3. Dictionary conventions
 
@@ -52,10 +52,10 @@ Stores dated, self-reported symptom records. Source: `src/db/schema.ts`, `lib/pc
 | `sleep_hours` | real | NULL or 0–24 | Hours slept | 7.5 |
 | `mood` | text | Nullable; API preset validation | Reported mood | Calm |
 | `menstrual_flow` | text | NULL or allowed flow category | Menstrual flow | Light |
-| `focus_mode` | text | NULL or allowed mode | Tracker context | Cycle & PCOS |
+| `focus_mode` | text | NULL or allowed mode | Tracker context | Cycle |
 | `created_at` | timestamp | NN, now() | Database insertion time | 2026-12-11 09:15:00 |
 
-**Inventory:** 2 relational tables, 16 columns, 2 primary keys, 1 foreign key, 1 explicit unique constraint on UID, 7 explicit CHECK constraints and 1 explicitly declared composite index (`pcos_logs_user_date_idx` on `user_id, log_date`). Primary and unique constraints also create supporting indexes in PostgreSQL.
+**Inventory:** 2 relational tables, 16 columns, 2 primary keys, 1 foreign key, 1 explicit unique constraint on UID, 7 explicit CHECK constraints and 2 explicitly declared composite indexes (`pcos_logs_user_date_idx` on `user_id, log_date` and `pcos_logs_user_mode_date_idx` on `user_id, focus_mode, log_date`). Primary and unique constraints also create supporting indexes in PostgreSQL.
 
 ## 6. Relationships and integrity
 
@@ -98,7 +98,7 @@ A relational user may own zero or many logs. Each log belongs to exactly one exi
 | sleepHours | sleep_hours | Optional finite number 0–24; rounded to one decimal |
 | mood | mood | Steady, Calm, Tired, Anxious, Low, Irritable, Energized |
 | menstrualFlow | menstrual_flow | None, Spotting, Light, Medium, Heavy |
-| focusMode | focus_mode | Cycle & PCOS, Perimenopause, Postpartum |
+| focusMode | focus_mode | Cycle, PCOS, Perimenopause, Postpartum; legacy input Cycle & PCOS maps to Cycle |
 
 Blank optional values become NULL. The API validates mood, but PostgreSQL does not declare a mood CHECK constraint. The API obtains ownership from the verified account rather than trusting a client-supplied user ID. A recorded zero is meaningful; NULL indicates missing information. For example, averaging pain scores of 0, 6 and NULL yields 3, not 2. These are self-reported metrics, not diagnostic conclusions.
 
@@ -115,7 +115,7 @@ Source: `frontend/src/context/AuthContext.jsx`.
 | uid | Document ID (string) | Firebase UID; path, not a stored field required by registration | Profile identity | demo-user-001 |
 | name | string | Registration | Display name | Demo User |
 | email | string | Registration | Account email | demo@example.test |
-| safetyStatus | string | Initially Safe; legacy dashboard field (check-in card removed) | Reported safety status | Safe |
+| safetyStatus | string | Initially Safe; legacy profile status field (distinct from the current browser timer) | Reported safety status | Safe |
 | createdAt | Firestore timestamp | Server timestamp at registration | Profile creation | 2026-12-11T09:00:00Z |
 | lastCheckIn | Firestore timestamp | Added/updated on safety status change | Latest check-in | 2026-12-11T10:00:00Z |
 
@@ -155,7 +155,7 @@ Source: `lib/liveLocationStore.js`. Rooms are held in a Node.js Map, not a persi
 | expiresAt | number | Expiration time in Unix epoch milliseconds |
 | listeners | Set of callbacks | Internal subscribers, not serialized to public snapshots |
 
-The default requested duration is 30 minutes, clamped to 5–60 minutes. Expired rooms are purged when store operations invoke cleanup; stopping a room marks it inactive and clears listeners, rather than immediately deleting it. Public snapshots omit the host token and listeners. Only the latest coordinates are held in the room. A server restart loses room state. Anyone possessing a valid session identifier may access the public snapshot; it should be treated as sensitive.
+The default initial duration is 30 minutes, clamped to 5–60 minutes. The host can extend an active room by 30 minutes, with remaining expiry capped at 120 minutes from the extension time; the session ID remains unchanged. Expired rooms are purged when store operations invoke cleanup; stopping a room marks it inactive and clears listeners, rather than immediately deleting it. Public snapshots omit the host token and listeners. Only the latest coordinates are held in the room. A server restart loses room state. Anyone possessing a valid session identifier may access the public snapshot; it should be treated as sensitive.
 
 ## 12. Browser cache: trusted contacts
 
@@ -197,7 +197,7 @@ The read path filters entries whose coordinates are not finite numbers. This is 
 
 | localStorage key | Stored type | Purpose |
 |---|---|---|
-| hershield_region_id | string | Selected region; default eu-de |
+| hershield_region_id | string | Selected region; automatically suggested from timezone/locale until explicitly selected |
 | hershield_ui_lang | string | UI language |
 | hershield_theme | string | UI theme |
 | hershield_tracker_focus_mode | string | Selected tracker mode |
@@ -257,6 +257,8 @@ Path: `users/{uid}/checklists/{checklistId}`. Source: `frontend/src/components/a
 | items[].text | string | Actionable item text | Pack a charger |
 | items[].done | boolean | Completion tick | false |
 | items[].section | string | Optional group label represented as an empty string when absent | Preparation |
+| source | string (optional) | Originating guide or assistant source identifier; res- and health- prefixes support grouping | res-demo |
+| origin | string (optional) | Checklist category (safety, health, assistant); inferred from source for legacy records | safety |
 | createdAt | number | Client Unix epoch milliseconds at creation | 1797379200000 |
 | updatedAt | number | Client Unix epoch milliseconds at last edit | 1797379200000 |
 
@@ -291,7 +293,7 @@ Active conversation messages share React state across the assistant page and wid
 | hershield_edu_completed | Array of completed module IDs | Browser-wide |
 | hershield_ai_tour | done flag | Browser-wide |
 
-The hybrid list service writes local data first and attempts a Firestore write when signed in and online. Reads merge records by ID, choosing the remote record on equal or greater updatedAt. Offline writes are not guaranteed to upload later; there is no durable outbox or deletion tombstone, and failed remote deletions can reappear. Guest lists are not automatically migrated on sign-in. Education quiz definitions are static JS data: module ID, question, options (string array), answer (zero-based correct option index) and explanation. The chosen option is transient UI state; completion IDs and furthest-step indices are saved, not an individual answer history.
+The hybrid list service writes local data first and attempts a Firestore write when signed in and online. Reads merge records by ID, choosing the remote record on equal or greater updatedAt. Nested undefined fields are removed before remote writes. On a subsequent signed-in online fetch, local-only or locally newer records are identified as pending uploads and retried. This is not a separate durable outbox or deletion tombstone; failed remote deletions can reappear and eventual synchronization is not guaranteed. Guest lists are not automatically migrated on sign-in. Education quiz definitions are static JS data: module ID, question, options (string array), answer (zero-based correct option index) and explanation. The chosen option is transient UI state; completion IDs and furthest-step indices are saved, not an individual answer history.
 
 ## 21. Additional data inputs and outputs
 
@@ -303,6 +305,35 @@ The hybrid list service writes local data first and attempts a Firestore write w
 | Quiz response | Compare selected option with configured answer | Feedback and browser completion |
 | Checklist changes or starred conversation | Serialize nested objects, local-first save | localStorage and optional Firestore |
 
-Saved checklist and chat text can contain highly sensitive personal information; use explicit saving, minimize retention and protect account access. Education progress is device-scoped, not account-scoped. The relational schema remains unchanged.
+Saved checklist and chat text can contain highly sensitive personal information; use explicit saving, minimize retention and protect account access. Education progress is device-scoped, not account-scoped. The two relational tables and their columns remain unchanged; the focus-mode CHECK and additional composite index are updated.
 
 Additional sources: `frontend/src/context/ChatContext.jsx`, `frontend/src/services/userListStore.js`, `frontend/src/utils/chatUtils.js`, `frontend/src/utils/checklistExport.js`, `frontend/src/hooks/useEducationProgress.js`, `frontend/src/data/educationQuizzes.js`, `frontend/src/utils/educationUtils.js`, `frontend/src/utils/phoneUtils.js`, `lib/aiChatUtils.js`.
+
+## 22. Release extension — 17 December 2026
+
+### 22.1 Tracker modes and indexing
+
+The same `pcos_logs.focus_mode` column now permits **Cycle**, **PCOS**, **Perimenopause**, **Postpartum** or NULL. The updated SQL check is `pcos_logs_focus_mode_v2_check`. The API normalizes legacy input "Cycle & PCOS" to "Cycle"; project logs report the same migration of existing Cloud SQL rows, which requires deployed-database verification. The GET endpoint accepts an optional `focusMode` query, applying it with owner and date filters for supported values; invalid values are ignored. Neither composite index is unique. The focus mode selects a tracking context, not a medical diagnosis; no separate endometriosis mode is introduced.
+
+### 22.2 Additional browser storage
+
+| Storage and key | Field/type | Meaning and lifecycle |
+|---|---|---|
+| localStorage: `hershield_checkin` | `endsAt`: epoch milliseconds; `missed`, `warned`: boolean | Safety check-in deadline and status; device-scoped, not UID-keyed; cleared on acknowledgement |
+| sessionStorage: `hershield_sos_live` | `sessionId`, `hostToken`, `url`: strings; `endsAt`: epoch milliseconds | Active SOS share continuity within a browser tab; host token is sensitive |
+| localStorage: `hershield_region_chosen` | string "1" | User explicitly selected a region |
+| localStorage: `hershield_fakecall_tried` | string "1" | Local fake-call guidance state |
+
+The timer is distinct from Firestore profile `lastCheckIn` and `safetyStatus`. A signed-in, running browser checks it periodically and may show a one-minute warning (notifications require permission) and overdue SOS prompt. It does not automatically send an SOS or call anyone. Live GPS continuity relies on an open eligible browser, geolocation permission and network connectivity. Neither browser storage mechanism is an encrypted server-side vault; Quick Exit is not a general storage wipe.
+
+### 22.3 External API inputs and outputs
+
+| Data | Input / format | Output / processing |
+|---|---|---|
+| Reverse geocode | Latitude and longitude numbers; language | Short street/city label; cached by rounded coordinates and language |
+| Approximate location | Requester IP as observed by backend | Approximate city/coordinates from IP providers; not a precise GPS fix |
+| Live extension | Session identifier and secret host token | New expiry and SSE snapshot, same public tracking link |
+| List sync | Local and remote IDs, numeric `updatedAt`, nested list fields | Merged list and retried local-newer records; explicit sync status |
+| Region/language | Device timezone/locale or explicit selection | Seven region presets and nine UI languages (including Punjabi `pa`, LTR, `pa-IN` speech) |
+
+Sources: `src/db/schema.ts`, `src/db/pcosLogs.ts`, `lib/pcosValidation.js`, `lib/liveLocationStore.js`, `lib/nearbyPlacesUtils.js`, `server.js`, `checkInStore.js`, `sosLiveStore.js`, `CheckInWatcher.jsx`, `SosLiveKeeper.jsx`, `userListStore.js`, `checklistOriginUtil.js`. The included 49-test suite passed in a local Node 24 run; live schema migration and provider behavior were not independently tested.

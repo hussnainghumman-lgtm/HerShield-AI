@@ -6,8 +6,8 @@
 **Version:** 1.2  
 **Evaluated Components:**  
 1. **Runtime AI Feature:** Unified Gemini Safety & Wellness Assistant (`/api/ai/chat`, `/api/ai/chat/stream`, floating `ChatWidget` & `/assistant`)  
-2. **AI-Assisted Development Workflow:** Iterative prompt-driven engineering (`Phase 1` → `Phase 2 Final` · `16 December 2026`)  
-**Date Updated:** 16 December 2026
+2. **AI-Assisted Development Workflow:** Iterative prompt-driven engineering (`Phase 1` → `Phase 2 Final` · `17 December 2026`)  
+**Date Updated:** 17 December 2026
 
 ---
 
@@ -22,7 +22,7 @@ Each numbered entry in `Specifications.md` is evaluated against `Development_Log
 
 Assessment categories: **Reported implemented** means the documented output matches the objective; **Supported by phase records** means phase-level evidence exists but the original prompt is reconstructed; **Partially evidenced** means related work exists but the individual response is unavailable; **Not assessable** means the response or outcome is not sufficiently recorded. These are evidence classifications, not independently measured grades.
 
-Exact AI prompt execution duration is not recorded for the 41 numbered entries. Build, lint, test and runtime response timings are distinct metrics and must not be substituted for prompt duration. The current 37-test suite was run successfully on Node 24; this does not establish historical first-pass prompt success.
+Exact AI prompt execution duration is not recorded for the 48 numbered entries. Build, lint, test and runtime response timings are distinct metrics and must not be substituted for prompt duration. The current 37-test suite was run successfully on Node 24; this does not establish historical first-pass prompt success.
 
 ### B. Phase 1 — Foundation
 
@@ -609,11 +609,111 @@ Exact AI prompt execution duration is not recorded for the 41 numbered entries. 
 | Final assessment | Reported implemented |
 | AI prompt execution duration | Not recorded |
 
+### D.3 Phase 2 Reliability, Localization and Release — 17 December
+
+#### Entry 42 — Punjabi localization and build chunking
+
+**Recorded entry:** *"can you add this gurmukhi script punjabi as 9th language"* *(Added full Gurmukhi Punjabi `pa` (`ਪੰਜਾਬੀ`, LTR, `pa-IN` speech locale, Gemini language prompt directive, urgent danger & checklist keyword detection, full UI translation parity `603/603`, all safety/education/health guides & `guideExtras`/`healthExtras`, 8 translated quizzes, plus Rollup `manualChunks` + Workbox 4 MiB precache build fix.)*
+
+| Evaluation criterion | Assessment |
+|---|---|
+| Objective | Add Gurmukhi Punjabi as the ninth language. |
+| Documented output | Punjabi UI, speech locale, quiz/guide translations, and Workbox 4 MiB precache limit with manual chunks. |
+| Strengths | Concrete language requirement; translation parity and shared localization mechanisms. |
+| Areas for improvement / recommended correction | Check native-speaker translation quality, browser layout and actual speech recognition; build timing is not prompt timing. |
+| Verification evidence | Source localization and configuration; included language/quiz tests. |
+| Final assessment | Implementation evidenced; full acceptance requires the stated checks |
+| AI prompt execution duration | Not recorded |
+
+#### Entry 43 — Separate Cycle and PCOS modes
+
+**Recorded entry:** *"can you separate cycles and pcos and and update the database as well? what do you suggest?"* → *"option 1"* *(Separated `Cycle` and `PCOS` into dedicated focus modes across `pcos_logs` PostgreSQL schema (`pcos_logs_focus_mode_v2_check`, composite index `pcos_logs_user_mode_date_idx`), migrated live Cloud SQL rows from `'Cycle & PCOS'` → `'Cycle'`, updated `pcosValidation.js` + `GET /api/pcos-logs?focusMode=...`, tailored `LogForm.jsx` field ordering per mode, added Mode filter pills in `TrendsPanel.jsx` / `PcosTrackerPage.jsx`, and verified `46/46` passing tests.)*
+
+| Evaluation criterion | Assessment |
+|---|---|
+| Objective | Separate the combined mode and update the database. |
+| Documented output | Four mode values, v2 CHECK, composite mode/date index, legacy input mapping, separate form/filter UI. |
+| Strengths | Links UI, API and SQL domain changes without duplicating relational tables. |
+| Areas for improvement / recommended correction | Verify production migration, owner/mode filtering, old records and query plans; no independent deployed DB check. |
+| Verification evidence | Schema, API and validation source; 46-test upstream milestone. |
+| Final assessment | Implementation evidenced; full acceptance requires the stated checks |
+| AI prompt execution duration | Not recorded |
+
+#### Entry 44 — Professional diagrams and GitHub documentation
+
+**Recorded entry:** *"can you also makes changes for github as well if there is any changes in diagrams as well and make the diagrams more proffesionally"* *(Redesigned `HerShield_AI_Phase2_Polyglot_ERD.svg` and `HerShield_AI_Phase2_Architecture.svg` to publication quality, fixed DFD/C4 connector routing, regenerated all 6 high-res `2160px` PNGs + `.drawio` + Mermaid suite, and synchronized all GitHub docs at `46/46` tests.)*
+
+| Evaluation criterion | Assessment |
+|---|---|
+| Objective | Improve diagram presentation and update repository documentation. |
+| Documented output | Revised Phase 2 SVG, Mermaid, Draw.io and six high-resolution PNGs, updated docs. |
+| Strengths | Explicit deliverables and documentation synchronization. |
+| Areas for improvement / recommended correction | Check diagram labels/connectors and consistency with source, test links; file presence alone does not establish visual accuracy. |
+| Verification evidence | Specifications #44 and diagram files; 46/46 reported. |
+| Final assessment | Implementation evidenced; full acceptance requires the stated checks |
+| AI prompt execution duration | Not recorded |
+
+#### Entry 45 — Integration: safety timer, persistent SOS and list sync
+
+**Recorded entry:** **Safety Timer, Live SOS Continuity & Sync Hardening (16–17 Dec):** Added `CheckInWatcher.jsx` + `checkInStore.js` (safety check-in timer with 1-minute notification & auto-SOS), `SosLiveKeeper.jsx` + `sosLiveStore.js` (tab-persistent GPS live sharing across pages + `POST /api/live-share/:sessionId/extend` up to 2 hours), `FirstVisitTour.jsx` (`?tour=1`), grouped `ChecklistSidebar.jsx`, `GET /api/reverse-geocode` (`formatShortAddress`), and hardened `userListStore.js` + `ChatContext.jsx` (`sanitizeFirestoreValue`, `pendingUploads` upward Firestore sync & explicit error surfacing for `starredChats` / `checklists`), expanding `tests/app.test.js` to **49 / 49 passing**.
+
+| Evaluation criterion | Assessment |
+|---|---|
+| Objective | Document teammate integration, not an isolated AI prompt. |
+| Documented output | CheckInWatcher, SosLiveKeeper, extension route, list sanitation/retry, checklist grouping, reverse geocoding. |
+| Strengths | Expanded feature and regression coverage. |
+| Areas for improvement / recommended correction | Timer is not automatic dispatch; GPS needs active browser; public creation endpoint, shared-device timer and no deletion tombstone need tests. |
+| Verification evidence | Implementation and included tests; 49/49 local run. |
+| Final assessment | Integration evidenced; prompt-level assessment not applicable |
+| AI prompt execution duration | Not applicable — integration entry |
+
+#### Entry 46 — GPS fallback and manual search
+
+**Recorded entry:** *"Could not detect your device GPS right now. You can search your city, street, or postcode below to find nearby help. can you fix this"* *(Added `GET /api/approx-location` + `lookupApproxLocationByIp()` in `lib/nearbyPlacesUtils.js` and `server.js` using `ipwho.is` + `get.geojs.io`, improved geolocation cached-fix timeouts in `NearbyHelpExplorer.jsx` & `SOSButton.jsx`, auto-opened the manual city/postcode search bar on GPS failure, and added an `"Open in New Tab"` button when preview iframes block GPS.)*
+
+| Evaluation criterion | Assessment |
+|---|---|
+| Objective | Improve experience when device GPS cannot be detected. |
+| Documented output | Approximate IP fallback, manual location search, cached position and preview new-tab option. |
+| Strengths | Graceful degradation instead of blocking the user. |
+| Areas for improvement / recommended correction | IP is approximate; test denied permissions, provider outage, proxy behavior and manual correction; no live provider call in this review. |
+| Verification evidence | server.js, nearbyPlacesUtils.js, NearbyHelpExplorer.jsx, SOSButton.jsx. |
+| Final assessment | Implementation evidenced; full acceptance requires the stated checks |
+| AI prompt execution duration | Not recorded |
+
+#### Entry 47 — Consistent route wording
+
+**Recorded entry:** *"can you replace the word evening to route?"* *(Updated `"A safer route, in 4 steps"` across `FlowBands.jsx` and all 9 languages in `translations.js`.)*
+
+| Evaluation criterion | Assessment |
+|---|---|
+| Objective | Replace evening with route. |
+| Documented output | FlowBands and translations use safer-route wording. |
+| Strengths | Focused change with low scope. |
+| Areas for improvement / recommended correction | Review semantic equivalence and wrapping in all nine locales; only repository evidence, not visual E2E testing. |
+| Verification evidence | FlowBands.jsx and translations.js. |
+| Final assessment | Implementation evidenced; full acceptance requires the stated checks |
+| AI prompt execution duration | Not recorded |
+
+#### Entry 48 — Final GitHub and SOS naming synchronization
+
+**Recorded entry:** *"can you check is there is need to update in github after new changes. like is there any update in md files, readme file or any diagram and standardize SOS naming everywhere?"* *(Standardized all labels strictly to `"SOS"`, updated all 7 root Markdown files + Phase 2 SVG, Draw.io, Mermaid, and 6 × `2160px` PNG diagrams to **17 December 2026** and **49/49 tests**.)*
+
+| Evaluation criterion | Assessment |
+|---|---|
+| Objective | Update documentation/diagrams and standardize SOS terminology. |
+| Documented output | Root docs and Phase 2 diagram suite updated to 17 December and SOS naming. |
+| Strengths | Clear synchronization objective, consistent current terminology. |
+| Areas for improvement / recommended correction | Verify every connector, relative link and exported image; distinguish source review from deployed test. |
+| Verification evidence | Specifications #48, repository documentation; 49/49 included tests passed independently. |
+| Final assessment | Implementation evidenced; full acceptance requires the stated checks |
+| AI prompt execution duration | Not recorded |
+
 ### E. Overall development evaluation
 
 The records show iterative development from a foundation to relational storage, location sharing, accessibility, usability fixes and documentation. The strongest prompts specify concrete changes and target files or existing features (4, 6, 18, 20). Context-dependent prompts (10, 13, 17) are harder to reproduce independently. Advisory prompts should be assessed against their actual replies, not later code alone.
 
-The 11 December milestone reported 23/23 tests, the 14 December milestone 24/24, and the 16 December milestone 37/37, clean lint and successful build. A local Node 24 run of the 16 December suite also passed 37/37; lint, build and deployment are reported milestones rather than newly executed checks. These are aggregate reported outcomes, not a prompt success rate. No numerical prompt adherence score or first-pass success rate can be calculated reliably from the available history.
+The 11 December milestone reported 23/23 tests, the 14 December milestone 24/24, and the 16 December milestone 37/37, clean lint and successful build. A local Node 24 run of the 16 December suite also passed 37/37; lint, build and deployment are reported milestones rather than newly executed checks. The 17 December sources report 46/46 then 49/49 tests. A separate local Node v24.24.0 run of the current suite passed 49/49 (0 failed, 0 skipped; runner duration 0.184 s). Lint, Vite build, CI and Cloud SQL migration remain upstream reports. These are aggregate outcomes, not a prompt success rate. No numerical prompt adherence score or first-pass success rate can be calculated reliably from the available history.
 
 ### F. Monitoring framework for future development prompts
 
@@ -647,8 +747,11 @@ The original runtime evaluation below records reported latency improvements, whi
 | 28–33 branding and UI | Check consistent assets, contrast and page layouts | Measure tokens across initial generation and visual corrections |
 | 34 assistant brevity | Short routine replies with emergency guidance retained | Compare input/output token usage on the same fixtures |
 | 35, 38 SOS | Verify selected features, guest UI and API access boundaries | Measure corrections and tests, not only initial prompt length |
-| 39, 41 diagrams and docs | Confirm source/PNG alignment and local links | Limit edits to changed artefacts |
-| 40 integration | Review teammate changes, test regressions and data boundaries | No prompt token efficiency score without the original AI records |
+| 39, 41, 44, 48 diagrams and docs | Confirm source/PNG alignment and local links | Limit edits to changed artefacts |
+| 40, 45 integration | Review teammate changes, test regressions and data boundaries | No prompt token efficiency score without the original AI records |
+| 42, 47 localization | Verify translated UI, speech and quiz keys | Compare targeted localization changes against a full rewrite |
+| 43 tracker split | Validate migration, constraint, mode filters and owner isolation | Measure complete generation and correction cycle |
+| 46 GPS resilience | Test denied GPS, provider failures and manual search | Record correction turns and benchmark equivalent tasks |
 
 The new runtime instruction includes region guidance, checklist syntax and follow-up suggestions. Those additions may increase tokens while improving structure; compare them using matched fixtures and quality gates. The 30-turn request history cap and 4,000-character message cap are not hard model-token budgets. The saved-chat limit (60 turns, 6,000 characters per message) is a storage cap, not the model context cap. No actual usage ledger or billing figures are established by the current source. Quick Exit resets active conversation state, not stored explicit saves. Region whitelisting limits one injection route, not all prompt injection.
 
@@ -660,8 +763,8 @@ The new runtime instruction includes region guidance, checklist syntax and follo
 ## 1. Measurement Methodology & Transparency Note
 
 To keep metrics strictly factual:
-- **Exact Automated Tooling Timings (Measured in Workspace):** Every compilation, linting, test suite run, and server restart execution time below comes directly from observed command logs (`npm test`, `npm run lint`, Vite build).
-- **Interactive Chat-Turn Wall-Clock Timing:** End-to-end human session timers across earlier truncated turns were not persisted in a telemetry log; therefore, **prompt execution duration** is documented using observed build/verification execution benchmarks alongside verified complexity classes per prompt tier (rather than fabricated timestamps).
+- **Upstream-reported Automated Tooling Timings:** The original project reports compilation, linting, test-suite and server restart timings from observed command logs (`npm test`, `npm run lint`, Vite build).
+- **Interactive Chat-Turn Wall-Clock Timing:** End-to-end human session timers across earlier truncated turns were not persisted in a telemetry log; therefore, **prompt execution duration** remains unrecorded; build/verification benchmarks and complexity classes are presented separately, not as substitutes for measured AI execution times.
 - **Runtime Gemini API Latency Controls:** Documented directly from `server.js` retry, failover, timeout, and streaming implementation.
 
 ---
@@ -670,7 +773,7 @@ To keep metrics strictly factual:
 
 ### 2.1 Architecture & Latency Characteristics
 - **Primary & Failover Chain:** `gemini-3.5-flash-lite` (low-latency default) → `gemini-4-hydrogen` (`ThinkingLevel.LOW`), triggered automatically on HTTP `429`, `503`, or `404` (`server.js`), reusing a cached `GoogleGenAI` client instance.
-- **Measured Stream Latency Improvement:** Prioritizing `gemini-3.5-flash-lite`, applying `ThinkingLevel.LOW` on `gemini-4-hydrogen`, reusing the client, and requesting concise formatting reduced `/api/ai/chat/stream` Time-to-First-Token from **~4.62s** to **~1.84s** and total response time from **~17.48s** to **~4.23s** (>4× faster).
+- **Upstream-reported Stream Latency Improvement:** Prioritizing `gemini-3.5-flash-lite`, applying `ThinkingLevel.LOW` on `gemini-4-hydrogen`, reusing the client, and requesting concise formatting reduced `/api/ai/chat/stream` Time-to-First-Token from **~4.62s** to **~1.84s** and total response time from **~17.48s** to **~4.23s** (>4× faster).
 - **Retry & Timeout Strategy:** Exponential backoff (`400ms * 2^attempt`, `maxRetries = 1`) on transient `429` / `503` responses.
 - **Streaming Delivery (`POST /api/ai/chat/stream`):** Uses `@google/genai` `sendMessageStream()` over Server-Sent Events (`text/event-stream`), returning incremental `data: {"delta": "..."}` chunks immediately across both `/assistant` and the persistent floating `"Ask AI"` `ChatWidget` (`ChatContext`), hiding any partial `<<FOLLOWUPS>>` marker until stream completion (`splitReplyAndFollowUps`).
 - **Context Guard (`sanitizeHistory`):** Caps history to the last `30` turns (`8,000` chars/turn), strips invalid roles, merges consecutive identical roles, and enforces a leading `user` turn so Gemini multi-turn calls do not error on malformed payloads.
@@ -678,14 +781,14 @@ To keep metrics strictly factual:
 
 ### 2.2 Runtime Strengths
 1. **Consistent & Non-Intrusive Safety Boundaries:** `UNIFIED_ASSISTANT_INSTRUCTION` and all 4 topic presets enforce non-diagnostic framing on health topics while keeping greetings/routine turns concise without repetitive `*Reminder:*` footers.
-2. **Whitelisted Regional Grounding & Multilingual Urgency Handoff:** `buildRegionInstruction()` injects verified emergency numbers strictly for the 5 whitelisted region IDs (`eu-de`, `uk`, `us-ca`, `pk`, `intl`) to prevent prompt injection via spoofed regions, while `detectUrgentMessage()` scans across all 8 UI languages to render an inline urgent Call + **`Open SOS`** alert card (`requestOpenSos()`).
-3. **Structured Actionable Output (`- [ ]` Checklists & `<<FOLLOWUPS>>`):** `buildAssistantSystemInstruction` guides Gemini to emit tickable safety/visit checklists rendered interactively by `ChatMarkdown.jsx`, saveable directly to Dashboard (`users/{uid}/checklists` + `.txt`/Print export), alongside 2–3 `"Ask next"` follow-up chips and starrable conversations (`users/{uid}/starredChats`).
-4. **8-Language Localized Responses & Privacy Wipe:** `buildLocalizedSystemInstruction` injects explicit language directives (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`) paired with Web Speech dictation, and Quick Exit (`/focus-notes`) immediately resets `ChatContext` memory.
+2. **Whitelisted Regional Grounding & Multilingual Urgency Handoff:** `buildRegionInstruction()` injects verified emergency numbers strictly for the 7 whitelisted region IDs (`eu-de`, `eu`, `uk`, `us-ca`, `in`, `pk`, `intl`) to prevent prompt injection via spoofed regions, while `detectUrgentMessage()` scans across all 9 UI languages to render an inline urgent Call + **`Open SOS`** alert card (`requestOpenSos()`).
+3. **Structured Actionable Output (`- [ ]` Checklists & `<<FOLLOWUPS>>`):** `buildAssistantSystemInstruction` guides Gemini to emit tickable safety/visit checklists rendered interactively by `ChatMarkdown.jsx`, saveable directly to Dashboard / `ChecklistSidebar` (`users/{uid}/checklists` + `.txt`/Print export), alongside 2–3 `"Ask next"` follow-up chips and Firestore-sanitized starrable conversations (`users/{uid}/starredChats` + `pendingUploads` offline retry).
+4. **9-Language Localized Responses & Privacy Wipe:** `buildLocalizedSystemInstruction` injects explicit language directives (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`, `pa`) paired with Web Speech dictation, and Quick Exit (`/focus-notes`) immediately resets `ChatContext` memory.
 
 ### 2.3 Runtime Areas of Improvement
 1. **Live Local Service Tool-Use:** Adding optional Gemini function calling against `/api/nearby-places` could surface nearby shelters or hospitals inline in the chat (complementing the current whitelisted regional hotline grounding).
 2. **Per-IP vs. Per-Account Quota:** Shared campus or mobile NAT networks share the IP-based `20 req/min` bucket; adding authenticated UID-keyed buckets for signed-in users would reduce noisy-neighbor throttling.
-3. **Symptom Tracker Deep-Link Export:** Saved checklists (`users/{uid}/checklists`) now convert AI plans into persistent Dashboard items and `.txt`/Print checklists; a direct *"Add Question to Next Doctor Visit"* link into `/health/pcos-tracker` would unify clinical prep even further.
+3. **Symptom Tracker Deep-Link Export:** Saved checklists (`users/{uid}/checklists`) now convert AI plans into persistent Dashboard & sidebar items and `.txt`/Print checklists; a direct *"Add Question to Next Doctor Visit"* link into `/health/pcos-tracker` would unify clinical prep even further.
 
 ---
 
@@ -695,20 +798,27 @@ To keep metrics strictly factual:
 
 | Prompt Scope / Tier | Example Prompts | Observed Verification Time (Build / Lint / Test) | Complexity & Turn Pattern |
 |---|---|---|---|
-| **Tier A — Targeted UI / Config Fix** | *"the sign out is going little bit outside cant see it properly"*; *"remove compulsory word from readme"* | Lint `~2s` · Tests `0.34s–0.44s` · Vite Build `~13s–15s` | **1 tool turn** (`view_file` → `replace_file_content` → `compile_applet` + `lint_applet` + `npm test`) |
+| **Tier A — Targeted UI / Config Fix** | *"the sign out is going little bit outside cant see it properly"*; *"can you replace the word evening to route?"* | Lint `~2s` · Tests `0.34s–0.44s` · Vite Build `~13s–15s` | **1 tool turn** (`view_file` → `replace_file_content` → `compile_applet` + `lint_applet` + `npm test`) |
 | **Tier B — Focused Feature Addition** | *"adding Menstrual Flow and Focus Mode directly into your existing tracker"*; *"highlight 112/110"* | Lint `~2s` · Tests `~0.42s` · Vite Build `~14s` · Server restart + HTTP smoke `<3s` | **2–4 tool turns** spanning schema (`schema.ts`), validation (`pcosValidation.js`), UI, translations, and tests |
-| **Tier C — Multi-Feature Bundle** | *"implement 2 3 4 and 5"* (inline edit + CSV export, offline contacts & saved places, Maps fallback, Dark Mode + compact header); SOS 2.0 + Call Contact + Fake Call + Global Launcher | Full compile + ESLint + `24/24` tests + server restart + curl checks (`~18s–20s` total verification) | **Multi-turn iterative pipeline** across backend routes, utilities, 8-language i18n keys, CSS dark tokens, and unit tests |
-| **Tier D — Cross-Artefact Docs & Diagrams** | *"update everything needs to be update in github"*; *"replace the old png with new png"* | Chromium PNG render `<8s` · `npm test` `~0.4s` · Lint + Build `~15s` | **Batch sync + visual PNG QA** reading source files, rendering 2160px PNGs via headless Chromium, and inspecting each output image |
-| **Tier E — Feature Merge & Security Gates** | Registered-only SOS gate; Persistent `ChatWidget` + Checklists + Starred Chats + `/education/:id` quizzes | `37/37` tests `~0.4s` · ESLint `~2s` · Vite Build `~14s` | **Cross-branch integration** across `ChatContext`, `userListStore`, `GlobalSosLauncher`, `EducationLessonPage` & i18n |
+| **Tier C — Multi-Feature Bundle** | *"implement 2 3 4 and 5"* (inline edit + CSV export, offline contacts & saved places, Maps fallback, Dark Mode + compact header); SOS + Call Contact + Fake Call + Global Launcher | Full compile + ESLint + `24/24` tests + server restart + curl checks (`~18s–20s` total verification) | **Multi-turn iterative pipeline** across backend routes, utilities, i18n keys, CSS dark tokens, and unit tests |
+| **Tier D — Cross-Artefact Docs & Diagrams** | *"update everything needs to be update in github"*; *"make the diagrams more proffesionally"*; *"standardize SOS naming everywhere"* | SVG → PNG render `<5s` · `npm test` `~0.4s` · Lint + Build `~15s` | **Batch sync + visual PNG QA** updating SVGs/Draw.io/Mermaid, rendering 6 × `2160px` PNGs, and inspecting each output image |
+| **Tier E — Feature Merge, Cycle/PCOS Split & 9-Lang `pa`** | Registered-only SOS gate; Floating `ChatWidget` + Quizzes; `Cycle` vs `PCOS` SQL split + Workbox chunking | `46/46` tests `~0.4s` · ESLint `~2s` · Vite Build `~14s` | **Cross-branch & schema integration** across Cloud SQL (`UpdateSchema`), `ChatContext`, `userListStore`, `vite.config.js` & 9-lang i18n |
+| **Tier F — Live SOS Persistence, Check-In Timer & GPS Fallback** | `SosLiveKeeper` + `/extend`; `CheckInWatcher`; `starredChats` sync fix; `/reverse-geocode` & `/approx-location`; `FirstVisitTour` & `ChecklistSidebar` | `49/49` tests `~0.4s` · ESLint `~2s` · Vite Build `~15s` | **End-to-end reliability sprint** spanning global watchers, Express geocode/IP routes, Firestore nested sanitization, and UI tour/sidebar workflows |
 
 ### 3.2 Key Strengths of the AI Development Process
-1. **Grounded Full-Stack Synchronization:** Schema changes in Drizzle (`src/db/schema.ts`), server validation (`lib/pcosValidation.js`), shared AI parsers (`lib/aiChatUtils.js`), frontend stores (`userListStore.js`), 8-language dictionaries (`translations.js`, `quizTranslations.js`), and unit tests (`tests/app.test.js`) stayed aligned without drift.
-2. **Test-Driven Regression Safety:** Automated tests grew alongside features from **24/24** to **37/37 passing checks**, catching edge cases such as CSV formula injection, `0` vs `null` clinical severity separation, prompt injection via fake `region` IDs, mid-stream `<<FOLLOWUPS>>` slicing, XSS-safe checklist print HTML, and 8-language education quiz translations.
+1. **Grounded Full-Stack Synchronization:** Schema changes in Drizzle (`src/db/schema.ts`), server validation (`lib/pcosValidation.js`), shared AI parsers (`lib/aiChatUtils.js`), frontend stores (`userListStore.js`, `checkInStore.js`, `sosLiveStore.js`), 9-language dictionaries (`translations.js`, `quizTranslations.js`), and unit tests (`tests/app.test.js`) stayed aligned without drift.
+2. **Test-Driven Regression Safety:** Automated tests grew alongside features from **24/24** → **37/37** → **46/46** → **49/49 passing checks**, catching edge cases such as CSV formula injection, `0` vs `null` clinical severity separation, prompt injection via fake `region` IDs, mid-stream `<<FOLLOWUPS>>` slicing, XSS-safe checklist print HTML, 9-language guide/health/quiz translations, separated `Cycle`/`PCOS` mode validation, short-address formatting, same-link `/extend`, and check-in timer state transitions.
 3. **Security Hygiene Maintained Throughout:** Zero API secrets or unsafe DOM sinks (`innerHTML`, `eval`) were introduced in client code—enforced continuously by Test #6 (`Security & Data-Leakage Guard`) and ESLint.
-4. **Solved Static PNG Diagram Pipeline:** Using the workspace's Playwright headless Chromium (`chrome-headless-shell` at `1.5×` scale factor) enabled high-resolution (`2160px`) vector-to-PNG regeneration across all 5 Phase 2 PNG diagrams alongside SVG/Draw.io/Mermaid updates, with visual verification eliminating label overlap and clipping.
+4. **Solved Static PNG Diagram Pipeline:** Regenerating all **6** `2160px`-wide Phase 2 PNG diagrams cleanly from custom SVG sources using `@resvg/resvg-js` (configured with `Noto Sans` + `Noto Sans Gurmukhi` for crisp multilingual glyphs, without altering repo dependencies) alongside Playwright Chromium workflows, verified visually via `view_file` to eliminate clipping or label overlap.
 
 ### 3.3 Areas of Improvement & Recommended Next Steps
 1. **Automated Browser E2E Verification:** Unit tests verify pure helpers and security rules (`~0.4s`), and `curl` checks verify HTTP routes, but adding Playwright UI specs in CI would catch CSS layout overflows and responsive drawer interactions automatically before merge.
 2. **Automated PNG Rendering in CI:** Integrating the SVG → Chromium PNG export script into GitHub Actions would keep static `.png` diagram exports synchronized automatically whenever `.svg` sources change.
 3. **Structured Prompt Timing Telemetry:** Adding lightweight Git commit timestamps or CI timing logs per milestone enables exact wall-clock cycle-time tracking across future sprints.
 4. **OSM Community Coverage Limits:** OpenStreetMap tagging for women-only stays varies widely by region; keeping both curated tag matching and the Google Maps external fallback remains essential until a verified regional directory API is integrated.
+
+## 4. Current-release verification and prompt efficiency
+
+The independently executed `npm test` on the supplied 17 December repository returned 49 passed, zero failed, zero skipped (Node v24.24.0; runner approximately 0.184 seconds). The original project benchmark tiers above are retained as reported. Neither unit-test duration nor the Vite compilation duration measures an AI development prompt's end-to-end execution. No per-prompt runtime, token usage, billing figure or numerical adherence rate is invented. Recorded entries #40 and #45 describe integration work, not verbatim AI prompts.
+
+For future prompts, record source inputs and intended outputs, exact model, wall-clock timings, token counts, correction turns, acceptance test evidence and final approval. Evaluate localization quality, mode migration, privacy, GPS permission denial, synchronization conflicts and the safety timer in testable scenarios. A correct-looking feature still requires functional acceptance; an in-app AI safety response is not a substitute for emergency services or medical advice.

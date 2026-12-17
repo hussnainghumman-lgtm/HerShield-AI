@@ -2,7 +2,7 @@
 
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Database Architecture:** Four-Tier Polyglot Persistence (Cloud Firestore + Cloud SQL PostgreSQL + Ephemeral Server RAM + Browser Offline Cache)  
-**Date Updated:** 16 December 2026
+**Date Updated:** 17 December 2026
 
 ---
 
@@ -14,8 +14,8 @@ HerShield AI separates data domains by **consistency requirements**, **query pat
 |---|---|---|---|
 | **Tier 1 — Relational (3NF)** | Google Cloud SQL (PostgreSQL, `europe-west2`) via Drizzle ORM | `users`, `pcos_logs` (Women's Symptom Tracker) | Enforces strict numeric/enum `CHECK` bounds, preserves explicit `0` vs `NULL`, supports indexed date-range analytics & `ON DELETE CASCADE`. |
 | **Tier 2 — Document NoSQL** | Firebase Auth + Cloud Firestore (`hershield-ai-80fbc`) | `users/{uid}`, `contacts/{id}`, `checklists/{id}`, `starredChats/{id}` | Hierarchical per-user subcollections map naturally to Firebase UID ownership security rules, atomic `writeBatch` contact updates, and hybrid cloud/offline user lists (`userListStore`). |
-| **Tier 3 — Ephemeral RAM** | Node.js `Map` (`lib/liveLocationStore.js`) | `LIVE_LOCATION_ROOM` | Holds active 30-min SOS GPS coordinates in volatile memory only (`5–60m` TTL) so private travel trails never touch disk. |
-| **Tier 4 — Client Cache** | `localStorage` + Workbox PWA (`offlineSafetyStorage.js`, `userListStore.js`, `educationUtils.js`) | `cachedContacts`, `savedPlaces`, `checklists`, `starredChats`, `edu_completed`, `edu_steps`, UI prefs | Guarantees emergency contacts, bookmarked safe shelters, AI checklists, starred chats, and education badges work offline and for guests without extra latency. |
+| **Tier 3 — Ephemeral RAM** | Node.js `Map` (`lib/liveLocationStore.js`) | `LIVE_LOCATION_ROOM` | Holds active SOS GPS coordinates in volatile memory only (`30m` default TTL, extendable to at most `2h` remaining via `/extend`) so private travel trails never touch disk. |
+| **Tier 4 — Client Cache** | `localStorage` + `sessionStorage` + Workbox PWA (`offlineSafetyStorage.js`, `userListStore.js`, `checkInStore.js`, `sosLiveStore.js`, `educationUtils.js`) | `cachedContacts`, `savedPlaces`, `checklists`, `starredChats`, `hershield_checkin`, `hershield_sos_live`, `edu_completed`, `edu_steps`, UI prefs | Guarantees emergency contacts, bookmarked safe shelters, AI checklists/starred chats (`pendingUploads` sync), check-in timers, active tab SOS links, and education badges remain reliable offline. |
 
 ---
 
@@ -84,7 +84,7 @@ erDiagram
         real sleep_hours "CHECK 0..24, nullable"
         text mood "nullable"
         text menstrual_flow "CHECK None|Spotting|Light|Medium|Heavy, nullable"
-        text focus_mode "CHECK Cycle & PCOS|Perimenopause|Postpartum, nullable"
+        text focus_mode "CHECK Cycle|PCOS|Perimenopause|Postpartum, nullable"
         timestamp created_at
     }
 
@@ -95,15 +95,17 @@ erDiagram
         number lng
         string label
         boolean active
-        number expiresAt "5-60m Auto TTL purge"
+        number expiresAt "30m TTL, extendable <=2h via /extend"
     }
 
     BROWSER_OFFLINE_CACHE {
         string key PK "localStorage key"
         json cachedContacts "hershield_cached_contacts_{uid}"
         json savedPlaces "hershield_saved_places_{scope}"
-        json checklists "hershield_checklists_{uid|guest}"
-        json starredChats "hershield_starredChats_{uid|guest}"
+        json checklists "hershield_checklists_{uid|guest} (+pending)"
+        json starredChats "hershield_starredChats_{uid|guest} (+pending)"
+        json checkInTimer "hershield_checkin_{uid|guest}"
+        json sosLiveTab "hershield_sos_live_{uid|guest}"
         json eduProgress "hershield_edu_completed & edu_steps"
         string theme "light | dark"
         string focusMode "Active tracker mode"
@@ -135,10 +137,10 @@ erDiagram
 | `sleep_hours` | `real` | `NULL` or `0 <= sleep_hours <= 24` | Sleep duration rounded to `0.1` hr |
 | `mood` | `text` | `NULL` or validated preset (`Steady`, `Calm`, `Tired`, `Anxious`, `Low`, `Irritable`, `Energized`) | Self-reported mood category |
 | `menstrual_flow` | `text` | `NULL` or `IN ('None', 'Spotting', 'Light', 'Medium', 'Heavy')` | Flow intensity for doctor reports |
-| `focus_mode` | `text` | `NULL` or `IN ('Cycle & PCOS', 'Perimenopause', 'Postpartum')` | Clinical stage context |
+| `focus_mode` | `text` | `NULL` or `IN ('Cycle', 'PCOS', 'Perimenopause', 'Postpartum')` | Clinical stage context |
 | `created_at` | `timestamp` | `DEFAULT now() NOT NULL` | Record creation timestamp |
 
-- **Composite Index:** `pcos_logs_user_date_idx` on `(user_id, log_date)` accelerates user-scoped date-range queries (`GET /api/pcos-logs?startDate=...&endDate=...`).
+- **Composite Indexes:** `pcos_logs_user_date_idx` on `(user_id, log_date)` and `pcos_logs_user_mode_date_idx` on `(user_id, focus_mode, log_date)` accelerate user-scoped date-range and mode-filtered queries (`GET /api/pcos-logs?startDate=...&endDate=...&focusMode=...`).
 
 ### 3.3 Normalization Proof (1NF → 2NF → 3NF)
 - **First Normal Form (1NF):** Every column holds atomic scalar values (no comma-separated arrays or nested JSON inside `pcos_logs`), and each row represents one dated symptom log uniquely identified by `id`.
@@ -151,8 +153,8 @@ erDiagram
 
 - **`users/{uid}`:** Stores `name`, `email`, `createdAt`, `lastCheckIn`, and optional/legacy `safetyStatus` *(Dashboard Check-In Status UI card removed on 15 Dec 2026)*.
 - **`users/{uid}/contacts/{contactId}`:** Stores `name`, `relationship`, `phoneNote` (also parsed by `extractDialablePhone` for one-tap `tel:` dialing and single/all-contact SOS SMS & WhatsApp alerts), `email`, `isPrimary`, `createdAt`.
-- **`users/{uid}/checklists/{checklistId}` (`checklistService.js`, `userListStore.js`):** Stores AI-generated actionable checklists (`title`, `items[{text, done, section}]`, `createdAt`, `updatedAt`). Authenticated users persist to Firestore with an offline `localStorage` mirror (`hershield_checklists_{uid}`), while guests stay device-local (`hershield_checklists_guest`).
-- **`users/{uid}/starredChats/{chatId}` (`starredChatService.js`, `userListStore.js`):** Stores starred AI conversations (`title`, `messages` trimmed via `toStoredMessages()` keeping ticks and follow-ups while dropping transient alert cards/empty text). Syncs across devices when logged in and stays local for guests.
+- **`users/{uid}/checklists/{checklistId}` (`checklistService.js`, `userListStore.js`):** Stores AI-generated actionable checklists (`id`, `title`, `items[{text, done, section}]`, numeric `createdAt`, `updatedAt`, `source`, `origin`). Authenticated users persist to Firestore (cleaned via `sanitizeFirestoreValue()` with `pendingUploads` automatic retry) alongside an offline `localStorage` mirror (`hershield_checklists_{uid}`), while guests stay device-local (`hershield_checklists_guest`).
+- **`users/{uid}/starredChats/{chatId}` (`starredChatService.js`, `userListStore.js`):** Stores starred AI conversations (`id`, `title`, `messages` trimmed via `toStoredMessages()` and recursively sanitized for Firestore Security Rules). Attempts synchronization across devices when logged in (retrying pending local entries on subsequent online fetch) and surfaces clear sync warnings if blocked.
 - **Transactional Integrity (`contactsService.js`):** Promoting or creating a primary contact runs inside a Firestore `writeBatch`, unsetting `isPrimary: false` on sibling contacts in the same commit.
 - **Seed Baseline (`scripts/seedFictionalUsers.js`):** Deterministic generator for `100` fictional users (`hershield-demo-user-001`..`100`) and `200` trusted contacts (`--dry-run`, batch `auth.importUsers`, `--cleanup`).
 
@@ -174,7 +176,7 @@ erDiagram
 **Module:** IT505 – Fundamentals of Database Technologies  
 **Document:** Database Design  
 **Version:** 1.2  
-**Last updated:** 16 December 2026
+**Last updated:** 17 December 2026
 
 HerShield uses polyglot persistence to match each data domain to its access patterns and integrity requirements. The relational schema comprises two tables and 16 columns. The document database supports hierarchical contact management, saved checklists and starred conversations, while volatile memory and browser storage serve short-lived and offline access requirements respectively.
 
@@ -278,11 +280,11 @@ Insert operations assign the resolved owner rather than using a WHERE clause. Th
 
 Firestore `writeBatch` groups primary-contact changes atomically. However, the contact list is read before the batch, so concurrent clients can race; the batch alone does not enforce a global uniqueness constraint. Zero primary contacts are also possible. Firestore authorization requires deployed ownership rules; client-side collection paths alone do not enforce security.
 
-Live rooms default to 30 minutes and clamp requested duration to 5–60 minutes. The store removes expired rooms during cleanup calls; this is not a persistent database TTL policy. A room is readable by possession of its session identifier and writes require the host token. The room store defaults to a maximum of 500 rooms. Browser localStorage is origin-scoped, not a secure per-account vault; UID-based keys are logical separation and do not provide encryption or access control.
+Live rooms default to 30 minutes and clamp initial duration to 5–60 minutes. Host-token-authorized extension adds 30 minutes, capped at 120 minutes remaining from the extension time; repeated extensions may prolong total session lifetime. The store removes expired rooms during cleanup calls; this is not a persistent database TTL policy. A room is readable by possession of its session identifier and writes require the host token. The room store defaults to a maximum of 500 rooms. Browser localStorage is origin-scoped, not a secure per-account vault; UID-based keys are logical separation and do not provide encryption or access control.
 
 ## 11. Indexing and Query Performance
 
-The primary keys and unique UID constraint support indexed identity lookups. The explicit composite index `pcos_logs_user_date_idx` on `(user_id, log_date)` matches the application's owner equality and date-range filters. Results are ordered by descending log date and ID. The index is not unique and does not guarantee that PostgreSQL will choose an index scan for every query.
+The primary keys and unique UID constraint support indexed identity lookups. The explicit composite index `pcos_logs_user_date_idx` on `(user_id, log_date)` matches the application's owner equality and date-range filters. Results are ordered by descending log date and ID. The second composite index `pcos_logs_user_mode_date_idx` on `(user_id, focus_mode, log_date)` supports mode-specific date filtering. Neither index is unique, and neither guarantees that PostgreSQL will choose an index scan for every query.
 
 The database connection uses a shared node-postgres pool with a maximum of 10 connections and a 15-second connection timeout. Drizzle ORM maps JavaScript/TypeScript operations to SQL and centralizes schema definitions. Actual query plans and latency depend on deployed data volume and database configuration.
 
@@ -379,8 +381,54 @@ flowchart TD
   L[Education progress] --> M[Browser-wide completion and steps]
 ```
 
-All three Firestore subcollections are logically one-to-many from a user path. Checklist and starred-chat documents embed arrays and numeric createdAt/updatedAt fields; implementation shares `createUserListStore`. Read merging uses record ID and client updatedAt, not a distributed transaction. Local writes happen first; online account writes use setDoc; deletion attempts use deleteDoc. Remote failure or clock skew can leave divergent copies; failed remote deletes can be returned by a later merge. No durable retry queue or tombstones are implemented. Guest lists remain device-local; education keys are not UID-scoped. The original security matrix describes intended Firestore rules; the repository contains no rules file to establish deployed access enforcement for the new subcollections.
+All three Firestore subcollections are logically one-to-many from a user path. Checklist and starred-chat documents embed arrays and numeric createdAt/updatedAt fields; implementation shares `createUserListStore`. Read merging uses record ID and client updatedAt, not a distributed transaction. Local writes happen first; online account writes use setDoc; deletion attempts use deleteDoc. Remote failure or clock skew can leave divergent copies; failed remote deletes can be returned by a later merge. The current implementation recursively removes undefined fields and retries local-only/newer records on a later online signed-in fetch; no separate durable retry queue or deletion tombstones are implemented. Guest lists remain device-local; education keys are not UID-scoped. The original security matrix describes intended Firestore rules; the repository contains no rules file to establish deployed access enforcement for the new subcollections.
 
-The dashboard check-in card was removed but AuthContext still defines the profile status fields. The SOS member restriction is a frontend soft gate; POST /api/live-share itself lacks requireAuth. Host-token authorization on updates is distinct from session-creation authentication. Quick Exit clears active chat memory; starred records and checklist caches remain. These distinctions belong to the database security and lifecycle design.
+The earlier profile-based dashboard check-in card was removed; the current dashboard uses a separate browser-local countdown timer. AuthContext still defines legacy profile status fields. The SOS member restriction is a frontend soft gate; POST /api/live-share itself lacks requireAuth. Host-token authorization on updates, extension and stopping is distinct from session-creation authentication. Quick Exit clears active chat memory; starred records, checklist caches, and other browser state may remain. These distinctions belong to the database security and lifecycle design.
 
 See [Data Dictionary](DATA_DICTIONARY.md) for all new field definitions. Recommended future verification: run emulator rules tests for the three subcollections, test guest/account switches, reconcile failed offline writes/deletes, verify Quick Exit boundaries and enforce member-only room creation on the server if required.
+
+## 16. Design changes and lifecycle — 17 December 2026
+
+### 16.1 Relational refinement
+
+The revised `pcos_logs_focus_mode_v2_check` permits Cycle, PCOS, Perimenopause, Postpartum or NULL. Its companion index `pcos_logs_user_mode_date_idx` supports the optional authenticated `GET /api/pcos-logs?focusMode=PCOS` filter. Existing owner/date queries still use the original index. Both tables, the foreign key and the 3NF relationships remain intact. Migration of old combined-mode rows is reported in the project logs; API normalization alone is not proof of deployed schema migration.
+
+Illustrative mode-specific query, using an owner ID derived from verified identity:
+
+```sql
+SELECT id, log_date, pain_level, menstrual_flow
+FROM pcos_logs
+WHERE user_id = $1 AND focus_mode = $2
+  AND log_date BETWEEN $3::date AND $4::date
+ORDER BY log_date DESC, id DESC;
+```
+
+### 16.2 Storage lifecycle and authorization
+
+| Component | State | Access / lifecycle |
+|---|---|---|
+| Symptom tracker | Cloud SQL | Firebase token, owner-scoped CRUD, four modes |
+| Checklists and starred chats | Firestore + UID/guest-keyed localStorage | Local-first merge, sanitized nested data, retry pending records; rules deployment and conflict/deletion behavior need verification |
+| Safety check-in timer | `hershield_checkin` localStorage | Device-wide countdown, signed-in watcher; no server scheduler or automatic dispatch |
+| SOS live continuity | `hershield_sos_live` sessionStorage | In-tab session ID, sensitive host token, URL, expiry; watches GPS while the browser is running and permitted |
+| Live room | Node Map | Rate-limited public creation; public tracking by link; host token for updates/extension/stop; volatile, latest coordinates only |
+| Geolocation fallback | Browser, external IP/geocode providers, short-lived cache | GPS first; approximate IP location or manual query; reverse-geocoded label, not a new persistent database |
+
+```mermaid
+flowchart LR
+  A[Member browser] --> B[Check-in timer in localStorage]
+  B --> C[Warning or overdue SOS prompt]
+  C --> D[User opens SOS]
+  D --> E[Session creation API]
+  E --> F[RAM live room]
+  E --> G[sessionStorage host credentials]
+  G --> H[SosLiveKeeper]
+  H -->|Host-token updates| F
+  F -->|SSE snapshot| I[Link recipient]
+  G -->|Extend or stop| F
+  J[Visitor location page] --> E
+```
+
+This is a user-controlled safety workflow, not an emergency dispatch or a guaranteed background tracking service. A missing login or expired share stops the member keeper; closing/suspending the browser may interrupt updates. The public location-share route is not restricted by the member SOS frontend gate. IP location is approximate and involves external providers.
+
+**Verification:** The current 49 unit tests passed locally. Deployed Cloud SQL constraints, Firestore Security Rules, browser behavior and provider availability were not independently verified. These limitations should be retained when presenting the design.

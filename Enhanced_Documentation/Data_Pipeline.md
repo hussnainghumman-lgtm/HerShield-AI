@@ -2,7 +2,7 @@
 
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Execution Model:** Unified Node.js 22 / Express 5 Pipeline Server (`server.js`) + Offline-Capable React 18 PWA Client  
-**Date Updated:** 16 December 2026
+**Date Updated:** 17 December 2026
 
 ---
 
@@ -30,9 +30,9 @@ flowchart LR
    - `requireAuth` validates the JWT with `firebase-admin` (`verifyFirebaseIdToken`) and attaches `req.user.uid` + `req.user.email`.
 3. **Identity Sync & Validation (`src/db/pcosLogs.ts`, `lib/pcosValidation.js`):**
    - `getOrCreateUser` performs an idempotent `INSERT ... ON CONFLICT (uid) DO UPDATE` into `public.users`.
-   - `validatePcosLogInput` normalizes optional integers/floats, rejects non-ISO dates or out-of-bounds values, validates `menstrualFlow` (`5` values) and `focusMode` (`3` values), requires at least one metric, and preserves explicit `0` separately from `null`.
+   - `validatePcosLogInput` normalizes optional integers/floats, rejects non-ISO dates or out-of-bounds values, validates `menstrualFlow` (`5` values) and `focusMode` (`4` separated values: `Cycle`, `PCOS`, `Perimenopause`, `Postpartum`, normalizing legacy `"Cycle & PCOS"` → `"Cycle"`), requires at least one metric, and preserves explicit `0` separately from `null`.
 4. **Relational Storage & Aggregation (`computePcosAnalytics`):**
-   - Drizzle executes owner-scoped SQL (`WHERE user_id = users.id` + optional `startDate`/`endDate` filter using index `pcos_logs_user_date_idx`).
+   - Drizzle executes owner-scoped SQL (`WHERE user_id = users.id` + optional `startDate`/`endDate`/`focusMode` filter using indexes `pcos_logs_user_date_idx` and `pcos_logs_user_mode_date_idx`).
    - `computePcosAnalytics` sorts entries chronologically (`logDate`, `id`), computes **6 KPIs** (`count`, `avgPain`, `avgFatigue`, `avgSleep`, `latestCycleDay`, `latestFlow`, plus `bleedingDays`), counts severity bands (`None (0)` kept separate from `Mild`/`Moderate`/`Severe`), and leaves `null` gaps unbroken in SVG line charts.
 5. **Safe Output Formats:**
    - **Browser Print / PDF:** Renders `@media print` consultation summary (`PcosTrackerPage.jsx`).
@@ -44,7 +44,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    GPS["Browser watchPosition OR<br/>GET /api/geocode (Nominatim, 10m cache)"] --> CacheCheck{"nearbyCache hit?<br/>(3m TTL, 3-decimal key)"}
+    GPS["Browser watchPosition -> GET /api/reverse-geocode<br/>OR IP Fallback (/api/approx-location) / Geocode (/api/geocode)"] --> CacheCheck{"nearbyCache hit?<br/>(3m TTL, 3-decimal key)"}
     CacheCheck -- Yes --> Return["JSON Places + cached: true"]
     CacheCheck -- No --> Overpass["Overpass API (2 mirrors, 4s timeout)"]
     Overpass -- OK --> Classify["classifyOsmPlace() + mapOverpassElements()"]
@@ -53,6 +53,9 @@ flowchart TD
     Nominatim --> Sort
     Sort --> Return2["JSON Places -> Map + Saved Safe Places (localStorage)"]
 ```
+
+- **Resilient GPS, Reverse Geocoding & Embedded-Iframe Fallback (`NearbyHelpExplorer.jsx`, `server.js`, `nearbyPlacesUtils.js`):**
+  - `GET /api/reverse-geocode` resolves live GPS coordinates to a concise street + city label (`formatShortAddress()`), while embedded previews or blocked browser geolocation automatically query `GET /api/approx-location` (`ipwho.is` → `get.geojs.io` server-side lookup with `10m` cache), surface an **Open in New Tab** escape link, and auto-open the manual city/postcode search bar (`GET /api/geocode`).
 
 - **Women-Only Stay Isolation (`classifyOsmPlace`, `isMatchingWomenAccommodationNominatimRow`):**
   - Strictly accepts lodging (`hotel`, `hostel`, `guest_house`, `motel`, `apartment`) carrying explicit `female=only`, `women=only`, `women=yes`, `gender=female`, `(female=yes && male=no)`, or multilingual women-stay name/description hints (`women`, `ladies`, `frauen`, `femmes`, `mujeres`, `dames`), preventing regular mixed hotels from appearing under `women_accommodation`.
@@ -64,13 +67,14 @@ flowchart TD
 
 ---
 
-## 4. Pipeline 3 — Registered-Only SOS 2.0 & Ephemeral Live Location Streaming
+## 4. Pipeline 3 — Registered-Only SOS, Check-In Timer & Ephemeral Live Location Streaming
 
 1. **Member Privilege Soft Gate (`SOSButton.jsx`, `GlobalSosLauncher.jsx`):** Unauthenticated visitors can dial highlighted regional numbers (`112`, `911`, `999`, `110`) directly, while interactive SOS dispatch, Fake Call, and Global Quick SOS prompt `Log In / Create Free Account` before launching a tracking session.
-2. **Session Creation (`POST /api/live-share`):** `liveShareRateLimiter` (`120 req/min`) validates coordinates, allocates a `9`-byte random `sessionId` and `18`-byte `hostToken` in RAM (`maxRooms = 500`, `5–60 min` TTL), and returns `/track/:sessionId`.
-3. **Offline-Resilient Contact Retrieval & Phone Parsing (`contactsService.js`, `phoneUtils.js`):** Reads `users/{uid}/contacts` from Firestore and mirrors every successful fetch into `localStorage` (`hershield_cached_contacts_{uid}`); if offline or unreachable, SOS automatically loads the cached contacts snapshot, extracts dialable numbers via `extractDialablePhone`, and constructs single or multi-recipient `tel:`, `sms:`, and `mailto:` dispatch URIs.
-4. **Optional Speech-to-Text (`voiceUtils.js`):** Maps the active UI language (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`) to a BCP-47 speech locale (`en-GB`, `de-DE`, `ur-PK`, etc.) and appends dictated SOS notes cleanly.
-5. **SSE Broadcast Loop (`/api/live-share/:id/stream`):** Sends initial snapshot, emits `25s` keep-alive heartbeats, pushes live updates verified via `crypto.timingSafeEqual(hostToken)`, and broadcasts `type: "ended"` upon manual `/stop` or TTL expiry before purging the room from RAM.
+2. **Session Creation & Same-Link Extension (`POST /api/live-share`, `POST /api/live-share/:id/extend`, `SosLiveKeeper.jsx`):** `liveShareRateLimiter` (`120 req/min`) validates coordinates, allocates a `9`-byte random `sessionId` and `18`-byte `hostToken` in RAM (`maxRooms = 500`, `30 min` default TTL), and returns `/track/:sessionId`. While `SosLiveKeeper` (`sosLiveStore.js`) keeps GPS streaming alive across route changes (and restores active sessions on refresh), hosts can extend `expiresAt` up to `2 hours` ahead (`MAX_EXTEND_MINUTES = 120`) on the exact same tracking link.
+3. **Check-In Safety Timer (`CheckInWatcher.jsx`, `checkInStore.js`):** Runs an app-wide countdown timer (`checkInTimer`) synced across Home and all pages; users can pause/extend/mark safe anytime, and an unanswered expiry triggers an overdue safety modal with one-click **`Open SOS`** launch.
+4. **Offline-Resilient Contact Retrieval & Phone Parsing (`contactsService.js`, `phoneUtils.js`):** Reads `users/{uid}/contacts` from Firestore and mirrors every successful fetch into `localStorage` (`hershield_cached_contacts_{uid}`); if offline or unreachable, SOS automatically loads the cached contacts snapshot, extracts dialable numbers via `extractDialablePhone`, and constructs single or multi-recipient `tel:`, `sms:`, and `mailto:` dispatch URIs.
+5. **Optional Speech-to-Text (`voiceUtils.js`):** Maps the active UI language (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`, `pa`) to a BCP-47 speech locale (`en-GB`, `de-DE`, `ur-PK`, `pa-IN`, etc.) and appends dictated SOS notes cleanly.
+6. **SSE Broadcast Loop (`/api/live-share/:id/stream`):** Sends initial snapshot, emits `25s` keep-alive heartbeats, pushes live updates verified via `crypto.timingSafeEqual(hostToken)`, and broadcasts `type: "ended"` upon manual `/stop` or TTL expiry before purging the room from RAM.
 
 ---
 
@@ -78,23 +82,23 @@ flowchart TD
 
 1. **Client State & Floating Continuity (`ChatContext.jsx`, `ChatWidget.jsx`, `AssistantChatPanel.jsx`):** A single `ChatProvider` holds live messages, stream cancellation (`AbortController`), tick state, and starring across `/assistant` and the floating `ChatWidget` launcher (hidden on `/assistant`, `/focus-notes`, and `/track/:id`). Navigating to `/focus-notes` via **Quick Exit** (`2× Esc`) immediately calls `reset()` and closes the widget, wiping conversation memory.
 2. **Ingress, Urgency Scan & Guardrails (`POST /api/ai/chat` & `/stream`, `chatUtils.js`):**
-   - Client scans user prompts with `detectUrgentMessage()` (multilingual patterns across 8 languages) to render an inline emergency card with regional `tel:` links and **`Open SOS`** (`requestOpenSos()`).
+   - Client scans user prompts with `detectUrgentMessage()` (multilingual patterns across 9 languages) to render an inline emergency card with regional `tel:` links and **`Open SOS`** (`requestOpenSos()`).
    - `aiRateLimiter` (`20 req/min` per IP) validates non-empty messages (`<= 4,000` chars) and verifies `GEMINI_API_KEY` server-side.
 3. **Prompt Localization, Whitelisted Region Helplines & Follow-Ups (`lib/aiChatUtils.js`):**
-   - `buildAssistantSystemInstruction` attaches language-matching rules, `- [ ]` tick-off checklist formatting (`CHECKLIST_INSTRUCTION`), `<<FOLLOWUPS>>[...]` suggestion instructions (`FOLLOWUP_MARKER`), and whitelisted emergency numbers (`buildRegionInstruction` allowing only known IDs: `eu-de`, `uk`, `us-ca`, `pk`, `intl`).
+   - `buildAssistantSystemInstruction` attaches language-matching rules, `- [ ]` tick-off checklist formatting (`CHECKLIST_INSTRUCTION`), `<<FOLLOWUPS>>[...]` suggestion instructions (`FOLLOWUP_MARKER`), and whitelisted emergency numbers (`buildRegionInstruction` allowing only the 7 known IDs: `eu-de`, `eu`, `uk`, `us-ca`, `in`, `pk`, `intl`).
    - `sanitizeHistory` retains the last `30` non-empty turns, coerces roles (`user` / `model`), merges consecutive same-role messages, and ensures the sequence starts with `user`.
 4. **Resilient Stream, Structured Extraction & Hybrid Sync (`server.js`, `userListStore.js`, `checklistExport.js`):**
    - Express iterates `["gemini-3.5-flash-lite", "gemini-4-hydrogen"]` (`ThinkingLevel.LOW` fallback) with `callWithRetry` (`400ms * 2^attempt`).
-   - `splitReplyAndFollowUps` hides incomplete `<<FOLLOWUPS>>` tokens mid-stream and surfaces 2–3 next-question chips on completion; `ChatMarkdown.jsx` renders interactive checklists (`extractChecklistItems`), synced locally and to `users/{uid}/checklists` / `users/{uid}/starredChats` via `createUserListStore()`, plus `.txt` download and HTML-escaped print view (`checklistToPrintHtml`).
+   - `splitReplyAndFollowUps` hides incomplete `<<FOLLOWUPS>>` tokens mid-stream and surfaces 2–3 next-question chips on completion; `ChatMarkdown.jsx` renders interactive checklists (`extractChecklistItems`), synced locally and to `users/{uid}/checklists` / `users/{uid}/starredChats` via `createUserListStore()` with `sanitizeFirestoreValue()` nested cleanup, `pendingUploads` retry on login, and explicit sync warnings—plus `ChecklistSidebar` drawer access, `.txt` download, and HTML-escaped print view (`checklistToPrintHtml`).
 
 ---
 
 ## 6. Pipeline 5 — Interactive Education Quizzes & CI Quality Pipeline
 
-- **Education Step & Quiz Progression (`EducationPage.jsx`, `EducationLessonPage.jsx`, `educationUtils.js`):** Tracks furthest step (`hershield_edu_steps`) and translated `"What would you do?"` quiz completion across all 8 languages (`educationQuizzes.js`, `quizTranslations.js`) before awarding completion badges (`hershield_edu_completed`).
+- **Education Step & Quiz Progression (`EducationPage.jsx`, `EducationLessonPage.jsx`, `educationUtils.js`):** Tracks furthest step (`hershield_edu_steps`) and translated `"What would you do?"` quiz completion across all 9 languages (`educationQuizzes.js`, `quizTranslations.js`) before awarding completion badges (`hershield_edu_completed`).
 - **Seed & Cleanup Pipeline (`scripts/seedFictionalUsers.js`):** Deterministically constructs `100` users and `200` contacts (`buildFictionalUsers`), previews via `--dry-run`, bulk-imports via Firebase Admin `auth.importUsers()` + Firestore `batch.set()`, and removes demo records cleanly via `--cleanup`.
 - **Automated Verification Pipeline (`.github/workflows/ci.yml`):** On every push/PR to `main`, GitHub Actions runs Node 22:
-  1. `npm test` — **37** automated unit, validation, OSM classification, CSV safety, phone URI, AI checklist/follow-up/urgency, education quiz, i18n, and client security assertions.
+  1. `npm test` — **49** automated unit, validation, OSM classification, CSV safety, phone URI, AI checklist/follow-up/urgency, education quiz, regional support, i18n, live-share extend, check-in timer, short-address formatting, and client security assertions.
   2. `npm run lint` — ESLint v10 across `server.js`, `lib/`, and `frontend/src/`.
   3. `npm run build` — Production Vite + Workbox PWA bundle into `frontend/dist/`.
 
@@ -106,7 +110,7 @@ flowchart TD
 **Module:** IT505 – Fundamentals of Database Technologies  
 **Document:** Data Pipelines & Processing Flows  
 **Version:** 1.2  
-**Date:** 16 December 2026
+**Date:** 17 December 2026
 
 This supplement retains the original pipeline descriptions in Sections 1–6. It explains their database and ETL significance using the implemented source code. ETL means Extract, Transform and Load: obtain data from a source, prepare it for use, and write it to a destination. A pipeline may instead return a response, stream events or perform software verification without loading a persistent database.
 
@@ -281,11 +285,11 @@ flowchart TD
   N[Quick Exit] --> O[Abort and clear active conversation]
 ```
 
-The client detects urgency from message patterns and renders an alert with region-aware links; this is a heuristic, not a verified danger classifier. The server composes region guidance only from a whitelist, then applies checklist and follow-up formatting instructions. The client hides follow-up markers during streaming and extracts up to three suggestions. Checklist extraction parses ordered items, preserves ticks and headings, and saves editable objects; starring stores up to 60 messages (6,000 characters each) without transient alert cards. Text and escaped HTML export are generated on the client. The local-first list store does not guarantee eventual synchronization, especially failed deletes. Quick Exit clears active state but not saved records or provider-side retention.
+The client detects urgency from message patterns and renders an alert with region-aware links; this is a heuristic, not a verified danger classifier. The server composes region guidance only from a whitelist, then applies checklist and follow-up formatting instructions. The client hides follow-up markers during streaming and extracts up to three suggestions. Checklist extraction parses ordered items, preserves ticks and headings, and saves editable objects; starring stores up to 60 messages (6,000 characters each) without transient alert cards. Text and escaped HTML export are generated on the client. The local-first list store now sanitizes undefined values and retries local-only or newer entries on subsequent signed-in online reads; eventual synchronization is not guaranteed, especially for failed deletes. Quick Exit clears active state but not saved records or provider-side retention.
 
 Education extracts static module content and localized quizzes, transforms key takeaways into lesson steps, checks the selected answer, and records the furthest step and completed module ID in browser storage. Progress is calculated from steps and completion; no cloud quiz history or SQL grade table is introduced.
 
-SOS now parses contact numbers and constructs single/all-recipient messaging links. Guests retain emergency quick-dial access while the UI gates SOS tools. The create-session API itself is public and rate-limited; update/stop require host token. The simulated call is a local UI feature, not a real incoming call or dispatch.
+SOS now parses contact numbers and constructs single/all-recipient messaging links. Guests retain emergency quick-dial access while the UI gates SOS tools. The create-session API itself is public and rate-limited; update/extend/stop require host token. The simulated call is a local UI feature, not a real incoming call or dispatch.
 
 | Additional pipeline | Source | Transform | Destination |
 |---|---|---|---|
@@ -295,3 +299,57 @@ SOS now parses contact numbers and constructs single/all-recipient messaging lin
 | Contact communication | Phone note/email | Parse phone, construct URIs | User-controlled external channel |
 
 **Quality checks:** The 16 December repository's 37-test suite passed in a local Node 24 run, including region, follow-up, urgency, phone, checklist export and education helpers. This is separate from the reported Node 22 CI, lint and build results. Live Firestore synchronization, account isolation, external API responses and browser E2E behavior require environment-specific testing.
+
+## 16. Revised pipelines — 17 December 2026
+
+### 16.1 Mode-aware symptom ETL
+
+Extract: authenticated user identity, date range and optional focus mode, or the submitted symptom form. Transform: validate numeric ranges and calendar dates, normalize optional values to NULL, validate four modes, map legacy combined mode to Cycle. Load: owner-scoped PostgreSQL insert/update. Retrieve: filter by owner/date and supported mode, use the additional owner/mode/date index, compute analytics for the selected records and prepare charts and CSV/print output. The two tables remain unchanged; the revised SQL check and additional index support this refinement. This is transactional ETL-style processing, not a scheduled warehouse pipeline.
+
+### 16.2 Check-in and live-share stream
+
+```mermaid
+flowchart TD
+    A[Member starts timer] --> B[Save browser deadline]
+    B --> C[Signed-in browser watcher]
+    C --> D{Deadline approaching or passed?}
+    D -->|Approaching| E[Warning if allowed]
+    D -->|Overdue| F[Offer SOS action]
+    F --> G[User opens SOS]
+    G --> H[Create live room and store tab credentials]
+    H --> I[Browser GPS watch]
+    I --> J[Host-token update]
+    J --> K[Latest coordinates in RAM]
+    K --> L[SSE to recipient]
+    H --> M[Extend 30 min or stop]
+    M --> K
+```
+
+Initial duration is 30 minutes by default (5–60 minutes allowed); extension adds 30 minutes and caps remaining time at 120 minutes. The same link receives the updated expiry. The keeper persists within the browser tab across navigation and refresh, sends GPS updates with a minimum interval of 10 seconds, and stops on expiry or sign-out. The timer checks every five seconds while signed in and the app is running; app suspension, denied notification permission, or a closed browser can disrupt it. The timer only prompts SOS; it does not dispatch calls/messages. The live room creation endpoint is public and rate-limited, independently of the member SOS UI gate.
+
+### 16.3 Location resilience and cache
+
+| Stage | Transformation | Output |
+|---|---|---|
+| GPS | Browser permission and cached/continuous position | Coordinates, accuracy depends on device |
+| GPS denied/unavailable | Rate-limited `GET /api/approx-location`; backend IP lookup (ipwho.is then get.geojs.io) | Approximate city/coordinates, user may manually search |
+| Reverse geocoding | Bounds validation, rounded coordinate/language cache key, Nominatim | Concise street/city label |
+| Nearby discovery and route | Classification, distance sorting, OSRM walking route | Nearby-help and route views |
+
+The geocode cache has a 10-minute TTL and max 200 entries; nearby services and route caches retain their shorter three- and five-minute durations. Manual city/postcode search and a new-tab option handle preview iframe limitations. IP location should not be presented as precise. External providers may process network or location information.
+
+### 16.4 List synchronization pipeline
+
+Local list edit → write localStorage → recursively sanitize undefined fields → attempt Firestore write when signed in → show sync status → on later signed-in online read merge by ID and client `updatedAt` (remote wins ties) → retry local-only/newer records. This is reconciliation on reads rather than a persistent job queue. Failed deletion, clock disagreement and storage errors can still lead to divergence; guest records are not automatically transferred to another account. Checklist origin metadata supports grouping into safety, health and assistant.
+
+### 16.5 Verification and monitoring
+
+| Pipeline | Evidence in this update | Further acceptance test |
+|---|---|---|
+| Tracker modes | Source-level verification of schema/validation/query changes | Live migration, mode isolation, owner-based access |
+| Timer and live sharing | Included check-in and live-extension tests pass | Browser refresh, clock expiry, timeout, denied GPS, interrupted streams |
+| Geography | Short-address helper tests pass | Mock provider failure, GPS-denied manual flow, approximate-IP accuracy |
+| Lists | Source inspection of sanitation and merge retry | Firestore emulator and two-device conflict/deletion tests |
+| Education/localization | Regional, guide and nine-language test coverage | Actual browser layout, speech and localization review |
+
+A local `npm test` run on the 17 December snapshot passed **49 of 49 tests**, zero failed/skipped. Earlier 37/37 is a historical milestone. Lint, production build and live deployment outcomes are upstream reports; no independent live database or external API test was performed.

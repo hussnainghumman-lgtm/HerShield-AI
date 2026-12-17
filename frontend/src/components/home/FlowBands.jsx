@@ -41,7 +41,7 @@ export function FeatureRibbon() {
     { icon: Activity, label: t?.ribbonTracker || "Symptom tracker", tone: "text-fuchsia-600" },
     { icon: BookOpen, label: t?.ribbonGuides || "Offline guides", tone: "text-amber-600" },
     { icon: EyeOff, label: t?.ribbonQuickExit || "Quick exit", tone: "text-slate-600" },
-    { icon: Languages, label: t?.ribbonLanguages || "8 languages", tone: "text-indigo-600" },
+    { icon: Languages, label: `${LANGUAGE_OPTIONS.length} ${t?.numLanguages || "languages"}`, tone: "text-indigo-600" },
   ];
   const row = (hidden) => (
     <ul aria-hidden={hidden} className="flex shrink-0 items-center gap-3 pe-3">

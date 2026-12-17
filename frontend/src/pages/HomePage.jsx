@@ -26,7 +26,7 @@ import HeroChatDemo from "../components/home/HeroChatDemo";
 import { FeatureRibbon, StatementBand, NumbersBand, SaferEveningStory, ClosingBand } from "../components/home/FlowBands";
 
 // Order of the homepage sections under the hero.
-export const HOME_ORDER = ["ribbon", "sos", "statement", "location", "story", "numbers", "space", "explore", "tip", "closing"];
+export const HOME_ORDER = ["ribbon", "sos", "statement", "location", "story", "space", "numbers", "explore", "tip", "closing"];
 
 // Day-mode colours for the feature cards (one colour per section).
 const PILLAR_TONES = {

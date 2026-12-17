@@ -44,8 +44,13 @@ export function ChatProvider({ children }) {
   const [unread, setUnread] = useState(false);
   // Each conversation has an id; starring saves it under that id and keeps it updated.
   const [conversationId, setConversationId] = useState(() => makeId("chat"));
-  const { items: starredChats, save: saveStarred, remove: removeStarred } =
-    useUserList(starredChatService);
+  const {
+    items: starredChats,
+    save: saveStarred,
+    remove: removeStarred,
+    syncError: starredListSyncError,
+  } = useUserList(starredChatService);
+  const [starSyncError, setStarSyncError] = useState("");
   const starredEntry = starredChats.find((chat) => chat.id === conversationId) || null;
   const isStarred = Boolean(starredEntry);
 
@@ -94,26 +99,51 @@ export function ChatProvider({ children }) {
     [conversationId]
   );
 
-  const explainStarSyncFailure = useCallback((errorCode) => {
-    if (!errorCode) return;
+  const formatStarSyncFailure = useCallback((errorCode) => {
+    if (!errorCode) return "";
     if (errorCode === "signed-out") {
-      setError("Starred on this device only — sign in to save starred chats to your Firebase account.");
-    } else if (errorCode === "offline") {
-      setError("Starred on this device only — reconnect to the internet to sync to Firebase.");
-    } else if (errorCode === "permission-denied") {
-      setError("Starred on this device only — Firestore security rules blocked saving to starredChats.");
-    } else {
-      setError(`Starred on this device only — cloud sync failed (${errorCode}).`);
+      return "Starred on this device only — sign in to save starred chats to your Firebase account.";
     }
+    if (errorCode === "offline") {
+      return "Starred on this device only — reconnect to the internet to sync to Firebase.";
+    }
+    if (errorCode === "permission-denied") {
+      return "Starred on this device only — Firestore security rules blocked saving to starredChats.";
+    }
+    return `Starred on this device only — cloud sync failed (${errorCode}).`;
   }, []);
+
+  const explainStarSyncFailure = useCallback(
+    (errorCode) => {
+      const msg = formatStarSyncFailure(errorCode);
+      if (msg) {
+        setStarSyncError(msg);
+        setError(msg);
+      }
+    },
+    [formatStarSyncFailure]
+  );
+
+  useEffect(() => {
+    if (starredListSyncError) {
+      setStarSyncError(formatStarSyncFailure(starredListSyncError));
+    } else {
+      setStarSyncError("");
+    }
+  }, [starredListSyncError, formatStarSyncFailure]);
 
   const toggleStar = useCallback(async () => {
     if (starredEntry) {
       removeStarred(conversationId);
+      setStarSyncError("");
       setError("");
     } else if (messagesRef.current.some((m) => m.role === "user")) {
       const { synced, errorCode } = await saveStarred(starPayload(messagesRef.current, null));
-      if (!synced) explainStarSyncFailure(errorCode);
+      if (synced) {
+        setStarSyncError("");
+      } else {
+        explainStarSyncFailure(errorCode);
+      }
     }
   }, [starredEntry, removeStarred, saveStarred, starPayload, conversationId, explainStarSyncFailure]);
 
@@ -123,7 +153,9 @@ export function ChatProvider({ children }) {
     const stored = JSON.stringify(toStoredMessages(messages));
     if (stored === JSON.stringify(starredEntry.messages || [])) return;
     saveStarred(starPayload(messages, starredEntry)).then(({ synced, errorCode }) => {
-      if (!synced && errorCode === "permission-denied") {
+      if (synced) {
+        setStarSyncError("");
+      } else if (errorCode && errorCode !== "signed-out") {
         explainStarSyncFailure(errorCode);
       }
     });
@@ -252,6 +284,7 @@ export function ChatProvider({ children }) {
       isStarred,
       toggleStar,
       starredChats,
+      starSyncError,
       removeStarred,
       openStarredChat,
     }),
@@ -271,6 +304,7 @@ export function ChatProvider({ children }) {
       isStarred,
       toggleStar,
       starredChats,
+      starSyncError,
       removeStarred,
       openStarredChat,
     ]

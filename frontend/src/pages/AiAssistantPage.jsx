@@ -27,7 +27,7 @@ const TOUR_KEY = "hershield_ai_tour";
 
 export default function AiAssistantPage() {
   const { t, currentRegion } = useRegion() || {};
-  const { reset, starredChats, openStarredChat, removeStarred, conversationId, messages } =
+  const { reset, starredChats, starSyncError, openStarredChat, removeStarred, conversationId, messages } =
     useAssistantChat();
 
   // First visit only: point at the topics once, then never again.
@@ -161,6 +161,11 @@ export default function AiAssistantPage() {
                 <Star className="w-3 h-3" />
                 {t?.starredTitle || "Starred chats"}
               </p>
+              {starSyncError && (
+                <p className="mt-2 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-2 text-[11px] leading-snug text-amber-800 dark:text-amber-200">
+                  {starSyncError}
+                </p>
+              )}
               {starredChats.length === 0 ? (
                 <p className="mt-2 px-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                   {t?.starredEmpty || "Star a chat to keep it here."}

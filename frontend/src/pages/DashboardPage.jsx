@@ -94,7 +94,8 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { t, localizedContent } = useRegion() || {};
   const navigate = useNavigate();
-  const { starredChats = [], openStarredChat, removeStarred } = useAssistantChat() || {};
+  const { starredChats = [], starSyncError = "", openStarredChat, removeStarred } =
+    useAssistantChat() || {};
   const [savedGuideIds, setSavedGuideIds] = useState(() => loadSavedGuideIds());
   const [openGuideId, setOpenGuideId] = useState(null);
   const [openChatId, setOpenChatId] = useState(null);
@@ -488,6 +489,11 @@ export default function DashboardPage() {
           >
             {t?.starredTitle || "Starred chats"}
           </CardTitle>
+          {starSyncError && (
+            <p className="mt-3 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
+              {starSyncError}
+            </p>
+          )}
           {starredChats.length === 0 ? (
             <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
               {t?.dashChatsEmpty || "Star a chat in the AI Assistant to keep it here."}{" "}

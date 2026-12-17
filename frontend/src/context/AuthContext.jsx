@@ -17,15 +17,26 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const loadSafetyStatus = async (uid) => {
-    if (!db || !uid) return "Safe";
+  const ensureUserProfile = async (firebaseUser) => {
+    if (!db || !firebaseUser?.uid) return "Safe";
+    const userRef = doc(db, "users", firebaseUser.uid);
     try {
-      const userDoc = await getDoc(doc(db, "users", uid));
+      const userDoc = await getDoc(userRef);
       if (userDoc.exists()) {
         return userDoc.data()?.safetyStatus || "Safe";
       }
+      await setDoc(
+        userRef,
+        {
+          name: firebaseUser.displayName || firebaseUser.email?.split("@")[0] || "Member",
+          email: firebaseUser.email || "",
+          safetyStatus: "Safe",
+          createdAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
     } catch (error) {
-      console.error("Could not load saved safety status:", error);
+      console.error("Could not load or initialize user profile:", error);
     }
     return "Safe";
   };
@@ -42,7 +53,7 @@ export function AuthProvider({ children }) {
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
-        const savedStatus = await loadSafetyStatus(firebaseUser.uid);
+        const savedStatus = await ensureUserProfile(firebaseUser);
         if (!active) return;
 
         setUser({
@@ -115,7 +126,7 @@ export function AuthProvider({ children }) {
       password
     );
 
-    const savedStatus = await loadSafetyStatus(result.user.uid);
+    const savedStatus = await ensureUserProfile(result.user);
 
     const signedInUser = {
       uid: result.user.uid,

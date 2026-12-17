@@ -26,15 +26,28 @@ export function createUserListStore(collectionName) {
     }
   }
 
+  const syncErrors = new Map();
+  const notifyChange = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new window.Event(changeEvent));
+    }
+  };
+  const setSyncError = (userId, code) => {
+    const key = userId || "guest";
+    const next = code || null;
+    if ((syncErrors.get(key) || null) === next) return;
+    if (next) syncErrors.set(key, next);
+    else syncErrors.delete(key);
+    notifyChange();
+  };
+
   function writeLocal(userId, list, { notify = true } = {}) {
     try {
       localStorage.setItem(storageKey(userId), JSON.stringify(list));
     } catch {
       // Storage full or blocked: the in-memory copy still works for this visit
     }
-    if (notify && typeof window !== "undefined") {
-      window.dispatchEvent(new window.Event(changeEvent));
-    }
+    if (notify) notifyChange();
   }
 
   return {
@@ -42,6 +55,10 @@ export function createUserListStore(collectionName) {
 
     readCached(userId) {
       return newestFirst(readLocal(userId));
+    },
+
+    readSyncError(userId) {
+      return syncErrors.get(userId || "guest") || null;
     },
 
     async getAll(userId) {
@@ -62,6 +79,7 @@ export function createUserListStore(collectionName) {
           const remote = remoteById.get(item.id);
           return !remote || (item.updatedAt || 0) > (remote.updatedAt || 0);
         });
+        let uploadErrorCode = null;
         if (pendingUploads.length > 0) {
           const results = await Promise.allSettled(
             pendingUploads.map((item) =>
@@ -70,18 +88,22 @@ export function createUserListStore(collectionName) {
           );
           for (const res of results) {
             if (res.status === "rejected") {
+              uploadErrorCode = res.reason?.code || "unknown";
               console.warn(
                 `Could not sync pending ${collectionName} item:`,
-                res.reason?.code || res.reason
+                uploadErrorCode
               );
             }
           }
         }
+        setSyncError(userId, uploadErrorCode);
         const list = [...merged.values()];
         writeLocal(userId, list, { notify: false });
         return newestFirst(list);
       } catch (error) {
-        console.warn(`Could not load ${collectionName} from your account:`, error?.code || error);
+        const errorCode = error?.code || "unknown";
+        setSyncError(userId, errorCode);
+        console.warn(`Could not load ${collectionName} from your account:`, errorCode);
         return newestFirst(local);
       }
     },
@@ -97,9 +119,11 @@ export function createUserListStore(collectionName) {
       if (isOffline()) return { synced: false, errorCode: "offline" };
       try {
         await setDoc(docRef(userId, cleanItem.id), cleanItem);
+        setSyncError(userId, null);
         return { synced: true, errorCode: null };
       } catch (error) {
         const errorCode = error?.code || "unknown";
+        setSyncError(userId, errorCode);
         console.warn(`Saved to ${collectionName} on this device only:`, errorCode);
         return { synced: false, errorCode };
       }
@@ -113,8 +137,11 @@ export function createUserListStore(collectionName) {
       if (!userId || !db || isOffline()) return;
       try {
         await deleteDoc(docRef(userId, id));
+        setSyncError(userId, null);
       } catch (error) {
-        console.warn(`Could not delete from ${collectionName} in your account:`, error?.code || error);
+        const errorCode = error?.code || "unknown";
+        setSyncError(userId, errorCode);
+        console.warn(`Could not delete from ${collectionName} in your account:`, errorCode);
       }
     },
   };

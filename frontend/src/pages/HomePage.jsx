@@ -22,7 +22,7 @@ import SOSButton from "../components/SOSButton";
 import NearbyHelpExplorer from "../components/NearbyHelpExplorer";
 import { YourSpace, CheckInTimer, TipOfTheDay } from "../components/home/HomeExtras";
 import Reveal from "../components/Reveal";
-import HeroChatDemo from "../components/home/HeroChatDemo";
+import HeroToasts from "../components/home/HeroToasts";
 import { FeatureRibbon, StatementBand, NumbersBand, SaferEveningStory, ClosingBand } from "../components/home/FlowBands";
 
 // Order of the homepage sections under the hero.
@@ -269,9 +269,9 @@ export default function HomePage() {
               </span>
             </p>
           </div>
-          <div className="hidden lg:flex flex-col items-center gap-3">
-            <HeroVisual page="home" className="h-[300px] w-full" />
-            <HeroChatDemo className="w-full max-w-sm" />
+          <div className="relative hidden lg:block">
+            <HeroVisual page="home" className="h-[420px]" />
+            <HeroToasts className="absolute top-8 start-0 w-72" />
           </div>
           </div>
         </div>

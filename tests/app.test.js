@@ -26,6 +26,8 @@ import {
   classifyOsmPlace,
   mapOverpassElements,
   isMatchingWomenAccommodationNominatimRow,
+  isPrivateOrLoopbackIp,
+  lookupApproxLocationByIp,
 } from "../lib/nearbyPlacesUtils.js";
 import {
   PCOS_FLOW_OPTIONS,
@@ -529,6 +531,34 @@ test("createGeocodeCache and geocodePlaceQuery handle lookups, caching, and inva
     json: async () => [],
   }));
   assert.equal(empty, null);
+
+  assert.equal(isPrivateOrLoopbackIp("127.0.0.1"), true);
+  assert.equal(isPrivateOrLoopbackIp("::1"), true);
+  assert.equal(isPrivateOrLoopbackIp("192.168.1.10"), true);
+  assert.equal(isPrivateOrLoopbackIp("10.0.0.5"), true);
+  assert.equal(isPrivateOrLoopbackIp("8.8.8.8"), false);
+
+  assert.equal(await lookupApproxLocationByIp("127.0.0.1"), null);
+
+  const approx = await lookupApproxLocationByIp("8.8.8.8", async (url) => {
+    if (url.includes("ipwho.is")) {
+      return { ok: false };
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        latitude: "51.5074",
+        longitude: "-0.1278",
+        city: "London",
+        country: "United Kingdom",
+      }),
+    };
+  });
+  assert.deepEqual(approx, {
+    lat: 51.5074,
+    lng: -0.1278,
+    displayName: "London, United Kingdom",
+  });
 });
 
 test("Multi-language i18n supports 9 popular languages with RTL metadata and localized AI prompt directives", () => {

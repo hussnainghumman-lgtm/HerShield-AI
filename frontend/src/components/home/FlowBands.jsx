@@ -187,7 +187,7 @@ export function SaferEveningStory() {
     <section className={`${WRAP} py-10`}>
       <div className="text-center max-w-2xl mx-auto mb-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-pink-600 dark:text-pink-300">{t?.storyEyebrow || "How it helps"}</p>
-        <h2 className="mt-2 text-3xl font-bold text-navy-900 dark:text-white">{t?.storyTitle || "A safer evening, in 4 steps"}</h2>
+        <h2 className="mt-2 text-3xl font-bold text-navy-900 dark:text-white">{t?.storyTitle || "A safer route, in 4 steps"}</h2>
       </div>
       <Reveal as="ol" className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <span

@@ -29,7 +29,7 @@
 
   <!-- Title & Subtitle -->
   <text x="720" y="34" text-anchor="middle" font-size="22" font-weight="800" fill="#0F172A" letter-spacing="-0.3">
-    HerShield AI — Phase 2 Polyglot Database ER Model (16 Dec 2026)
+    HerShield AI — Phase 2 Polyglot Database ER Model (17 Dec 2026)
   </text>
   <text x="720" y="56" text-anchor="middle" font-size="12.5" font-weight="500" fill="#475569">
     4-Tier Persistence Architecture • Cloud Firestore (Owner-Isolated NoSQL) • Cloud SQL PostgreSQL (3NF + CHECKs) • Ephemeral RAM • Offline PWA Cache
@@ -287,11 +287,11 @@
   <text x="1206" y="269" font-size="11" fill="#64748B">epoch ms</text>
   <line x1="1036" y1="277" x2="1368" y2="277" stroke="#F1F5F9" />
   <text x="1070" y="291" font-size="11.5" fill="#334155">expiresAt</text>
-  <text x="1182" y="291" font-size="11" fill="#64748B">epoch ms (5–60m auto-TTL)</text>
+  <text x="1182" y="291" font-size="11" fill="#64748B">epoch ms (30m · extend ≤2h)</text>
 
   <rect x="1036" y="308" width="332" height="58" rx="8" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1" />
   <text x="1048" y="328" font-size="11" font-weight="700" fill="#9F1239">Zero Disk / Zero DB GPS Trail Persistence</text>
-  <text x="1048" y="346" font-size="10.5" fill="#475569">Real-time SSE EventSource stream + member SOS gate</text>
+  <text x="1048" y="346" font-size="10.5" fill="#475569">Real-time SSE + SosLiveKeeper + member SOS gate</text>
 
   <!-- BROWSER_OFFLINE_CACHE -->
   <rect x="1022" y="406" width="360" height="328" rx="10" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.5" filter="url(#entityShadow)" />
@@ -331,12 +331,12 @@
   <text x="1174" y="591" font-size="11" fill="#64748B">light|dark · 9 langs (incl. pa)</text>
   <line x1="1036" y1="599" x2="1368" y2="599" stroke="#F1F5F9" />
 
-  <text x="1070" y="613" font-size="11.5" fill="#334155">focusMode</text>
-  <text x="1174" y="613" font-size="11" fill="#64748B">Cycle | PCOS | Perimenopause...</text>
+  <text x="1070" y="613" font-size="11.5" fill="#334155">checkIn · sosLive</text>
+  <text x="1174" y="613" font-size="11" fill="#64748B">Timer + tab SOS · 4-mode pref</text>
 
   <rect x="1036" y="629" width="332" height="88" rx="8" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1" />
   <text x="1048" y="649" font-size="11" font-weight="700" fill="#9F1239">Workbox Chunked PWA + Offline Sync</text>
-  <text x="1048" y="667" font-size="10.5" fill="#475569">Syncs checklists &amp; starredChats to Firestore when online</text>
+  <text x="1048" y="667" font-size="10.5" fill="#475569">Syncs checklists/starredChats (pendingUploads) cleanly</text>
   <text x="1048" y="685" font-size="10.5" fill="#475569">ChatContext RAM cleared instantly on 2×Esc Quick Exit</text>
   <text x="1048" y="703" font-size="10.5" font-weight="600" fill="#6D28D9">Split manualChunks (app-i18n, vendor-leaflet, firebase)</text>
 

@@ -4,23 +4,23 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="HerShield AI — Phase 2 Polyglot &amp; Real-Time System Architecture (Updated 16 Dec 2026)" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;fontColor=#0F172A;" vertex="1" parent="1">
+        <mxCell id="title" value="HerShield AI — Phase 2 Polyglot &amp; Real-Time System Architecture (Updated 17 Dec 2026)" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;fontColor=#0F172A;" vertex="1" parent="1">
           <mxGeometry x="200" y="20" width="1040" height="40" as="geometry" />
         </mxCell>
 
         <mxCell id="clientGroup" value="Client Browser (React 18 + Vite PWA #6D28D9 + Tailwind CSS Dark/Light)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=13;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=2;spacingTop=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="80" width="380" height="680" as="geometry" />
         </mxCell>
-        <mxCell id="uiAuth" value="Auth, Dashboard Checklists &amp; Contacts&#xa;• Login / Register / Reset + Dashboard Checklists&#xa;• Contacts CRUD + Call Contact + Hybrid Mirror&#xa;• ThemeToggle &amp; Double-Esc Quick Exit (wipes chat)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#EDE9FE;strokeColor=#6D28D9;" vertex="1" parent="1">
+        <mxCell id="uiAuth" value="Auth, Dashboard Checklists &amp; Contacts&#xa;• Login / Register / Reset + ChecklistSidebar&#xa;• Contacts CRUD + Call Contact + pendingUploads Sync&#xa;• CheckInTimer, ThemeToggle &amp; Double-Esc Quick Exit" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#EDE9FE;strokeColor=#6D28D9;" vertex="1" parent="1">
           <mxGeometry x="65" y="130" width="330" height="100" as="geometry" />
         </mxCell>
         <mxCell id="uiPcos" value="Women's Symptom Tracker (/health/pcos-tracker)&#xa;• 4 Separated Modes: Cycle, PCOS, Perimenopause, Postpartum&#xa;• Mode Filter + Flow + 6 KPIs + 4 Charts (0 vs null Safe)&#xa;• Inline Edit, Formula-Safe CSV &amp; Print Doctor Report" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#EDE9FE;strokeColor=#6D28D9;" vertex="1" parent="1">
           <mxGeometry x="65" y="255" width="330" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="uiMap" value="SOS 2.0 (Member Gate), Stays &amp; Live Share&#xa;• Member SOS + Global Quick SOS + Fake Call + tel: Call&#xa;• Guests: 7-Region 112/911/999/181 + Login Prompt&#xa;• Nearby Help + Women-Only Stays + Saved Places" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFE4E6;strokeColor=#E11D48;" vertex="1" parent="1">
+        <mxCell id="uiMap" value="SOS (Member Gate), Stays &amp; Live Share&#xa;• Member SOS + SosLiveKeeper + CheckInWatcher + Fake Call&#xa;• Guests: 7-Region 112/911/999/181 + Login Prompt&#xa;• Nearby Help + Women-Only Stays + IP Approx Fallback" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFE4E6;strokeColor=#E11D48;" vertex="1" parent="1">
           <mxGeometry x="65" y="390" width="330" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="uiAi" value="Floating ChatWidget, /education/:id &amp; Chunked PWA&#xa;• Persistent ChatContext + - [ ] Checklists + &lt;&lt;FOLLOWUPS&gt;&gt;&#xa;• Starred Chats, Urgent SOS Link &amp; Voice (9-Lang RTL incl. pa)&#xa;• 8 Interactive Lessons &amp; Quizzes + 10 Guides (manualChunks)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#E0F2FE;strokeColor=#0284C7;" vertex="1" parent="1">
+        <mxCell id="uiAi" value="Floating ChatWidget, /education/:id &amp; Chunked PWA&#xa;• Persistent ChatContext + - [ ] Checklists + &lt;&lt;FOLLOWUPS&gt;&gt;&#xa;• Starred Chats, Urgent SOS Link &amp; Voice (9-Lang RTL incl. pa)&#xa;• 8 Interactive Quizzes + FirstVisitTour + manualChunks PWA" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#E0F2FE;strokeColor=#0284C7;" vertex="1" parent="1">
           <mxGeometry x="65" y="525" width="330" height="110" as="geometry" />
         </mxCell>
 
@@ -33,13 +33,13 @@
         <mxCell id="srvPcos" value="Symptom Tracker API + Drizzle ORM&#xa;/api/pcos-logs (?focusMode= + GET/POST/PATCH/DELETE)&#xa;Null/0, Legacy Mode Norm, Flow &amp; Focus Mode Analytics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;" vertex="1" parent="1">
           <mxGeometry x="515" y="235" width="340" height="85" as="geometry" />
         </mxCell>
-        <mxCell id="srvLive" value="Ephemeral Live Location Store (In-Memory)&#xa;/api/live-share + SSE /stream (lib/liveLocationStore.js)&#xa;Host-Token Auth + Automatic 30m TTL Purge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E11D48;" vertex="1" parent="1">
+        <mxCell id="srvLive" value="Ephemeral Live Location Store (In-Memory)&#xa;/api/live-share, /update, /extend, /stop + SSE /stream&#xa;Host-Token Auth + 30m TTL (extendable up to 2h)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E11D48;" vertex="1" parent="1">
           <mxGeometry x="515" y="345" width="340" height="85" as="geometry" />
         </mxCell>
-        <mxCell id="srvGeo" value="Geo &amp; Walking Route Proxy (Rate Limited + Cached)&#xa;GET /api/nearby-places (Emergency + Women-Only Stays)&#xa;GET /api/geocode + GET /api/route (OSRM Foot Router)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0284C7;" vertex="1" parent="1">
+        <mxCell id="srvGeo" value="Geo &amp; Walking Route Proxy (Rate Limited + Cached)&#xa;GET /api/nearby-places + /geocode + /reverse-geocode&#xa;GET /api/approx-location (IP fallback) + /api/route (OSRM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0284C7;" vertex="1" parent="1">
           <mxGeometry x="515" y="455" width="340" height="85" as="geometry" />
         </mxCell>
-        <mxCell id="srvAi" value="Gemini AI Proxy (SSE + 7-Region Whitelist + Guardrails)&#xa;POST /api/ai/chat/stream &amp; /api/ai/chat (46/46 Test Guard)&#xa;Checklist + &lt;&lt;FOLLOWUPS&gt;&gt; + 9-Lang + Model Failover" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0284C7;" vertex="1" parent="1">
+        <mxCell id="srvAi" value="Gemini AI Proxy (SSE + 7-Region Whitelist + Guardrails)&#xa;POST /api/ai/chat/stream &amp; /api/ai/chat (49/49 Test Guard)&#xa;Checklist + &lt;&lt;FOLLOWUPS&gt;&gt; + 9-Lang + Model Failover" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0284C7;" vertex="1" parent="1">
           <mxGeometry x="515" y="565" width="340" height="85" as="geometry" />
         </mxCell>
 

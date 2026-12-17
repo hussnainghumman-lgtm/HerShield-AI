@@ -106,7 +106,7 @@ export default function HomePage() {
     ),
     space: (
       <>
-          {/* Members: your space + check-in timer. Guests get the "safer evening" steps instead. */}
+          {/* Members: your space + check-in timer. Guests get the "safer route" steps instead. */}
           {user && (
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 items-start">
               <YourSpace />

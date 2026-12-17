@@ -2,7 +2,7 @@
 
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Database Architecture:** Four-Tier Polyglot Persistence (Cloud Firestore + Cloud SQL PostgreSQL + Ephemeral Server RAM + Browser Offline Cache)  
-**Date Updated:** 16 December 2026
+**Date Updated:** 17 December 2026
 
 ---
 
@@ -14,8 +14,8 @@ HerShield AI separates data domains by **consistency requirements**, **query pat
 |---|---|---|---|
 | **Tier 1 — Relational (3NF)** | Google Cloud SQL (PostgreSQL, `europe-west2`) via Drizzle ORM | `users`, `pcos_logs` (Women's Symptom Tracker) | Enforces strict numeric/enum `CHECK` bounds, preserves explicit `0` vs `NULL`, supports indexed date-range analytics & `ON DELETE CASCADE`. |
 | **Tier 2 — Document NoSQL** | Firebase Auth + Cloud Firestore (`hershield-ai-80fbc`) | `users/{uid}`, `contacts/{id}`, `checklists/{id}`, `starredChats/{id}` | Hierarchical per-user subcollections map naturally to Firebase UID ownership security rules, atomic `writeBatch` contact updates, and hybrid cloud/offline user lists (`userListStore`). |
-| **Tier 3 — Ephemeral RAM** | Node.js `Map` (`lib/liveLocationStore.js`) | `LIVE_LOCATION_ROOM` | Holds active 30-min SOS GPS coordinates in volatile memory only (`5–60m` TTL) so private travel trails never touch disk. |
-| **Tier 4 — Client Cache** | `localStorage` + Workbox PWA (`offlineSafetyStorage.js`, `userListStore.js`, `educationUtils.js`) | `cachedContacts`, `savedPlaces`, `checklists`, `starredChats`, `edu_completed`, `edu_steps`, UI prefs | Guarantees emergency contacts, bookmarked safe shelters, AI checklists, starred chats, and education badges work offline and for guests without extra latency. |
+| **Tier 3 — Ephemeral RAM** | Node.js `Map` (`lib/liveLocationStore.js`) | `LIVE_LOCATION_ROOM` | Holds active SOS GPS coordinates in volatile memory only (`30m` default TTL, extendable up to `2h` via `/extend`) so private travel trails never touch disk. |
+| **Tier 4 — Client Cache** | `localStorage` + `sessionStorage` + Workbox PWA (`offlineSafetyStorage.js`, `userListStore.js`, `checkInStore.js`, `sosLiveStore.js`, `educationUtils.js`) | `cachedContacts`, `savedPlaces`, `checklists`, `starredChats`, `hershield_checkin`, `hershield_sos_live`, `edu_completed`, `edu_steps`, UI prefs | Guarantees emergency contacts, bookmarked safe shelters, AI checklists/starred chats (`pendingUploads` sync), check-in timers, active tab SOS links, and education badges remain reliable offline. |
 
 ---
 
@@ -95,15 +95,17 @@ erDiagram
         number lng
         string label
         boolean active
-        number expiresAt "5-60m Auto TTL purge"
+        number expiresAt "30m TTL, extendable <=2h via /extend"
     }
 
     BROWSER_OFFLINE_CACHE {
         string key PK "localStorage key"
         json cachedContacts "hershield_cached_contacts_{uid}"
         json savedPlaces "hershield_saved_places_{scope}"
-        json checklists "hershield_checklists_{uid|guest}"
-        json starredChats "hershield_starredChats_{uid|guest}"
+        json checklists "hershield_checklists_{uid|guest} (+pending)"
+        json starredChats "hershield_starredChats_{uid|guest} (+pending)"
+        json checkInTimer "hershield_checkin_{uid|guest}"
+        json sosLiveTab "hershield_sos_live_{uid|guest}"
         json eduProgress "hershield_edu_completed & edu_steps"
         string theme "light | dark"
         string focusMode "Active tracker mode"
@@ -151,8 +153,8 @@ erDiagram
 
 - **`users/{uid}`:** Stores `name`, `email`, `createdAt`, `lastCheckIn`, and optional/legacy `safetyStatus` *(Dashboard Check-In Status UI card removed on 15 Dec 2026)*.
 - **`users/{uid}/contacts/{contactId}`:** Stores `name`, `relationship`, `phoneNote` (also parsed by `extractDialablePhone` for one-tap `tel:` dialing and single/all-contact SOS SMS & WhatsApp alerts), `email`, `isPrimary`, `createdAt`.
-- **`users/{uid}/checklists/{checklistId}` (`checklistService.js`, `userListStore.js`):** Stores AI-generated actionable checklists (`title`, `items[{text, done, section}]`, `createdAt`, `updatedAt`). Authenticated users persist to Firestore with an offline `localStorage` mirror (`hershield_checklists_{uid}`), while guests stay device-local (`hershield_checklists_guest`).
-- **`users/{uid}/starredChats/{chatId}` (`starredChatService.js`, `userListStore.js`):** Stores starred AI conversations (`title`, `messages` trimmed via `toStoredMessages()` keeping ticks and follow-ups while dropping transient alert cards/empty text). Syncs across devices when logged in and stays local for guests.
+- **`users/{uid}/checklists/{checklistId}` (`checklistService.js`, `userListStore.js`):** Stores AI-generated actionable checklists (`id`, `title`, `items[{text, done, section}]`, numeric `createdAt`, `updatedAt`, `source`, `origin`). Authenticated users persist to Firestore (cleaned via `sanitizeFirestoreValue()` with `pendingUploads` automatic retry) alongside an offline `localStorage` mirror (`hershield_checklists_{uid}`), while guests stay device-local (`hershield_checklists_guest`).
+- **`users/{uid}/starredChats/{chatId}` (`starredChatService.js`, `userListStore.js`):** Stores starred AI conversations (`id`, `title`, `messages` trimmed via `toStoredMessages()` and recursively sanitized for Firestore Security Rules). Syncs across devices when logged in (retrying pending local entries on sign-in) and surfaces clear sync warnings if blocked.
 - **Transactional Integrity (`contactsService.js`):** Promoting or creating a primary contact runs inside a Firestore `writeBatch`, unsetting `isPrimary: false` on sibling contacts in the same commit.
 - **Seed Baseline (`scripts/seedFictionalUsers.js`):** Deterministic generator for `100` fictional users (`hershield-demo-user-001`..`100`) and `200` trusted contacts (`--dry-run`, batch `auth.importUsers`, `--cleanup`).
 

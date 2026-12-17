@@ -386,7 +386,33 @@ export default function NearbyHelpExplorer({ compact = false }) {
     );
   }, []);
 
-  const getMyLocation = () => {
+  const tryApproxLocationFallback = async (messagePrefix) => {
+    try {
+      const res = await fetch("/api/approx-location");
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && Number.isFinite(Number(data?.lat)) && Number.isFinite(Number(data?.lng))) {
+        const coords = { lat: Number(data.lat), lng: Number(data.lng) };
+        const areaName = typeof data.displayName === "string" && data.displayName.trim()
+          ? data.displayName.trim()
+          : "";
+        placesOriginRef.current = coords;
+        setLocationMode("manual");
+        setAreaLabel(areaName ? `${areaName} (approximate)` : "Approximate area");
+        setLocation(coords);
+        setPlacesAnchor(coords);
+        setShowSearch(true);
+        setError(
+          `${messagePrefix} — showing approximate area${areaName ? ` (${areaName})` : ""}. Search your exact city, street, or postcode above to refine.`
+        );
+        return true;
+      }
+    } catch {
+      // Ignore fallback lookup errors
+    }
+    return false;
+  };
+
+  const getMyLocation = async () => {
     setExpanded(true);
     setError("");
     setPlacesError("");
@@ -397,9 +423,15 @@ export default function NearbyHelpExplorer({ compact = false }) {
     routeOriginRef.current = null;
 
     if (!navigator.geolocation) {
-      setError(
-        "Your browser does not support GPS location access. Search your city or postcode below instead."
-      );
+      setLoading(true);
+      const fellBack = await tryApproxLocationFallback("Browser GPS is unavailable");
+      if (!fellBack) {
+        setShowSearch(true);
+        setError(
+          "Your browser does not support GPS location access. Search your city, street, or postcode above instead."
+        );
+      }
+      setLoading(false);
       return;
     }
 
@@ -419,14 +451,33 @@ export default function NearbyHelpExplorer({ compact = false }) {
       startContinuousWatch();
     };
 
-    const handleFinalGeoError = (geoError) => {
-      if (geoError?.code === 1) {
+    const handleFinalGeoError = async (geoError) => {
+      const inIframe = typeof window !== "undefined" && window.self !== window.top;
+      const policyBlocked = /permissions policy/i.test(geoError?.message || "");
+      const isPermissionDenied = geoError?.code === 1;
+
+      if (!isPermissionDenied || inIframe || policyBlocked) {
+        const prefix =
+          inIframe || policyBlocked
+            ? "Preview frame blocked device GPS"
+            : "Could not detect your device GPS right now";
+        const fellBack = await tryApproxLocationFallback(prefix);
+        if (fellBack) {
+          setLoading(false);
+          return;
+        }
+      }
+
+      setShowSearch(true);
+      if (isPermissionDenied) {
         setError(
-          "Location access is blocked by your browser or preview frame. Click the lock/tune icon in the address bar to allow Location (or open the app in a new tab), or search your city or postcode below."
+          inIframe || policyBlocked
+            ? "Location access is blocked by this preview frame. Open the app in a new tab for exact GPS, or search your city, street, or postcode above."
+            : "Location access is blocked by your browser. Click the lock/tune icon in the address bar to allow Location, or search your city, street, or postcode above."
         );
       } else {
         setError(
-          "Could not detect your device GPS right now. You can search your city, street, or postcode below to find nearby help."
+          "Could not detect your device GPS right now. Enter your city, street, or postcode in the search bar above to find nearby help."
         );
       }
       setLoading(false);
@@ -445,15 +496,15 @@ export default function NearbyHelpExplorer({ compact = false }) {
           handleFinalGeoError,
           {
             enableHighAccuracy: false,
-            timeout: 10000,
-            maximumAge: 60000,
+            timeout: 8000,
+            maximumAge: 300000,
           }
         );
       },
       {
         enableHighAccuracy: true,
-        timeout: 8000,
-        maximumAge: 0,
+        timeout: 6000,
+        maximumAge: 15000,
       }
     );
   };
@@ -933,8 +984,20 @@ export default function NearbyHelpExplorer({ compact = false }) {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-amber-200 dark:border-amber-400/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
-          {error}
+        <div className="rounded-2xl border border-amber-200 dark:border-amber-400/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100 flex flex-wrap items-center justify-between gap-2">
+          <span>{error}</span>
+          {typeof window !== "undefined" &&
+            window.self !== window.top &&
+            /preview frame|new tab/i.test(error) && (
+              <a
+                href={window.location.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline shrink-0"
+              >
+                {t?.openInNewTab || "Open in New Tab"}
+              </a>
+            )}
         </div>
       )}
 

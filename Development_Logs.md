@@ -3,7 +3,7 @@
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
 **Live App:** [https://hershieldai-315726698357.europe-west2.run.app/](https://hershieldai-315726698357.europe-west2.run.app/)  
-**Timeline Covered:** Phase 1 Baseline through Phase 2 Final, Member SOS Gate & Floating AI/Education Merge (`16 December 2026`)
+**Timeline Covered:** Phase 1 Baseline through Phase 2 Final, Live SOS Persistence, Check-In Timer, Resilient Geolocation & Full UX Refresh (`17 December 2026`)
 
 ---
 
@@ -87,7 +87,7 @@
    - Strengthened primary top-bar navigation (`Home`, `Safety Resources`, `Education`, `Women's Health`, `AI Assistant`) with bold typography and an active underline indicator over a lavender-indigo frosted glass header and subtle light/dark `.hershield-canvas` background.
 3. **Concise AI Assistant Prompts & Greetings (`lib/aiChatUtils.js`, `AiAssistantPage.jsx`, `translations.js`):**
    - Updated `UNIFIED_ASSISTANT_INSTRUCTION` and 8-language `aiGreeting` strings so greetings and routine messages remain direct and brief without appending `*Reminder:*` footers, while keeping `112`/`911`/`999` emergency guidance active whenever urgent danger is reported.
-4. **Emergency SOS 2.0, Call Contact & Fake Call (`SOSButton.jsx`, `GlobalSosLauncher.jsx`, `FakeCallModal.jsx`, `EmergencyContactsPage.jsx`, `phoneUtils.js`):**
+4. **Emergency SOS, Call Contact & Fake Call (`SOSButton.jsx`, `GlobalSosLauncher.jsx`, `FakeCallModal.jsx`, `EmergencyContactsPage.jsx`, `phoneUtils.js`):**
    - Added `phoneUtils.js` (`extractDialablePhone`, `buildSmsHref`, `buildMailtoHref`) enabling one-tap `tel:` dialing to primary/selected trusted contacts from both the SOS bar/drawer and Trusted Contacts cards, plus Single vs. All Contacts SMS/Email/Copy dispatch.
    - Added one-tap situation presets (*Walking Home*, *Check-In*, *Urgent Help*), a floating `GlobalSosLauncher` modal accessible across every non-decoy module, and a discreet `FakeCallModal` simulated incoming/active call screen with 5-second delay and optional Web Audio ringtone.
 - **Updated Verification Status (14 December 2026):**
@@ -101,7 +101,7 @@
 ## Log Entry 6 — Member SOS Gate, Persistent AI ChatWidget, Interactive Education Quizzes & Final GitHub Sync (15–16 December 2026)
 **Goal:** Restrict live SOS dispatch safely to signed-in members while preserving urgent emergency access for guests, integrate teammate floating AI assistant, checklist, and interactive quiz modules, and regenerate every diagram (including static PNGs) and documentation file for GitHub handover.
 
-1. **Registered-Only SOS 2.0 Soft Gate & Dashboard Cleanup (`SOSButton.jsx`, `GlobalSosLauncher.jsx`, `DashboardPage.jsx`, `HomePage.jsx`):**
+1. **Registered-Only SOS Soft Gate & Dashboard Cleanup (`SOSButton.jsx`, `GlobalSosLauncher.jsx`, `DashboardPage.jsx`, `HomePage.jsx`):**
    - Applied **Option 2** access gating: unauthenticated visitors see immediate `112`/`911`/`999` quick-dial links alongside a clear `Log In / Create Free Account` CTA before launching live SOS, Fake Call, or Global Quick SOS.
    - Removed the redundant Personal Check-In Status card from `DashboardPage.jsx` and kept team attribution (`Design By HSVATA`) visible on the Home hero.
    - Resolved dev-server PWA startup cleanly on port `3000`.
@@ -136,8 +136,29 @@
 3. **Publication-Grade Phase 2 Diagrams & Full GitHub Sync (`phase 2 diagrams/`, root `*.md`):**
    - Redesigned `HerShield_AI_Phase2_Polyglot_ERD.svg` (crisp `PK`/`FK`/`UQ`/`IDX` badges, crow's-foot connectors, shadow cards, footer legend, separated 4-mode PostgreSQL CHECK & composite index) and `HerShield_AI_Phase2_Architecture.svg` (modular pills, 9-lang `pa`, 7-region whitelist, Workbox chunked PWA).
    - Fixed connector gutter routing in the Data Flow & C4 diagrams and regenerated all **6** high-resolution (`2160px`-wide) PNGs (`System Architecture`, `Polyglot ERD`, `Use Case`, `UML Sequence`, `Data Flow`, `C4 Component`), `.drawio`, and Mermaid `HerShield_AI_Phase2_Diagrams.md`, visually verified via `view_file`.
-- **Final Verification Status (16 December 2026):**
+- **Verification Status (16 December 2026 Snapshot):**
   - `npm test`: **46 / 46 passing** (`tests/app.test.js`)
   - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
   - `npm run build` / `compile_applet`: **Build succeeded** (`frontend/dist/` + chunked Workbox PWA)
   - Visual PNG QA: All 6 `2160px` PNG diagrams inspected with zero clipping or overlapping labels.
+
+---
+
+## Log Entry 8 — Live SOS Persistence, Check-In Timer, Resilient GPS Fallback, Guided Tour & Firestore Starred Sync Fix (16–17 December 2026)
+**Goal:** Keep live SOS streams running reliably across navigation/refreshes, add an app-wide safety Check-In Timer, eliminate GPS dead-ends inside embedded previews, resolve Firestore `starredChats` sync edge cases, refresh the Dashboard & Home narrative (`"A safer route, in 4 steps"`), and standardize all SOS labels and GitHub diagrams.
+
+1. **Firestore `starredChats` & `checklists` Nested-Value Sync Fix (`frontend/src/utils/userListStore.js`):**
+   - Added `sanitizeFirestoreValue()` to strip `undefined` nested fields cleanly before Firestore writes, queued failed/offline writes into `pendingUploads` for automatic retry upon login, and surfaced real sync status warnings when Firestore rejects or drops offline saves.
+2. **Global `SosLiveKeeper`, Same-Link Extension & `CheckInWatcher` (`SosLiveKeeper.jsx`, `sosLiveStore.js`, `CheckInWatcher.jsx`, `checkInStore.js`, `server.js`, `lib/liveLocationStore.js`):**
+   - Added `POST /api/live-share/:sessionId/extend` (`extendLiveRoom`, extendable up to `120 min` ahead on the exact same tracking URL) and mounted app-wide `SosLiveKeeper` so active SOS live streams survive page switches and browser reloads.
+   - Added `CheckInWatcher` + `HomeExtras.jsx` (`CheckInTimer`, `YourSpace`, `TipOfTheDay`) with start/extend/clear countdown alerts across all pages and instant overdue **`Open SOS`** escalation.
+3. **Resilient Geolocation, Reverse Geocode & Iframe Fallback (`server.js`, `lib/nearbyPlacesUtils.js`, `NearbyHelpExplorer.jsx`):**
+   - Added `GET /api/reverse-geocode` (`formatShortAddress()`) for concise street + city badges and `GET /api/approx-location` (IP geolocation via `ipwho.is` → `get.geojs.io` with `10m` cache) plus auto-expanded manual search and an **Open in New Tab** link when browser GPS is unavailable in embedded iframes.
+4. **Home Flow Refresh, First-Visit Tour & Checklist Sidebar (`HomePage.jsx`, `FlowBands.jsx`, `HeroChatDemo.jsx`, `HeroToasts.jsx`, `FirstVisitTour.jsx`, `ChecklistSidebar.jsx`, `DashboardLayout.jsx`, `DashboardPage.jsx`, `Reveal.jsx`):**
+   - Replaced `"A safer evening, in 4 steps"` copy cleanly with **`"A safer route, in 4 steps"`** across all 9 translations, introduced an interactive **First-Visit Tour**, added slide-out `ChecklistSidebar` quick access, and redesigned the Member Dashboard with unified status cards (`DashboardLayout.jsx`).
+5. **Standardized `"SOS"` Naming, Diagram Regeneration & Full GitHub Sync (`phase 2 diagrams/`, root `*.md`):**
+   - Standardized every doc, diagram source, and asset to `"SOS"`, regenerated all Phase 2 SVG/Draw.io/Mermaid sources and **6** `2160px`-wide PNG diagrams (`@resvg/resvg-js` with `Noto Sans`), and visually verified every PNG via `view_file`.
+- **Final Verification Status (17 December 2026):**
+  - `npm test`: **49 / 49 passing** (`tests/app.test.js`, adding #47 `formatShortAddress`, #48 same-link live-share `/extend`, #49 check-in timer lifecycle)
+  - `npm run lint`: **Clean** (`eslint server.js lib frontend/src`)
+  - `npm run build` / `compile_applet`: **Build succeeded** (`frontend/dist/` + chunked Workbox PWA)

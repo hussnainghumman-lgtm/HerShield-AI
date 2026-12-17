@@ -3,8 +3,8 @@
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Evaluated Components:**  
 1. **Runtime AI Feature:** Unified Gemini Safety & Wellness Assistant (`/api/ai/chat`, `/api/ai/chat/stream`, floating `ChatWidget` & `/assistant`)  
-2. **AI-Assisted Development Workflow:** Iterative prompt-driven engineering (`Phase 1` → `Phase 2 Final` · `16 December 2026`)  
-**Date Updated:** 16 December 2026
+2. **AI-Assisted Development Workflow:** Iterative prompt-driven engineering (`Phase 1` → `Phase 2 Final` · `17 December 2026`)  
+**Date Updated:** 17 December 2026
 
 ---
 
@@ -30,13 +30,13 @@ To keep metrics strictly factual:
 ### 2.2 Runtime Strengths
 1. **Consistent & Non-Intrusive Safety Boundaries:** `UNIFIED_ASSISTANT_INSTRUCTION` and all 4 topic presets enforce non-diagnostic framing on health topics while keeping greetings/routine turns concise without repetitive `*Reminder:*` footers.
 2. **Whitelisted Regional Grounding & Multilingual Urgency Handoff:** `buildRegionInstruction()` injects verified emergency numbers strictly for the 7 whitelisted region IDs (`eu-de`, `eu`, `uk`, `us-ca`, `in`, `pk`, `intl`) to prevent prompt injection via spoofed regions, while `detectUrgentMessage()` scans across all 9 UI languages to render an inline urgent Call + **`Open SOS`** alert card (`requestOpenSos()`).
-3. **Structured Actionable Output (`- [ ]` Checklists & `<<FOLLOWUPS>>`):** `buildAssistantSystemInstruction` guides Gemini to emit tickable safety/visit checklists rendered interactively by `ChatMarkdown.jsx`, saveable directly to Dashboard (`users/{uid}/checklists` + `.txt`/Print export), alongside 2–3 `"Ask next"` follow-up chips and starrable conversations (`users/{uid}/starredChats`).
+3. **Structured Actionable Output (`- [ ]` Checklists & `<<FOLLOWUPS>>`):** `buildAssistantSystemInstruction` guides Gemini to emit tickable safety/visit checklists rendered interactively by `ChatMarkdown.jsx`, saveable directly to Dashboard / `ChecklistSidebar` (`users/{uid}/checklists` + `.txt`/Print export), alongside 2–3 `"Ask next"` follow-up chips and Firestore-sanitized starrable conversations (`users/{uid}/starredChats` + `pendingUploads` offline retry).
 4. **9-Language Localized Responses & Privacy Wipe:** `buildLocalizedSystemInstruction` injects explicit language directives (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`, `pa`) paired with Web Speech dictation, and Quick Exit (`/focus-notes`) immediately resets `ChatContext` memory.
 
 ### 2.3 Runtime Areas of Improvement
 1. **Live Local Service Tool-Use:** Adding optional Gemini function calling against `/api/nearby-places` could surface nearby shelters or hospitals inline in the chat (complementing the current whitelisted regional hotline grounding).
 2. **Per-IP vs. Per-Account Quota:** Shared campus or mobile NAT networks share the IP-based `20 req/min` bucket; adding authenticated UID-keyed buckets for signed-in users would reduce noisy-neighbor throttling.
-3. **Symptom Tracker Deep-Link Export:** Saved checklists (`users/{uid}/checklists`) now convert AI plans into persistent Dashboard items and `.txt`/Print checklists; a direct *"Add Question to Next Doctor Visit"* link into `/health/pcos-tracker` would unify clinical prep even further.
+3. **Symptom Tracker Deep-Link Export:** Saved checklists (`users/{uid}/checklists`) now convert AI plans into persistent Dashboard & sidebar items and `.txt`/Print checklists; a direct *"Add Question to Next Doctor Visit"* link into `/health/pcos-tracker` would unify clinical prep even further.
 
 ---
 
@@ -46,17 +46,18 @@ To keep metrics strictly factual:
 
 | Prompt Scope / Tier | Example Prompts | Observed Verification Time (Build / Lint / Test) | Complexity & Turn Pattern |
 |---|---|---|---|
-| **Tier A — Targeted UI / Config Fix** | *"the sign out is going little bit outside cant see it properly"*; *"remove compulsory word from readme"* | Lint `~2s` · Tests `0.34s–0.44s` · Vite Build `~13s–15s` | **1 tool turn** (`view_file` → `replace_file_content` → `compile_applet` + `lint_applet` + `npm test`) |
+| **Tier A — Targeted UI / Config Fix** | *"the sign out is going little bit outside cant see it properly"*; *"can you replace the word evening to route?"* | Lint `~2s` · Tests `0.34s–0.44s` · Vite Build `~13s–15s` | **1 tool turn** (`view_file` → `replace_file_content` → `compile_applet` + `lint_applet` + `npm test`) |
 | **Tier B — Focused Feature Addition** | *"adding Menstrual Flow and Focus Mode directly into your existing tracker"*; *"highlight 112/110"* | Lint `~2s` · Tests `~0.42s` · Vite Build `~14s` · Server restart + HTTP smoke `<3s` | **2–4 tool turns** spanning schema (`schema.ts`), validation (`pcosValidation.js`), UI, translations, and tests |
-| **Tier C — Multi-Feature Bundle** | *"implement 2 3 4 and 5"* (inline edit + CSV export, offline contacts & saved places, Maps fallback, Dark Mode + compact header); SOS 2.0 + Call Contact + Fake Call + Global Launcher | Full compile + ESLint + `24/24` tests + server restart + curl checks (`~18s–20s` total verification) | **Multi-turn iterative pipeline** across backend routes, utilities, 8-language i18n keys, CSS dark tokens, and unit tests |
-| **Tier D — Cross-Artefact Docs & Diagrams** | *"update everything needs to be update in github"*; *"make the diagrams more proffesionally"* | Chromium PNG render `<8s` · `npm test` `~0.4s` · Lint + Build `~15s` | **Batch sync + visual PNG QA** reading source files, redesigning SVGs/Mermaid, rendering 6 × `2160px` PNGs via headless Chromium, and inspecting each output image |
+| **Tier C — Multi-Feature Bundle** | *"implement 2 3 4 and 5"* (inline edit + CSV export, offline contacts & saved places, Maps fallback, Dark Mode + compact header); SOS + Call Contact + Fake Call + Global Launcher | Full compile + ESLint + `24/24` tests + server restart + curl checks (`~18s–20s` total verification) | **Multi-turn iterative pipeline** across backend routes, utilities, i18n keys, CSS dark tokens, and unit tests |
+| **Tier D — Cross-Artefact Docs & Diagrams** | *"update everything needs to be update in github"*; *"make the diagrams more proffesionally"*; *"standardize SOS naming everywhere"* | SVG → PNG render `<5s` · `npm test` `~0.4s` · Lint + Build `~15s` | **Batch sync + visual PNG QA** updating SVGs/Draw.io/Mermaid, rendering 6 × `2160px` PNGs, and inspecting each output image |
 | **Tier E — Feature Merge, Cycle/PCOS Split & 9-Lang `pa`** | Registered-only SOS gate; Floating `ChatWidget` + Quizzes; `Cycle` vs `PCOS` SQL split + Workbox chunking | `46/46` tests `~0.4s` · ESLint `~2s` · Vite Build `~14s` | **Cross-branch & schema integration** across Cloud SQL (`UpdateSchema`), `ChatContext`, `userListStore`, `vite.config.js` & 9-lang i18n |
+| **Tier F — Live SOS Persistence, Check-In Timer & GPS Fallback** | `SosLiveKeeper` + `/extend`; `CheckInWatcher`; `starredChats` sync fix; `/reverse-geocode` & `/approx-location`; `FirstVisitTour` & `ChecklistSidebar` | `49/49` tests `~0.4s` · ESLint `~2s` · Vite Build `~15s` | **End-to-end reliability sprint** spanning global watchers, Express geocode/IP routes, Firestore nested sanitization, and UI tour/sidebar workflows |
 
 ### 3.2 Key Strengths of the AI Development Process
-1. **Grounded Full-Stack Synchronization:** Schema changes in Drizzle (`src/db/schema.ts`), server validation (`lib/pcosValidation.js`), shared AI parsers (`lib/aiChatUtils.js`), frontend stores (`userListStore.js`), 9-language dictionaries (`translations.js`, `quizTranslations.js`), and unit tests (`tests/app.test.js`) stayed aligned without drift.
-2. **Test-Driven Regression Safety:** Automated tests grew alongside features from **24/24** → **37/37** → **46/46 passing checks**, catching edge cases such as CSV formula injection, `0` vs `null` clinical severity separation, prompt injection via fake `region` IDs, mid-stream `<<FOLLOWUPS>>` slicing, XSS-safe checklist print HTML, 9-language guide/health/quiz translations, and separated `Cycle`/`PCOS` mode validation.
+1. **Grounded Full-Stack Synchronization:** Schema changes in Drizzle (`src/db/schema.ts`), server validation (`lib/pcosValidation.js`), shared AI parsers (`lib/aiChatUtils.js`), frontend stores (`userListStore.js`, `checkInStore.js`, `sosLiveStore.js`), 9-language dictionaries (`translations.js`, `quizTranslations.js`), and unit tests (`tests/app.test.js`) stayed aligned without drift.
+2. **Test-Driven Regression Safety:** Automated tests grew alongside features from **24/24** → **37/37** → **46/46** → **49/49 passing checks**, catching edge cases such as CSV formula injection, `0` vs `null` clinical severity separation, prompt injection via fake `region` IDs, mid-stream `<<FOLLOWUPS>>` slicing, XSS-safe checklist print HTML, 9-language guide/health/quiz translations, separated `Cycle`/`PCOS` mode validation, short-address formatting, same-link `/extend`, and check-in timer state transitions.
 3. **Security Hygiene Maintained Throughout:** Zero API secrets or unsafe DOM sinks (`innerHTML`, `eval`) were introduced in client code—enforced continuously by Test #6 (`Security & Data-Leakage Guard`) and ESLint.
-4. **Solved Static PNG Diagram Pipeline:** Using the workspace's Playwright headless Chromium (`chrome-headless-shell` at `1.5×` scale factor) enabled high-resolution (`2160px`) vector-to-PNG regeneration across all **6** Phase 2 PNG diagrams alongside publication-grade SVG/Draw.io/Mermaid updates, with visual verification eliminating label overlap and clipping.
+4. **Solved Static PNG Diagram Pipeline:** Regenerating all **6** `2160px`-wide Phase 2 PNG diagrams cleanly from custom SVG sources using `@resvg/resvg-js` (configured with `Noto Sans` + `Noto Sans Gurmukhi` for crisp multilingual glyphs, without altering repo dependencies) alongside Playwright Chromium workflows, verified visually via `view_file` to eliminate clipping or label overlap.
 
 ### 3.3 Areas of Improvement & Recommended Next Steps
 1. **Automated Browser E2E Verification:** Unit tests verify pure helpers and security rules (`~0.4s`), and `curl` checks verify HTTP routes, but adding Playwright UI specs in CI would catch CSS layout overflows and responsive drawer interactions automatically before merge.

@@ -19,6 +19,7 @@ import {
   createGeocodeCache,
   geocodePlaceQuery,
   reverseGeocode,
+  lookupApproxLocationByIp,
 } from "./lib/nearbyPlacesUtils.js";
 import { createRouteCache, fetchWalkingRoute } from "./lib/routeUtils.js";
 import { createLiveLocationStore } from "./lib/liveLocationStore.js";
@@ -237,6 +238,31 @@ async function startServer() {
     } catch {
       return res.status(503).json({ error: "Address lookup is temporarily unavailable." });
     }
+  });
+
+  // Approximate city/area fallback by client IP when browser GPS is unavailable
+  app.get("/api/approx-location", async (req, res) => {
+    const limit = placesRateLimiter(getClientIp(req));
+    if (!limit.allowed) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({ error: "Too many requests. Please wait a few seconds." });
+    }
+
+    const clientIp = getClientIp(req);
+    const key = `ip:${clientIp}`;
+    const cached = geocodeCache.get(key);
+    if (cached) {
+      return res.json({ ...cached, cached: true });
+    }
+
+    const approx = await lookupApproxLocationByIp(clientIp);
+    if (!approx) {
+      return res.status(404).json({
+        error: "Could not determine approximate area automatically.",
+      });
+    }
+    geocodeCache.set(key, approx);
+    return res.json({ ...approx, cached: false });
   });
 
   // Walking Route Proxy (OSRM foot router with geodesic fallback & 5m cache)

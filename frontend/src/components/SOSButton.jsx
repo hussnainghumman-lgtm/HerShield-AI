@@ -396,14 +396,14 @@ export default function SOSButton({
         }
         navigator.geolocation.getCurrentPosition(handleCoords, handleFinalGeoError, {
           enableHighAccuracy: false,
-          timeout: 10000,
-          maximumAge: 60000,
+          timeout: 8000,
+          maximumAge: 300000,
         });
       },
       {
         enableHighAccuracy: true,
-        timeout: 8000,
-        maximumAge: 0,
+        timeout: 6000,
+        maximumAge: 15000,
       }
     );
 

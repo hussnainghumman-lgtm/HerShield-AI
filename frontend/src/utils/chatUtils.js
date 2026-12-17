@@ -81,6 +81,8 @@ const URGENT_PATTERNS = [
   /पीछा कर रहा|खतरे में|बचाओ|मुझ पर हमला/,
   // Chinese
   /跟踪我|有人跟着我|我有危险|我很危险|救命|袭击我/,
+  // Punjabi (Gurmukhi)
+  /ਪਿੱਛਾ ਕਰ ਰਿਹਾ|ਮੇਰੇ ਪਿੱਛੇ|ਖ਼ਤਰੇ ਵਿੱਚ|ਖਤਰੇ ਵਿੱਚ|ਬਚਾਓ|ਮਦਦ ਕਰੋ|ਮੇਰੇ 'ਤੇ ਹਮਲਾ/,
 ];
 
 export function detectUrgentMessage(text) {
@@ -133,7 +135,7 @@ export function isChatWidgetHidden(pathname) {
 // The model doesn't always use "- [ ]" task syntax, so when the user clearly asked for a
 // checklist, plan or steps, the chat turns that reply's lists into tick-off checklists itself.
 const CHECKLIST_REQUEST =
-  /\b(check\s?-?lists?|to-?dos?|steps?|plan|checkliste|liste|schritte|étapes|lista|pasos)\b|قائمة|خطوات|چیک لسٹ|فہرست|چेकलिस्ट|चेकलिस्ट|सूची|清单|步骤/i;
+  /\b(check\s?-?lists?|to-?dos?|steps?|plan|checkliste|liste|schritte|étapes|lista|pasos)\b|قائمة|خطوات|چیک لسٹ|فہرست|چेकलिस्ट|चेकलिस्ट|सूची|清单|步骤|ਚੈੱਕਲਿਸਟ|ਸੂਚੀ|ਕਦਮ|ਯੋਜਨਾ/i;
 
 export function wantsChecklist(text) {
   return typeof text === "string" && CHECKLIST_REQUEST.test(text);

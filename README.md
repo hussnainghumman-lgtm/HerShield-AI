@@ -1,9 +1,9 @@
 # HerShield AI — Women's Safety, Health & Empowerment Platform
 
-[![Tests](https://img.shields.io/badge/tests-37%2F37%20passing-16a34a)](#6-testing-linting--ci-pipeline)
+[![Tests](https://img.shields.io/badge/tests-46%2F46%20passing-16a34a)](#6-testing-linting--ci-pipeline)
 [![Lint](https://img.shields.io/badge/eslint-clean-0284c7)](#6-testing-linting--ci-pipeline)
 [![Stack](https://img.shields.io/badge/stack-React%2018%20%7C%20Express%205%20%7C%20PostgreSQL%20%7C%20Firestore-6d28d9)](#2-tech-stack--reasoning)
-[![Languages](https://img.shields.io/badge/i18n-8%20Languages%20%2B%20RTL-e11d48)](#3-components-modules--features)
+[![Languages](https://img.shields.io/badge/i18n-9%20Languages%20%2B%20RTL-e11d48)](#3-components-modules--features)
 
 > **GitHub Artefacts & Project Progress Report (Phase 1 + Phase 2 Final)**  
 > **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
@@ -23,9 +23,9 @@
 
 HerShield AI brings these workflows together in one calm workspace powered by a **four-layer polyglot persistence architecture**:
 - **Firebase Authentication & Google Cloud Firestore (NoSQL)** for user accounts, owner-isolated trusted emergency contacts (`users/{uid}/contacts`), and hybrid cloud-synced **Saved Checklists** (`users/{uid}/checklists`) & **Starred AI Chats** (`users/{uid}/starredChats`), each backed by automatic `localStorage` caching for offline access.
-- **Google Cloud SQL — PostgreSQL (3NF Relational + Drizzle ORM)** for structured **Women's Symptom Tracking** (`Cycle & PCOS`, `Perimenopause`, and `Postpartum` modes with `menstrual_flow`, 6 summary KPIs, inline editing, formula-safe CSV export, and printable doctor reports).
+- **Google Cloud SQL — PostgreSQL (3NF Relational + Drizzle ORM)** for structured **Women's Symptom Tracking** (`Cycle`, `PCOS`, `Perimenopause`, and `Postpartum` modes with `menstrual_flow`, 6 summary KPIs, inline editing, formula-safe CSV export, and printable doctor reports).
 - **Ephemeral In-Memory Live Share Rooms (SSE)** + **Leaflet / OpenStreetMap / OSRM** for live GPS tracking, nearby emergency help, **Women-Only Stays** discovery (with Google Maps fallback and offline **Saved Safe Places**), walking routes, and 30-minute shareable tracking links.
-- **Registered-Only SOS 2.0, Persistent `"Ask AI"` Floating ChatWidget & Interactive Education Quizzes:** Member-gated Emergency SOS (`SOS 2.0` with **Global Quick SOS**, one-tap `tel:` contact dialing, Single vs. All Contacts dispatch, quick preset alerts, **Fake Call**, and Voice-to-Text while unauthenticated guests keep immediate `112`/`911`/`999` quick-dial access behind a Log In / Register soft gate), a persistent floating **`"Ask AI"` `ChatWidget`** sharing `ChatContext` across pages (with tick-off `- [ ]` checklists, `<<FOLLOWUPS>>` chips, urgent danger `Open SOS` links, and automatic wipe on **Double-`Esc` Quick Exit**), **Interactive Multi-Step Lessons & Translated Quizzes (`/education/:moduleId`)**, **Light/Dark Night Mode (`ThemeToggle`)**, and **8-Language UI + RTL support** (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`) — explicitly noting that HerShield AI prepares alerts/dialer intents for user action and does not place automatic emergency calls (`112`, `999`, `911`).
+- **Registered-Only SOS 2.0, Persistent `"Ask AI"` Floating ChatWidget & Interactive Education Quizzes:** Member-gated Emergency SOS (`SOS 2.0` with **Global Quick SOS**, one-tap `tel:` contact dialing, Single vs. All Contacts dispatch, quick preset alerts, **Fake Call**, and Voice-to-Text while unauthenticated guests keep immediate `112`/`911`/`999` quick-dial access behind a Log In / Register soft gate), a persistent floating **`"Ask AI"` `ChatWidget`** sharing `ChatContext` across pages (with tick-off `- [ ]` checklists, `<<FOLLOWUPS>>` chips, urgent danger `Open SOS` links, and automatic wipe on **Double-`Esc` Quick Exit**), **Interactive Multi-Step Lessons & Translated Quizzes (`/education/:moduleId`)**, **Light/Dark Night Mode (`ThemeToggle`)**, and **9-Language UI + RTL support** (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`, `pa` — including Gurmukhi script ਪੰਜਾਬੀ) — explicitly noting that HerShield AI prepares alerts/dialer intents for user action and does not place automatic emergency calls (`112`, `999`, `911`).
 
 ---
 
@@ -42,9 +42,9 @@ HerShield AI brings these workflows together in one calm workspace powered by a 
 | **Relational Database** | Google Cloud SQL (PostgreSQL, `europe-west2`), Drizzle ORM, `pg` | 3NF `users` & `pcos_logs` tables (`menstrual_flow`, `focus_mode`, FK cascade, `CHECK` bounds) |
 | **Document DB & Auth** | Firebase Authentication & Cloud Firestore (`hershield-ai-80fbc`) | Email/password auth, Forgot Password reset, owner-isolated `users/{uid}/contacts`, `checklists` & `starredChats` |
 | **AI Engine & Speech** | Google GenAI SDK (`@google/genai`), Web Speech API | Persistent `ChatProvider` SSE stream (`ChatWidget` + `/assistant`), checklists, `<<FOLLOWUPS>>`, region guardrails & failover |
-| **Internationalization** | Built-in 8-Language i18n & RTL Engine | English, Deutsch, Français, Español, العربية (RTL), اردو (RTL), हिन्दी, 中文 |
-| **Offline & Resilience** | Vite PWA (`vite-plugin-pwa`, Workbox), `userListStore`, `localStorage`, `ErrorBoundary` | Custom purple PWA (`#6D28D9`), offline precaching, hybrid Firestore/local checklists & starred chats, cached SOS contacts |
-| **Testing, Lint & CI** | Node Test Runner (`37/37`), ESLint v10, GitHub Actions | Automated unit/i18n/CSV/OSM/phone/AI-checklist/quiz/security tests, linting & CI (`.github/workflows/ci.yml`) |
+| **Internationalization** | Built-in 9-Language i18n & RTL Engine | English, Deutsch, Français, Español, العربية (RTL), اردو (RTL), हिन्दी, 中文, ਪੰਜਾਬੀ (Punjabi) |
+| **Offline & Resilience** | Vite PWA (`vite-plugin-pwa`, Workbox `manualChunks`), `userListStore`, `localStorage`, `ErrorBoundary` | Custom purple PWA (`#6D28D9`), chunked offline precaching, hybrid Firestore/local checklists & starred chats, cached SOS contacts |
+| **Testing, Lint & CI** | Node Test Runner (`46/46`), ESLint v10, GitHub Actions | Automated unit/i18n/CSV/OSM/phone/AI-checklist/quiz/region/security tests, linting & CI (`.github/workflows/ci.yml`) |
 
 ### Reasoning Behind the Technology Choices
 
@@ -61,21 +61,21 @@ HerShield AI brings these workflows together in one calm workspace powered by a 
 1. **Home Page, Member-Gated SOS 2.0, Call Contact, Fake Call & Global Launcher (`/`, `HomePage.jsx`, `SOSButton.jsx`, `GlobalSosLauncher.jsx`, `FakeCallModal.jsx`, `ImmediateDangerCallout.jsx`)**
    - Auth-aware hero (`Design By HSVATA`, `Create Free Account` / `Log In` or `Open Dashboard`), bold high-contrast navigation (`Navbar` with `ThemeToggle`), ambient lavender/midnight backdrop, and persistent **Light / Dark Night Mode**.
    - **High-Visibility Immediate Danger Callout:** Dedicated red callout always available to both guests and signed-in members highlighting regional emergency numbers (`112 (Emergency) / 110 (Police)` etc.) with direct `tel:` quick-dial buttons.
-   - **Registered-Only Emergency SOS 2.0 (`Option 2 Soft Gate`):** Signed-in members unlock GPS capture, ephemeral 30-minute Live Track Link (`/track/:sessionId`), one-tap **`tel:` Call** buttons for trusted contacts, **Single vs. All Contacts** alerting, quick preset situation messages (*Walking Home*, *Check-In*, *Urgent Help*), 8-language Voice-to-Text dictation, and **Share Now**, **WhatsApp**, **SMS**, **Email**, or **Copy Alert** dispatch. Unauthenticated guests see a clear `Log In / Create Free Account` prompt alongside immediate emergency numbers.
+   - **Registered-Only Emergency SOS 2.0 (`Option 2 Soft Gate`):** Signed-in members unlock GPS capture, ephemeral 30-minute Live Track Link (`/track/:sessionId`), one-tap **`tel:` Call** buttons for trusted contacts, **Single vs. All Contacts** alerting, quick preset situation messages (*Walking Home*, *Check-In*, *Urgent Help*), 9-language Voice-to-Text dictation, and **Share Now**, **WhatsApp**, **SMS**, **Email**, or **Copy Alert** dispatch. Unauthenticated guests see a clear `Log In / Create Free Account` prompt alongside immediate emergency numbers.
    - **Discreet Fake Call & Global Quick SOS:** One-tap **Fake Call** overlay (`FakeCallModal.jsx` with caller presets, 5s delay, Web Audio ringtone + mute, live timer) and a floating **SOS** button (`GlobalSosLauncher.jsx`) accessible across every module (guarded for members and hidden on `/focus-notes`).
 2. **Location, Walking Routes, Women-Only Stays & Saved Safe Places (`/location`, `LocationSharingPage.jsx`, `NearbyHelpExplorer.jsx`)**
    - Public interactive Leaflet map displaying continuous `watchPosition` movement, nearby **Police Stations**, **Hospitals**, **Pharmacies**, **Women's Support Centres**, and **Women-Only Stays** (`women_accommodation`, filtered safely via Overpass/Nominatim rules without mixing generic hotels), OSRM walking route polylines (`GET /api/route`), a quick **Google Maps search fallback**, offline-ready **Saved Safe Places** bookmarks, and 30-minute **Share Live Location** controls.
 3. **Public Live Location Tracker (`/track/:sessionId`, `TrackLocationPage.jsx`)**
    - Real-time SSE (`EventSource`) viewer enabling trusted contacts with the share link to follow live GPS coordinates until stopped or expired.
 4. **Women's Symptom Tracker & Analytics (`/health/pcos-tracker`, `PcosTrackerPage.jsx`, `PcosCharts.jsx`)**
-   - Authenticated PostgreSQL-backed symptom tracker supporting three focus modes (**`Cycle & PCOS`**, **`Perimenopause`**, **`Postpartum`**) and **Menstrual Flow** (`None`, `Spotting`, `Light`, `Medium`, `Heavy`), date-range filters, **6 summary KPIs** (`Logged Entries`, `Avg Pain`, `Avg Fatigue`, `Avg Sleep`, `Latest Cycle Day`, `Latest Flow`), numeric ratings preserving explicit `0` vs. `null`, **inline entry editing (`PATCH`/`PUT`)**, **Load Sample Data**, **Copy Visit Summary**, **formula-safe CSV Export**, **One-Click Printable / PDF Doctor Report**, and 4 localized interactive SVG charts.
+   - Authenticated PostgreSQL-backed symptom tracker supporting four separate focus modes (**`Cycle`**, **`PCOS`**, **`Perimenopause`**, **`Postpartum`**) and **Menstrual Flow** (`None`, `Spotting`, `Light`, `Medium`, `Heavy`), mode & date-range filters, **6 summary KPIs** (`Logged Entries`, `Avg Pain`, `Avg Fatigue`, `Avg Sleep`, `Latest Cycle Day`, `Latest Flow`), numeric ratings preserving explicit `0` vs. `null`, **inline entry editing (`PATCH`/`PUT`)**, **Load Sample Data**, **Copy Visit Summary**, **formula-safe CSV Export**, **One-Click Printable / PDF Doctor Report**, and 4 localized interactive SVG charts.
 5. **Member Dashboard & Saved Checklists (`/dashboard`, `DashboardPage.jsx`, `ChecklistCard.jsx`)**
    - Protected workspace showing trusted-contact count, completed education progress, artwork-backed module shortcuts, and editable **Saved Checklists** created from the AI Assistant (with inline add/reorder/rename/reset items, `.txt` download, and safe HTML print export via `checklistExport.js`). *(Legacy Personal Check-In Status card removed for cleaner emergency-first focus.)*
 6. **Trusted Contacts Network (`/contacts`, `EmergencyContactsPage.jsx`)**
    - User-scoped Firestore CRUD (`Add`, `Edit`, `Delete`, `Set Primary`) using atomic `writeBatch` operations, one-tap **`tel:` Call** buttons directly on contact cards, and offline cache fallback with read-only notice when disconnected.
 7. **Persistent AI Safety Assistant & Floating `"Ask AI"` ChatWidget (`/assistant`, `AiAssistantPage.jsx`, `ChatWidget.jsx`, `AssistantChatPanel.jsx`, `ChatContext.jsx`)**
    - Shared single conversation across the full `/assistant` workspace and a floating **`"Ask AI"`** orb launcher (`ChatWidget.jsx`, auto-hidden on `/assistant`, `/focus-notes`, and `/track/:sessionId`, and automatically wiped when **Quick Exit** routes to `/focus-notes`).
-   - Features `POST /api/ai/chat/stream` SSE streaming (`gemini-3.5-flash-lite` → `gemini-4-hydrogen`), whitelisted regional helpline instructions (`buildRegionInstruction`), interactive `- [ ]` tick-off checklists (`ChatMarkdown.jsx`), `<<FOLLOWUPS>>` suggested next questions (`splitFollowUps`), multilingual urgent danger detection (`detectUrgentMessage`) surfacing inline `Call` + **`Open SOS`** buttons, **Star Chat** cloud/local saving, 8-language Voice-to-Text dictation, copy reply, and `.txt` transcript export.
+   - Features `POST /api/ai/chat/stream` SSE streaming (`gemini-3.5-flash-lite` → `gemini-4-hydrogen`), whitelisted regional helpline instructions (`buildRegionInstruction`), interactive `- [ ]` tick-off checklists (`ChatMarkdown.jsx`), `<<FOLLOWUPS>>` suggested next questions (`splitFollowUps`), multilingual urgent danger detection (`detectUrgentMessage`) surfacing inline `Call` + **`Open SOS`** buttons, **Star Chat** cloud/local saving, 9-language Voice-to-Text dictation, copy reply, and `.txt` transcript export.
 8. **Safety Resources (`/resources`, `SafetyResourcesPage.jsx`)** — 10 guides in interactive `RevealCard` / `InfoDialog` modals, keyword search, category filters, `localStorage` bookmarks, checklists, and 5 regional helpline presets.
 9. **Education & Interactive Quizzes (`/education` & `/education/:moduleId`, `EducationPage.jsx`, `EducationLessonPage.jsx`)** — 8 self-paced interactive multi-step lessons with SVG progress ring, 4 topic filters (`everyday`, `online`, `support`, `rights`), `RevealCard` progression, browser step persistence (`hershield_edu_steps`), and a translated *"What would you do?"* interactive quiz (`educationQuizzes.js`) required to unlock each lesson badge (`hershield_edu_completed`).
 10. **Women's Health Hub (`/health`, `WomensHealthPage.jsx`)** — 8 wellness guides with `RevealCard` / `InfoDialog` interactions, medical disclaimers, and copyable doctor-visit questions linking straight to the Women's Symptom Tracker.
@@ -160,7 +160,7 @@ erDiagram
         real sleep_hours "CHECK 0..24, nullable"
         text mood "nullable"
         text menstrual_flow "CHECK None|Spotting|Light|Medium|Heavy, nullable"
-        text focus_mode "CHECK Cycle & PCOS|Perimenopause|Postpartum, nullable"
+        text focus_mode "CHECK Cycle|PCOS|Perimenopause|Postpartum, nullable"
         timestamp created_at
     }
 
@@ -182,14 +182,14 @@ erDiagram
         json starredChats "Guest local + UID offline mirror"
         json eduProgress "hershield_edu_completed & steps"
         string theme "light | dark"
-        string language "8 languages (RTL)"
+        string language "9 languages (RTL)"
         string focusMode "Symptom tracker mode pref"
     }
 ```
 
 ### 4.3 Backend REST & SSE Endpoints (`server.js`)
 
-| Method & Route | Auth | Purpose |
+| Method & Route | Auth | Purpose | Reason | Public |
 |---|---|---|
 | `GET /api/health` | Public | Server readiness & uptime health check |
 | `GET /api/nearby-places` | Public (Rate-limited) | Overpass + Nominatim lookup for Police, Hospitals, Pharmacies, Support & Women-Only Stays |
@@ -219,7 +219,7 @@ erDiagram
   - [`HerShield_AI_Phase2_Architecture.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Architecture.svg) & [`HerShield_AI_Phase2_System_Architecture.drawio`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.drawio) *(updated 16 Dec)*
   - [`HerShield_AI_Phase2_Polyglot_ERD.svg`](phase%202%20diagrams/HerShield_AI_Phase2_Polyglot_ERD.svg) *(updated 16 Dec vector ERD incl. `checklists`, `starredChats`, `menstrual_flow`, `focus_mode` & Offline Cache)*
   - [`HerShield_AI_Phase2_Diagrams.md`](phase%202%20diagrams/HerShield_AI_Phase2_Diagrams.md) *(updated 16 Dec GitHub Mermaid ERD, C4 Component, Use Case & Runtime Sequence suite)*
-  - High-resolution PNG exports *(regenerated 16 Dec)*: [`System Architecture`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.png), [`Use Case`](phase%202%20diagrams/HerShield_AI_Phase2_Use_Case_Diagram.png), [`UML Sequence`](phase%202%20diagrams/HerShield_AI_Phase2_UML_Sequence_Diagram.png), [`Data Flow`](phase%202%20diagrams/HerShield_AI_Phase2_Data_Flow_Diagram.png), [`C4 Component`](phase%202%20diagrams/HerShield_AI_Phase2_C4_Component_Diagram.png)
+  - High-resolution PNG exports *(regenerated 16 Dec)*: [`System Architecture`](phase%202%20diagrams/HerShield_AI_Phase2_System_Architecture.png), [`Polyglot ERD`](phase%202%20diagrams/HerShield_AI_Phase2_Polyglot_ERD.png), [`Use Case`](phase%202%20diagrams/HerShield_AI_Phase2_Use_Case_Diagram.png), [`UML Sequence`](phase%202%20diagrams/HerShield_AI_Phase2_UML_Sequence_Diagram.png), [`Data Flow`](phase%202%20diagrams/HerShield_AI_Phase2_Data_Flow_Diagram.png), [`C4 Component`](phase%202%20diagrams/HerShield_AI_Phase2_C4_Component_Diagram.png)
 
 ---
 
@@ -229,27 +229,28 @@ erDiagram
 npm test && npm run lint && npm run build
 ```
 
-All **37 automated unit, i18n, CSV, OSM, voice, phone URI, AI checklist/follow-up, education quiz, & security tests** in `tests/app.test.js` pass alongside ESLint (`eslint server.js lib frontend/src`) and Vite PWA production compilation:
+All **46 automated unit, i18n, CSV, OSM, voice, phone URI, AI checklist/follow-up, education quiz, regional support, & security tests** in `tests/app.test.js` pass alongside ESLint (`eslint server.js lib frontend/src`) and Vite PWA production compilation:
 
 | # | Test Case (`tests/app.test.js`) | Verification Scope | Result |
 |---|---|---|---|
-| 1–3 | Safety Resources (`10`), Education (`8`) & Women's Health (`8`) + 5 Regional Helplines | Data completeness, self-defence & women's rights modules, emergency refs | **PASS** |
+| 1–3 | Safety Resources (`10`), Education (`8`) & Women's Health (`8`) + 7 Regional Helplines | Data completeness, self-defence & women's rights modules, emergency refs | **PASS** |
 | 4–5 | `ROLE_INSTRUCTIONS`, Unified Instruction & `sanitizeHistory()` | Safety boundaries, multi-language system prompts, multi-turn filtering | **PASS** |
 | 6–7 | Security & Repository Hygiene Guards | Zero `GEMINI_API_KEY`, `innerHTML`, or XSS sinks in client code; `.env` excluded | **PASS** |
 | 8 | Fictional Seed Dataset Builder | 100 unique demo users & 200 schema-valid contacts | **PASS** |
-| 9–13 | Rate Limiter, Coordinate Parser, Haversine Sort, Nearby Cache & Regional Presets | Sliding window limits, closest-first sorting, 3-min cache eviction, 5 regions | **PASS** |
-| 14 | `validatePcosLogInput` | Distinguishes explicit `0` from skipped `null`; validates `menstrualFlow` & `focusMode` bounds | **PASS** |
+| 9–13 | Rate Limiter, Coordinate Parser, Haversine Sort, Nearby Cache & Regional Presets | Sliding window limits, closest-first sorting, 3-min cache eviction, 7 regions (incl. India & EU) | **PASS** |
+| 14 | `validatePcosLogInput` | Distinguishes explicit `0` from skipped `null`; validates `menstrualFlow` & 4 `focusMode` values (`Cycle`, `PCOS`, `Perimenopause`, `Postpartum`) + legacy normalization | **PASS** |
 | 15 | `computePcosAnalytics` | Null-gap preservation in trend series, flow tracking & explicit-`0` severity banding | **PASS** |
 | 16 | `createRouteCache` & `fetchWalkingRoute` | Walking route caching and graceful geodesic fallback | **PASS** |
 | 17 | `createLiveLocationStore` | Ephemeral room creation, timing-safe `hostToken` verification, SSE events & TTL expiry | **PASS** |
 | 18 | `createGeocodeCache` & `geocodePlaceQuery` | City/postcode geocoding query validation, Nominatim parsing & TTL caching | **PASS** |
-| 19–21 | Multi-Language i18n, RTL, Voice-to-Text & Complete Nested Keys | 8 languages (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`), BCP-47 speech locales, SOS/offline/theme parity | **PASS** |
+| 19–21 | Multi-Language i18n, RTL, Voice-to-Text & Complete Nested Keys | 9 languages (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`, `pa`), BCP-47 speech locales, SOS/offline/theme parity | **PASS** |
 | 22 | Women-Only Accommodation Classification | OSM Overpass & Nominatim filtering (`women_accommodation`) without mixing regular hotels | **PASS** |
 | 23 | `formatPcosLogsCsv` Export Guard | CSV headers, preserves numeric `0`, escapes quotes/commas & neutralizes formula injection prefixes | **PASS** |
 | 24 | `phoneUtils` Dialer & Multi-Recipient Builders | Validates `extractDialablePhone`, `buildSmsHref`, and multi-recipient `mailto:` URI formatting | **PASS** |
-| 25–28 | Region Emergency Whitelisting, `splitFollowUps`, Urgency & History | Guards against prompt injection, parses `<<FOLLOWUPS>>` mid-stream, detects urgent danger across 8 languages | **PASS** |
+| 25–28 | Region Emergency Whitelisting, `splitFollowUps`, Urgency & History | Guards against prompt injection, parses `<<FOLLOWUPS>>` mid-stream, detects urgent danger across 9 languages | **PASS** |
 | 29–34 | ChatWidget Visibility, Tick-Off Checklists, Starred Chats & Safe Exports | Enforces hidden widget paths, extracts `- [ ]` checklists & titles, trims starred chats, exports TXT & XSS-safe HTML | **PASS** |
-| 35–37 | Interactive Education Quizzes, Lesson Steps & 8-Lang Quiz Keys | Validates 8 translated `"What would you do?"` quizzes, step/progress math, 4 topics & i18n keys across all 8 languages | **PASS** |
+| 35–37 | Interactive Education Quizzes, Lesson Steps & 9-Lang Quiz Keys | Validates 8 translated `"What would you do?"` quizzes, step/progress math, 4 topics & i18n keys across all 9 languages | **PASS** |
+| 38–46 | Timezone Region Detection, Regional Support Boxes, 9-Lang Guide/Health Extras & Tracker Dates | Validates timezone→region lookup, 7-region support/lesson help lines, all `why`/`when to see a doctor`/`source` copy across 9 languages, and local calendar date helpers | **PASS** |
 
 ---
 
@@ -269,7 +270,7 @@ git clone https://github.com/hussnainghumman-lgtm/HerShield-AI.git
 cd HerShield-AI
 npm install
 cp .env.example .env   # Configure GEMINI_API_KEY and Cloud SQL / Firebase settings
-npm test               # Run automated test suite (37/37 passing)
+npm test               # Run automated test suite (46/46 passing)
 npm run lint           # Run ESLint across server, lib & frontend
 npm run dev            # Start Express + Vite on http://localhost:3000
 npm run build          # Production build with offline PWA support
@@ -293,6 +294,6 @@ HerShield AI applies **AI-powered web and mobile app development** across two di
 
 - **Enterprise Downstream Application Architecture:** Following the enterprise pattern of creating governed **downstream applications**, HerShield AI's **React Web SPA**, **installable Mobile PWA**, future **Capacitor Android/iOS builds**, and clinical **CSV/PDF doctor exports** sit downstream of validated upstream data stores (Cloud SQL PostgreSQL 3NF, Cloud Firestore, ephemeral RAM rooms, and OpenStreetMap/OSRM) mediated by the Express 5 API layer (`server.js`).
 - **AI Inside the Product:** Server-side `@google/genai` endpoints (`/api/ai/chat`, `/api/ai/chat/stream`) deliver a persistent multilingual SSE Safety & Wellness Assistant (`ChatWidget` + `/assistant`, `gemini-3.5-flash-lite` primary → `gemini-4-hydrogen` `ThinkingLevel.LOW` fallback) with whitelisted regional helpline instructions, structured `- [ ]` tick-off checklists, `<<FOLLOWUPS>>` chips, urgent SOS detection, and strict non-diagnostic boundaries.
-- **AI-Assisted Engineering Workflow:** Iterative prompt-driven development was used to build, debug, refactor, and benchmark the platform, with every change verified against PostgreSQL 3NF `CHECK` constraints, Firebase UID isolation, ESLint (`npm run lint`), and `37/37` automated tests (`npm test`). Full prompt records, development chronology, and latency/quality evaluations are documented in [`Specifications.md`](Specifications.md), [`Development_Logs.md`](Development_Logs.md), and [`AI_Evaluation.md`](AI_Evaluation.md).
+- **AI-Assisted Engineering Workflow:** Iterative prompt-driven development was used to build, debug, refactor, and benchmark the platform, with every change verified against PostgreSQL 3NF `CHECK` constraints, Firebase UID isolation, ESLint (`npm run lint`), and `46/46` automated tests (`npm test`). Full prompt records, development chronology, and latency/quality evaluations are documented in [`Specifications.md`](Specifications.md), [`Development_Logs.md`](Development_Logs.md), and [`AI_Evaluation.md`](AI_Evaluation.md).
 
 > **Disclaimer:** Educational, self-defence, AI assistant, and Women's Health content (including the Women's Symptom Tracker) is informational only and does not replace professional medical, legal, or emergency services. Emergency SOS opens device dialer links (`tel:`) or prepares location-aware alerts for manual dispatch via Share, WhatsApp, SMS, or Email and does not place automatic or silent calls.

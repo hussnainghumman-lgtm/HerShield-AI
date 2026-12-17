@@ -7,6 +7,7 @@ export const SPEECH_LOCALE_MAP = {
   ur: "ur-PK",
   hi: "hi-IN",
   zh: "zh-CN",
+  pa: "pa-IN",
 };
 
 export function getSpeechLocale(langCode) {

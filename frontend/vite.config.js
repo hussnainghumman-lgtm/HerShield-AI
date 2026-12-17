@@ -49,6 +49,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
@@ -75,6 +76,25 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("/src/i18n/")) {
+            return "app-i18n";
+          }
+          if (!id.includes("node_modules")) return undefined;
+          if (id.includes("firebase")) return "vendor-firebase";
+          if (id.includes("leaflet")) return "vendor-leaflet";
+          if (id.includes("react-router") || id.includes("react-dom") || /[/\\]react[/\\]/.test(id)) {
+            return "vendor-react";
+          }
+          if (id.includes("lucide-react")) return "vendor-icons";
+          return "vendor-misc";
+        },
+      },
+    },
+  },
   server: {
     host: "0.0.0.0",
     port: 3000,

@@ -86,12 +86,14 @@ function Stepper({ value, onChange, step, min, max, start, unit, label }) {
  * Tap-to-log form: no typing needed. Every field is optional; leaving one
  * empty records "not logged" (different from 0).
  */
-export default function LogForm({ form, onChange, onSubmit, onCancel, editing, submitting, suggestedCycleDay, t, language }) {
+export default function LogForm({ form, onChange, onSubmit, onCancel, editing, submitting, suggestedCycleDay, focusMode, modeDescription, t, language }) {
   const set = (field) => (value) => onChange(field, value);
   const today = isoDate();
   const yesterday = addDays(today, -1);
   const flowLabel = (f) => t?.[`flow${f}`] || f;
   const moodLabel = (m) => t?.[`mood${m}`] || m;
+  const activeMode = form.focusMode || focusMode || "Cycle";
+  const isPcosMode = activeMode === "PCOS";
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
@@ -101,7 +103,7 @@ export default function LogForm({ form, onChange, onSubmit, onCancel, editing, s
             {editing ? t?.pcosEditEntryTitle || "Edit symptom entry" : t?.trLogTitle || "How are you today?"}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t?.trLogHint || "Tap what fits. Skip anything you don't want to log."}
+            {modeDescription || t?.trLogHint || "Tap what fits. Skip anything you don't want to log."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -136,112 +138,137 @@ export default function LogForm({ form, onChange, onSubmit, onCancel, editing, s
       <p className="text-sm font-semibold text-brand-700 dark:text-brand-300">{formatDay(form.logDate, language, { weekday: "long", day: "numeric", month: "long" })}</p>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Field label={t?.pcosFieldFlow || "Flow"} value={form.menstrualFlow ? flowLabel(form.menstrualFlow) : ""} onClear={form.menstrualFlow ? () => set("menstrualFlow")("") : null} t={t}>
-          <div role="radiogroup" aria-label={t?.pcosFieldFlow || "Flow"} className="grid grid-cols-5 gap-2">
-            {PCOS_FLOW_OPTIONS.map((flow, i) => {
-              const selected = form.menstrualFlow === flow;
-              return (
-                <button
-                  key={flow}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => set("menstrualFlow")(selected ? "" : flow)}
-                  className={`flex flex-col items-center gap-1.5 rounded-2xl py-2.5 text-[11px] sm:text-xs font-semibold transition motion-safe:active:scale-95 ${
-                    selected
-                      ? "bg-pink-50 dark:bg-pink-500/15 text-pink-800 dark:text-pink-100 ring-2 ring-pink-400"
-                      : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
-                  }`}
-                >
-                  <span className="flex h-6 items-end gap-0.5" aria-hidden="true">
-                    {i === 0 ? (
-                      <Droplet className="w-5 h-5 text-slate-300 dark:text-slate-500" />
-                    ) : (
-                      Array.from({ length: Math.min(i, 3) }, (_, k) => (
-                        <Droplet key={k} className={`w-4 h-4 ${i === 4 ? "text-rose-600" : "text-pink-500"}`} fill="currentColor" />
-                      ))
-                    )}
-                  </span>
-                  {flowLabel(flow)}
-                </button>
-              );
-            })}
-          </div>
-        </Field>
+        {(() => {
+          const flowField = (
+            <Field key="flow" label={t?.pcosFieldFlow || "Flow"} value={form.menstrualFlow ? flowLabel(form.menstrualFlow) : ""} onClear={form.menstrualFlow ? () => set("menstrualFlow")("") : null} t={t}>
+              <div role="radiogroup" aria-label={t?.pcosFieldFlow || "Flow"} className="grid grid-cols-5 gap-2">
+                {PCOS_FLOW_OPTIONS.map((flow, i) => {
+                  const selected = form.menstrualFlow === flow;
+                  return (
+                    <button
+                      key={flow}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => set("menstrualFlow")(selected ? "" : flow)}
+                      className={`flex flex-col items-center gap-1.5 rounded-2xl py-2.5 text-[11px] sm:text-xs font-semibold transition motion-safe:active:scale-95 ${
+                        selected
+                          ? "bg-pink-50 dark:bg-pink-500/15 text-pink-800 dark:text-pink-100 ring-2 ring-pink-400"
+                          : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+                      }`}
+                    >
+                      <span className="flex h-6 items-end gap-0.5" aria-hidden="true">
+                        {i === 0 ? (
+                          <Droplet className="w-5 h-5 text-slate-300 dark:text-slate-500" />
+                        ) : (
+                          Array.from({ length: Math.min(i, 3) }, (_, k) => (
+                            <Droplet key={k} className={`w-4 h-4 ${i === 4 ? "text-rose-600" : "text-pink-500"}`} fill="currentColor" />
+                          ))
+                        )}
+                      </span>
+                      {flowLabel(flow)}
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
+          );
 
-        <Field label={t?.pcosFieldMood || "Mood"} value={form.mood ? moodLabel(form.mood) : ""} onClear={form.mood ? () => set("mood")("") : null} t={t}>
-          <div role="radiogroup" aria-label={t?.pcosFieldMood || "Mood"} className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-            {PCOS_MOOD_OPTIONS.map((mood) => {
-              const selected = form.mood === mood;
-              return (
-                <button
-                  key={mood}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => set("mood")(selected ? "" : mood)}
-                  className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition motion-safe:active:scale-95 ${
-                    selected
-                      ? "bg-brand-50 dark:bg-brand-500/20 text-brand-800 dark:text-brand-100 ring-2 ring-brand-400"
-                      : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
-                  }`}
-                >
-                  <span className={`text-2xl transition ${selected ? "motion-safe:scale-125" : ""}`} aria-hidden="true">
-                    {MOOD_EMOJI[mood]}
-                  </span>
-                  <span className="truncate max-w-full px-1">{moodLabel(mood)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </Field>
+          const moodField = (
+            <Field key="mood" label={t?.pcosFieldMood || "Mood"} value={form.mood ? moodLabel(form.mood) : ""} onClear={form.mood ? () => set("mood")("") : null} t={t}>
+              <div role="radiogroup" aria-label={t?.pcosFieldMood || "Mood"} className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                {PCOS_MOOD_OPTIONS.map((mood) => {
+                  const selected = form.mood === mood;
+                  return (
+                    <button
+                      key={mood}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => set("mood")(selected ? "" : mood)}
+                      className={`flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition motion-safe:active:scale-95 ${
+                        selected
+                          ? "bg-brand-50 dark:bg-brand-500/20 text-brand-800 dark:text-brand-100 ring-2 ring-brand-400"
+                          : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+                      }`}
+                    >
+                      <span className={`text-2xl transition ${selected ? "motion-safe:scale-125" : ""}`} aria-hidden="true">
+                        {MOOD_EMOJI[mood]}
+                      </span>
+                      <span className="truncate max-w-full px-1">{moodLabel(mood)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
+          );
 
-        <Field
-          label={t?.pcosFieldPain || "Pain"}
-          value={has(form.painLevel) ? `${form.painLevel}/10 · ${levelWord(form.painLevel, 10, t)}` : ""}
-          onClear={has(form.painLevel) ? () => set("painLevel")("") : null}
-          t={t}
-        >
-          <ScaleButtons value={form.painLevel} max={10} onChange={set("painLevel")} name={t?.pcosFieldPain || "Pain"} />
-        </Field>
+          const painField = (
+            <Field
+              key="pain"
+              label={t?.pcosFieldPain || "Pain"}
+              value={has(form.painLevel) ? `${form.painLevel}/10 · ${levelWord(form.painLevel, 10, t)}` : ""}
+              onClear={has(form.painLevel) ? () => set("painLevel")("") : null}
+              t={t}
+            >
+              <ScaleButtons value={form.painLevel} max={10} onChange={set("painLevel")} name={t?.pcosFieldPain || "Pain"} />
+            </Field>
+          );
 
-        <Field
-          label={t?.pcosFieldFatigue || "Fatigue"}
-          value={has(form.fatigueLevel) ? `${form.fatigueLevel}/10 · ${levelWord(form.fatigueLevel, 10, t)}` : ""}
-          onClear={has(form.fatigueLevel) ? () => set("fatigueLevel")("") : null}
-          t={t}
-        >
-          <ScaleButtons value={form.fatigueLevel} max={10} onChange={set("fatigueLevel")} name={t?.pcosFieldFatigue || "Fatigue"} />
-        </Field>
+          const fatigueField = (
+            <Field
+              key="fatigue"
+              label={t?.pcosFieldFatigue || "Fatigue"}
+              value={has(form.fatigueLevel) ? `${form.fatigueLevel}/10 · ${levelWord(form.fatigueLevel, 10, t)}` : ""}
+              onClear={has(form.fatigueLevel) ? () => set("fatigueLevel")("") : null}
+              t={t}
+            >
+              <ScaleButtons value={form.fatigueLevel} max={10} onChange={set("fatigueLevel")} name={t?.pcosFieldFatigue || "Fatigue"} />
+            </Field>
+          );
 
-        <Field label={t?.pcosFieldSleep || "Sleep"} onClear={has(form.sleepHours) ? () => set("sleepHours")("") : null} t={t}>
-          <Stepper value={form.sleepHours} onChange={set("sleepHours")} step={0.5} min={0} max={24} start={7} unit="h" label={t?.pcosFieldSleep || "Sleep"} />
-        </Field>
+          const sleepField = (
+            <Field key="sleep" label={t?.pcosFieldSleep || "Sleep"} onClear={has(form.sleepHours) ? () => set("sleepHours")("") : null} t={t}>
+              <Stepper value={form.sleepHours} onChange={set("sleepHours")} step={0.5} min={0} max={24} start={7} unit="h" label={t?.pcosFieldSleep || "Sleep"} />
+            </Field>
+          );
 
-        <Field label={t?.pcosFieldCycle || "Cycle day"} onClear={has(form.cycleDay) ? () => set("cycleDay")("") : null} t={t}>
-          <div className="flex flex-wrap items-center gap-3">
-            <Stepper value={form.cycleDay} onChange={set("cycleDay")} step={1} min={1} max={180} start={suggestedCycleDay || 1} unit="" label={t?.pcosFieldCycle || "Cycle day"} />
-            {suggestedCycleDay && String(suggestedCycleDay) !== String(form.cycleDay) && (
-              <button
-                type="button"
-                onClick={() => set("cycleDay")(String(suggestedCycleDay))}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full bg-brand-50 dark:bg-brand-500/15 text-brand-800 dark:text-brand-200 text-sm font-semibold hover:bg-brand-100 transition"
-              >
-                <Sparkles className="w-4 h-4" aria-hidden="true" />
-                {(t?.trSuggestedDay || "Day {n}?").replace("{n}", suggestedCycleDay)}
-              </button>
-            )}
-          </div>
-        </Field>
+          const cycleField = (
+            <Field key="cycle" label={t?.pcosFieldCycle || "Cycle day"} onClear={has(form.cycleDay) ? () => set("cycleDay")("") : null} t={t}>
+              <div className="flex flex-wrap items-center gap-3">
+                <Stepper value={form.cycleDay} onChange={set("cycleDay")} step={1} min={1} max={180} start={suggestedCycleDay || 1} unit="" label={t?.pcosFieldCycle || "Cycle day"} />
+                {suggestedCycleDay && String(suggestedCycleDay) !== String(form.cycleDay) && (
+                  <button
+                    type="button"
+                    onClick={() => set("cycleDay")(String(suggestedCycleDay))}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full bg-brand-50 dark:bg-brand-500/15 text-brand-800 dark:text-brand-200 text-sm font-semibold hover:bg-brand-100 transition"
+                  >
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                    {(t?.trSuggestedDay || "Day {n}?").replace("{n}", suggestedCycleDay)}
+                  </button>
+                )}
+              </div>
+            </Field>
+          );
 
-        <Field
-          label={t?.pcosFieldAcne || "Acne"}
-          value={has(form.acneSeverity) ? `${form.acneSeverity}/5` : ""}
-          onClear={has(form.acneSeverity) ? () => set("acneSeverity")("") : null}
-          t={t}
-        >
-          <ScaleButtons value={form.acneSeverity} max={5} onChange={set("acneSeverity")} name={t?.pcosFieldAcne || "Acne"} />
-        </Field>
+          const acneField = (
+            <Field
+              key="acne"
+              label={t?.pcosFieldAcne || "Acne"}
+              value={has(form.acneSeverity) ? `${form.acneSeverity}/5` : ""}
+              onClear={has(form.acneSeverity) ? () => set("acneSeverity")("") : null}
+              t={t}
+            >
+              <ScaleButtons value={form.acneSeverity} max={5} onChange={set("acneSeverity")} name={t?.pcosFieldAcne || "Acne"} />
+            </Field>
+          );
+
+          return isPcosMode
+            ? [acneField, fatigueField, painField, cycleField, flowField, moodField, sleepField]
+            : activeMode === "Cycle"
+            ? [flowField, cycleField, painField, moodField, sleepField, fatigueField, acneField]
+            : [flowField, moodField, painField, fatigueField, sleepField, cycleField, acneField];
+        })()}
       </div>
 
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-end gap-2 rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200/80 dark:border-white/10 p-3 shadow-lg lg:static lg:bg-transparent lg:dark:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:backdrop-blur-none">

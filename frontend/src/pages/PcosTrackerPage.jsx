@@ -50,6 +50,7 @@ const FOCUS_MODE_STORAGE_KEY = "hershield_tracker_focus_mode";
 function getInitialFocusMode() {
   try {
     const saved = localStorage.getItem(FOCUS_MODE_STORAGE_KEY);
+    if (saved === "Cycle & PCOS") return "Cycle";
     if (saved && PCOS_FOCUS_MODES.includes(saved)) {
       return saved;
     }
@@ -88,13 +89,20 @@ function getFlowLabel(flow, t) {
 }
 
 function getFocusModeLabel(mode, t) {
-  if (mode === "Cycle & PCOS") return t?.focusModeCycle || mode;
+  if (mode === "Cycle" || mode === "Cycle & PCOS") return t?.focusModeCycleOnly || "Cycle";
+  if (mode === "PCOS") return t?.focusModePcos || "PCOS";
   if (mode === "Perimenopause") return t?.focusModePerimenopause || mode;
   if (mode === "Postpartum") return t?.focusModePostpartum || mode;
   return mode || "—";
 }
 
 function getFocusModeDesc(mode, t) {
+  if (mode === "PCOS") {
+    return (
+      t?.focusModePcosDesc ||
+      "Tracks hormonal acne flares, fatigue, pelvic pain, irregular cycle days, and sleep patterns for PCOS consultations."
+    );
+  }
   if (mode === "Perimenopause") {
     return (
       t?.focusModePeriDesc ||
@@ -108,8 +116,8 @@ function getFocusModeDesc(mode, t) {
     );
   }
   return (
-    t?.focusModeCycleDesc ||
-    "Tracks cycle progression, pelvic pain, hormonal acne, fatigue, and menstrual flow for PCOS or endometriosis visits."
+    t?.focusModeCycleOnlyDesc ||
+    "Tracks menstrual flow, cycle day, period pain, mood, and sleep across each menstrual cycle."
   );
 }
 
@@ -119,8 +127,9 @@ export default function PcosTrackerPage() {
   const pcosCards = localizedContent?.pcosCards || PCOS_EDUCATION_CARDS;
 
   const [activeFocusMode, setActiveFocusMode] = useState(getInitialFocusMode);
-  // All entries are loaded once; the date range is applied here, so switching
-  // ranges is instant and the calendar always has the full picture.
+  const [modeFilter, setModeFilter] = useState("all");
+  // All entries are loaded once; the date & mode filters are applied here, so switching
+  // ranges/modes is instant and the calendar always has the full picture.
   const [allLogs, setAllLogs] = useState([]);
   const [tab, setTab] = useState("log");
   const [range, setRange] = useState("all");
@@ -163,12 +172,23 @@ export default function PcosTrackerPage() {
     }
   }, [user?.uid, loadData]);
 
+  const modeFilteredLogs = useMemo(
+    () =>
+      modeFilter === "all"
+        ? allLogs
+        : allLogs.filter((l) => {
+            const normalized = l.focusMode === "Cycle & PCOS" ? "Cycle" : l.focusMode;
+            return normalized === modeFilter;
+          }),
+    [allLogs, modeFilter]
+  );
+
   const logs = useMemo(
     () =>
-      [...allLogs]
+      [...modeFilteredLogs]
         .filter((l) => (!startDate || l.logDate >= startDate) && (!endDate || l.logDate <= endDate))
         .sort((a, b) => String(b.logDate).localeCompare(String(a.logDate))),
-    [allLogs, startDate, endDate]
+    [modeFilteredLogs, startDate, endDate]
   );
   const analytics = useMemo(() => (logs.length ? computePcosAnalytics(logs) : null), [logs]);
 
@@ -183,7 +203,10 @@ export default function PcosTrackerPage() {
     setStartDate(from);
     setEndDate(to);
   };
-  const handleResetFilters = () => handleRange("all");
+  const handleResetFilters = () => {
+    setModeFilter("all");
+    handleRange("all");
+  };
 
   // Suggest today's cycle day from the latest logged one.
   const suggestedCycleDay = useMemo(() => {
@@ -206,6 +229,9 @@ export default function PcosTrackerPage() {
   const handleSelectFocusMode = (mode) => {
     setActiveFocusMode(mode);
     setForm((prev) => ({ ...prev, focusMode: mode }));
+    if (modeFilter !== "all") {
+      setModeFilter(mode);
+    }
     try {
       localStorage.setItem(FOCUS_MODE_STORAGE_KEY, mode);
     } catch {
@@ -215,8 +241,13 @@ export default function PcosTrackerPage() {
 
   const handleFieldChange = (field, value) => {
     if (field === "logDate") {
-      // Picking a day that already has an entry opens it for editing.
-      const existing = allLogs.find((l) => l.logDate === value);
+      // Picking a day that already has an entry in the active mode opens it for editing.
+      const existing =
+        allLogs.find(
+          (l) =>
+            l.logDate === value &&
+            ((l.focusMode === "Cycle & PCOS" ? "Cycle" : l.focusMode) === activeFocusMode)
+        ) || allLogs.find((l) => l.logDate === value);
       if (existing) {
         handleEditEntry(existing);
         return;
@@ -266,6 +297,7 @@ export default function PcosTrackerPage() {
     setError("");
     setNotice("");
     setEditingId(row.id);
+    const normalizedMode = row.focusMode === "Cycle & PCOS" ? "Cycle" : row.focusMode;
     setForm({
       logDate: row.logDate || getTodayIso(),
       cycleDay: row.cycleDay !== null && row.cycleDay !== undefined ? String(row.cycleDay) : "",
@@ -278,7 +310,7 @@ export default function PcosTrackerPage() {
       sleepHours:
         row.sleepHours !== null && row.sleepHours !== undefined ? String(row.sleepHours) : "",
       mood: row.mood || "",
-      focusMode: row.focusMode || activeFocusMode,
+      focusMode: normalizedMode || activeFocusMode,
     });
     setTab("log");
     if (scroll) window.setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
@@ -347,11 +379,13 @@ export default function PcosTrackerPage() {
   const handleCopyDoctorSummary = async () => {
     if (!analytics || logs.length === 0) return;
     const kpis = analytics.kpis || {};
+    const modeDisplayLabel =
+      modeFilter === "all" ? t?.trAllModes || "All modes" : getFocusModeLabel(modeFilter, t);
     const lines = [
       `${t?.pcosReportTitle || "PCOS & Endometriosis Symptom Summary"} (${
         startDate || t?.pcosAllDatesLabel || "All recorded dates"
       }${endDate ? ` ${t?.pcosToLabel || "to"} ${endDate}` : ""})`,
-      `${t?.pcosReportFocusMode || "Focus Mode:"} ${getFocusModeLabel(activeFocusMode, t)}`,
+      `${t?.pcosReportFocusMode || "Focus Mode:"} ${modeDisplayLabel}`,
       `${t?.pcosKpiLogs || "Matching Logs"}: ${kpis.count ?? logs.length}`,
       `${t?.pcosKpiPain || "Avg Pain"}: ${
         kpis.avgPain !== null && kpis.avgPain !== undefined ? `${kpis.avgPain}/10` : t?.pcosUnrecorded || "Unrecorded"
@@ -465,7 +499,7 @@ export default function PcosTrackerPage() {
             </div>
             <div className="text-end text-xs text-slate-700 space-y-0.5 shrink-0">
               <p><strong>{t?.pcosReportPatient || "Account:"}</strong> {user.displayName || user.email}</p>
-              <p><strong>{t?.pcosReportFocusMode || "Focus Mode:"}</strong> {getFocusModeLabel(activeFocusMode, t)}</p>
+              <p><strong>{t?.pcosReportFocusMode || "Focus Mode:"}</strong> {modeFilter === "all" ? t?.trAllModes || "All modes" : getFocusModeLabel(modeFilter, t)}</p>
               <p><strong>{t?.pcosReportRange || "Date Range:"}</strong> {activeRangeLabel}</p>
               <p><strong>{t?.pcosReportGenerated || "Generated:"}</strong> {generatedTimestamp}</p>
             </div>
@@ -612,6 +646,8 @@ export default function PcosTrackerPage() {
                 editing={Boolean(editingId)}
                 submitting={submitting}
                 suggestedCycleDay={suggestedCycleDay}
+                focusMode={activeFocusMode}
+                modeDescription={getFocusModeDesc(form.focusMode || activeFocusMode, t)}
                 t={t}
                 language={language}
               />
@@ -641,20 +677,49 @@ export default function PcosTrackerPage() {
           {/* My trends (always printed) */}
           {allLogs.length > 0 && (
             <div className={`${tab === "trends" ? "" : "hidden"} print:block space-y-5`}>
-              <div className="print:hidden">
+              <div className="print:hidden space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setModeFilter("all")}
+                    aria-pressed={modeFilter === "all"}
+                    className={`min-h-[36px] px-3.5 rounded-full text-xs font-semibold border transition ${
+                      modeFilter === "all"
+                        ? "bg-brand-700 border-brand-700 text-white"
+                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 text-navy-800 dark:text-slate-200 hover:border-brand-400"
+                    }`}
+                  >
+                    {t?.trAllModes || "All modes"} ({allLogs.length})
+                  </button>
+                  {PCOS_FOCUS_MODES.map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setModeFilter(mode)}
+                      aria-pressed={modeFilter === mode}
+                      className={`min-h-[36px] px-3.5 rounded-full text-xs font-semibold border transition ${
+                        modeFilter === mode
+                          ? "bg-brand-700 border-brand-700 text-white"
+                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 text-navy-800 dark:text-slate-200 hover:border-brand-400"
+                      }`}
+                    >
+                      {getFocusModeLabel(mode, t)}
+                    </button>
+                  ))}
+                </div>
                 <RangePicker range={range} onRange={handleRange} startDate={startDate} endDate={endDate} onDates={handleDates} t={t} />
               </div>
               {logs.length === 0 ? (
                 <div className={`${card} p-6 text-center text-sm text-slate-600 dark:text-slate-300`}>
-                  {t?.pcosEmptyFilteredTitle || "No symptom entries match your selected date range"}{" "}
+                  {t?.pcosEmptyFilteredTitle || "No symptom entries match your selected filters"}{" "}
                   <button type="button" onClick={handleResetFilters} className="font-bold text-brand-700 dark:text-brand-300 underline">
-                    {t?.pcosShowAllDates || "Show all dates"}
+                    {t?.pcosShowAllDates || "Show all"}
                   </button>
                 </div>
               ) : (
                 <>
                   <KpiTiles kpis={kpis} logs={logs} t={t} />
-                  <CycleCalendar logs={allLogs} onEdit={handleEditEntry} onLogDay={handleLogDay} t={t} language={language} />
+                  <CycleCalendar logs={modeFilteredLogs} onEdit={handleEditEntry} onLogDay={handleLogDay} t={t} language={language} />
                   <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
                     <PainFatigueChart chronological={analytics?.chronological || []} t={t} language={language} />
                     <MoodSummary logs={logs} t={t} />
@@ -697,8 +762,46 @@ export default function PcosTrackerPage() {
 
           {/* History */}
           {tab === "history" && allLogs.length > 0 && (
-            <div className="print:hidden">
-              <HistoryList logs={allLogs} onEdit={handleEditEntry} onDelete={handleDeleteEntry} deletingId={deletingId} t={t} language={language} />
+            <div className="print:hidden space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setModeFilter("all")}
+                  aria-pressed={modeFilter === "all"}
+                  className={`min-h-[36px] px-3.5 rounded-full text-xs font-semibold border transition ${
+                    modeFilter === "all"
+                      ? "bg-brand-700 border-brand-700 text-white"
+                      : "bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 text-navy-800 dark:text-slate-200 hover:border-brand-400"
+                  }`}
+                >
+                  {t?.trAllModes || "All modes"} ({allLogs.length})
+                </button>
+                {PCOS_FOCUS_MODES.map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setModeFilter(mode)}
+                    aria-pressed={modeFilter === mode}
+                    className={`min-h-[36px] px-3.5 rounded-full text-xs font-semibold border transition ${
+                      modeFilter === mode
+                        ? "bg-brand-700 border-brand-700 text-white"
+                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 text-navy-800 dark:text-slate-200 hover:border-brand-400"
+                    }`}
+                  >
+                    {getFocusModeLabel(mode, t)}
+                  </button>
+                ))}
+              </div>
+              {modeFilteredLogs.length === 0 ? (
+                <div className={`${card} p-6 text-center text-sm text-slate-600 dark:text-slate-300`}>
+                  {t?.pcosEmptyFilteredTitle || "No symptom entries match your selected filters"}{" "}
+                  <button type="button" onClick={handleResetFilters} className="font-bold text-brand-700 dark:text-brand-300 underline">
+                    {t?.pcosShowAllDates || "Show all"}
+                  </button>
+                </div>
+              ) : (
+                <HistoryList logs={modeFilteredLogs} onEdit={handleEditEntry} onDelete={handleDeleteEntry} deletingId={deletingId} t={t} language={language} />
+              )}
             </div>
           )}
 
@@ -707,7 +810,7 @@ export default function PcosTrackerPage() {
             <table className="hidden print:table w-full text-start border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-300 text-slate-600">
-                  {["pcosColDate", "pcosColCycle", "pcosColFlow", "pcosColPain", "pcosColFatigue", "pcosColAcne", "pcosColSleep", "pcosColMood"].map((k) => (
+                  {["pcosColDate", "pcosColMode", "pcosColCycle", "pcosColFlow", "pcosColPain", "pcosColFatigue", "pcosColAcne", "pcosColSleep", "pcosColMood"].map((k) => (
                     <th key={k} className="py-2 px-2 text-start">{t?.[k] || k}</th>
                   ))}
                 </tr>
@@ -716,6 +819,7 @@ export default function PcosTrackerPage() {
                 {logs.map((row) => (
                   <tr key={row.id}>
                     <td className="py-1.5 px-2 tabular-nums">{row.logDate}</td>
+                    <td className="py-1.5 px-2">{getFocusModeLabel(row.focusMode, t)}</td>
                     <td className="py-1.5 px-2">{row.cycleDay ?? "—"}</td>
                     <td className="py-1.5 px-2">{getFlowLabel(row.menstrualFlow, t)}</td>
                     <td className="py-1.5 px-2">{row.painLevel ?? "—"}</td>

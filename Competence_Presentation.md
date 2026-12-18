@@ -21,12 +21,11 @@
 
 ---
 
-## 2. Presentation Structure (Live Code & Architecture Walkthrough)
+## 2. 3-Slide Group Deck Outline (`HerShield_AI_Competence_Presentation.pptx`)
 
-1. **Slide 1 — Problem & Unified Architecture:** Why single-origin Express 5 + React 18 SPA avoids CORS leaks and protects keys.
-2. **Slide 2 — Four-Tier Polyglot Data Layer:** Live walkthrough of **Cloud Firestore** (`contacts`, `checklists`, `starredChats`), **Cloud SQL PostgreSQL** (`users`, `pcos_logs` in 3NF), **Ephemeral RAM** (`LIVE_LOCATION_ROOM`), and **Client Cache** (`localStorage` + Workbox PWA).
-3. **Slide 3 — End-to-End Request Flows:** Walkthrough of `requireAuth` Bearer verification on PostgreSQL CRUD, SSE AI streaming + failover, and ephemeral `/api/live-share` + `/extend`.
-4. **Slide 4 — Security, Verification & Trade-Offs:** Firestore rules, CSV formula neutralization, whitelisted AI regions, `49/49` automated tests, and `Architecture Decision Records (ADR).md`.
+1. **Slide 1 — Compounding Team Ownership & Polyglot Architecture:** Team HSVATA studio split (**Google AI Studio**: Hussnain, Timothy, Aveesh · **Claude Code**: Simprab, Wishwas, Ankith) + how Phase 1 safety features compounded into the 4-tier Polyglot stack (`PostgreSQL 3NF`, `Firestore`, `Ephemeral RAM`, `Offline PWA`) with `49/49` tests.
+2. **Slide 2 — Technical Defense Q&A (*"Why Is It Like That? What Does It Do?"*):** Side-by-side answers covering `0` vs `NULL` & separated `Cycle`/`PCOS` schema, `requireAuth` Bearer isolation, `userListStore` sync sanitization, Option 2 SOS soft gate, Double-`Esc` memory wipe, Gemini latency tuning, and IP fallback geolocation.
+3. **Slide 3 — Comparison of LLMs (`Gemini` vs. `Claude` vs. `Mistral`):** Head-to-head group comparison of **Google Gemini (`3.5-flash-lite` / `4-hydrogen`)** vs. **Anthropic Claude (`Claude Code`)** vs. **Mistral (`Mistral Vibe` benchmark)** plus honest findings across the 7 reflection criteria (what went well, what was strange, cumulative token footprint, transparency, interaction, permissions, and command adherence).
 
 ---
 

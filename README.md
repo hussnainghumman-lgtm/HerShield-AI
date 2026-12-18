@@ -8,12 +8,12 @@
 > **GitHub Artefacts & Project Progress Report (Phase 1 + Phase 2 Final)**  
 > **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
 > **Live Published App:** [https://hershieldai-315726698357.europe-west2.run.app/](https://hershieldai-315726698357.europe-west2.run.app/)  
-> **Updated:** 17 December 2026
+> **Updated:** 18 December 2026
 
 ### Quick Navigation
-[1. Introduction](#1-introduction) · [2. Tech Stack & Reasoning](#2-tech-stack--reasoning) · [3. Features & Routes](#3-components-modules--features) · [4. Polyglot Database & API](#4-database-design-er-schema--api-reference) · [5. Diagrams](#5-diagrams-phase-1-baseline--phase-2-suite) · [6. Testing & QA](#6-testing-linting--ci-pipeline) · [7. Security & Privacy](#7-security--privacy-architecture) · [8. Local Setup](#8-running-locally) · [9. Mobile Roadmap](#9-mobile--app-store-roadmap-pwa--capacitor) · [10. AI-Powered Development](#10-ai-powered-app-development--academic-transparency)
+[1. Introduction](#1-introduction) · [Team & Roles](#team-members--roles-team-hsvata) · [2. Tech Stack & Reasoning](#2-tech-stack--reasoning) · [3. Features & Routes](#3-components-modules--features) · [4. Polyglot Database & API](#4-database-design-er-schema--api-reference) · [5. Diagrams](#5-diagrams-phase-1-baseline--phase-2-suite) · [6. Testing & QA](#6-testing-linting--ci-pipeline) · [7. Security & Privacy](#7-security--privacy-architecture) · [8. Local Setup](#8-running-locally) · [9. Mobile Roadmap](#9-mobile--app-store-roadmap-pwa--capacitor) · [10. AI-Powered Development](#10-ai-powered-app-development--academic-transparency)
 
-**Technical Docs:** [`Specifications.md`](Specifications.md) · [`AI_Evaluation.md`](AI_Evaluation.md) · [`Development_Logs.md`](Development_Logs.md) · [`Database_Design.md`](Database_Design.md) · [`Data_Pipeline.md`](Data_Pipeline.md) · [`Progress Report`](HerShield_AI_Project_Progress_Report_Updated.md)
+**Project Artefacts:** [`Specifications.md`](Specifications.md) · [`ADR.md`](ADR.md) · [`AI_Evaluation.md`](AI_Evaluation.md) · [`AI_Studio_Comparison.md`](AI_Studio_Comparison.md) · [`Development_Logs.md`](Development_Logs.md) · [`Database_Design.md`](Database_Design.md) · [`Data_Pipeline.md`](Data_Pipeline.md) · [`Progress Report`](HerShield_AI_Project_Progress_Report_Updated.md) · [`Marketing Presentation`](Marketing_Presentation.md) · [`Competence Presentation`](Competence_Presentation.md)
 
 ---
 
@@ -26,6 +26,17 @@ HerShield AI brings these workflows together in one calm workspace powered by a 
 - **Google Cloud SQL — PostgreSQL (3NF Relational + Drizzle ORM)** for structured **Women's Symptom Tracking** (`Cycle`, `PCOS`, `Perimenopause`, and `Postpartum` modes with `menstrual_flow`, 6 summary KPIs, inline editing, formula-safe CSV export, and printable doctor reports).
 - **Ephemeral In-Memory Live Share Rooms (SSE)** + **Leaflet / OpenStreetMap / OSRM** for continuous live GPS tracking (`SosLiveKeeper`), nearby emergency help, **Women-Only Stays** discovery (with Google Maps fallback, reverse geocoding, automatic IP city fallback when GPS is blocked, and offline **Saved Safe Places**), walking routes, and 30-minute shareable tracking links (extendable up to 2 hours via `/extend`).
 - **Registered-Only SOS, Check-In Timer, Persistent `"Ask AI"` Floating ChatWidget & Interactive Education Quizzes:** Member-gated Emergency **SOS** (with **Global Quick SOS**, background **`SosLiveKeeper`**, **`CheckInWatcher`** auto-SOS check-in timer, one-tap `tel:` contact dialing, Single vs. All Contacts dispatch, quick preset alerts, **Fake Call**, and Voice-to-Text while unauthenticated guests keep immediate `112`/`911`/`999` quick-dial access behind a Log In / Register soft gate), a persistent floating **`"Ask AI"` `ChatWidget`** sharing `ChatContext` across pages (with tick-off `- [ ]` checklists, `<<FOLLOWUPS>>` chips, urgent danger `Open SOS` links, and automatic wipe on **Double-`Esc` Quick Exit**), **Interactive Multi-Step Lessons & Translated Quizzes (`/education/:moduleId`)**, an optional **First-Visit Tour (`?tour=1`)**, **Light/Dark Night Mode (`ThemeToggle`)**, and **9-Language UI + RTL support** (`en`, `de`, `fr`, `es`, `ar`, `ur`, `hi`, `zh`, `pa` — including Gurmukhi script ਪੰਜਾਬੀ) — explicitly noting that HerShield AI prepares alerts/dialer intents for user action and does not place automatic emergency calls (`112`, `999`, `911`).
+
+### Team Members & Roles (Team HSVATA)
+
+| Team Member | Assigned Role & Owned Modules | Primary AI Studio Used |
+|---|---|---|
+| **Hussnain** | Backend (`server.js`), Polyglot Database Implementation (Cloud SQL PostgreSQL + Drizzle ORM + Cloud Firestore) & API Security | Google AI Studio |
+| **Simprab** | Frontend Architecture, Persistent Floating AI Chatbot (`ChatWidget` / `/assistant`) & Women's Health / Symptom Tracker UI | Claude Code |
+| **Timothy** | Technical Documentation, Specifications, Progress Reports & Presentation Artefacts | Google AI Studio |
+| **Wishwas** | Live Location Sharing (`/location`, `/track/:sessionId`), OSM Nearby Help, Women-Only Stays & Walking Routes | Claude Code |
+| **Ankith** | Emergency SOS Workflows (`SOSButton`, `GlobalSosLauncher`, Check-In Timer, `SosLiveKeeper`, Fake Call & Trusted Contacts) | Claude Code |
+| **Aveesh** | Education & Interactive Quizzes (`/education/:moduleId`) and Curated Safety Resources (`/resources`) | Google AI Studio |
 
 ---
 
@@ -300,6 +311,6 @@ HerShield AI applies **AI-powered web and mobile app development** across two di
 
 - **Enterprise Downstream Application Architecture:** Following the enterprise pattern of creating governed **downstream applications**, HerShield AI's **React Web SPA**, **installable Mobile PWA**, future **Capacitor Android/iOS builds**, and clinical **CSV/PDF doctor exports** sit downstream of validated upstream data stores (Cloud SQL PostgreSQL 3NF, Cloud Firestore, ephemeral RAM rooms, and OpenStreetMap/OSRM) mediated by the Express 5 API layer (`server.js`).
 - **AI Inside the Product:** Server-side `@google/genai` endpoints (`/api/ai/chat`, `/api/ai/chat/stream`) deliver a persistent multilingual SSE Safety & Wellness Assistant (`ChatWidget` + `/assistant`, `gemini-3.5-flash-lite` primary → `gemini-4-hydrogen` `ThinkingLevel.LOW` fallback) with whitelisted regional helpline instructions, structured `- [ ]` tick-off checklists, `<<FOLLOWUPS>>` chips, urgent SOS detection, and strict non-diagnostic boundaries.
-- **AI-Assisted Engineering Workflow:** Iterative prompt-driven development was used to build, debug, refactor, and benchmark the platform, with every change verified against PostgreSQL 3NF `CHECK` constraints, Firebase UID isolation, ESLint (`npm run lint`), and `49/49` automated tests (`npm test`). Full prompt records, development chronology, and latency/quality evaluations are documented in [`Specifications.md`](Specifications.md), [`Development_Logs.md`](Development_Logs.md), and [`AI_Evaluation.md`](AI_Evaluation.md).
+- **AI-Assisted Engineering Workflow:** Iterative prompt-driven development across **Google AI Studio** and **Claude Code** was used by Team HSVATA to build, debug, refactor, and benchmark the platform, with every change verified against PostgreSQL 3NF `CHECK` constraints, Firebase UID isolation, ESLint (`npm run lint`), and `49/49` automated tests (`npm test`). Full prompt records, architecture decision records, development chronology, and studio/latency evaluations are documented in [`Specifications.md`](Specifications.md), [`ADR.md`](ADR.md), [`Development_Logs.md`](Development_Logs.md), [`AI_Evaluation.md`](AI_Evaluation.md), and [`AI_Studio_Comparison.md`](AI_Studio_Comparison.md).
 
 > **Disclaimer:** Educational, self-defence, AI assistant, and Women's Health content (including the Women's Symptom Tracker) is informational only and does not replace professional medical, legal, or emergency services. Emergency SOS opens device dialer links (`tel:`) or prepares location-aware alerts for manual dispatch via Share, WhatsApp, SMS, or Email and does not place automatic or silent calls.

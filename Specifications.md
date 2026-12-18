@@ -3,7 +3,7 @@
 **Project:** HerShield AI — Women's Safety, Health & Empowerment Platform  
 **Repository:** [hussnainghumman-lgtm/HerShield-AI](https://github.com/hussnainghumman-lgtm/HerShield-AI)  
 **Live App:** [https://hershieldai-315726698357.europe-west2.run.app/](https://hershieldai-315726698357.europe-west2.run.app/)  
-**Date Updated:** 17 December 2026
+**Date Updated:** 18 December 2026
 
 ---
 
@@ -105,4 +105,8 @@
 45. **Safety Timer, Live SOS Continuity & Sync Hardening (16–17 Dec):** Added `CheckInWatcher.jsx` + `checkInStore.js` (safety check-in timer with 1-minute notification & auto-SOS), `SosLiveKeeper.jsx` + `sosLiveStore.js` (tab-persistent GPS live sharing across pages + `POST /api/live-share/:sessionId/extend` up to 2 hours), `FirstVisitTour.jsx` (`?tour=1`), grouped `ChecklistSidebar.jsx`, `GET /api/reverse-geocode` (`formatShortAddress`), and hardened `userListStore.js` + `ChatContext.jsx` (`sanitizeFirestoreValue`, `pendingUploads` upward Firestore sync & explicit error surfacing for `starredChats` / `checklists`), expanding `tests/app.test.js` to **49 / 49 passing**.
 46. *"Could not detect your device GPS right now. You can search your city, street, or postcode below to find nearby help. can you fix this"* *(Added `GET /api/approx-location` + `lookupApproxLocationByIp()` in `lib/nearbyPlacesUtils.js` and `server.js` using `ipwho.is` + `get.geojs.io`, improved geolocation cached-fix timeouts in `NearbyHelpExplorer.jsx` & `SOSButton.jsx`, auto-opened the manual city/postcode search bar on GPS failure, and added an `"Open in New Tab"` button when preview iframes block GPS.)*
 47. *"can you replace the word evening to route?"* *(Updated `"A safer route, in 4 steps"` across `FlowBands.jsx` and all 9 languages in `translations.js`.)*
-48. *"can you check is there is need to update in github after new changes. like is there any update in md files, readme file or any diagram and standardize SOS naming everywhere?"* *(Standardized all labels strictly to `"SOS"`, updated all 7 root Markdown files + Phase 2 SVG, Draw.io, Mermaid, and 6 × `2160px` PNG diagrams to **17 December 2026** and **49/49 tests**.)*
+48. *"can you check is there is need to update in github after new changes. like is there any update in md files, readme file or any diagram and can you replace the SOS 2.0 to only SOS in everywhere it mentioned?"* *(Standardized all labels strictly to `"SOS"` across code, comments, `.md` docs, and Phase 2 `.svg`/`.drawio`/Mermaid/`2160px` `.png` diagrams.)*
+49. *"can you fix gap between ai assistant and install app?"* *(Adjusted desktop container max-width, `shrink-0`, and responsive padding in `Navbar.jsx` so navigation links never touch or overlap adjacent utility buttons.)*
+50. *"i'm unable to see the starred chat in database can you go through the whole code and inspect the problem?"* + Firestore rules review *(Hardened `ensureUserProfile()` in `AuthContext.jsx`, verified `users/{uid}/starredChats` Firestore security rules, and surfaced real `starSyncError` notices in `AiAssistantPage.jsx`, `DashboardPage.jsx`, and `ChatContext.jsx` when signed out or offline.)*
+51. *"The dev server didn't start, please fix it"* *(Removed duplicate `build:` configuration key in `frontend/vite.config.js` and verified Vite + Express 5 health on port `3000`.)*
+52. *GitHub Artefacts Checklist Review & Completion:* Audited all `.md`, `.pptx`, `.docx`, and diagram folders against project deliverables; added Team HSVATA member roles, Architecture Decision Records (`ADR.md`), Studio Comparison (`AI_Studio_Comparison.md`), and updated presentation decks (`Marketing_Presentation.md`, `Competence_Presentation.md`) without `(compulsory)` headings.*

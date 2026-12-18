@@ -1,8 +1,9 @@
 # HerShield AI — MSc Project Progress Report (Phase 1 + Phase 2 Final)
 
 **Project Title:** HerShield AI – Women's Safety, Health & Empowerment Platform  
+**Team:** HSVATA (Hussnain, Simprab, Timothy, Wishwas, Ankith, Aveesh)  
 **Module:** MSc *Fundamentals of Database Technologies*  
-**Date Updated:** 17 December 2026  
+**Date Updated:** 18 December 2026  
 **GitHub Repository:** `https://github.com/hussnainghumman-lgtm/HerShield-AI`  
 **Live Deployment URL:** `https://hershieldai-315726698357.europe-west2.run.app/`
 
@@ -25,6 +26,17 @@ To solve both unstructured personal-network workflows and strict clinical-analyt
 Women navigating personal safety, solo travel, or chronic hormonal conditions frequently rely on separate messaging apps, mapping tools, paper symptom diaries, and unverified web searches. In urgent or low-connectivity moments, switching across tools increases friction and risks exposing sensitive personal history.
 
 HerShield AI addresses this gap through a unified React 18 Progressive Web App backed by an Express 5 API server (`server.js`) and polyglot cloud data stores. Every feature maintains clear clinical and emergency boundaries: the **Women's Symptom Tracker** and **Women's Health Hub** support clinician consultations rather than diagnosing conditions, while **Emergency SOS** pairs a highlighted regional helpline callout (`112 (Emergency) / 110 (Police)` for Germany & EU, plus UK, US/CA, Pakistan, and International presets) with manual one-tap alert dispatch via Web Share, WhatsApp, SMS, or Email.
+
+### Team Members & Individual Roles (Team HSVATA)
+
+| Member | Module & Engineering Ownership | AI Studio Used |
+|---|---|---|
+| **Hussnain** | Backend (`server.js`) and Polyglot Database Implementation (Cloud SQL PostgreSQL + Drizzle ORM + Cloud Firestore) | Google AI Studio |
+| **Simprab** | Frontend Architecture, AI Chatbot (`ChatWidget` / `/assistant`) & Women's Health Modules | Claude Code |
+| **Timothy** | Technical Documentation, Specifications, Progress Reports & Presentations | Google AI Studio |
+| **Wishwas** | Live Location Sharing (`/location`, `/track/:sessionId`), OSM Discovery & Walking Routes | Claude Code |
+| **Ankith** | Emergency SOS Workflows (`SOSButton`, `GlobalSosLauncher`, Check-In Timer, `SosLiveKeeper`, Fake Call) | Claude Code |
+| **Aveesh** | Education & Interactive Quizzes (`/education/:moduleId`) and Curated Safety Resources (`/resources`) | Google AI Studio |
 
 ---
 
@@ -178,4 +190,4 @@ HerShield AI demonstrates **AI-powered web and mobile app development** grounded
 
 1. **Downstream Web & Mobile Applications over Governed Data:** In an enterprise context, user-facing portals sit downstream of governed databases and APIs. HerShield AI's React Web App, installable Mobile PWA, planned Capacitor store builds, and printable CSV/PDF doctor exports act as downstream applications consuming governed upstream stores (Cloud SQL PostgreSQL 3NF, Cloud Firestore, ephemeral RAM rooms, and OSM/OSRM) behind `server.js` validation and `requireAuth` checks.
 2. **Embedded Runtime AI (`/assistant` & Floating `ChatWidget`):** Uses the official `@google/genai` SDK strictly server-side (`server.js`) to power a persistent multilingual SSE streaming assistant (`gemini-3.5-flash-lite` → `gemini-4-hydrogen` `ThinkingLevel.LOW` failover) with whitelisted regional grounding, `- [ ]` checklists, `<<FOLLOWUPS>>`, urgent SOS links, Web Speech dictation, and rate limiting.
-3. **AI-Assisted Development with Human Verification:** Iterative natural-language prompts guided rapid full-stack prototyping, refactoring, and latency tuning, while core engineering guarantees—PostgreSQL 3NF normalization, `CHECK` constraints, Firebase UID isolation, ESLint static checks, and `49/49` automated unit/security tests—validated every change before release. Keep UI interfaces strictly mission-focused, documenting AI engineering workflows solely within academic and repository reports.
+3. **AI-Assisted Development with Human Verification:** Iterative natural-language prompts across **Google AI Studio** and **Claude Code** guided rapid full-stack prototyping, refactoring, and latency tuning, while core engineering guarantees—PostgreSQL 3NF normalization, `CHECK` constraints, Firebase UID isolation, ESLint static checks, and `49/49` automated unit/security tests—validated every change before release. Architecture decisions (`ADR.md`), Studio comparisons (`AI_Studio_Comparison.md`), and presentation materials (`Marketing_Presentation.md`, `Competence_Presentation.md`) complement the engineering reports.
